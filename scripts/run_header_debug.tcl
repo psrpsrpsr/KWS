@@ -1,0 +1,95 @@
+# run_header_debug.tcl — Test header alone with real audio
+set proj_dir    "E:/vivado_pj/KWS/header_debug_impl"
+set proj_name   "header_debug_impl"
+set src_dir     "E:/vivado_pj/KWS/KWS_serial/src"
+set tb_dir      "E:/vivado_pj/KWS/KWS_serial/tb"
+set script_dir  "E:/vivado_pj/KWS/KWS_serial/scripts"
+set part        "xc7z020clg400-2"
+
+if {[file exists ${proj_dir}]} { file delete -force ${proj_dir} }
+create_project ${proj_name} ${proj_dir} -part ${part} -force
+set ip_dir "${proj_dir}/${proj_name}.srcs/sources_1/ip"
+file mkdir ${ip_dir}
+
+# Header IPs (from run_header_v2.tcl)
+create_ip -name blk_mem_gen -vendor xilinx.com -library ip -version 8.4 \
+    -module_name header_v2_input_ram -dir ${ip_dir}
+set_property -dict [list CONFIG.Memory_Type {True_Dual_Port_RAM} \
+    CONFIG.Write_Width_A {21} CONFIG.Write_Depth_A {4096} \
+    CONFIG.Read_Width_A {21} CONFIG.Write_Width_B {21} CONFIG.Read_Width_B {21} \
+    CONFIG.Enable_A {Use_ENA_Pin} CONFIG.Enable_B {Use_ENB_Pin} \
+    CONFIG.Register_PortA_Output_of_Memory_Primitives {true} \
+    CONFIG.Register_PortB_Output_of_Memory_Primitives {true}] [get_ips header_v2_input_ram]
+generate_target all [get_ips header_v2_input_ram]
+
+create_ip -name blk_mem_gen -vendor xilinx.com -library ip -version 8.4 \
+    -module_name header_v2_wrom_a -dir ${ip_dir}
+set_property -dict [list CONFIG.Memory_Type {Dual_Port_ROM} \
+    CONFIG.Write_Width_A {8} CONFIG.Write_Depth_A {256} \
+    CONFIG.Read_Width_A {8} CONFIG.Read_Width_B {8} \
+    CONFIG.Enable_A {Use_ENA_Pin} CONFIG.Enable_B {Use_ENB_Pin} \
+    CONFIG.Register_PortA_Output_of_Memory_Primitives {true} \
+    CONFIG.Register_PortB_Output_of_Memory_Primitives {true} \
+    CONFIG.Load_Init_File {true} \
+    CONFIG.Coe_File "${script_dir}/header_v2_weight_rom_a.coe"] [get_ips header_v2_wrom_a]
+generate_target all [get_ips header_v2_wrom_a]
+
+create_ip -name blk_mem_gen -vendor xilinx.com -library ip -version 8.4 \
+    -module_name header_v2_wrom_b -dir ${ip_dir}
+set_property -dict [list CONFIG.Memory_Type {Dual_Port_ROM} \
+    CONFIG.Write_Width_A {8} CONFIG.Write_Depth_A {256} \
+    CONFIG.Read_Width_A {8} CONFIG.Read_Width_B {8} \
+    CONFIG.Enable_A {Use_ENA_Pin} CONFIG.Enable_B {Use_ENB_Pin} \
+    CONFIG.Register_PortA_Output_of_Memory_Primitives {true} \
+    CONFIG.Register_PortB_Output_of_Memory_Primitives {true} \
+    CONFIG.Load_Init_File {true} \
+    CONFIG.Coe_File "${script_dir}/header_v2_weight_rom_b.coe"] [get_ips header_v2_wrom_b]
+generate_target all [get_ips header_v2_wrom_b]
+
+foreach {name depth width coe} {
+    header_v2_bn_scale 16 16 header_v2_bn_scale.coe
+    header_v2_bn_bias  16 16 header_v2_bn_bias.coe
+} {
+    create_ip -name dist_mem_gen -vendor xilinx.com -library ip -version 8.0 \
+        -module_name $name -dir ${ip_dir}
+    set_property -dict [list CONFIG.depth $depth CONFIG.data_width $width CONFIG.memory_type {rom} \
+        CONFIG.coefficient_file "${script_dir}/${coe}"] [get_ips $name]
+    generate_target all [get_ips $name]
+}
+
+create_ip -name mult_gen -vendor xilinx.com -library ip -version 12.0 \
+    -module_name header_v2_mult -dir ${ip_dir}
+set_property -dict [list CONFIG.PortAWidth {21} CONFIG.PortBWidth {8} \
+    CONFIG.PortAType {Signed} CONFIG.PortBType {Signed} \
+    CONFIG.Multiplier_Construction {Use_Mults} CONFIG.OptGoal {Speed} \
+    CONFIG.PipeStages {2}] [get_ips header_v2_mult]
+generate_target all [get_ips header_v2_mult]
+
+create_ip -name mult_gen -vendor xilinx.com -library ip -version 12.0 \
+    -module_name bn_mult -dir ${ip_dir}
+set_property -dict [list CONFIG.PortAWidth {34} CONFIG.PortBWidth {16} \
+    CONFIG.PortAType {Signed} CONFIG.PortBType {Signed} \
+    CONFIG.Multiplier_Construction {Use_LUTs} CONFIG.OptGoal {Speed} \
+    CONFIG.PipeStages {4}] [get_ips bn_mult]
+generate_target all [get_ips bn_mult]
+
+add_files -norecurse ${src_dir}/header_conv2d_v2.v
+add_files -fileset sim_1 -norecurse ${tb_dir}/tb_header_debug.v
+set_property file_type SystemVerilog [get_files ${tb_dir}/tb_header_debug.v]
+set_property top header_conv2d_v2 [get_filesets sources_1]
+set_property top tb_header_debug [get_filesets sim_1]
+update_compile_order -fileset sources_1
+update_compile_order -fileset sim_1
+
+set sim_dir "${proj_dir}/${proj_name}.sim/sim_1/behav/xsim"
+file mkdir ${sim_dir}
+foreach f {dbg_header_input.hex dbg_header_expected.hex} {
+    file copy -force "${script_dir}/${f}" "${sim_dir}/"
+}
+
+puts ">>> Launching header debug simulation..."
+launch_simulation
+run 500ms
+close_sim
+close_project
+puts ">>> Done."

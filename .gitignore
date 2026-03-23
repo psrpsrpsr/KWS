@@ -1,0 +1,17 @@
+*.xpr
+*.sim/
+*.runs/
+*.srcs/
+*.cache/
+*.hw/
+*.ip_user_files/
+*.gen/
+*.jou
+*.log
+*.str
+*.wdb
+*.pb
+xsim.dir/
+.Xil/
+__pycache__/
+*.pyc
