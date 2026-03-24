@@ -29,7 +29,8 @@ module bcresblock_engine #(
     parameter SSN_GROUPS     = 5,
     parameter PAD_H          = 1,
     parameter KERNEL_H       = 3,
-    parameter FIFO_DEPTH     = 1024
+    parameter FIFO_DEPTH     = 1024,
+    parameter USE_SMALL_BRAM = 0
 )(
     input  wire        aclk,
     input  wire        aresetn,
@@ -203,7 +204,7 @@ module bcresblock_engine #(
     // Prevents deadlock: avg_pool outputs while res_add is still in S_STORE_AUX
     // Depth = C_OUT * W = 808 for Stage0.Block0, use 1024 (next power of 2)
     // ===============================================================
-    axis_fifo_simple #(
+    axis_fifo_bram #(
         .DEPTH (FIFO_DEPTH),
         .DATA_W(25)
     ) u_f1_fifo (
@@ -269,7 +270,8 @@ module bcresblock_engine #(
         .C            (C_OUT),
         .H            (H_OUT),
         .W            (W),
-        .HAS_SHORTCUT (HAS_SHORTCUT)
+        .HAS_SHORTCUT (HAS_SHORTCUT),
+        .USE_SMALL_BRAM(USE_SMALL_BRAM)
     ) u_res_add (
         .aclk          (aclk),
         .aresetn       (aresetn),

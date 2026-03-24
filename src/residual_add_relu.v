@@ -30,7 +30,8 @@ module residual_add_relu #(
     parameter C             = 8,
     parameter H             = 20,
     parameter W             = 101,
-    parameter HAS_SHORTCUT  = 0
+    parameter HAS_SHORTCUT  = 0,
+    parameter USE_SMALL_BRAM = 0
 )(
     input  wire        aclk,
     input  wire        aresetn,
@@ -301,18 +302,36 @@ module residual_add_relu #(
     end
 
     // ===============================================================
-    // BRAM: Simple Dual Port, 16384 x 24-bit
+    // BRAM: Simple Dual Port
+    // USE_SMALL_BRAM=0: res_aux_bram (16384x24) for large engines
+    // USE_SMALL_BRAM=1: res_aux_bram_small (8192x24) for C*H*W <= 8192
     // ===============================================================
-    res_aux_bram u_aux_bram (
-        .clka  (aclk),
-        .ena   (1'b1),
-        .wea   ({1{bram_wea}}),
-        .addra (bram_wr_addr),
-        .dina  (bram_wr_data),
-        .clkb  (aclk),
-        .enb   (state != S_STORE_AUX),
-        .addrb (bram_rd_addr),
-        .doutb (bram_rd_data)
-    );
+    generate
+        if (USE_SMALL_BRAM) begin : gen_small_bram
+            res_aux_bram_small u_aux_bram (
+                .clka  (aclk),
+                .ena   (1'b1),
+                .wea   ({1{bram_wea}}),
+                .addra (bram_wr_addr[12:0]),
+                .dina  (bram_wr_data),
+                .clkb  (aclk),
+                .enb   (state != S_STORE_AUX),
+                .addrb (bram_rd_addr[12:0]),
+                .doutb (bram_rd_data)
+            );
+        end else begin : gen_large_bram
+            res_aux_bram u_aux_bram (
+                .clka  (aclk),
+                .ena   (1'b1),
+                .wea   ({1{bram_wea}}),
+                .addra (bram_wr_addr),
+                .dina  (bram_wr_data),
+                .clkb  (aclk),
+                .enb   (state != S_STORE_AUX),
+                .addrb (bram_rd_addr),
+                .doutb (bram_rd_data)
+            );
+        end
+    endgenerate
 
 endmodule
