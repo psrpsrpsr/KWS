@@ -196,16 +196,17 @@ These are fully verified parallel (wide-bus) implementations. They serve as **fu
 - **Python reference accuracy**: 80% (24/30) on 10-class x 3 samples; 100% (10/10) on first sample per class
 - **System latency**: ~22.9ms per frame @ 100MHz
 - **Synthesis (xc7z020clg400-2)**:
-  - LUT: 224,729 / 53,200 (422%) — **FIFO 用寄存器实现导致超标，需改用 BRAM FIFO**
-  - FF: 452,857 / 106,400 (426%) — 同上
+  - LUT: 111,803 / 53,200 (210.2%) — **较 stable-1.0 降低约 50%，主要瓶颈转为 8 套 engine 常驻复制**
+  - FF: 103,361 / 106,400 (97.1%) — **已压回器件容量内**
   - BRAM: 135.5 / 140 (96.8%)
   - DSP: 148 / 220 (67.3%)
-  - **下一步需优化 axis_fifo_simple 改用 BRAM 实现**
+  - **当前主要下一步：将 `body_engine_full` 从 8 engine 收缩为 2 engine（transition / non-transition）**
 - **Design**: Pure structural cascade — Header -> Body(12 block) -> Classifier
 - **Merged ROMs**: conv1x1_weight_rom (2048x8), conv1x1_bn_scale/bias (128x16) shared between body and classifier with offset
 - **Quantization**: ACT_SCALE=4096 (Q12), BN_SHIFT=16, per-layer weight scale from .pth
 - **Parameter source**: All .coe files generated from .pth via `gen_all_coe_from_pth.py` (fixed JSON parsing bug)
 - **Design improvements doc**: `KWS_serial/doc/design_improvements.md`
+- **Stable snapshot**: `stable-1.0` 为原始全链可工作版本；即将建立 `stable_V1` 作为当前优化后可回退基线
 
 ## All Modules Complete
 
