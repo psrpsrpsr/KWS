@@ -148,9 +148,11 @@ generate_target all [get_ips res_aux_bram_small]
 
 create_ip -name blk_mem_gen -vendor xilinx.com -library ip -version 8.4 \
     -module_name body_fmap_bram -dir ${ip_dir}
-set_property -dict [list CONFIG.Memory_Type {Simple_Dual_Port_RAM} \
-    CONFIG.Write_Width_A {24} CONFIG.Write_Depth_A {32768} CONFIG.Read_Width_B {24} \
+set_property -dict [list CONFIG.Memory_Type {True_Dual_Port_RAM} \
+    CONFIG.Write_Width_A {24} CONFIG.Write_Depth_A {32768} CONFIG.Read_Width_A {24} \
+    CONFIG.Write_Width_B {24} CONFIG.Read_Width_B {24} \
     CONFIG.Enable_A {Use_ENA_Pin} CONFIG.Enable_B {Use_ENB_Pin} \
+    CONFIG.Register_PortA_Output_of_Memory_Primitives {false} \
     CONFIG.Register_PortB_Output_of_Memory_Primitives {false}] [get_ips body_fmap_bram]
 generate_target all [get_ips body_fmap_bram]
 
@@ -159,14 +161,16 @@ add_files -norecurse \
     ${src_dir}/kws_top.v \
     ${src_dir}/header_conv2d_v2.v \
     ${src_dir}/body_engine_full.v \
-    ${src_dir}/bcresblock_engine.v \
     ${src_dir}/conv1x1_serial.v \
-    ${src_dir}/dw_conv2d_3x1_serial.v \
-    ${src_dir}/avg_pool_freq.v \
-    ${src_dir}/dw_conv1d_1x3_silu.v \
-    ${src_dir}/pw_conv1x1_core.v \
-    ${src_dir}/residual_add_relu.v \
+    ${src_dir}/bcresblock_engine_rt.v \
+    ${src_dir}/conv1x1_serial_rt.v \
+    ${src_dir}/dw_conv2d_3x1_serial_rt.v \
+    ${src_dir}/avg_pool_freq_rt.v \
+    ${src_dir}/dw_conv1d_1x3_silu_rt.v \
+    ${src_dir}/pw_conv1x1_core_rt.v \
+    ${src_dir}/residual_add_relu_rt.v \
     ${src_dir}/stream_fork.v \
+    ${src_dir}/axis_fifo_simple.v \
     ${src_dir}/axis_fifo_bram.v \
     ${src_dir}/classifier.v \
     ${src_dir}/dw_conv2d_5x5.v \

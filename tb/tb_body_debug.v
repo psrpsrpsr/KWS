@@ -61,10 +61,36 @@ module tb_body_debug();
     end
 
     reg signed [23:0] got;
-    initial begin out_cnt = 0; err_cnt = 0; end
+    integer blk2_trans_cnt, blk2_dw_cnt, blk2_avg_cnt, blk2_dw1d_cnt, blk2_pw_cnt;
+    initial begin
+        out_cnt = 0; err_cnt = 0;
+        blk2_trans_cnt = 0; blk2_dw_cnt = 0; blk2_avg_cnt = 0; blk2_dw1d_cnt = 0; blk2_pw_cnt = 0;
+    end
 
     always @(posedge aclk) begin
         #2;
+        if (u_dut.block_id == 2) begin
+            if (u_dut.u_eng_trans.trans_out_tvalid && u_dut.u_eng_trans.trans_out_tready && blk2_trans_cnt < 8) begin
+                $display("[BLK2 TRANS %0d] %0d", blk2_trans_cnt, $signed(u_dut.u_eng_trans.trans_out_tdata));
+                blk2_trans_cnt = blk2_trans_cnt + 1;
+            end
+            if (u_dut.u_eng_trans.dw_out_tvalid && u_dut.u_eng_trans.dw_out_tready && blk2_dw_cnt < 120) begin
+                $display("[BLK2 DW %0d] %0d", blk2_dw_cnt, $signed(u_dut.u_eng_trans.dw_out_tdata));
+                blk2_dw_cnt = blk2_dw_cnt + 1;
+            end
+            if (u_dut.u_eng_trans.avg_out_tvalid && u_dut.u_eng_trans.avg_out_tready && blk2_avg_cnt < 8) begin
+                $display("[BLK2 AVG %0d] %0d", blk2_avg_cnt, $signed(u_dut.u_eng_trans.avg_out_tdata));
+                blk2_avg_cnt = blk2_avg_cnt + 1;
+            end
+            if (u_dut.u_eng_trans.dw1d_out_tvalid && u_dut.u_eng_trans.dw1d_out_tready && blk2_dw1d_cnt < 8) begin
+                $display("[BLK2 DW1D %0d] %0d", blk2_dw1d_cnt, $signed(u_dut.u_eng_trans.dw1d_out_tdata));
+                blk2_dw1d_cnt = blk2_dw1d_cnt + 1;
+            end
+            if (u_dut.u_eng_trans.pw_out_tvalid && u_dut.u_eng_trans.pw_out_tready && blk2_pw_cnt < 8) begin
+                $display("[BLK2 PW %0d] %0d", blk2_pw_cnt, $signed(u_dut.u_eng_trans.pw_out_tdata));
+                blk2_pw_cnt = blk2_pw_cnt + 1;
+            end
+        end
         if (m_tvalid && m_tready) begin
             got = $signed(m_tdata);
             if (got !== exp_out[out_cnt]) begin

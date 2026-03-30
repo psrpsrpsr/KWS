@@ -1,4 +1,4 @@
-# run_body_full.tcl â€?Full 12-block body engine
+# run_body_full.tcl ?Full 12-block body engine
 set proj_dir    "E:/vivado_pj/KWS/body_debug_impl"
 set proj_name   "body_debug_impl"
 set src_dir     "E:/vivado_pj/KWS/KWS_serial/src"
@@ -111,9 +111,11 @@ generate_target all [get_ips res_aux_bram]
 # 14. body_fmap_bram (32768x24 SDP)
 create_ip -name blk_mem_gen -vendor xilinx.com -library ip -version 8.4 \
     -module_name body_fmap_bram -dir ${ip_dir}
-set_property -dict [list CONFIG.Memory_Type {Simple_Dual_Port_RAM} \
-    CONFIG.Write_Width_A {24} CONFIG.Write_Depth_A {32768} CONFIG.Read_Width_B {24} \
+set_property -dict [list CONFIG.Memory_Type {True_Dual_Port_RAM} \
+    CONFIG.Write_Width_A {24} CONFIG.Write_Depth_A {32768} CONFIG.Read_Width_A {24} \
+    CONFIG.Write_Width_B {24} CONFIG.Read_Width_B {24} \
     CONFIG.Enable_A {Use_ENA_Pin} CONFIG.Enable_B {Use_ENB_Pin} \
+    CONFIG.Register_PortA_Output_of_Memory_Primitives {false} \
     CONFIG.Register_PortB_Output_of_Memory_Primitives {false}] [get_ips body_fmap_bram]
 generate_target all [get_ips body_fmap_bram]
 puts ">>> All 14 IPs created."
@@ -121,15 +123,16 @@ puts ">>> All 14 IPs created."
 # --- Sources ---
 add_files -norecurse \
     ${src_dir}/body_engine_full.v \
-    ${src_dir}/bcresblock_engine.v \
-    ${src_dir}/conv1x1_serial.v \
-    ${src_dir}/dw_conv2d_3x1_serial.v \
-    ${src_dir}/avg_pool_freq.v \
-    ${src_dir}/dw_conv1d_1x3_silu.v \
-    ${src_dir}/pw_conv1x1_core.v \
-    ${src_dir}/residual_add_relu.v \
+    ${src_dir}/bcresblock_engine_rt.v \
+    ${src_dir}/conv1x1_serial_rt.v \
+    ${src_dir}/dw_conv2d_3x1_serial_rt.v \
+    ${src_dir}/avg_pool_freq_rt.v \
+    ${src_dir}/dw_conv1d_1x3_silu_rt.v \
+    ${src_dir}/pw_conv1x1_core_rt.v \
+    ${src_dir}/residual_add_relu_rt.v \
     ${src_dir}/stream_fork.v \
-    ${src_dir}/axis_fifo_simple.v
+    ${src_dir}/axis_fifo_simple.v \
+    ${src_dir}/axis_fifo_bram.v
 add_files -fileset sim_1 -norecurse ${tb_dir}/tb_body_debug.v
 set_property file_type SystemVerilog [get_files ${tb_dir}/tb_body_debug.v]
 set_property top body_engine_full [get_filesets sources_1]

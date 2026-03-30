@@ -208,6 +208,43 @@ These are fully verified parallel (wide-bus) implementations. They serve as **fu
 - **Design improvements doc**: `KWS_serial/doc/design_improvements.md`
 - **Stable snapshot**: `stable-1.0` 为原始全链可工作版本；即将建立 `stable_V1` 作为当前优化后可回退基线
 
+### Step 11: dual-engine body prototype — IN PROGRESS
+- **Branch**: `dual_engine_dev`
+- **Stable rollback point**: git tag `stable_V1` + manual package `E:\vivado_pj\KWS\stable_V1\`
+- **New RTL**:
+  - `KWS_serial/src/body_engine_full.v` — refactored to 2 engines (`u_eng_trans`, `u_eng_nontrans`)
+  - `KWS_serial/src/bcresblock_engine_rt.v`
+  - `KWS_serial/src/conv1x1_serial_rt.v`
+  - `KWS_serial/src/dw_conv2d_3x1_serial_rt.v`
+  - `KWS_serial/src/avg_pool_freq_rt.v`
+  - `KWS_serial/src/dw_conv1d_1x3_silu_rt.v`
+  - `KWS_serial/src/pw_conv1x1_core_rt.v`
+  - `KWS_serial/src/residual_add_relu_rt.v`
+- **Single-block debug PASS**:
+  - Block0 transition: PASS
+  - Block1 non-transition + shortcut: PASS
+  - Block2 transition (stride=2, dilation=2): PASS
+- **Body debug PASS**:
+  - `tb_body_debug.v` with `dbg_body_input.hex` / `dbg_body_expected.hex`
+  - **10100/10100 PASS**
+- **System debug PASS**:
+  - `kws_top` single-sample simulation
+  - **12/12 logits exact match** (diff=0 for all logits)
+- **Dual-engine synthesis (xc7z020clg400-2)**:
+  - LUT: `75,030 / 53,200` (`141.0%`)
+  - FF: `89,060 / 106,400` (`83.7%`)
+  - BRAM: `72.5 / 140` (`51.8%`)
+  - DSP: `58 / 220` (`26.4%`)
+- **Improvement vs 8-engine optimized baseline**:
+  - LUT: `111,803 -> 75,030` (about `-32.9%`)
+  - FF: `103,361 -> 89,060` (about `-13.8%`)
+  - BRAM: `135.5 -> 72.5` (about `-46.5%`)
+  - DSP: `148 -> 58` (about `-60.8%`)
+- **Remaining work**:
+  - rerun multi-sample system simulation on dual-engine branch
+  - regenerate hierarchical utilization report for dual-engine synthesized design
+  - clean debug-only prints / temp helper scripts and finalize commit
+
 ## All Modules Complete
 
 | Step | Module | Sim Result |
