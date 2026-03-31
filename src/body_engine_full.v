@@ -259,7 +259,7 @@ module body_engine_full #(parameter W = 101)(
     wire feed_tready = cfg_is_trans ? trans_s_tr : non_s_tr;
     wire sc_feed_ready = (!cfg_is_trans && draining) ? non_sc_tr : 1'b0;
 
-    axis_fifo_simple #(
+    axis_fifo_bram #(
         .DEPTH (1024),
         .DATA_W(25)
     ) u_sc_fifo (

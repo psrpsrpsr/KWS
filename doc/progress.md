@@ -230,20 +230,40 @@ These are fully verified parallel (wide-bus) implementations. They serve as **fu
 - **System debug PASS**:
   - `kws_top` single-sample simulation
   - **12/12 logits exact match** (diff=0 for all logits)
+- **System multi-sample PASS**:
+  - `tb_kws_multi.v`
+  - **10/10 samples classified correctly**
+  - **0/120 logit tolerance errors**
 - **Dual-engine synthesis (xc7z020clg400-2)**:
-  - LUT: `75,030 / 53,200` (`141.0%`)
-  - FF: `89,060 / 106,400` (`83.7%`)
-  - BRAM: `72.5 / 140` (`51.8%`)
-  - DSP: `58 / 220` (`26.4%`)
+  - first dual-engine version:
+    - LUT: `75,030 / 53,200` (`141.0%`)
+    - FF: `89,060 / 106,400` (`83.7%`)
+    - BRAM: `72.5 / 140` (`51.8%`)
+    - DSP: `58 / 220` (`26.4%`)
+  - after `u_sc_fifo -> axis_fifo_bram`:
+    - LUT: `66,883 / 53,200` (`125.7%`)
+    - FF: `64,066 / 106,400` (`60.2%`)
+    - BRAM: `73.5 / 140` (`52.5%`)
+    - DSP: `58 / 220` (`26.4%`)
+  - after `u_dw1d` runtime-LUT optimization:
+    - LUT: `52,360 / 53,200` (`98.4%`)
+    - FF: `56,184 / 106,400` (`52.8%`)
+    - BRAM: `73.5 / 140` (`52.5%`)
+    - DSP: `58 / 220` (`26.4%`)
 - **Improvement vs 8-engine optimized baseline**:
-  - LUT: `111,803 -> 75,030` (about `-32.9%`)
-  - FF: `103,361 -> 89,060` (about `-13.8%`)
-  - BRAM: `135.5 -> 72.5` (about `-46.5%`)
+  - LUT: `111,803 -> 52,360` (about `-53.2%`)
+  - FF: `103,361 -> 56,184` (about `-45.6%`)
+  - BRAM: `135.5 -> 73.5` (about `-45.8%`)
   - DSP: `148 -> 58` (about `-60.8%`)
 - **Remaining work**:
-  - rerun multi-sample system simulation on dual-engine branch
-  - regenerate hierarchical utilization report for dual-engine synthesized design
-  - clean debug-only prints / temp helper scripts and finalize commit
+  - clean debug-only prints / helper scripts and finalize dual-engine branch
+  - rerun full 10-sample dual-engine regression after latest `u_dw1d` optimization
+  - current largest LUT contributors from hierarchical report:
+    - `u_body/u_eng_trans`: `18,853 LUT`
+    - `u_body/u_eng_nontrans`: `16,850 LUT`
+    - `u_cls/u_dw5x5`: `10,574 LUT`
+  - `u_sc_fifo` has already been reduced from `7,857 LUT / 24,660 FF` to `112 LUT / 25 FF / 1 RAMB36`
+  - next highest-value logic target is `u_dw_conv` and then classifier `u_dw5x5`
 
 ## All Modules Complete
 

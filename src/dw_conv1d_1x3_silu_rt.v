@@ -50,8 +50,8 @@ module dw_conv1d_1x3_silu_rt #(
 
     reg [3:0] state;
 
-    reg signed [DATA_W-1:0] col_buf [0:BUF_DEPTH*32-1];
-    reg signed [DATA_W-1:0] in_buf [0:31];
+    reg signed [DATA_W-1:0] col_buf [0:BUF_DEPTH*MAX_C-1];
+    reg signed [DATA_W-1:0] in_buf [0:MAX_C-1];
     reg [5:0] ch_cnt;
     reg [6:0] total_in, out_col;
     reg [4:0] idx_round;
@@ -79,7 +79,10 @@ module dw_conv1d_1x3_silu_rt #(
     wire [5:0] active_rounds = {1'b0, active_c[5:1]};
     wire [5:0] ch_e = {idx_round, 1'b0};
     wire [5:0] ch_o = {idx_round, 1'b0} + 1;
-    wire [4:0] tap_base = BUF_DEPTH - ((active_dilation << 1) + 1);
+
+    // Select tap positions with a small case tree instead of large dynamic indexing.
+    reg signed [DATA_W-1:0] tap_e0, tap_e1, tap_e2;
+    reg signed [DATA_W-1:0] tap_o0, tap_o1, tap_o2;
 
     localparam signed [DATA_W-1:0] SAT_POS = (1 << (DATA_W - 1)) - 1;
     localparam signed [DATA_W-1:0] SAT_NEG = -(1 << (DATA_W - 1));
@@ -95,8 +98,8 @@ module dw_conv1d_1x3_silu_rt #(
             bn_wait_cnt <= 0; bn_out_e <= 0; bn_out_o <= 0;
             silu_result_e <= 0; silu_result_o <= 0;
             m_axis_tdata <= 0; m_axis_tvalid <= 0; m_axis_tlast <= 0;
-            for (k = 0; k < BUF_DEPTH*32; k = k + 1) col_buf[k] <= 0;
-            for (k = 0; k < 32; k = k + 1) in_buf[k] <= 0;
+            for (k = 0; k < BUF_DEPTH*MAX_C; k = k + 1) col_buf[k] <= 0;
+            for (k = 0; k < MAX_C; k = k + 1) in_buf[k] <= 0;
         end else begin
             if (m_axis_tvalid && m_axis_tready) begin
                 m_axis_tvalid <= 0;
@@ -115,7 +118,7 @@ module dw_conv1d_1x3_silu_rt #(
                             ch_cnt <= ch_cnt + 1;
                         end
                     end else if (input_done && out_col < W) begin
-                        for (j = 0; j < active_c; j = j + 1)
+                        for (j = 0; j < MAX_C; j = j + 1)
                             in_buf[j] <= 0;
                         state <= S_SHIFT;
                     end
@@ -123,10 +126,10 @@ module dw_conv1d_1x3_silu_rt #(
 
                 S_SHIFT: begin
                     for (k = 0; k < (BUF_DEPTH-1); k = k + 1)
-                        for (j = 0; j < active_c; j = j + 1)
-                            col_buf[k*32+j] <= col_buf[(k+1)*32+j];
-                    for (j = 0; j < active_c; j = j + 1)
-                        col_buf[(BUF_DEPTH-1)*32+j] <= in_buf[j];
+                        for (j = 0; j < MAX_C; j = j + 1)
+                            col_buf[k*MAX_C+j] <= col_buf[(k+1)*MAX_C+j];
+                    for (j = 0; j < MAX_C; j = j + 1)
+                        col_buf[(BUF_DEPTH-1)*MAX_C+j] <= in_buf[j];
 
                     total_in <= total_in + 1;
                     if (!input_done && total_in + 1 == W)
@@ -141,14 +144,12 @@ module dw_conv1d_1x3_silu_rt #(
                 end
 
                 S_COMPUTE: begin
-                    // The valid window sits at the tail of the max-depth buffer.
-                    // For dilation=1, taps are [14,15,16]; for dilation=8, taps are [0,8,16].
-                    bn_in_e <= col_buf[(tap_base)*32+ch_e] * $signed(w_e0)
-                             + col_buf[(tap_base + active_dilation)*32+ch_e] * $signed(w_e1)
-                             + col_buf[(tap_base + (active_dilation<<1))*32+ch_e] * $signed(w_e2);
-                    bn_in_o <= col_buf[(tap_base)*32+ch_o] * $signed(w_o0)
-                             + col_buf[(tap_base + active_dilation)*32+ch_o] * $signed(w_o1)
-                             + col_buf[(tap_base + (active_dilation<<1))*32+ch_o] * $signed(w_o2);
+                    bn_in_e <= tap_e0 * $signed(w_e0)
+                             + tap_e1 * $signed(w_e1)
+                             + tap_e2 * $signed(w_e2);
+                    bn_in_o <= tap_o0 * $signed(w_o0)
+                             + tap_o1 * $signed(w_o1)
+                             + tap_o2 * $signed(w_o2);
                     bn_ch_e <= ch_e;
                     bn_ch_o <= ch_o;
                     bn_wait_cnt <= 0;
@@ -213,7 +214,7 @@ module dw_conv1d_1x3_silu_rt #(
                         if (out_col == W - 1) begin
                             out_col <= 0; total_in <= 0; input_done <= 0;
                             if (in_last_frame) in_last_frame <= 0;
-                            for (k = 0; k < BUF_DEPTH*32; k = k + 1)
+                            for (k = 0; k < BUF_DEPTH*MAX_C; k = k + 1)
                                 col_buf[k] <= 0;
                             state <= S_DONE;
                         end else begin
@@ -252,6 +253,44 @@ module dw_conv1d_1x3_silu_rt #(
     assign bn_scaled_o = $signed(bn_mult_p_o) >>> BN_FR;
     assign bn_sum_e = bn_scaled_e + {{(BP_W-BN_W){bn_bi_e[BN_W-1]}}, $signed(bn_bi_e)};
     assign bn_sum_o = bn_scaled_o + {{(BP_W-BN_W){bn_bi_o[BN_W-1]}}, $signed(bn_bi_o)};
+
+    // Fixed tap-position selection for dilation = 1/2/4/8
+    always @(*) begin
+        case (active_dilation)
+            4'd1: begin
+                tap_e0 = col_buf[14*MAX_C + ch_e];
+                tap_e1 = col_buf[15*MAX_C + ch_e];
+                tap_e2 = col_buf[16*MAX_C + ch_e];
+                tap_o0 = col_buf[14*MAX_C + ch_o];
+                tap_o1 = col_buf[15*MAX_C + ch_o];
+                tap_o2 = col_buf[16*MAX_C + ch_o];
+            end
+            4'd2: begin
+                tap_e0 = col_buf[12*MAX_C + ch_e];
+                tap_e1 = col_buf[14*MAX_C + ch_e];
+                tap_e2 = col_buf[16*MAX_C + ch_e];
+                tap_o0 = col_buf[12*MAX_C + ch_o];
+                tap_o1 = col_buf[14*MAX_C + ch_o];
+                tap_o2 = col_buf[16*MAX_C + ch_o];
+            end
+            4'd4: begin
+                tap_e0 = col_buf[8*MAX_C + ch_e];
+                tap_e1 = col_buf[12*MAX_C + ch_e];
+                tap_e2 = col_buf[16*MAX_C + ch_e];
+                tap_o0 = col_buf[8*MAX_C + ch_o];
+                tap_o1 = col_buf[12*MAX_C + ch_o];
+                tap_o2 = col_buf[16*MAX_C + ch_o];
+            end
+            default: begin
+                tap_e0 = col_buf[0*MAX_C + ch_e];
+                tap_e1 = col_buf[8*MAX_C + ch_e];
+                tap_e2 = col_buf[16*MAX_C + ch_e];
+                tap_o0 = col_buf[0*MAX_C + ch_o];
+                tap_o1 = col_buf[8*MAX_C + ch_o];
+                tap_o2 = col_buf[16*MAX_C + ch_o];
+            end
+        endcase
+    end
 
     always @(*) begin
         sig_shifted_e = bn_out_e >>> 16;
