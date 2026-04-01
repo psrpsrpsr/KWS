@@ -56,9 +56,9 @@ module dw_conv2d_3x1_serial_rt #(
 
     reg [2:0] state;
 
-    reg signed [DATA_W-1:0] in_buf   [0:31];
-    reg signed [DATA_W-1:0] row_prev [0:31];
-    reg signed [DATA_W-1:0] row_cur  [0:31];
+    reg signed [DATA_W-1:0] in_buf   [0:MAX_C-1];
+    reg signed [DATA_W-1:0] row_prev [0:MAX_C-1];
+    reg signed [DATA_W-1:0] row_cur  [0:MAX_C-1];
 
     reg [5:0] recv_cnt;
     reg [6:0] col_cnt;
@@ -88,8 +88,7 @@ module dw_conv2d_3x1_serial_rt #(
     wire produce_output = (in_row >= 1) &&
                           ((active_stride_h == 1) || in_row[0]);
     wire need_bot_pad = (active_stride_h == 1);
-    wire [2:0] rows_per_grp = (active_h_out == 20) ? 3'd4 :
-                              (active_h_out == 10) ? 3'd2 : 3'd1;
+    reg [2:0] grp_idx;
 
     localparam signed [BP_W-1:0] SAT_POS = (1 << (OUT_W - 1)) - 1;
     localparam signed [BP_W-1:0] SAT_NEG = -(1 << (OUT_W - 1));
@@ -105,7 +104,7 @@ module dw_conv2d_3x1_serial_rt #(
             bn_in_e <= 0; bn_in_o <= 0;
             result_e <= 0; result_o <= 0;
             m_axis_tdata <= 0; m_axis_tvalid <= 0; m_axis_tlast <= 0;
-            for (k = 0; k < 32; k = k + 1) begin
+            for (k = 0; k < MAX_C; k = k + 1) begin
                 in_buf[k] <= 0; row_prev[k] <= 0; row_cur[k] <= 0;
             end
         end else begin
@@ -186,18 +185,18 @@ module dw_conv2d_3x1_serial_rt #(
                     end else begin
                         out_row <= out_row + 1;
                         if (need_bot_pad && in_row == active_h_in - 1 && out_row == active_h_out - 2) begin
-                            for (k = 0; k < active_c; k = k + 1) begin
+                            for (k = 0; k < MAX_C; k = k + 1) begin
                                 row_prev[k] <= row_cur[k];
                                 row_cur[k]  <= in_buf[k];
                             end
-                            for (k = 0; k < active_c; k = k + 1)
+                            for (k = 0; k < MAX_C; k = k + 1)
                                 in_buf[k] <= 0;
                             idx_round <= 0;
                             state <= S_CONV;
                         end else if (in_row == active_h_in - 1) begin
                             in_row <= 0;
                             out_row <= 0;
-                            for (k = 0; k < active_c; k = k + 1) begin
+                            for (k = 0; k < MAX_C; k = k + 1) begin
                                 row_prev[k] <= 0;
                                 row_cur[k]  <= 0;
                             end
@@ -214,7 +213,7 @@ module dw_conv2d_3x1_serial_rt #(
                 end
 
                 S_SHIFT: begin
-                    for (k = 0; k < active_c; k = k + 1) begin
+                    for (k = 0; k < MAX_C; k = k + 1) begin
                         row_prev[k] <= row_cur[k];
                         row_cur[k]  <= in_buf[k];
                     end
@@ -245,8 +244,13 @@ module dw_conv2d_3x1_serial_rt #(
     dw_weight_rom u_w_o2 (.a(dw_w_base_o + 10'd2), .spo(w_data_o_2));
 
     always @(*) begin
-        ssn_addr_e = ssn_rom_offset + {idx_round, 1'b0} * SSN_GROUPS + out_row / rows_per_grp;
-        ssn_addr_o = ssn_rom_offset + ({idx_round, 1'b0} + 1) * SSN_GROUPS + out_row / rows_per_grp;
+        case (active_h_out)
+            20: grp_idx = out_row[5:2];
+            10: grp_idx = out_row[5:1];
+            default: grp_idx = out_row[2:0];
+        endcase
+        ssn_addr_e = ssn_rom_offset + {idx_round, 1'b0} * SSN_GROUPS + grp_idx;
+        ssn_addr_o = ssn_rom_offset + ({idx_round, 1'b0} + 1) * SSN_GROUPS + grp_idx;
     end
 
     dw_ssn_scale u_sc_e (.a(ssn_addr_e), .spo(ssn_sc_e));

@@ -250,20 +250,28 @@ These are fully verified parallel (wide-bus) implementations. They serve as **fu
     - FF: `56,184 / 106,400` (`52.8%`)
     - BRAM: `73.5 / 140` (`52.5%`)
     - DSP: `58 / 220` (`26.4%`)
+  - after `u_dw_conv` runtime-LUT optimization:
+    - LUT: `51,160 / 53,200` (`96.2%`)
+    - FF: `54,848 / 106,400` (`51.6%`)
+    - BRAM: `73.5 / 140` (`52.5%`)
+    - DSP: `58 / 220` (`26.4%`)
 - **Improvement vs 8-engine optimized baseline**:
-  - LUT: `111,803 -> 52,360` (about `-53.2%`)
-  - FF: `103,361 -> 56,184` (about `-45.6%`)
+  - LUT: `111,803 -> 51,160` (about `-54.2%`)
+  - FF: `103,361 -> 54,848` (about `-47.0%`)
   - BRAM: `135.5 -> 73.5` (about `-45.8%`)
   - DSP: `148 -> 58` (about `-60.8%`)
 - **Remaining work**:
   - clean debug-only prints / helper scripts and finalize dual-engine branch
-  - rerun full 10-sample dual-engine regression after latest `u_dw1d` optimization
+  - rerun full 10-sample dual-engine regression after latest `u_sc_fifo + u_dw1d + u_dw_conv` optimizations
   - current largest LUT contributors from hierarchical report:
-    - `u_body/u_eng_trans`: `18,853 LUT`
-    - `u_body/u_eng_nontrans`: `16,850 LUT`
+    - `u_body/u_eng_trans`: `18,308 LUT`
+    - `u_body/u_eng_nontrans`: `16,243 LUT`
     - `u_cls/u_dw5x5`: `10,574 LUT`
   - `u_sc_fifo` has already been reduced from `7,857 LUT / 24,660 FF` to `112 LUT / 25 FF / 1 RAMB36`
-  - next highest-value logic target is `u_dw_conv` and then classifier `u_dw5x5`
+  - `u_dw_conv` has already been reduced:
+    - non-transition: `5,254 -> 4,646 LUT`
+    - transition: `5,129 -> 4,577 LUT`
+  - next highest-value logic target is classifier `u_dw5x5`
 
 ## All Modules Complete
 
