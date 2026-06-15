@@ -38,16 +38,17 @@ module conv1x1_serial_rt #(
     localparam OUT_W  = 24;
     localparam BP_W   = ACC_W + BN_W;
 
-    localparam S_RECV   = 3'd0;
-    localparam S_MAC    = 3'd1;
-    localparam S_BN_CAP = 3'd2;
-    localparam S_BN_W1  = 3'd3;
-    localparam S_BN_W2  = 3'd4;
-    localparam S_OUT_E  = 3'd5;
-    localparam S_OUT_O  = 3'd6;
-    localparam S_NEXT   = 3'd7;
+    localparam S_RECV   = 4'd0;
+    localparam S_ADDR   = 4'd1;  // ROM address setup (1cc for read)
+    localparam S_MAC    = 4'd2;
+    localparam S_BN_CAP = 4'd3;
+    localparam S_BN_W1  = 4'd4;
+    localparam S_BN_W2  = 4'd5;
+    localparam S_OUT_E  = 4'd6;
+    localparam S_OUT_O  = 4'd7;
+    localparam S_NEXT   = 4'd8;
 
-    reg [2:0] state;
+    reg [3:0] state;
 
     reg signed [DATA_W-1:0] in_buf [0:31];
     reg [5:0] recv_cnt, mac_cnt;
@@ -55,12 +56,15 @@ module conv1x1_serial_rt #(
     reg in_last_reg;
 
     reg [15:0] w_addr_e, w_addr_o;
+    reg [15:0] w_base_e_r, w_base_o_r;  // registered ROM base (eliminates ×active_c_in multiply)
     wire [W_W-1:0] w_data_e, w_data_o;
+    reg signed [W_W-1:0] w_data_e_r, w_data_o_r;  // registered ROM output
 
     reg signed [ACC_W-1:0] acc_e, acc_o;
     reg signed [ACC_W-1:0] bn_in_e, bn_in_o;
     reg [7:0] bn_addr_e, bn_addr_o;
     wire [BN_W-1:0] bn_sc_e, bn_sc_o, bn_bi_e, bn_bi_o;
+    reg  signed [BN_W-1:0] bn_bi_e_r, bn_bi_o_r;  // registered BN bias
     wire [BP_W-1:0] bn_mult_p_e, bn_mult_p_o;
     wire signed [BP_W-1:0] bn_scaled_e, bn_scaled_o;
     wire signed [BP_W-1:0] bn_sum_e, bn_sum_o;
@@ -80,7 +84,9 @@ module conv1x1_serial_rt #(
             state <= S_RECV;
             recv_cnt <= 0; mac_cnt <= 0; idx_round <= 0; in_last_reg <= 0;
             acc_e <= 0; acc_o <= 0; bn_in_e <= 0; bn_in_o <= 0;
+            w_base_e_r <= 0; w_base_o_r <= 0;
             bn_addr_e <= 0; bn_addr_o <= 0; bn_wait_cnt <= 0;
+            bn_bi_e_r <= 0; bn_bi_o_r <= 0;
             result_e <= 0; result_o <= 0;
             m_axis_tdata <= 0; m_axis_tvalid <= 0; m_axis_tlast <= 0;
             for (k = 0; k < 32; k = k + 1) in_buf[k] <= 0;
@@ -101,20 +107,31 @@ module conv1x1_serial_rt #(
                             mac_cnt   <= 0;
                             acc_e     <= 0;
                             acc_o     <= 0;
-                            state     <= S_MAC;
+                            w_base_e_r <= rom_offset;
+                            w_base_o_r <= rom_offset + {10'b0, active_c_in};
+                            state     <= S_ADDR;
                         end else begin
                             recv_cnt <= recv_cnt + 1;
                         end
                     end
                 end
 
+                S_ADDR: begin
+                    // Latch ROM output (breaks ROM→mult→acc combinational chain)
+                    w_data_e_r <= $signed(w_data_e);
+                    w_data_o_r <= $signed(w_data_o);
+                    state <= S_MAC;
+                end
+
                 S_MAC: begin
-                    acc_e <= acc_e + in_buf[mac_cnt] * $signed(w_data_e);
-                    acc_o <= acc_o + in_buf[mac_cnt] * $signed(w_data_o);
+                    acc_e <= acc_e + in_buf[mac_cnt] * w_data_e_r;
+                    acc_o <= acc_o + in_buf[mac_cnt] * w_data_o_r;
                     if (mac_cnt == active_c_in - 1)
                         state <= S_BN_CAP;
-                    else
+                    else begin
                         mac_cnt <= mac_cnt + 1;
+                        state <= S_ADDR;
+                    end
                 end
 
                 S_BN_CAP: begin
@@ -127,6 +144,8 @@ module conv1x1_serial_rt #(
                 end
 
                 S_BN_W1: begin
+                    bn_bi_e_r <= $signed(bn_bi_e);
+                    bn_bi_o_r <= $signed(bn_bi_o);
                     bn_wait_cnt <= bn_wait_cnt + 1;
                     if (bn_wait_cnt == 3)
                         state <= S_BN_W2;
@@ -179,7 +198,9 @@ module conv1x1_serial_rt #(
                         mac_cnt   <= 0;
                         acc_e     <= 0;
                         acc_o     <= 0;
-                        state     <= S_MAC;
+                        w_base_e_r <= w_base_e_r + {9'b0, active_c_in, 1'b0};
+                        w_base_o_r <= w_base_o_r + {9'b0, active_c_in, 1'b0};
+                        state     <= S_ADDR;
                     end else begin
                         if (in_last_reg) in_last_reg <= 0;
                         recv_cnt <= 0;
@@ -191,8 +212,8 @@ module conv1x1_serial_rt #(
     end
 
     always @(*) begin
-        w_addr_e = rom_offset + idx_round * 2 * active_c_in + mac_cnt;
-        w_addr_o = rom_offset + idx_round * 2 * active_c_in + active_c_in + mac_cnt;
+        w_addr_e = w_base_e_r + {10'b0, mac_cnt};
+        w_addr_o = w_base_o_r + {10'b0, mac_cnt};
     end
 
     conv1x1_weight_rom u_wrom_e (.a(w_addr_e), .spo(w_data_e));
@@ -208,7 +229,7 @@ module conv1x1_serial_rt #(
 
     assign bn_scaled_e = $signed(bn_mult_p_e) >>> BN_FR;
     assign bn_scaled_o = $signed(bn_mult_p_o) >>> BN_FR;
-    assign bn_sum_e = bn_scaled_e + {{(BP_W-BN_W){bn_bi_e[BN_W-1]}}, $signed(bn_bi_e)};
-    assign bn_sum_o = bn_scaled_o + {{(BP_W-BN_W){bn_bi_o[BN_W-1]}}, $signed(bn_bi_o)};
+    assign bn_sum_e = bn_scaled_e + {{(BP_W-BN_W){bn_bi_e_r[BN_W-1]}}, bn_bi_e_r};
+    assign bn_sum_o = bn_scaled_o + {{(BP_W-BN_W){bn_bi_o_r[BN_W-1]}}, bn_bi_o_r};
 
 endmodule

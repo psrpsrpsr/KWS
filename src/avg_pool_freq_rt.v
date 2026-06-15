@@ -31,12 +31,13 @@ module avg_pool_freq_rt #(
     localparam DATA_W = 24;
     localparam ACC_W  = 32;
 
-    localparam S_RECV  = 3'd0;
-    localparam S_DIV   = 3'd1;
-    localparam S_OUT_E = 3'd2;
-    localparam S_OUT_O = 3'd3;
-    localparam S_NEXT  = 3'd4;
-    localparam S_DONE  = 3'd5;
+    localparam S_RECV     = 3'd0;
+    localparam S_DIV_PREP = 3'd1;  // register acc[ch] (break MUX→DSP chain)
+    localparam S_DIV      = 3'd2;
+    localparam S_OUT_E    = 3'd3;
+    localparam S_OUT_O    = 3'd4;
+    localparam S_NEXT     = 3'd5;
+    localparam S_DONE     = 3'd6;
 
     reg [2:0] state;
 
@@ -46,6 +47,7 @@ module avg_pool_freq_rt #(
     reg [4:0] idx_round;
     reg in_last_frame;
 
+    reg signed [ACC_W-1:0] div_acc_e, div_acc_o;  // registered acc readout
     reg signed [DATA_W-1:0] div_result_e, div_result_o;
     reg signed [ACC_W+DIV_N-1:0] div_prod_e, div_prod_o;
     reg signed [ACC_W-1:0] div_shifted_e, div_shifted_o;
@@ -85,7 +87,7 @@ module avg_pool_freq_rt #(
                             if (row_cnt == active_h - 1) begin
                                 row_cnt <= 0;
                                 idx_round <= 0;
-                                state <= S_DIV;
+                                state <= S_DIV_PREP;
                             end else begin
                                 row_cnt <= row_cnt + 1;
                             end
@@ -95,12 +97,17 @@ module avg_pool_freq_rt #(
                     end
                 end
 
-                S_DIV: begin
+                S_DIV_PREP: begin
                     ch_e = {idx_round, 1'b0};
                     ch_o = {idx_round, 1'b0} + 1;
+                    div_acc_e <= acc[ch_e];
+                    div_acc_o <= acc[ch_o];
+                    state <= S_DIV;
+                end
 
-                    div_prod_e = acc[ch_e] * $signed(div_m);
-                    div_prod_o = acc[ch_o] * $signed(div_m);
+                S_DIV: begin
+                    div_prod_e = div_acc_e * $signed(div_m);
+                    div_prod_o = div_acc_o * $signed(div_m);
                     div_shifted_e = div_prod_e >>> DIV_N;
                     div_shifted_o = div_prod_o >>> DIV_N;
 
@@ -137,7 +144,7 @@ module avg_pool_freq_rt #(
                 S_NEXT: begin
                     if (idx_round < active_rounds - 1) begin
                         idx_round <= idx_round + 1;
-                        state <= S_DIV;
+                        state <= S_DIV_PREP;
                     end else begin
                         for (k = 0; k < 32; k = k + 1)
                             if (k < active_c) acc[k] <= 0;

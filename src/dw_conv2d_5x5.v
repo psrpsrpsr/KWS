@@ -43,12 +43,13 @@ module dw_conv2d_5x5 #(
 
     localparam S_RECV    = 4'd0;
     localparam S_SHIFT   = 4'd1;
-    localparam S_MAC     = 4'd2;   // sequential 25-tap MAC
-    localparam S_SAT     = 4'd3;   // saturate result
-    localparam S_OUT_E   = 4'd4;
-    localparam S_OUT_O   = 4'd5;
-    localparam S_NEXT    = 4'd6;
-    localparam S_DONE    = 4'd7;
+    localparam S_ADDR    = 4'd2;   // ROM address setup + latch output
+    localparam S_MAC     = 4'd3;   // sequential 25-tap MAC
+    localparam S_SAT     = 4'd4;   // saturate result
+    localparam S_OUT_E   = 4'd5;
+    localparam S_OUT_O   = 4'd6;
+    localparam S_NEXT    = 4'd7;
+    localparam S_DONE    = 4'd8;
 
     reg [3:0] state;
 
@@ -62,6 +63,7 @@ module dw_conv2d_5x5 #(
     reg [$clog2(W)-1:0]          out_col;
     reg [$clog2(NUM_ROUNDS)-1:0] idx_round;
     reg in_last_frame, input_done;
+    reg [9:0] w_addr_base_e, w_addr_base_o;  // registered ROM base (eliminates ×25 multiply)
 
     // MAC state
     reg [4:0] mac_tap;  // 0..24
@@ -78,6 +80,7 @@ module dw_conv2d_5x5 #(
     // Weight ROM address: ch * 25 + mac_tap
     reg [9:0] w_addr_e, w_addr_o;
     wire [W_W-1:0] w_data_e, w_data_o;
+    reg signed [W_W-1:0] w_data_e_r, w_data_o_r;  // registered ROM output
 
     // Current tap -> (kw_idx, kh_idx) decomposition
     wire [2:0] tap_kw = mac_tap % KW;
@@ -85,6 +88,7 @@ module dw_conv2d_5x5 #(
 
     // Pixel from col_buf for current tap
     wire signed [DATA_W-1:0] pix_e, pix_o;
+    reg  signed [DATA_W-1:0] pix_e_r, pix_o_r;  // registered pixel (break MUX→DSP chain)
     assign pix_e = col_buf[tap_kw * H_IN * 32 + tap_kh * 32 + ch_e];
     assign pix_o = col_buf[tap_kw * H_IN * 32 + tap_kh * 32 + ch_o];
 
@@ -98,6 +102,7 @@ module dw_conv2d_5x5 #(
             row_cnt <= 0; ch_cnt <= 0; total_in <= 0; out_col <= 0;
             idx_round <= 0; mac_tap <= 0;
             in_last_frame <= 0; input_done <= 0;
+            w_addr_base_e <= 0; w_addr_base_o <= 0;
             acc_e <= 0; acc_o <= 0;
             result_e <= 0; result_o <= 0;
             m_axis_tdata <= 0; m_axis_tvalid <= 0; m_axis_tlast <= 0;
@@ -151,20 +156,32 @@ module dw_conv2d_5x5 #(
                         mac_tap   <= 0;
                         acc_e     <= 0;
                         acc_o     <= 0;
-                        state <= S_MAC;
+                        w_addr_base_e <= 0;
+                        w_addr_base_o <= 10'd25;
+                        state <= S_ADDR;
                     end else begin
                         state <= S_RECV;
                     end
                 end
 
+                S_ADDR: begin
+                    // Latch ROM output and pixel readout (break MUX/ROM→DSP chain)
+                    w_data_e_r <= $signed(w_data_e);
+                    w_data_o_r <= $signed(w_data_o);
+                    pix_e_r <= pix_e;
+                    pix_o_r <= pix_o;
+                    state <= S_MAC;
+                end
+
                 S_MAC: begin
-                    acc_e <= acc_e + pix_e * $signed(w_data_e);
-                    acc_o <= acc_o + pix_o * $signed(w_data_o);
+                    acc_e <= acc_e + pix_e_r * w_data_e_r;
+                    acc_o <= acc_o + pix_o_r * w_data_o_r;
 
                     if (mac_tap == KTOTAL - 1) begin
                         state <= S_SAT;
                     end else begin
                         mac_tap <= mac_tap + 1;
+                        state <= S_ADDR;  // back to ADDR for next tap
                     end
                 end
 
@@ -204,7 +221,9 @@ module dw_conv2d_5x5 #(
                         mac_tap   <= 0;
                         acc_e     <= 0;
                         acc_o     <= 0;
-                        state <= S_MAC;
+                        w_addr_base_e <= w_addr_base_e + 10'd50;
+                        w_addr_base_o <= w_addr_base_o + 10'd50;
+                        state <= S_ADDR;
                     end else begin
                         out_col <= out_col + 1;
                         if (out_col == W - 1) begin
@@ -224,10 +243,10 @@ module dw_conv2d_5x5 #(
         end
     end
 
-    // Weight ROM: ch * 25 + mac_tap
+    // Weight ROM: base + mac_tap (base pre-computed as registered counter)
     always @(*) begin
-        w_addr_e = {1'b0, ch_e} * 10'd25 + {5'b0, mac_tap};
-        w_addr_o = {1'b0, ch_o} * 10'd25 + {5'b0, mac_tap};
+        w_addr_e = w_addr_base_e + {5'b0, mac_tap};
+        w_addr_o = w_addr_base_o + {5'b0, mac_tap};
     end
 
     cls_dw5x5_weight_rom u_wrom_e (.a(w_addr_e), .spo(w_data_e));

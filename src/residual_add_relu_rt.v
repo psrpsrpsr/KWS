@@ -71,10 +71,16 @@ module residual_add_relu_rt #(
     wire [5:0] ch_e = {idx_round, 1'b0};
     wire [5:0] ch_o = {idx_round, 1'b0} + 1;
 
-    wire [15:0] plane_stride = active_h * active_c;
-    wire [15:0] row_stride   = active_c;
+    // Registered configuration products (break combinational multiply chain)
+    reg [15:0] plane_stride;
+    reg [15:0] row_stride;
+    reg [ADDR_W-1:0] total_aux;
+    always @(posedge aclk) begin
+        plane_stride <= active_h * active_c;
+        row_stride   <= active_c;
+        total_aux    <= active_h * active_c * W;
+    end
     wire [ADDR_W-1:0] rd_base = col_cnt * plane_stride + row_cnt * row_stride;
-    wire [ADDR_W-1:0] total_aux = plane_stride * W;
 
     reg [DATA_W-1:0] result_e, result_o;
 

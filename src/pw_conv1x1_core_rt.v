@@ -34,11 +34,12 @@ module pw_conv1x1_core_rt #(
     localparam OUT_W  = 24;
 
     localparam S_RECV  = 3'd0;
-    localparam S_MAC   = 3'd1;
-    localparam S_SHIFT = 3'd2;
-    localparam S_OUT_E = 3'd3;
-    localparam S_OUT_O = 3'd4;
-    localparam S_NEXT  = 3'd5;
+    localparam S_ADDR  = 3'd1;  // ROM address setup (1cc for ROM read)
+    localparam S_MAC   = 3'd2;  // multiply-accumulate (ROM data now stable)
+    localparam S_SHIFT = 3'd3;
+    localparam S_OUT_E = 3'd4;
+    localparam S_OUT_O = 3'd5;
+    localparam S_NEXT  = 3'd6;
 
     reg [2:0] state;
     reg signed [DATA_W-1:0] in_buf [0:31];
@@ -47,7 +48,9 @@ module pw_conv1x1_core_rt #(
     reg in_last_reg;
 
     reg [15:0] w_addr_e, w_addr_o;
+    reg [15:0] w_base_e_r, w_base_o_r;  // registered ROM base (eliminates ×active_c_in multiply)
     wire [W_W-1:0] w_data_e, w_data_o;
+    reg signed [W_W-1:0] w_data_e_r, w_data_o_r;  // registered ROM output
 
     reg signed [ACC_W-1:0] acc_e, acc_o;
     reg [OUT_W-1:0] result_e, result_o;
@@ -68,6 +71,7 @@ module pw_conv1x1_core_rt #(
             state <= S_RECV;
             recv_cnt <= 0; mac_cnt <= 0; idx_round <= 0; in_last_reg <= 0;
             acc_e <= 0; acc_o <= 0; result_e <= 0; result_o <= 0;
+            w_base_e_r <= 0; w_base_o_r <= 0;
             m_axis_tdata <= 0; m_axis_tvalid <= 0; m_axis_tlast <= 0;
             for (k = 0; k < 32; k = k + 1) in_buf[k] <= 0;
         end else begin
@@ -87,20 +91,31 @@ module pw_conv1x1_core_rt #(
                             mac_cnt <= 0;
                             acc_e <= 0;
                             acc_o <= 0;
-                            state <= S_MAC;
+                            w_base_e_r <= rom_offset;
+                            w_base_o_r <= rom_offset + {10'b0, active_c_in};
+                            state <= S_ADDR;
                         end else begin
                             recv_cnt <= recv_cnt + 1;
                         end
                     end
                 end
 
+                S_ADDR: begin
+                    // Latch ROM output (breaks ROM→mult→acc combinational chain)
+                    w_data_e_r <= $signed(w_data_e);
+                    w_data_o_r <= $signed(w_data_o);
+                    state <= S_MAC;
+                end
+
                 S_MAC: begin
-                    acc_e <= acc_e + in_buf[mac_cnt] * $signed(w_data_e);
-                    acc_o <= acc_o + in_buf[mac_cnt] * $signed(w_data_o);
+                    acc_e <= acc_e + in_buf[mac_cnt] * w_data_e_r;
+                    acc_o <= acc_o + in_buf[mac_cnt] * w_data_o_r;
                     if (mac_cnt == active_c_in - 1)
                         state <= S_SHIFT;
-                    else
+                    else begin
                         mac_cnt <= mac_cnt + 1;
+                        state <= S_ADDR;  // go back to ADDR for next ROM read
+                    end
                 end
 
                 S_SHIFT: begin
@@ -138,7 +153,9 @@ module pw_conv1x1_core_rt #(
                         mac_cnt <= 0;
                         acc_e <= 0;
                         acc_o <= 0;
-                        state <= S_MAC;
+                        w_base_e_r <= w_base_e_r + {9'b0, active_c_in, 1'b0};
+                        w_base_o_r <= w_base_o_r + {9'b0, active_c_in, 1'b0};
+                        state <= S_ADDR;
                     end else begin
                         if (in_last_reg) in_last_reg <= 0;
                         recv_cnt <= 0;
@@ -150,8 +167,8 @@ module pw_conv1x1_core_rt #(
     end
 
     always @(*) begin
-        w_addr_e = rom_offset + idx_round * 2 * active_c_in + mac_cnt;
-        w_addr_o = rom_offset + idx_round * 2 * active_c_in + active_c_in + mac_cnt;
+        w_addr_e = w_base_e_r + {10'b0, mac_cnt};
+        w_addr_o = w_base_o_r + {10'b0, mac_cnt};
     end
 
     pw_weight_rom u_wrom_e (.a(w_addr_e), .spo(w_data_e));

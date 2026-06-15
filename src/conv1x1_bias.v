@@ -35,11 +35,12 @@ module conv1x1_bias #(
     localparam TOTAL_WEIGHTS = C_OUT * C_IN;
 
     localparam S_RECV  = 3'd0;
-    localparam S_MAC   = 3'd1;
-    localparam S_BIAS  = 3'd2;
-    localparam S_OUT_E = 3'd3;
-    localparam S_OUT_O = 3'd4;
-    localparam S_NEXT  = 3'd5;
+    localparam S_ADDR  = 3'd1;  // register ROM output + in_buf read
+    localparam S_MAC   = 3'd2;
+    localparam S_BIAS  = 3'd3;
+    localparam S_OUT_E = 3'd4;
+    localparam S_OUT_O = 3'd5;
+    localparam S_NEXT  = 3'd6;
 
     reg [2:0] state;
 
@@ -51,7 +52,10 @@ module conv1x1_bias #(
     reg [$clog2(C_IN+1)-1:0]    mac_cnt;
 
     reg [15:0] w_addr_e, w_addr_o;
+    reg [15:0] w_base_e_r, w_base_o_r;  // registered ROM base (eliminates ×C_IN multiply)
     wire [W_W-1:0] w_data_e, w_data_o;
+    reg signed [W_W-1:0] w_data_e_r, w_data_o_r;  // registered ROM output
+    reg signed [DATA_W-1:0] in_val_r;              // registered in_buf read
 
     reg signed [ACC_W-1:0] acc_e, acc_o;
 
@@ -93,22 +97,32 @@ module conv1x1_bias #(
                             mac_cnt   <= 0;
                             acc_e     <= 0;
                             acc_o     <= 0;
-                            state     <= S_MAC;
+                            w_base_e_r <= 0;
+                            w_base_o_r <= C_IN;
+                            state     <= S_ADDR;
                         end else begin
                             recv_cnt <= recv_cnt + 1;
                         end
                     end
                 end
 
+                S_ADDR: begin
+                    w_data_e_r <= $signed(w_data_e);
+                    w_data_o_r <= $signed(w_data_o);
+                    in_val_r   <= in_buf[mac_cnt];
+                    state <= S_MAC;
+                end
+
                 S_MAC: begin
-                    acc_e <= acc_e + in_buf[mac_cnt] * $signed(w_data_e);
-                    acc_o <= acc_o + in_buf[mac_cnt] * $signed(w_data_o);
+                    acc_e <= acc_e + in_val_r * w_data_e_r;
+                    acc_o <= acc_o + in_val_r * w_data_o_r;
                     if (mac_cnt == C_IN - 1) begin
                         bias_addr_e <= {idx_round, 1'b0};
                         bias_addr_o <= {idx_round, 1'b0} + 4'd1;
                         state <= S_BIAS;
                     end else begin
                         mac_cnt <= mac_cnt + 1;
+                        state <= S_ADDR;
                     end
                 end
 
@@ -150,7 +164,9 @@ module conv1x1_bias #(
                         mac_cnt   <= 0;
                         acc_e     <= 0;
                         acc_o     <= 0;
-                        state     <= S_MAC;
+                        w_base_e_r <= w_base_e_r + 2 * C_IN;
+                        w_base_o_r <= w_base_o_r + 2 * C_IN;
+                        state     <= S_ADDR;
                     end else begin
                         if (in_last_reg) in_last_reg <= 0;
                         recv_cnt <= 0;
@@ -163,8 +179,8 @@ module conv1x1_bias #(
 
     // Weight ROM
     always @(*) begin
-        w_addr_e = idx_round * 2 * C_IN + mac_cnt;
-        w_addr_o = idx_round * 2 * C_IN + C_IN + mac_cnt;
+        w_addr_e = w_base_e_r + mac_cnt;
+        w_addr_o = w_base_o_r + mac_cnt;
     end
 
     cls_fc_weight_rom u_wrom_e (.a(w_addr_e[$clog2(TOTAL_WEIGHTS)-1:0]), .spo(w_data_e));

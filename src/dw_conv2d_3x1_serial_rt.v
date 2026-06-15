@@ -45,16 +45,17 @@ module dw_conv2d_3x1_serial_rt #(
     localparam OUT_W  = 24;
     localparam BP_W   = ACC_W + BN_W;
 
-    localparam S_RECV_CH = 3'd0;
-    localparam S_CONV    = 3'd1;
-    localparam S_BN_WAIT = 3'd2;
-    localparam S_OUT_E   = 3'd3;
-    localparam S_OUT_O   = 3'd4;
-    localparam S_NEXT    = 3'd5;
-    localparam S_SHIFT   = 3'd6;
-    localparam S_DONE    = 3'd7;
+    localparam S_RECV_CH = 4'd0;
+    localparam S_ADDR    = 4'd1;  // ROM address setup + latch ROM output
+    localparam S_CONV    = 4'd2;
+    localparam S_BN_WAIT = 4'd3;
+    localparam S_OUT_E   = 4'd4;
+    localparam S_OUT_O   = 4'd5;
+    localparam S_NEXT    = 4'd6;
+    localparam S_SHIFT   = 4'd7;
+    localparam S_DONE    = 4'd8;
 
-    reg [2:0] state;
+    reg [3:0] state;
 
     reg signed [DATA_W-1:0] in_buf   [0:MAX_C-1];
     reg signed [DATA_W-1:0] row_prev [0:MAX_C-1];
@@ -65,13 +66,18 @@ module dw_conv2d_3x1_serial_rt #(
     reg [5:0] in_row, out_row;
     reg in_last_frame;
     reg [4:0] idx_round;
+    reg [9:0] dw_w_base_e_r, dw_w_base_o_r;  // registered ROM base (eliminates ×3 multiply)
 
     reg signed [ACC_W-1:0] bn_in_e, bn_in_o;
     wire [W_W-1:0] w_data_e_0, w_data_e_1, w_data_e_2;
     wire [W_W-1:0] w_data_o_0, w_data_o_1, w_data_o_2;
+    reg signed [W_W-1:0] w_e0_r, w_e1_r, w_e2_r, w_o0_r, w_o1_r, w_o2_r;  // registered ROM output
+    reg signed [DATA_W-1:0] tap_e0_r, tap_e1_r, tap_e2_r;  // registered row readouts
+    reg signed [DATA_W-1:0] tap_o0_r, tap_o1_r, tap_o2_r;
 
     reg [9:0] ssn_addr_e, ssn_addr_o;
     wire [BN_W-1:0] ssn_sc_e, ssn_sc_o, ssn_bi_e, ssn_bi_o;
+    reg  signed [BN_W-1:0] ssn_bi_e_r, ssn_bi_o_r;  // registered SSN bias (break ROM→add chain)
     wire [BP_W-1:0] bn_mult_p_e, bn_mult_p_o;
     reg [2:0] bn_wait_cnt;
     wire signed [BP_W-1:0] bn_scaled_e, bn_scaled_o;
@@ -101,6 +107,8 @@ module dw_conv2d_3x1_serial_rt #(
             state <= S_RECV_CH;
             recv_cnt <= 0; col_cnt <= 0; in_row <= 0; out_row <= 0;
             idx_round <= 0; in_last_frame <= 0; bn_wait_cnt <= 0;
+            dw_w_base_e_r <= 0; dw_w_base_o_r <= 0;
+            ssn_bi_e_r <= 0; ssn_bi_o_r <= 0;
             bn_in_e <= 0; bn_in_o <= 0;
             result_e <= 0; result_o <= 0;
             m_axis_tdata <= 0; m_axis_tvalid <= 0; m_axis_tlast <= 0;
@@ -124,7 +132,9 @@ module dw_conv2d_3x1_serial_rt #(
                                 state <= S_SHIFT;
                             else if (produce_output) begin
                                 idx_round <= 0;
-                                state <= S_CONV;
+                                dw_w_base_e_r <= w_rom_offset;
+                                dw_w_base_o_r <= w_rom_offset + 10'd3;
+                                state <= S_ADDR;
                             end else
                                 state <= S_SHIFT;
                         end else begin
@@ -133,13 +143,28 @@ module dw_conv2d_3x1_serial_rt #(
                     end
                 end
 
+                S_ADDR: begin
+                    // Latch ROM outputs + row readouts (break MUX/ROM→DSP chain)
+                    w_e0_r <= $signed(w_data_e_0);
+                    w_e1_r <= $signed(w_data_e_1);
+                    w_e2_r <= $signed(w_data_e_2);
+                    w_o0_r <= $signed(w_data_o_0);
+                    w_o1_r <= $signed(w_data_o_1);
+                    w_o2_r <= $signed(w_data_o_2);
+                    tap_e0_r <= row_prev[ch_e]; tap_e1_r <= row_cur[ch_e]; tap_e2_r <= in_buf[ch_e];
+                    tap_o0_r <= row_prev[ch_o]; tap_o1_r <= row_cur[ch_o]; tap_o2_r <= in_buf[ch_o];
+                    state <= S_CONV;
+                end
+
                 S_CONV: begin
-                    bn_in_e <= row_prev[ch_e] * $signed(w_data_e_0)
-                             + row_cur[ch_e]  * $signed(w_data_e_1)
-                             + in_buf[ch_e]   * $signed(w_data_e_2);
-                    bn_in_o <= row_prev[ch_o] * $signed(w_data_o_0)
-                             + row_cur[ch_o]  * $signed(w_data_o_1)
-                             + in_buf[ch_o]   * $signed(w_data_o_2);
+                    bn_in_e <= tap_e0_r * w_e0_r
+                             + tap_e1_r * w_e1_r
+                             + tap_e2_r * w_e2_r;
+                    bn_in_o <= tap_o0_r * w_o0_r
+                             + tap_o1_r * w_o1_r
+                             + tap_o2_r * w_o2_r;
+                    ssn_bi_e_r <= $signed(ssn_bi_e);
+                    ssn_bi_o_r <= $signed(ssn_bi_o);
                     bn_wait_cnt <= 0;
                     state <= S_BN_WAIT;
                 end
@@ -181,7 +206,9 @@ module dw_conv2d_3x1_serial_rt #(
                 S_NEXT: begin
                     if (idx_round < active_rounds - 1) begin
                         idx_round <= idx_round + 1;
-                        state <= S_CONV;
+                        dw_w_base_e_r <= dw_w_base_e_r + 10'd6;
+                        dw_w_base_o_r <= dw_w_base_o_r + 10'd6;
+                        state <= S_ADDR;
                     end else begin
                         out_row <= out_row + 1;
                         if (need_bot_pad && in_row == active_h_in - 1 && out_row == active_h_out - 2) begin
@@ -192,7 +219,9 @@ module dw_conv2d_3x1_serial_rt #(
                             for (k = 0; k < MAX_C; k = k + 1)
                                 in_buf[k] <= 0;
                             idx_round <= 0;
-                            state <= S_CONV;
+                            dw_w_base_e_r <= w_rom_offset;
+                            dw_w_base_o_r <= w_rom_offset + 10'd3;
+                            state <= S_ADDR;
                         end else if (in_row == active_h_in - 1) begin
                             in_row <= 0;
                             out_row <= 0;
@@ -232,16 +261,12 @@ module dw_conv2d_3x1_serial_rt #(
         end
     end
 
-    wire [9:0] dw_w_base_e, dw_w_base_o;
-    assign dw_w_base_e = w_rom_offset + {5'b0, idx_round, 1'b0} * 10'd3;
-    assign dw_w_base_o = w_rom_offset + ({5'b0, idx_round, 1'b0} + 10'd1) * 10'd3;
-
-    dw_weight_rom u_w_e0 (.a(dw_w_base_e),        .spo(w_data_e_0));
-    dw_weight_rom u_w_e1 (.a(dw_w_base_e + 10'd1), .spo(w_data_e_1));
-    dw_weight_rom u_w_e2 (.a(dw_w_base_e + 10'd2), .spo(w_data_e_2));
-    dw_weight_rom u_w_o0 (.a(dw_w_base_o),        .spo(w_data_o_0));
-    dw_weight_rom u_w_o1 (.a(dw_w_base_o + 10'd1), .spo(w_data_o_1));
-    dw_weight_rom u_w_o2 (.a(dw_w_base_o + 10'd2), .spo(w_data_o_2));
+    dw_weight_rom u_w_e0 (.a(dw_w_base_e_r),        .spo(w_data_e_0));
+    dw_weight_rom u_w_e1 (.a(dw_w_base_e_r + 10'd1), .spo(w_data_e_1));
+    dw_weight_rom u_w_e2 (.a(dw_w_base_e_r + 10'd2), .spo(w_data_e_2));
+    dw_weight_rom u_w_o0 (.a(dw_w_base_o_r),        .spo(w_data_o_0));
+    dw_weight_rom u_w_o1 (.a(dw_w_base_o_r + 10'd1), .spo(w_data_o_1));
+    dw_weight_rom u_w_o2 (.a(dw_w_base_o_r + 10'd2), .spo(w_data_o_2));
 
     always @(*) begin
         case (active_h_out)
@@ -263,7 +288,7 @@ module dw_conv2d_3x1_serial_rt #(
 
     assign bn_scaled_e = $signed(bn_mult_p_e) >>> BN_FR;
     assign bn_scaled_o = $signed(bn_mult_p_o) >>> BN_FR;
-    assign bn_sum_e = bn_scaled_e + {{(BP_W-BN_W){ssn_bi_e[BN_W-1]}}, $signed(ssn_bi_e)};
-    assign bn_sum_o = bn_scaled_o + {{(BP_W-BN_W){ssn_bi_o[BN_W-1]}}, $signed(ssn_bi_o)};
+    assign bn_sum_e = bn_scaled_e + {{(BP_W-BN_W){ssn_bi_e_r[BN_W-1]}}, ssn_bi_e_r};
+    assign bn_sum_o = bn_scaled_o + {{(BP_W-BN_W){ssn_bi_o_r[BN_W-1]}}, ssn_bi_o_r};
 
 endmodule

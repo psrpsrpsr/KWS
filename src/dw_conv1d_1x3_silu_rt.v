@@ -40,13 +40,14 @@ module dw_conv1d_1x3_silu_rt #(
 
     localparam S_RECV    = 4'd0;
     localparam S_SHIFT   = 4'd1;
-    localparam S_COMPUTE = 4'd2;
-    localparam S_BN_WAIT = 4'd3;
-    localparam S_SILU    = 4'd4;
-    localparam S_OUT_E   = 4'd5;
-    localparam S_OUT_O   = 4'd6;
-    localparam S_NEXT    = 4'd7;
-    localparam S_DONE    = 4'd8;
+    localparam S_ADDR    = 4'd2;  // ROM address setup + latch output
+    localparam S_COMPUTE = 4'd3;
+    localparam S_BN_WAIT = 4'd4;
+    localparam S_SILU    = 4'd5;
+    localparam S_OUT_E   = 4'd6;
+    localparam S_OUT_O   = 4'd7;
+    localparam S_NEXT    = 4'd8;
+    localparam S_DONE    = 4'd9;
 
     reg [3:0] state;
 
@@ -56,10 +57,12 @@ module dw_conv1d_1x3_silu_rt #(
     reg [6:0] total_in, out_col;
     reg [4:0] idx_round;
     reg in_last_frame, input_done;
+    reg [9:0] w_base_e_r, w_base_o_r;  // registered ROM base address (eliminates ×3 multiply)
 
     reg signed [ACC_W-1:0] bn_in_e, bn_in_o;
     reg [5:0] bn_ch_e, bn_ch_o;
     wire [BN_W-1:0] bn_sc_e, bn_sc_o, bn_bi_e, bn_bi_o;
+    reg  signed [BN_W-1:0] bn_bi_e_r, bn_bi_o_r;  // registered BN bias (break ROM→add chain)
     wire [BP_W-1:0] bn_mult_p_e, bn_mult_p_o;
     wire signed [BP_W-1:0] bn_scaled_e, bn_scaled_o;
     wire signed [BP_W-1:0] bn_sum_e, bn_sum_o;
@@ -75,6 +78,7 @@ module dw_conv1d_1x3_silu_rt #(
     reg signed [8:0] sig_idx_e, sig_idx_o;
 
     wire [W_W-1:0] w_e0, w_e1, w_e2, w_o0, w_o1, w_o2;
+    reg signed [W_W-1:0] w_e0_r, w_e1_r, w_e2_r, w_o0_r, w_o1_r, w_o2_r;  // registered ROM output
 
     wire [5:0] active_rounds = {1'b0, active_c[5:1]};
     wire [5:0] ch_e = {idx_round, 1'b0};
@@ -83,6 +87,8 @@ module dw_conv1d_1x3_silu_rt #(
     // Select tap positions with a small case tree instead of large dynamic indexing.
     reg signed [DATA_W-1:0] tap_e0, tap_e1, tap_e2;
     reg signed [DATA_W-1:0] tap_o0, tap_o1, tap_o2;
+    reg signed [DATA_W-1:0] tap_e0_r, tap_e1_r, tap_e2_r;  // registered taps
+    reg signed [DATA_W-1:0] tap_o0_r, tap_o1_r, tap_o2_r;
 
     localparam signed [DATA_W-1:0] SAT_POS = (1 << (DATA_W - 1)) - 1;
     localparam signed [DATA_W-1:0] SAT_NEG = -(1 << (DATA_W - 1));
@@ -94,8 +100,10 @@ module dw_conv1d_1x3_silu_rt #(
         if (!aresetn) begin
             state <= S_RECV; ch_cnt <= 0; total_in <= 0; out_col <= 0;
             idx_round <= 0; in_last_frame <= 0; input_done <= 0;
+            w_base_e_r <= 0; w_base_o_r <= 0;
             bn_in_e <= 0; bn_in_o <= 0; bn_ch_e <= 0; bn_ch_o <= 0;
             bn_wait_cnt <= 0; bn_out_e <= 0; bn_out_o <= 0;
+            bn_bi_e_r <= 0; bn_bi_o_r <= 0;
             silu_result_e <= 0; silu_result_o <= 0;
             m_axis_tdata <= 0; m_axis_tvalid <= 0; m_axis_tlast <= 0;
             for (k = 0; k < BUF_DEPTH*MAX_C; k = k + 1) col_buf[k] <= 0;
@@ -137,21 +145,39 @@ module dw_conv1d_1x3_silu_rt #(
 
                     if (total_in >= active_dilation) begin
                         idx_round <= 0;
-                        state <= S_COMPUTE;
+                        w_base_e_r <= w_rom_offset;
+                        w_base_o_r <= w_rom_offset + 10'd3;
+                        state <= S_ADDR;
                     end else begin
                         state <= S_RECV;
                     end
                 end
 
-                S_COMPUTE: begin
-                    bn_in_e <= tap_e0 * $signed(w_e0)
-                             + tap_e1 * $signed(w_e1)
-                             + tap_e2 * $signed(w_e2);
-                    bn_in_o <= tap_o0 * $signed(w_o0)
-                             + tap_o1 * $signed(w_o1)
-                             + tap_o2 * $signed(w_o2);
+                S_ADDR: begin
+                    // Latch ROM outputs + tap values (break MUX/ROM→DSP chain)
+                    w_e0_r <= $signed(w_e0);
+                    w_e1_r <= $signed(w_e1);
+                    w_e2_r <= $signed(w_e2);
+                    w_o0_r <= $signed(w_o0);
+                    w_o1_r <= $signed(w_o1);
+                    w_o2_r <= $signed(w_o2);
+                    tap_e0_r <= tap_e0; tap_e1_r <= tap_e1; tap_e2_r <= tap_e2;
+                    tap_o0_r <= tap_o0; tap_o1_r <= tap_o1; tap_o2_r <= tap_o2;
+                    // Set BN channel early so ROM addr is ready for capture in S_COMPUTE
                     bn_ch_e <= ch_e;
                     bn_ch_o <= ch_o;
+                    state <= S_COMPUTE;
+                end
+
+                S_COMPUTE: begin
+                    bn_in_e <= tap_e0_r * w_e0_r
+                             + tap_e1_r * w_e1_r
+                             + tap_e2_r * w_e2_r;
+                    bn_in_o <= tap_o0_r * w_o0_r
+                             + tap_o1_r * w_o1_r
+                             + tap_o2_r * w_o2_r;
+                    bn_bi_e_r <= $signed(bn_bi_e);
+                    bn_bi_o_r <= $signed(bn_bi_o);
                     bn_wait_cnt <= 0;
                     state <= S_BN_WAIT;
                 end
@@ -208,7 +234,9 @@ module dw_conv1d_1x3_silu_rt #(
                 S_NEXT: begin
                     if (idx_round < active_rounds - 1) begin
                         idx_round <= idx_round + 1;
-                        state <= S_COMPUTE;
+                        w_base_e_r <= w_base_e_r + 10'd6;
+                        w_base_o_r <= w_base_o_r + 10'd6;
+                        state <= S_ADDR;
                     end else begin
                         out_col <= out_col + 1;
                         if (out_col == W - 1) begin
@@ -228,16 +256,12 @@ module dw_conv1d_1x3_silu_rt #(
         end
     end
 
-    wire [9:0] w_base_e, w_base_o;
-    assign w_base_e = w_rom_offset + {5'b0, idx_round, 1'b0} * 10'd3;
-    assign w_base_o = w_rom_offset + ({5'b0, idx_round, 1'b0} + 10'd1) * 10'd3;
-
-    dw1d_weight_rom u_w_e0 (.a(w_base_e), .spo(w_e0));
-    dw1d_weight_rom u_w_e1 (.a(w_base_e + 10'd1), .spo(w_e1));
-    dw1d_weight_rom u_w_e2 (.a(w_base_e + 10'd2), .spo(w_e2));
-    dw1d_weight_rom u_w_o0 (.a(w_base_o), .spo(w_o0));
-    dw1d_weight_rom u_w_o1 (.a(w_base_o + 10'd1), .spo(w_o1));
-    dw1d_weight_rom u_w_o2 (.a(w_base_o + 10'd2), .spo(w_o2));
+    dw1d_weight_rom u_w_e0 (.a(w_base_e_r), .spo(w_e0));
+    dw1d_weight_rom u_w_e1 (.a(w_base_e_r + 10'd1), .spo(w_e1));
+    dw1d_weight_rom u_w_e2 (.a(w_base_e_r + 10'd2), .spo(w_e2));
+    dw1d_weight_rom u_w_o0 (.a(w_base_o_r), .spo(w_o0));
+    dw1d_weight_rom u_w_o1 (.a(w_base_o_r + 10'd1), .spo(w_o1));
+    dw1d_weight_rom u_w_o2 (.a(w_base_o_r + 10'd2), .spo(w_o2));
 
     wire [7:0] bn_addr_e_d1 = bn_rom_offset + {2'b0, bn_ch_e};
     wire [7:0] bn_addr_o_d1 = bn_rom_offset + {2'b0, bn_ch_o};
@@ -251,8 +275,8 @@ module dw_conv1d_1x3_silu_rt #(
     bn_mult u_bn_o (.CLK(aclk), .A(bn_in_o), .B(bn_sc_o), .P(bn_mult_p_o));
     assign bn_scaled_e = $signed(bn_mult_p_e) >>> BN_FR;
     assign bn_scaled_o = $signed(bn_mult_p_o) >>> BN_FR;
-    assign bn_sum_e = bn_scaled_e + {{(BP_W-BN_W){bn_bi_e[BN_W-1]}}, $signed(bn_bi_e)};
-    assign bn_sum_o = bn_scaled_o + {{(BP_W-BN_W){bn_bi_o[BN_W-1]}}, $signed(bn_bi_o)};
+    assign bn_sum_e = bn_scaled_e + {{(BP_W-BN_W){bn_bi_e_r[BN_W-1]}}, bn_bi_e_r};
+    assign bn_sum_o = bn_scaled_o + {{(BP_W-BN_W){bn_bi_o_r[BN_W-1]}}, bn_bi_o_r};
 
     // Fixed tap-position selection for dilation = 1/2/4/8
     always @(*) begin

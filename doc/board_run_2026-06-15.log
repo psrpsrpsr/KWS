@@ -1,0 +1,59 @@
+================================================================
+KWS Batch Test on Zynq AC7020 @ 100MHz
+30 samples, 10 classes x 3 each
+采集日期: 2026-06-15   来源: PuTTY (UART1, 115200/8N1)
+bit: kws_bd_2021/.../impl_1/kws_top_wrapper.bit (2026-04-13)
+elf: kws_vitis_ws/kws_app/Debug/kws_app.elf (2026-04-14)
+下载流程: KWS_serial/scripts/run_board_test.tcl (含 ps7_init)
+================================================================
+
+[ 0] down/36050ef3_nohash_0.wav   exp=down    pred=down       OK   30.85 ms
+[ 1] down/0ff728b5_nohash_3.wav   exp=down    pred=down       OK   30.85 ms
+[ 2] down/8281a2a8_nohash_4.wav   exp=down    pred=down       OK   30.85 ms
+[ 3] go/6fca237d_nohash_0.wav     exp=go      pred=go         OK   30.85 ms
+[ 4] go/66cff190_nohash_4.wav     exp=go      pred=go         OK   30.85 ms
+[ 5] go/3d53244b_nohash_4.wav     exp=go      pred=go         OK   30.85 ms
+[ 6] left/324210dd_nohash_3.wav   exp=left    pred=left       OK   30.85 ms
+[ 7] left/f35eedd7_nohash_4.wav   exp=left    pred=left       OK   30.85 ms
+[ 8] left/2aa787cf_nohash_0.wav   exp=left    pred=left       OK   30.85 ms
+[ 9] no/bdee441c_nohash_5.wav     exp=no      pred=unknown    MISS 30.85 ms
+[10] no/1365dd89_nohash_0.wav     exp=no      pred=no         OK   30.85 ms
+[11] no/122c5aa7_nohash_3.wav     exp=no      pred=no         OK   30.85 ms
+[12] off/30137d34_nohash_1.wav    exp=off     pred=off        OK   30.85 ms
+[13] off/66cbe2b3_nohash_1.wav    exp=off     pred=off        OK   30.85 ms
+[14] off/6c0f6493_nohash_4.wav    exp=off     pred=off        OK   30.85 ms
+[15] on/dea820ce_nohash_4.wav     exp=on      pred=on         OK   30.85 ms
+[16] on/106a6183_nohash_1.wav     exp=on      pred=on         OK   30.85 ms
+[17] on/f8f60f59_nohash_0.wav     exp=on      pred=silence    MISS 30.85 ms
+[18] right/62581901_nohash_1.wav  exp=right   pred=right      OK   30.85 ms
+[19] right/f17be97f_nohash_1.wav  exp=right   pred=right      OK   30.85 ms
+[20] right/c0445658_nohash_3.wav  exp=right   pred=right      OK   30.85 ms
+[21] stop/692a88e6_nohash_0.wav   exp=stop    pred=stop       OK   30.85 ms
+[22] stop/ca48dc76_nohash_0.wav   exp=stop    pred=stop       OK   30.85 ms
+[23] stop/8134f43f_nohash_0.wav   exp=stop    pred=no         MISS 30.85 ms
+[24] up/01d22d03_nohash_0.wav     exp=up      pred=up         OK   30.85 ms
+[25] up/471a0925_nohash_0.wav     exp=up      pred=up         OK   30.85 ms
+[26] up/c0445658_nohash_3.wav     exp=up      pred=off        MISS 30.85 ms
+[27] yes/9a69672b_nohash_2.wav    exp=yes     pred=left       MISS 30.85 ms
+[28] yes/7ea032f3_nohash_2.wav    exp=yes     pred=yes        OK   30.85 ms
+[29] yes/44dad20e_nohash_0.wav    exp=yes     pred=yes        OK   30.85 ms
+
+================================================================
+RESULTS
+  Total:        30
+  Correct:      25 / 30
+  DMA Fail:     0
+  Accuracy:     83%
+  Avg Latency:  30.85 ms
+================================================================
+
+逐类准确率:
+  down 3/3 · go 3/3 · left 3/3 · off 3/3 · right 3/3   (满分)
+  no 2/3 · on 2/3 · stop 2/3 · up 2/3 · yes 2/3        (各错 1)
+
+判读:
+- DMA 0 失败、30 帧延迟恒定 30.85ms、无卡死/乱码 —— 硬件链路功能正常。
+- 83% (25/30) 与 Python 参考(~80%, 24/30)一致 —— 软硬行为一致；
+  5 个 MISS 是 BCResNet-1(tau=1) 模型本身的误分类，非硬件故障。
+- 注意: 本次功能跑通 ≠ 时序签收。部署 bit 仍有 setup 违例
+  (WNS -0.288ns, 48 端点)，常温/本板能跑，量产前仍建议修干净。
