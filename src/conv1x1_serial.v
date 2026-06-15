@@ -10,10 +10,19 @@
 //   3. Output 2 channels serially (even then odd)
 //
 // IP cores:
-//   conv1x1_weight_rom  - Dual Port ROM, depth x 8-bit, lat=1
-//   conv1x1_mac_mult    - Signed 24x8->32, PipeStages=2 (DSP)
+//   conv1x1_weight_rom  - Distributed ROM, depth x 8-bit, async
 //   bn_mult             - Signed 34x16->50, PipeStages=4 (LUT)
 //   conv1x1_bn_scale/bias - Distributed ROM, C_OUT x 16-bit, async
+//
+// Timing fix (2026-06-15): the original packed
+//   idx_round*2*C_IN (combinational MUL) -> async ROM -> DSP mult -> 34b acc
+// into a SINGLE cycle, giving WNS -0.288ns / 48 failing setup endpoints on
+// the deployed bit (all in classifier u_conv1x1). Ported the proven
+// conv1x1_serial_rt.v pipeline:
+//   (1) registered ROM base (w_base_*_r) -> removes the combinational ×C_IN
+//   (2) S_ADDR stage registers ROM output (w_data_*_r) -> breaks ROM→DSP→acc
+//   (3) registered BN bias (bn_bi_*_r)
+// Functionally identical (same results); only adds 1 pipeline cycle per MAC tap.
 // ============================================================================
 
 module conv1x1_serial #(
@@ -53,17 +62,22 @@ module conv1x1_serial #(
     localparam NUM_ROUNDS    = C_OUT / 2;
     localparam TOTAL_WEIGHTS = C_OUT * C_IN;
 
-    // FSM
-    localparam S_RECV   = 3'd0;  // receive C_IN input channels
-    localparam S_MAC    = 3'd1;  // MAC iteration over C_IN
-    localparam S_BN_CAP = 3'd2;  // capture acc into BN input regs
-    localparam S_BN_W1  = 3'd3;  // wait for bn_mult pipeline (4cc)
-    localparam S_BN_W2  = 3'd4;  // continued wait
-    localparam S_OUT_E  = 3'd5;  // output even channel
-    localparam S_OUT_O  = 3'd6;  // output odd channel
-    localparam S_NEXT   = 3'd7;  // advance to next round or pixel
+    // Registered-base helpers (explicit 16-bit width to prevent truncation)
+    localparam [15:0] CIN_16    = C_IN;
+    localparam [15:0] TWOCIN_16 = 2 * C_IN;
 
-    reg [2:0] state;
+    // FSM
+    localparam S_RECV   = 4'd0;  // receive C_IN input channels
+    localparam S_ADDR   = 4'd1;  // latch ROM output (break ROM->DSP path)
+    localparam S_MAC    = 4'd2;  // MAC iteration over C_IN
+    localparam S_BN_CAP = 4'd3;  // capture acc into BN input regs
+    localparam S_BN_W1  = 4'd4;  // wait for bn_mult pipeline (4cc) + latch bias
+    localparam S_BN_W2  = 4'd5;  // continued wait
+    localparam S_OUT_E  = 4'd6;  // output even channel
+    localparam S_OUT_O  = 4'd7;  // output odd channel
+    localparam S_NEXT   = 4'd8;  // advance to next round or pixel
+
+    reg [3:0] state;
 
     // ===============================================================
     // Signal Declarations
@@ -77,11 +91,13 @@ module conv1x1_serial #(
     reg [$clog2(NUM_ROUNDS)-1:0] idx_round;
     reg [$clog2(C_IN+1)-1:0]    mac_cnt;
 
-    // Weight ROM addresses (combinational)
+    // Weight ROM addresses (combinational, add-only) + registered base
     reg [15:0] w_addr_e, w_addr_o;
+    reg [15:0] w_base_e_r, w_base_o_r;        // registered base (no combinational ×C_IN)
     wire [W_W-1:0] w_data_e, w_data_o;
+    reg signed [W_W-1:0] w_data_e_r, w_data_o_r;  // registered ROM output
 
-    // Accumulators (sequential MAC, no pipeline needed)
+    // Accumulators (sequential MAC)
     reg signed [ACC_W-1:0] acc_e, acc_o;
 
     // BN input capture
@@ -90,6 +106,7 @@ module conv1x1_serial #(
 
     // BN ROMs (async)
     wire [BN_W-1:0] bn_sc_e, bn_sc_o, bn_bi_e, bn_bi_o;
+    reg  signed [BN_W-1:0] bn_bi_e_r, bn_bi_o_r;  // registered BN bias
 
     // BN mult outputs
     wire [BP_W-1:0] bn_mult_p_e, bn_mult_p_o;
@@ -112,6 +129,7 @@ module conv1x1_serial #(
     // ===============================================================
     assign s_axis_tready = (state == S_RECV);
 
+    integer k;
     always @(posedge aclk or negedge aresetn) begin
         if (!aresetn) begin
             state       <= S_RECV;
@@ -121,16 +139,23 @@ module conv1x1_serial #(
             mac_cnt     <= 0;
             acc_e       <= 0;
             acc_o       <= 0;
+            w_base_e_r  <= 0;
+            w_base_o_r  <= 0;
+            w_data_e_r  <= 0;
+            w_data_o_r  <= 0;
             bn_in_e     <= 0;
             bn_in_o     <= 0;
             bn_addr_e   <= 0;
             bn_addr_o   <= 0;
+            bn_bi_e_r   <= 0;
+            bn_bi_o_r   <= 0;
             bn_wait_cnt <= 0;
             result_e    <= 0;
             result_o    <= 0;
             m_axis_tdata  <= 0;
             m_axis_tvalid <= 0;
             m_axis_tlast  <= 0;
+            for (k = 0; k < 32; k = k + 1) in_buf[k] <= 0;
         end else begin
             // Default: clear tvalid after handshake
             if (m_axis_tvalid && m_axis_tready) begin
@@ -146,12 +171,14 @@ module conv1x1_serial #(
                         if (s_axis_tlast) in_last_reg <= 1;
 
                         if (recv_cnt == C_IN - 1) begin
-                            recv_cnt  <= 0;
-                            idx_round <= 0;
-                            mac_cnt   <= 0;
-                            acc_e     <= 0;
-                            acc_o     <= 0;
-                            state     <= S_MAC;
+                            recv_cnt   <= 0;
+                            idx_round  <= 0;
+                            mac_cnt    <= 0;
+                            acc_e      <= 0;
+                            acc_o      <= 0;
+                            w_base_e_r <= rom_offset;
+                            w_base_o_r <= rom_offset + CIN_16;
+                            state      <= S_ADDR;
                         end else begin
                             recv_cnt <= recv_cnt + 1;
                         end
@@ -159,36 +186,28 @@ module conv1x1_serial #(
                 end
 
                 // -------------------------------------------------
-                // Sequential MAC: each cycle, acc += in_buf[ci] * weight[co][ci]
-                // Weight ROM is async (distributed ROM) or 1cc BRAM.
-                // For simplicity and correctness, use registered multiply:
-                //   Cycle N: read in_buf[ci] and weight (combo), compute product
-                //   Cycle N+1: accumulate (registered)
-                // This means C_IN+1 cycles per round (C_IN multiplies + 1 final acc).
-                // But since we use IP mult (2cc pipeline), we need to wait for pipeline.
-                //
-                // Simpler approach: do MAC in software-style (1 cycle per multiply-accumulate)
-                // using the weight ROM as async distributed ROM (latency=0).
-                // Then acc += in_buf[ci] * w_data each cycle.
-                // This works if weight ROM is distributed (async).
-                //
-                // BUT: the plan says to use BRAM ROM (lat=1) for weights.
-                // With BRAM lat=1: addr at cycle N -> data at cycle N+1.
-                // So we issue addr at mac_cnt, get data at mac_cnt+1, multiply at mac_cnt+1.
-                // Need C_IN+1 cycles (1 extra for pipeline).
-                //
-                // Actually, let's keep it simple: use distributed ROM for weights
-                // (C_OUT*C_IN <= 20*20=400 entries of 8-bit = 400 bytes, fits easily).
-                // Then MAC is purely sequential, 1 cycle per input channel.
+                // S_ADDR: ROM address (w_addr_*) is valid combinationally from
+                // the registered base; latch the async ROM output here so the
+                // multiply/accumulate in S_MAC starts from a register, breaking
+                // the long  base->ROM->DSP->acc  combinational path.
+                S_ADDR: begin
+                    w_data_e_r <= $signed(w_data_e);
+                    w_data_o_r <= $signed(w_data_o);
+                    state <= S_MAC;
+                end
+
+                // -------------------------------------------------
+                // Sequential MAC using the REGISTERED weight (w_data_*_r).
+                // C_IN taps; each tap is S_ADDR (latch) -> S_MAC (accumulate).
                 S_MAC: begin
-                    // in_buf[mac_cnt] and w_data_e/o are available combinationally
-                    acc_e <= acc_e + in_buf[mac_cnt] * $signed(w_data_e);
-                    acc_o <= acc_o + in_buf[mac_cnt] * $signed(w_data_o);
+                    acc_e <= acc_e + in_buf[mac_cnt] * w_data_e_r;
+                    acc_o <= acc_o + in_buf[mac_cnt] * w_data_o_r;
 
                     if (mac_cnt == C_IN - 1) begin
                         state <= S_BN_CAP;
                     end else begin
                         mac_cnt <= mac_cnt + 1;
+                        state   <= S_ADDR;
                     end
                 end
 
@@ -204,8 +223,10 @@ module conv1x1_serial #(
                 end
 
                 // -------------------------------------------------
-                // Wait for bn_mult pipeline (4cc latency)
+                // Wait for bn_mult pipeline (4cc latency); latch BN bias.
                 S_BN_W1: begin
+                    bn_bi_e_r <= $signed(bn_bi_e);
+                    bn_bi_o_r <= $signed(bn_bi_o);
                     bn_wait_cnt <= bn_wait_cnt + 1;
                     if (bn_wait_cnt == 3) state <= S_BN_W2;
                 end
@@ -259,11 +280,13 @@ module conv1x1_serial #(
                 // -------------------------------------------------
                 S_NEXT: begin
                     if (idx_round < NUM_ROUNDS - 1) begin
-                        idx_round <= idx_round + 1;
-                        mac_cnt   <= 0;
-                        acc_e     <= 0;
-                        acc_o     <= 0;
-                        state     <= S_MAC;
+                        idx_round  <= idx_round + 1;
+                        mac_cnt    <= 0;
+                        acc_e      <= 0;
+                        acc_o      <= 0;
+                        w_base_e_r <= w_base_e_r + TWOCIN_16;  // += 2*C_IN
+                        w_base_o_r <= w_base_o_r + TWOCIN_16;
+                        state      <= S_ADDR;
                     end else begin
                         // Pixel done
                         if (in_last_reg) begin
@@ -278,12 +301,11 @@ module conv1x1_serial #(
     end
 
     // ===============================================================
-    // 2. Weight ROM (Distributed ROM, async, latency=0)
-    //    Address = round*2*C_IN + mac_cnt (even), round*2*C_IN + C_IN + mac_cnt (odd)
+    // 2. Weight ROM (Distributed ROM, async) — add-only address from base
     // ===============================================================
     always @(*) begin
-        w_addr_e = rom_offset + idx_round * 2 * C_IN + mac_cnt;
-        w_addr_o = rom_offset + idx_round * 2 * C_IN + C_IN + mac_cnt;
+        w_addr_e = w_base_e_r + mac_cnt;
+        w_addr_o = w_base_o_r + mac_cnt;
     end
 
     conv1x1_weight_rom u_wrom_e (
@@ -319,11 +341,11 @@ module conv1x1_serial #(
     bn_mult u_bn_o (.CLK(aclk), .A(bn_in_o), .B(bn_sc_o), .P(bn_mult_p_o));
 
     // ===============================================================
-    // 5. BN Post-Mult: (P >>> 8) + bias (combinational)
+    // 5. BN Post-Mult: (P >>> BN_FR) + bias (combinational, registered bias)
     // ===============================================================
     assign bn_scaled_e = $signed(bn_mult_p_e) >>> BN_FR;
     assign bn_scaled_o = $signed(bn_mult_p_o) >>> BN_FR;
-    assign bn_sum_e = bn_scaled_e + {{(BP_W-BN_W){bn_bi_e[BN_W-1]}}, $signed(bn_bi_e)};
-    assign bn_sum_o = bn_scaled_o + {{(BP_W-BN_W){bn_bi_o[BN_W-1]}}, $signed(bn_bi_o)};
+    assign bn_sum_e = bn_scaled_e + {{(BP_W-BN_W){bn_bi_e_r[BN_W-1]}}, bn_bi_e_r};
+    assign bn_sum_o = bn_scaled_o + {{(BP_W-BN_W){bn_bi_o_r[BN_W-1]}}, bn_bi_o_r};
 
 endmodule
