@@ -26,7 +26,9 @@ module tb_classifier();
         .s_axis_tdata(s_axis_tdata), .s_axis_tvalid(s_axis_tvalid),
         .s_axis_tlast(s_axis_tlast), .s_axis_tready(s_axis_tready),
         .m_axis_tdata(m_axis_tdata), .m_axis_tvalid(m_axis_tvalid),
-        .m_axis_tlast(m_axis_tlast), .m_axis_tready(m_axis_tready)
+        .m_axis_tlast(m_axis_tlast), .m_axis_tready(m_axis_tready),
+        // standalone: classifier conv1x1 weights/BN ROMs start at address 0
+        .conv1x1_rom_offset(16'd0), .conv1x1_bn_offset(8'd0)
     );
 
     initial begin aclk = 0; forever #(CLK_PERIOD/2) aclk = ~aclk; end
