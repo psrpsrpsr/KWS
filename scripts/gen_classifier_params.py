@@ -1,8 +1,18 @@
 """
 gen_classifier_params.py
-Extract classifier parameters and generate .coe files + end-to-end test vectors.
 Classifier: DWConv5x5(20) -> Conv1x1(20->32)+BN+ReLU -> GlobalAvgPool -> Conv1x1(32->12)+bias
+
+!!! DEPRECATED -- DO NOT RUN. Superseded by gen_cls_test_vectors.py. !!!
+This script parses the JSON dump with the buggy regex (CLAUDE.md forbids it),
+omits the DW5x5/FC log2(scale) shifts, uses BN_FR=8 (not BN_SHIFT=16), leaves
+the FC bias unscaled, and uses a +/-50000 input -- all of which produced the
+all-+/-saturated "garbage" cls_test_expected.hex. Use:
+    .coe          : gen_all_coe_from_pth.py   (from .pth, source of truth)
+    test vectors  : gen_cls_test_vectors.py   (from .pth, matches integer_inference.py)
+Kept for reference only.
 """
+import sys
+sys.exit("DEPRECATED: use gen_cls_test_vectors.py (see header).")
 
 import json, re, os, math
 import numpy as np
