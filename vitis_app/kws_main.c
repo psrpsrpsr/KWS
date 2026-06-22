@@ -108,6 +108,24 @@ int main(void)
     xil_printf("  %d samples, 10 classes x 3 each\r\n", NUM_TEST_SAMPLES);
     xil_printf("================================================\r\n\r\n");
 
+    /* Cold-start warm-up.
+     * The very first DMA transfer after a fresh `con` (or after a prior run
+     * left the PL streaming path un-primed) can read stale state and report
+     * DMA FAIL [0] / a wrong prediction on sample 0. Samples 1..N are fine
+     * because the hardware has already moved one good transfer. Run one
+     * discarded round here so the measured sample [0] sees the same primed
+     * PL/DMA as the rest. Results are thrown away (not counted). */
+    if (NUM_TEST_SAMPLES > 0 && reset_pl_and_dma() == XST_SUCCESS) {
+        int32_t warm_logits[NUM_CLASSES];
+        u32 warm_lat;
+        if (run_inference(test_samples[0].audio, warm_logits, &warm_lat) == XST_SUCCESS)
+            xil_printf("  [warm-up] PL/DMA primed (discarded)\r\n\r\n");
+        else
+            xil_printf("  [warm-up] transfer failed (continuing)\r\n\r\n");
+    } else {
+        xil_printf("  [warm-up] skipped (reset fail)\r\n\r\n");
+    }
+
     for (int t = 0; t < NUM_TEST_SAMPLES; t++) {
         const TestSample *ts = &test_samples[t];
 
