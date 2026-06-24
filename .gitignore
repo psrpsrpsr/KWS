@@ -16,3 +16,6 @@ xsim.dir/
 __pycache__/
 *.pyc
 *.bak
+
+# pptx/deck build scratch (node_modules etc.)
+doc/deck_build/
