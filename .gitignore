@@ -19,3 +19,6 @@ __pycache__/
 
 # pptx/deck build scratch (node_modules etc.)
 doc/deck_build/
+
+# xsim scratch (direct-xsim flow)
+scripts/xsim_norflash/
