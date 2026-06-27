@@ -20,10 +20,35 @@
 | Package | TSOP56 / LBGA64 | **BGA only (TSOP NRND)** | **TSOP56 + BGA** ✓ | TSOP56 + BGA |
 | Availability | custom CN | **LTB 2026-08, 0 stock** ✗ | **Active, ~1,800 stock, $12** ✓ | Active, cheap on LCSC/Taobao |
 
-## Buy recommendation
-- **Primary: Infineon `S29GL256S90TFI020`** — 256Mb, **56-TSOP**, VCC 2.7–3.6V, 90ns. DigiKey Active, ~1,800 in stock, ~$12. Command-set identical; only delta vs target = mfr/device ID (trivially parameterizable). 256Mb is plenty for interface validation. For closer feature parity (512-word buffer/blank-check/CRC) step up to **S29GL512S / S29GL01GS** (also TSOP56/Active).
-- **Backup / China-local cheap first article: `MX29GL256E` (TSOP56)** — LCSC/Taobao, ~¥20–60, Active. Caveat: only 32-word write buffer (won't exercise the 512-word write-to-buffer path) — fine for read/erase/single-word-program bring-up.
-- The exact-0x89 MT28EW is BGA-only + Last-Time-Buy → not worth it for a test part.
+## Buy recommendation (closeness vs availability)
+
+**Closeness ranking** (to TJ28FW02GA): **MT28EW ≫ S29GL > MX29GL**. MT28EW is the
+*ID-exact Micron* match (mfr 0x89, dual VCC/VCCQ, 512-word buffer, blank-check,
+CRC, advanced protection) — TJ28FW02GA is essentially an MT28FW/MT28EW clone.
+S29GL is only *command-set* identical (Cypress lineage, mfr 0x01). So **for the
+WRITE/provisioning project** (which actually exercises write-to-buffer size,
+auto-select IDs, sector protection) MT28EW is the more faithful vehicle. **For
+the READ-only controller it barely matters** — reads are command-free, so any of
+them behaves identically (only tACC/tPAGE differ, both CONFIG-tunable).
+
+- **Primary IF sourceable: Micron `MT28EW256ABA1HJS-0SIT`** (TSOP variant, the
+  closest part). Caveat: the MT28EW256 family is **NRND / Last-Time-Buy (~2026-08)**
+  and mostly BGA — the TSOP P/N exists but must be chased at **brokers** (verify
+  package = TSOP56 + real stock + lead time + price before committing). Worth it
+  if the write project needs high-fidelity validation.
+- **Guaranteed in-stock fallback: Infineon `S29GL256S90TFI020`** — 256Mb, 56-TSOP,
+  VCC 2.7–3.6V, 90ns. DigiKey Active, ~1,800 in stock, ~$12. Command-set identical;
+  only delta vs target = mfr/device ID (parameterized). Use this if MT28EW lead
+  time is too long, or to validate the read controller first. Step up to
+  **S29GL512S/01GS** for 512-word-buffer parity.
+- **China-local cheap first article: `MX29GL256E` (TSOP56)** — LCSC/Taobao, ~¥20–60.
+  Only 32-word write buffer (won't exercise the 512-word path) — fine for read /
+  erase / single-word-program bring-up.
+
+**Bottom line:** read-only controller → S29GL256S is fine and certain. If you want
+the write/provisioning side validated against the truest analogue, source the
+MT28EW TSOP part. Either way keep IDs / buffer-size / tACC parameterized so one
+codebase covers test part + final TJ28FW02GA.
 
 ## Adapter / wiring
 - TSOP56 pitch = 0.5mm → use a ready-made **TSOP56→DIP56 0.5mm adapter** (Proto-Advantage / Taobao "TSOP56 转 DIP 0.5mm 转接板"); no need to fab.
