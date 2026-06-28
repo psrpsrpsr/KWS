@@ -63,7 +63,7 @@ NOR flash --(PPI bus)--> norflash_reader (FIFO) --PS PIO--> DDR tx_buf
 | **M2** | OOC synthesis | ✅ **188 LUT**, 174 FF, **0 BRAM, 0 DSP** (gate ≤800) |
 | **M3/M4** | BD integration + XDC | ✅ authored + adversarial-review clean; 49 pins re-verified vs manual (no dup); BD-only checkpoint: validate OK, **norflash auto-mapped @0x40410000/64K** |
 | **M5** | Full build + timing re-sign-off | ✅ **WNS +0.126 ns**, WHS +0.049, **0 failing endpoints**, DRC **0 errors**, bit + XSA built, **isolated** |
-| M6 | PS software (`fetch_sample_from_flash`) | ⏭ authorable now (needs the new XSA); board-verify HW-gated |
+| **M6** | PS software (flash fetch + dual-source equiv harness) | ✅ **authored** — `vitis_app/kws_main_norflash.c` + isolated `scripts/create_vitis_2021_norflash.tcl`. Compiles against the new XSA; **board-verify HW-gated** (needs the flash chip). |
 | — | Provisioning project (write audio→flash) | ⏭ authorable now |
 | — | Buy test flash + adapter → on-board verify | ⏭ **hardware-gated** |
 
@@ -102,6 +102,8 @@ NOR flash --(PPI bus)--> norflash_reader (FIFO) --PS PIO--> DDR tx_buf
 | `scripts/synth_norflash.tcl` | OOC synth (resource check) |
 | `scripts/create_bd_2021_norflash.tcl` | **full BD build** (2021.1), isolated proj `kws_bd_2021_norflash` |
 | `scripts/reimpl_norflash_physopt.tcl` | incremental re-impl (reuse synth) + phys_opt |
+| `vitis_app/kws_main_norflash.c` | **M6 PS app**: flash-fetch into `tx_buf` + dual-source equiv harness (isolated from deployed `kws_main.c`) |
+| `scripts/create_vitis_2021_norflash.tcl` | **isolated** Vitis build (ws `kws_vitis_ws_norflash`, norflash XSA) |
 | `constraints/norflash.xdc` | 49 pins (J11/J12 LVCMOS33) + async false-paths + X0Y0 Pblock |
 | `doc/plan_norflash_read.md` | the read-controller implementation plan |
 | `doc/plan_flash_provisioning.md` | the (separate) write/provisioning project plan |
