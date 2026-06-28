@@ -108,3 +108,17 @@ set_false_path -to   [get_ports flash_we_n]
 set_false_path -to   [get_ports flash_rst_n]
 set_false_path -to   [get_ports flash_wp_n]
 set_false_path -to   [get_ports flash_byte_n]
+
+# ---------------------------------------------------------------------------
+# Floorplan: confine norflash_reader to the least-congested clock region X0Y0
+# (bottom-left, by the PS). The model's near-critical dw1d path runs CR X1Y2 ->
+# X0Y1; norflash was placing 407/417 cells in X0Y1 right at that path's
+# destination (col_buf_reg), stretching its route to a -0.001ns miss that
+# phys_opt could not recover. Fencing norflash to X0Y0 frees X0Y1 for the model
+# -> restores WNS >= 0. Costs norflash nothing: its only timed paths are the
+# relaxed AXI-Lite (the flash bus is false-pathed above). Instance is u_norflash
+# in kws_top_wrapper.
+# ---------------------------------------------------------------------------
+create_pblock pblock_norflash
+add_cells_to_pblock [get_pblocks pblock_norflash] [get_cells u_norflash]
+resize_pblock [get_pblocks pblock_norflash] -add CLOCKREGION_X0Y0:CLOCKREGION_X0Y0

@@ -588,7 +588,22 @@ add_files -norecurse $wrapper_file
 update_compile_order -fileset sources_1
 set_property top kws_top_wrapper [get_filesets sources_1]
 
+# --- Constraints: norflash PL pins (J11/J12) + async false-paths ---
+#     REQUIRED: without this the 49 flash IOs are unconstrained -> DRC error.
+add_files -fileset constrs_1 -norecurse ${kws_root}/KWS_serial/constraints/norflash.xdc
+
 puts ">>> Block Design created and validated."
+
+# --- M5 staged checkpoint: set env NORFLASH_BD_ONLY=1 for a fast
+#     assemble+validate+address check (stops before the long synth/impl). ---
+if {[info exists ::env(NORFLASH_BD_ONLY)] && $::env(NORFLASH_BD_ONLY) ne ""} {
+    puts ">>> NORFLASH_BD_ONLY: BD assembled+validated; wrapper+XDC added."
+    puts ">>> PS address segments:"
+    catch { foreach s [get_bd_addr_segs] { puts "      $s" } }
+    puts ">>> Stopping before synth/impl (BD-only check). Re-run without the env var for the full build."
+    close_project
+    return
+}
 
 # Generate all targets for BD (including synthesis for BD-internal IPs)
 generate_target all [get_files kws_bd.bd]
@@ -606,7 +621,13 @@ launch_runs synth_1 -jobs 4
 wait_on_run synth_1
 
 # Implementation
-puts ">>> Running implementation..."
+# Enable physical optimization (post-place + post-route): the added norflash
+# logic (+188 LUT) + 49 IOBs + M01 port perturb placement at ~90% LUT, stretching
+# the model's near-critical route (u_body/.../u_dw1d). phys_opt absorbs it so WNS
+# stays >= 0 (default strategy alone lands at ~-0.001 ns). Model RTL is unchanged.
+set_property STEPS.PHYS_OPT_DESIGN.IS_ENABLED true [get_runs impl_1]
+set_property STEPS.POST_ROUTE_PHYS_OPT_DESIGN.IS_ENABLED true [get_runs impl_1]
+puts ">>> Running implementation (with phys_opt)..."
 launch_runs impl_1 -jobs 4
 wait_on_run impl_1
 
