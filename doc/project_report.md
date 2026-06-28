@@ -5,6 +5,12 @@
 ### 1.1 目标
 将基于 BCResNet 的关键词识别（Keyword Spotting, KWS）神经网络完整部署到 Xilinx Zynq-7000 SoC（ALINX AC7020, xc7z020clg400-2）上，实现从原始音频输入到分类结果输出的端到端硬件加速推理。
 
+> ⚠️ **本报告描述的是已签收、已部署的版本——不带 norflash**（标签 `stable_V6`，工程 `kws_bd_2021`，
+> 音频由 PS 经 DMA 从内嵌 `test_batch.h` 提供，已上板验证）。另有一个**开发中**的只读 NOR-flash 音频源特性
+> 在分支 `feature/norflash-ppi`（独立工程 `kws_bd_2021_norflash`，已完成 RTL/仿真/实现、时序 WNS +0.126ns，
+> **尚未上板**），其状态单独记录于 **`norflash_feature_status.md`**，不改变本报告的部署版结论。下文所有
+> 指标/结果均指部署版。
+
 ### 1.2 核心指标
 
 | 指标 | 结果 |
