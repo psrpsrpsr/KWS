@@ -2,6 +2,30 @@
 
 > Separate, run-once Vivado project (own BD/bitstream/Vitis app) that writes the KWS audio test corpus into the external parallel NOR flash (TJ28FW02GA, x16) on AC7020, then proves the write succeeded. **Never touches the resource-tight KWS design.** Lives in a new dir (proposed `e:\vivado_pj\KWS\flash_prov\`) on branch `feature/norflash-ppi`. Shares the SAME physical pinout/adapter as the read-side controller.
 
+## AS-BUILT STATUS (2026-06-29) — M1 controller + sim DONE, code/env ready
+
+The write controller, behavioral model, testbench, sim/synth scripts, writer XDC,
+and the PS provisioning app are authored, sim-passing, and OOC-synthesized. Build
+remains hardware-gated (needs the flash chip + provisioning BD/bitstream).
+
+| Item | Result |
+|---|---|
+| `src/norflash_writer.v` | controller (AXI-Lite + AMD/CFI cmd sequencer + AC-timed bus engine + bidir DQ + DQ6/DQ5/RY-BY poll). **Named `norflash_writer.v`** (consistent with `norflash_reader.v`), in `KWS_serial/src/`, **not** `flash_prov/nor_wr_ctrl.v` as originally proposed. |
+| `tb/flash_model_tj28fw02ga_prog.v` | behavioral program/erase/CFI/autoselect model |
+| `tb/tb_norflash_writer.v` | self-check TB — **34/34 PASS** (reset, autoselect ID, CFI QRY, sector erase→blank, word program, re-erase, write-buffer, **wcount=0 / >32 / under-fill rejects**, recovery-after-reject, error-injection abort) |
+| `scripts/run_norflash_writer.tcl`, `scripts/synth_norflash_writer.tcl` | standalone sim + OOC synth |
+| `constraints/norflash_writer.xdc` | **shared pinout** with `norflash.xdc`, DQ made bidirectional, RY/BY# optional/TODO-pin |
+| `vitis_app/flash_prov_main.c` | PS app: ID-gate → erase sectors → program (32-word WRBUF chunks) → read-back verify → PASS/FAIL |
+| OOC synth | **479 LUT, 264 FF, 0 BRAM, 0 DSP** — trivial for a standalone bitstream |
+
+**Key as-built decisions / deviations from the plan below:**
+- **Flash layout = flat 16K-word stride (sample t @ `t*16384`), NOT the §2 manifest/per-128KB-block scheme.** This is forced: the already-built read app (`kws_main_norflash.c`) reads `t*16384`, so the write side MUST match. Sample 0 is at word 0 (no manifest block 0). Erase is by 128KB sector (64K words); 30 samples span sectors 0..7.
+- **Write-buffer chunk = 32 words (= controller FIFO depth), not 512.** 16000/32 = 500 buffers/sample; 32 divides 512 so no buffer crosses a device write-buffer page. (Bumping to 512 later = `FIFO_AW=9` + BRAM FIFO + wider step counter; a speed-only optimization for a one-shot job.)
+- **Adversarial review (23-agent workflow) found + FIXED 6 real defects** in the first cut: (1+4+6) `wcount` >32 / =0 / under-fill now validated → reject with `STATUS.bad_cmd`, FIFO flushed; (3) RST# power-on pulse was ~1 cycle (`INIT_CYC[3:0]` truncated 16→0) → widened counter + `INIT_CYC=64` (640ns ≥ tRP); (5) AXI register writes now gated on idle/done (no mid-op corruption / silent CMD drop); (2) error path now emits the **3-cycle write-buffer-abort reset** (`AA/55/F0`), not a lone `F0`. The verifier read the actual TJ28FW02GA datasheet PDF and confirmed the write-buffer command may use the program address and the single-word autoselect ID read is fine.
+- **DATASHEET-DEPENDENT values still to confirm** against TJ28FW02GA before the on-board run: exact tRP/tReady (INIT_CYC), tWC/tWP/tWPH/tACC (`t_*` CONFIG defaults), device ID (`EXPECT_DEV` — mfr 0x89 is solid), and the write-buffer page size. All are parameters/CONFIG fields, no RTL edit needed.
+
+What's left (hardware-gated): provisioning BD (2021.1: PS7 + AXI-IC + `norflash_writer` in wrapper, NO DMA/HP) → bitstream → Vitis app on `flash_prov_main.c` → on-board CFI/ID (M2) → erase+program+verify (M3/M4). The original forward plan follows.
+
 ## 1. Architecture — how audio gets into flash
 - **Data source (chosen): PS-embedded ROM, reuse `test_batch.h`.** 30×32KB ≈ 0.96MB `.rodata` in DDR — trivial; single source of truth, regenerable via `gen_test_batch.py`; no SD/UART driver risk. (SD/UART rejected for a one-shot job; migration later changes only the PS feeder, not the RTL.)
 - **Bus master (chosen): a small custom AXI-Lite "flash write engine" in PL that owns the pins and enforces write AC timing in hardware** (cycle-counted at 100MHz → damage-safe, immune to PS jitter). PS issues high-level commands + streams data. (AXI EMC / PS GPIO bit-bang rejected — awkward to guarantee tight write timing.)
