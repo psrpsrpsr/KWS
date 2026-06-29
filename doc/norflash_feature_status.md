@@ -63,7 +63,7 @@ NOR flash --(PPI bus)--> norflash_reader (FIFO) --PS PIO--> DDR tx_buf
 | **M2** | OOC synthesis | ✅ **188 LUT**, 174 FF, **0 BRAM, 0 DSP** (gate ≤800) |
 | **M3/M4** | BD integration + XDC | ✅ authored + adversarial-review clean; 49 pins re-verified vs manual (no dup); BD-only checkpoint: validate OK, **norflash auto-mapped @0x40410000/64K** |
 | **M5** | Full build + timing re-sign-off | ✅ **WNS +0.126 ns**, WHS +0.049, **0 failing endpoints**, DRC **0 errors**, bit + XSA built, **isolated** |
-| **M6** | PS software (flash fetch + dual-source equiv harness) | ✅ **authored** — `vitis_app/kws_main_norflash.c` + isolated `scripts/create_vitis_2021_norflash.tcl`. Compiles against the new XSA; **board-verify HW-gated** (needs the flash chip). |
+| **M6** | PS software (flash fetch + dual-source equiv harness) | ✅ **authored + compiles clean** — `vitis_app/kws_main_norflash.c` + isolated `scripts/create_vitis_2021_norflash.tcl`. `xsct` build EXIT=0 against the M5 XSA → `kws_vitis_ws_norflash/kws_nf_app/Debug/kws_nf_app.elf` (1.29 MB, 0 warnings/errors, `-Wall -Wextra`). Adversarial logic review vs RTL: **0 defects**. Deployed `kws_vitis_ws`/`kws_bd_2021` untouched. **Board-verify still HW-gated** (needs the flash chip). |
 | — | Provisioning project (write audio→flash) | ⏭ authorable now |
 | — | Buy test flash + adapter → on-board verify | ⏭ **hardware-gated** |
 
