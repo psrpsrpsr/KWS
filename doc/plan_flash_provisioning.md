@@ -24,7 +24,30 @@ remains hardware-gated (needs the flash chip + provisioning BD/bitstream).
 - **Adversarial review (23-agent workflow) found + FIXED 6 real defects** in the first cut: (1+4+6) `wcount` >32 / =0 / under-fill now validated → reject with `STATUS.bad_cmd`, FIFO flushed; (3) RST# power-on pulse was ~1 cycle (`INIT_CYC[3:0]` truncated 16→0) → widened counter + `INIT_CYC=64` (640ns ≥ tRP); (5) AXI register writes now gated on idle/done (no mid-op corruption / silent CMD drop); (2) error path now emits the **3-cycle write-buffer-abort reset** (`AA/55/F0`), not a lone `F0`. The verifier read the actual TJ28FW02GA datasheet PDF and confirmed the write-buffer command may use the program address and the single-word autoselect ID read is fine.
 - **DATASHEET-DEPENDENT values still to confirm** against TJ28FW02GA before the on-board run: exact tRP/tReady (INIT_CYC), tWC/tWP/tWPH/tACC (`t_*` CONFIG defaults), device ID (`EXPECT_DEV` — mfr 0x89 is solid), and the write-buffer page size. All are parameters/CONFIG fields, no RTL edit needed.
 
-What's left (hardware-gated): provisioning BD (2021.1: PS7 + AXI-IC + `norflash_writer` in wrapper, NO DMA/HP) → bitstream → Vitis app on `flash_prov_main.c` → on-board CFI/ID (M2) → erase+program+verify (M3/M4). The original forward plan follows.
+### Build scripts authored (2026-06-29)
+- **`scripts/create_bd_2021_prov.tcl`** — standalone provisioning BD (own dir
+  `flash_prov_bd_2021`): PS7 (DDR + UART1 + FCLK0 100MHz, **no HP/DMA/interrupts**)
+  → `axi_interconnect` (GP0→AXI4-Lite) → external master `M_AXI_PROV` →
+  `norflash_writer` in the wrapper, with **16× IOBUF** for the bidirectional DQ and
+  RY/BY# tied ready. Mapped @0x40410000/64K. XDC = `norflash_writer.xdc`. Logic
+  mirrors the proven read BD.
+- **`scripts/create_vitis_2021_prov.tcl`** — isolated Vitis app (`kws_vitis_ws_prov`,
+  `flash_prov_app` from `flash_prov_main.c`) against the provisioning XSA.
+- Datasheet params LOCKED — see `norflash_datasheet_params.md`.
+
+> **Build blocker (environment, not the scripts):** running `create_bd_2021_prov.tcl`
+> currently fails at Vivado 2021.1 `create_bd_design` with IP-Integrator batch-init
+> errors (`bd::utils::dbg invalid command`; busdef/`connect_noc.tcl` "no such file:
+> No error" on files that exist). **Proven environmental:** the read BD (built OK
+> 2026-06-28) fails identically now. Signature = Windows AV/file-lock during IPI
+> Tcl sourcing. Fix to build: run in the Vivado **GUI**, and/or exclude
+> `E:/vivado2021.1` from real-time AV scan, and/or clear the `~/.Xilinx` IPI cache,
+> then re-run. The BD-only checkpoint reached this Vivado-internal failure *after*
+> validating all of the script's own logic up to that point.
+
+What's left (hardware-gated): build the provisioning bit/XSA (once the IPI env is
+fixed) → Vitis app → on-board CFI/ID (M2) → erase+program+verify (M3/M4). The
+original forward plan follows.
 
 ## 1. Architecture — how audio gets into flash
 - **Data source (chosen): PS-embedded ROM, reuse `test_batch.h`.** 30×32KB ≈ 0.96MB `.rodata` in DDR — trivial; single source of truth, regenerable via `gen_test_batch.py`; no SD/UART driver risk. (SD/UART rejected for a one-shot job; migration later changes only the PS feeder, not the RTL.)
