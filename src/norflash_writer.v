@@ -24,13 +24,16 @@
 //   * Word program:     555<-AA, 2AA<-55, 555<-A0, PA<-PD -> poll
 //   * Write-to-buffer:  555<-AA, 2AA<-55, SA<-25, SA<-(N-1), N x (PA<-PD), SA<-29 -> poll
 //
-// Write AC timing (datasheet Table 18; cycle-counted @100MHz, 10ns/cyc, >=1cyc
-// margin). Defaults are conservative; tunable via the CONFIG register:
-//   tAS (addr/data setup, OE# high) >= 4cyc(40ns); tWP (WE# low) >= 5cyc(50ns >=
-//   tWP 35); tWPH (WE# high) >= 4cyc(40ns >= tWPH 30); tWC total >= 13cyc(130ns
-//   >= tWC 60). Read/poll uses tACC = 11cyc (105ns @3.3V). **Address & data never
-//   change while WE# is low.** OE# is HIGH during every write cycle (no DQ
-//   contention); the controller only drives DQ (dq_t=0) while OE# is high.
+// Write AC timing (datasheet Table 18, LOCKED; cycle-counted @100MHz, 10ns/cyc).
+// Defaults clear every spec with margin; tunable via the CONFIG register:
+//   t_as=4cyc(40ns): data setup (with t_wp -> 90ns >= tDS 30); tAS(addr setup)=0.
+//   t_wp=5cyc(50ns) >= tWP 35.  t_wph=4cyc(40ns) >= tWPH 20.
+//   tWC total = t_as+t_wp+t_wph = 13cyc(130ns) >= tWC 60.
+//   Address held across WE#-low + WE#-high = 90ns >= tAH 45 (addr hold after WE#low).
+//   Read/poll t_acc=13cyc(130ns) >= tACC 105 (margin for header-stub edge derating).
+// **Address & data never change while WE# is low.** OE# is HIGH during every
+// write cycle (no DQ contention); the controller drives DQ (dq_t=0) only while
+// OE# is high.
 //
 // Embedded-op done-detection: DQ6 TOGGLE-bit (read twice; DQ6 stable => done) is
 // the primary method (portable; works even if RY/BY# is unrouted). DQ5=1 from
@@ -54,17 +57,20 @@ module norflash_writer #(
     parameter [7:0] CMD_WRBUF   = 8'h25,
     parameter [7:0] CMD_WRBUF_GO= 8'h29,
     parameter [7:0] CMD_RESET   = 8'hF0,
-    // command (unlock) word addresses, x16 mode
+    // command (unlock) word addresses, x16 mode (TJ28FW02GA Table 22, LOCKED).
     parameter [A_WIDTH-1:0] ADDR_UNLOCK1 = 27'h555,
     parameter [A_WIDTH-1:0] ADDR_UNLOCK2 = 27'h2AA,
-    parameter [A_WIDTH-1:0] ADDR_CFI     = 27'h055,
-    // safety watchdog on a busy poll (in poll-read iterations). 16M ~ covers a
-    // ~50ms erase even at tACC per read; sim overrides to something small.
+    parameter [A_WIDTH-1:0] ADDR_CFI     = 27'h555,   // x16 READ CFI addr = 555 (Table 22)
+    // Safety watchdog on a busy poll (in poll-read iterations). Datasheet Table
+    // 21: block-erase max = 1100ms; 16.7M iters x ~16cyc(160ns) ~ 2.7s > that.
     parameter [27:0] WD_LIMIT = 28'd16777215,
-    // power-on RST# low pulse, in clk cycles. Must exceed the datasheet tRP
-    // (~500ns for the S29GL/MT28EW family) -> >=50 cyc @100MHz; 64 = 640ns.
-    // TODO: confirm tRP / reset-recovery (tReady) against the TJ28FW02GA datasheet.
-    parameter integer INIT_CYC = 64
+    // Power-on/reset sequence (datasheet Table 8 / Table 10, LOCKED):
+    //   tRP  (RST# low pulse)        >= 100ns -> TRP_CYC = 16 (160ns).
+    //   tPHWL (RST# high -> WE# low)  >= 150ns, tRH (RST# high -> CE# low) >= 50ns
+    //   -> hold (INIT_CYC-TRP_CYC) = 32 cyc (320ns) RST#-high before commands.
+    //   (tVCS = 300us VCC-to-RST# is guaranteed by board power-up before PL config.)
+    parameter integer TRP_CYC  = 16,
+    parameter integer INIT_CYC = 48
 )(
     // ---- AXI4-Lite slave ----
     input  wire                              s_axi_aclk,
@@ -269,13 +275,13 @@ module norflash_writer #(
             fifo_pop <= 1'b0;      // default 1-cyc pop strobe
             fifo_flush <= 1'b0;    // default 1-cyc flush strobe
             case (cstate)
-            // ---- power-on: pulse RST# low then release (>= tRP) ----
+            // ---- power-on: RST# low for tRP, then high for tPHWL/tRH recovery
+            //      before accepting any command ----
             C_INIT: begin
-                flash_rst_n <= 1'b0; flash_ce_n <= 1'b1; flash_oe_n <= 1'b1;
-                flash_we_n <= 1'b1; flash_dq_t <= 1'b1;
-                if (init_cnt >= INIT_CYC[9:0]) begin
-                    flash_rst_n <= 1'b1; cstate <= C_IDLE;
-                end else init_cnt <= init_cnt + 1'b1;
+                flash_ce_n <= 1'b1; flash_oe_n <= 1'b1; flash_we_n <= 1'b1; flash_dq_t <= 1'b1;
+                flash_rst_n <= (init_cnt < TRP_CYC[9:0]) ? 1'b0 : 1'b1;
+                if (init_cnt >= INIT_CYC[9:0]) cstate <= C_IDLE;
+                else init_cnt <= init_cnt + 1'b1;
             end
             // ---- idle: wait for a command ----
             C_IDLE: begin

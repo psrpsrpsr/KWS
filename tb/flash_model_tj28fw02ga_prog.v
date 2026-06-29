@@ -47,7 +47,7 @@ module flash_model_tj28fw02ga_prog #(
     localparam [7:0] C_UNLOCK1=8'hAA, C_UNLOCK2=8'h55, C_AUTOSEL=8'h90,
                      C_CFI=8'h98, C_PROGRAM=8'hA0, C_ERASE=8'h80, C_ESECT=8'h30,
                      C_WRBUF=8'h25, C_WRBUF_GO=8'h29, C_RESET=8'hF0;
-    localparam [A_WIDTH-1:0] A_UNLOCK1=27'h555, A_UNLOCK2=27'h2AA, A_CFI=27'h055;
+    localparam [A_WIDTH-1:0] A_UNLOCK1=27'h555, A_UNLOCK2=27'h2AA, A_CFI=27'h555;
 
     // modes
     localparam [3:0] M_READ=4'd0, M_AUTOSEL=4'd1, M_CFI=4'd2, M_PROG=4'd3,

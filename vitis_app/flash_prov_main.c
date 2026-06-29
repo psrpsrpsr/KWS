@@ -81,11 +81,14 @@
 
 #define NW_VERSION_MAGIC  0x4E575230u      /* "NWR0" */
 
-/* Device identity — DATASHEET-DEPENDENT. Confirm against the TJ28FW02GA CFI/ID
- * table; these are the MT28EW/MT28FW-family values used in the behavioral model.*/
+/* Device identity — LOCKED from TJ28FW02GA Table 25 (Read Electronic Signature):
+ * mfr=0x89 @addr0, device-code-1=0x227E @addr1 (also 0x2228 @addr3, 0x2201 @addr0xE).
+ * Gate on mfr only by default so a market-equivalent TEST part (MT28EW/S29GL, same
+ * mfr 0x89 + command set, possibly different device code) still passes; set
+ * CHECK_DEV_ID=1 to also require 0x227E once on the real target part. */
 #define EXPECT_MFR        0x0089u
 #define EXPECT_DEV        0x227Eu
-#define CHECK_DEV_ID      0                /* 1 = also require the device ID */
+#define CHECK_DEV_ID      0
 
 /* Layout — MUST equal kws_main_norflash.c */
 #define FLASH_SAMPLE_STRIDE 16384u         /* words per sample slot */
