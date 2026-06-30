@@ -19,17 +19,19 @@
 # Usage: vivado -mode batch -source create_bd_2021_prov.tcl
 #   (env NORFLASH_BD_ONLY=1 -> assemble+validate+address check, skip synth/impl)
 #
-# KNOWN ENVIRONMENT ISSUE (2026-06-29): on this machine `create_bd_design` in
-# `-mode batch` currently fails during IP-Integrator init with mutating errors
-# ("bd::utils::dbg invalid command", busdef.tcl / connect_noc.tcl "no such file:
-# No error" on files that DO exist). This is NOT a script bug: the previously-
-# working read BD (create_bd_2021_norflash.tcl, built OK 2026-06-28) fails
-# identically now. The "no such file: No error" on existing files is the classic
-# Windows antivirus / file-lock signature interfering with Vivado's rapid IPI
-# Tcl sourcing. To build: run in the Vivado GUI (loads IPI reliably), and/or
-# exclude E:/vivado2021.1 from real-time AV scanning, and/or clear the
-# ~/.Xilinx IPI cache, then re-run. The script logic itself is validated against
-# the proven read BD. (On-board provisioning is hardware-gated regardless.)
+# ENVIRONMENT NOTE (verified 2026-06-30): on this machine `create_bd_design` in
+# `-mode batch` INTERMITTENTLY fails during IP-Integrator init with a mutating
+# error: `couldn't read file "<framework>.tcl": No error` (errno 0) on Vivado
+# install files that DO exist (busdef/connect_noc/configure_noc/init/mig_utils/
+# clkrst/...). This is NOT a script bug (the proven read BD fails the same way) —
+# it is Windows antivirus momentarily LOCKING Vivado's framework Tcl files as
+# create_bd_design rapid-sources hundreds of them ("No error" = a Windows
+# sharing-violation, not a missing file); a different file each run.
+# WORKAROUND THAT WORKS: just RE-RUN. Defender caches clean-scan verdicts, so
+# after 1-2 attempts the files stop being locked and the build completes (this
+# script built OK on attempt 2-3 -> WNS +3.274ns, bit+XSA produced). For a
+# one-shot, wrap the invocation in a retry loop (retry on "couldn't read file
+# ...No error"). Permanent fix: exclude E:/vivado2021.1 from real-time AV scan.
 # ==============================================================================
 
 set kws_root   "E:/vivado_pj/KWS"

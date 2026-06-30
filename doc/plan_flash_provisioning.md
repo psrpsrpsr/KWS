@@ -35,19 +35,27 @@ remains hardware-gated (needs the flash chip + provisioning BD/bitstream).
   `flash_prov_app` from `flash_prov_main.c`) against the provisioning XSA.
 - Datasheet params LOCKED — see `norflash_datasheet_params.md`.
 
-> **Build blocker (environment, not the scripts):** running `create_bd_2021_prov.tcl`
-> currently fails at Vivado 2021.1 `create_bd_design` with IP-Integrator batch-init
-> errors (`bd::utils::dbg invalid command`; busdef/`connect_noc.tcl` "no such file:
-> No error" on files that exist). **Proven environmental:** the read BD (built OK
-> 2026-06-28) fails identically now. Signature = Windows AV/file-lock during IPI
-> Tcl sourcing. Fix to build: run in the Vivado **GUI**, and/or exclude
-> `E:/vivado2021.1` from real-time AV scan, and/or clear the `~/.Xilinx` IPI cache,
-> then re-run. The BD-only checkpoint reached this Vivado-internal failure *after*
-> validating all of the script's own logic up to that point.
+### Build result (2026-06-30): bit + XSA BUILT ✅
+- `create_bd_2021_prov.tcl` → `flash_prov_bd_2021/` : synth + impl + bitstream +
+  XSA built. **WNS +3.274 ns, WHS +0.105 ns** (0 failing), **842 LUT (1.58%) /
+  721 FF / 0 BRAM / 49 IOB**. Outputs:
+  `…/impl_1/flash_prov_top_wrapper.bit`, `…/hw_export/flash_prov_wrapper.xsa`.
+- Deployed `kws_bd_2021` (Jun-15 bit) and read `kws_bd_2021_norflash` (Jun-28 bit)
+  verified **untouched** — fully isolated.
 
-What's left (hardware-gated): build the provisioning bit/XSA (once the IPI env is
-fixed) → Vitis app → on-board CFI/ID (M2) → erase+program+verify (M3/M4). The
-original forward plan follows.
+> **Build-env note (intermittent, worked around):** Vivado 2021.1 `create_bd_design`
+> in `-mode batch` intermittently fails IP-Integrator init with `couldn't read
+> file "<framework>.tcl": No error` (errno 0) on Vivado install files that exist —
+> Windows AV momentarily LOCKING Vivado's framework Tcl as create_bd_design
+> rapid-sources hundreds of them (a different file each run; "No error" = a Windows
+> sharing-violation). NOT a script bug (the read BD fails the same way). **Fix:
+> just re-run** — Defender caches clean verdicts, so after 1–2 attempts the locks
+> subside (this build succeeded on attempt 2). A retry loop automates it;
+> permanent fix is an AV exclusion for `E:/vivado2021.1`. See [[env-vivado-ipi-batch]].
+
+What's left (hardware-gated): Vitis app already builds (`create_vitis_2021_prov.tcl`
+on the new XSA) → on-board CFI/ID (M2) → erase+program+verify (M3/M4). The original
+forward plan follows.
 
 ## 1. Architecture — how audio gets into flash
 - **Data source (chosen): PS-embedded ROM, reuse `test_batch.h`.** 30×32KB ≈ 0.96MB `.rodata` in DDR — trivial; single source of truth, regenerable via `gen_test_batch.py`; no SD/UART driver risk. (SD/UART rejected for a one-shot job; migration later changes only the PS feeder, not the RTL.)
