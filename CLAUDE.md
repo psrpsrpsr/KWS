@@ -16,7 +16,7 @@ Vivado-generated project directories (`*_impl/`, `*_debug_impl/`, `kws_synth_*`,
 These are disposable: every `run_*.tcl` deletes and recreates its project from scratch. Do not treat
 them as source.
 
-**The real repository is `KWS_serial/`** (git; **local-only, no remote**; baseline branch
+**The real repository is `KWS_serial/`** (git; remote = **github.com/psrpsrpsr/KWS**; baseline branch
 `dual_engine_dev`, feature work on `feature/*` branches). All authored content lives there:
 
 - `KWS_serial/src/` — Verilog RTL (model: kws_top / body / classifier / primitives)
@@ -30,9 +30,17 @@ them as source.
 - `KWS_serial/constraints/` — XDC
 
 The old out-of-repo source trees (`reflect_padding/`, `hamming_window/`, `fft512_Useip/`, `mel_fliter/`,
-`Logarithmic_Transformation/`, `Energy_Quantization/`, `preprocessor/`, `current_script/`,
-`E:/vivado_pj/TEST_UNTIL_FFT/`) still exist on disk but are **no longer referenced by any build
-script** — treat them as historical duplicates; edit only the in-repo copies.
+`Logarithmic_Transformation/`, `Energy_Quantization/`, `preprocessor/`, `current_script/`, `CONV2D/`,
+`BatchNorm_Relu_fused/`, `conv1x1_bn_relu/`, `dw_conv2d_3x1_ssn/`, `_sim_cls/`) were archived to
+`_legacy_archive_2026-07-15.tar.gz` (sources only, Vivado outputs excluded) and deleted on 2026-07-15,
+along with ~104 GB of disposable `*_impl` project residue. Kept on disk: `kws_bd_2021*`,
+`flash_prov_bd_2021`, `kws_vitis_ws*` (deployment artifacts — bit/XSA/ELF/ps7_init),
+`kws_system_v3_impl` (verified sim project), `test/`+`audio/` (datasets referenced by gen scripts),
+`27_audio_i2s_stream/` (ALINX I2S demo for upcoming mic integration).
+
+The repo has a GitHub remote: **https://github.com/psrpsrpsr/KWS** (all branches + tags pushed
+2026-07-15). Note GitHub's default branch is still the placeholder `main` — the mainline here is
+`dual_engine_dev`.
 
 `stable_V1/` is a manual full-tree snapshot of a known-good baseline (rollback point), mirrored under
 `stable_V1/workspace_core/`. Git tags `stable-1.0`, `stable_V1`, `stable_V3` mark corresponding commits.

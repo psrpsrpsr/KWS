@@ -54,8 +54,12 @@ vivado -mode batch -source synth_kws_top.tcl      :: 综合 + 资源/时序报�
 
 ## 版本管理约定
 
-- 本仓库为**本地 git**（暂无 remote）；基线分支 `dual_engine_dev`，功能开发用 `feature/*` 分支。
+- 远程仓库：**https://github.com/psrpsrpsr/KWS**（全部分支+标签已推送）；基线分支
+  `dual_engine_dev`，功能开发用 `feature/*` 分支。
 - 稳定里程碑打 tag：`stable-1.0` … `stable_V6`。
-- `E:/vivado_pj/KWS/` 根目录下的 `*_impl/`、`kws_bd_*`、`kws_vitis_ws*` 等均为脚本自动重建的
-  一次性 Vivado/Vitis 工程，**不入库**；根目录旧的源码树（reflect_padding/ 等）已于 2026-07-14
-  全部收编进本仓库（`src/preproc/`、`ip/`、`model/`），旧树仅作历史备份，不再被脚本引用。
+- `E:/vivado_pj/KWS/` 根目录下的 `*_impl/` 等均为脚本自动重建的一次性 Vivado/Vitis 工程，
+  **不入库**。根目录旧源码树已于 2026-07-14 全部收编进本仓库（`src/preproc/`、`ip/`、`model/`），
+  并于 2026-07-15 归档到根目录 `_legacy_archive_2026-07-15.tar.gz`（仅源码，排除 Vivado 生成物）
+  后删除原目录；同时清理了 ~104 GB 一次性工程残留。保留的仓库外产物：`kws_bd_2021*`、
+  `flash_prov_bd_2021`、`kws_vitis_ws*`（部署产物 bit/XSA/ELF）、`test/`、`audio/`（数据集）、
+  `27_audio_i2s_stream/`（ALINX I2S 例程，麦克风集成备用）。
