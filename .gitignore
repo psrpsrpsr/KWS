@@ -22,3 +22,6 @@ doc/deck_build/
 
 # xsim scratch (direct-xsim flow)
 scripts/xsim_norflash/
+
+# QAT training logs are historical evidence — keep them despite *.log
+!model/*.log

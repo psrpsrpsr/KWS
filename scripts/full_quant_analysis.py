@@ -29,7 +29,7 @@ For layers WITHOUT BN: need explicit right-shift to scale down
 import torch, os, json, re
 import numpy as np
 
-PTH = r"E:\vivado_pj\KWS\current_script\qat_1205_true_quant_8bit.pth"
+PTH = r"E:\vivado_pj\KWS\KWS_serial\model\qat_1205_true_quant_8bit.pth"
 
 cp = torch.load(PTH, map_location='cpu', weights_only=False)
 qi = cp['quantization_info']

@@ -1,7 +1,7 @@
 import torch, json, re
 import numpy as np
 
-cp = torch.load(r'E:\vivado_pj\KWS\current_script\qat_1205_true_quant_8bit.pth', map_location='cpu', weights_only=False)
+cp = torch.load(r'E:\vivado_pj\KWS\KWS_serial\model\qat_1205_true_quant_8bit.pth', map_location='cpu', weights_only=False)
 pth_w = cp['quantized_state_dict']['BCBlocks.0.0.f2.0.block.0.weight'].numpy().flatten()
 
 with open(r'E:\vivado_pj\KWS\manual_true_quantized_8bit_model_1127_true_quant_8bit_all_parameters.json') as f:

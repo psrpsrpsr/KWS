@@ -1,5 +1,5 @@
 import json, re, torch
-PTH = r"E:\vivado_pj\KWS\current_script\qat_1205_true_quant_8bit.pth"
+PTH = r"E:\vivado_pj\KWS\KWS_serial\model\qat_1205_true_quant_8bit.pth"
 JSON = r"E:\vivado_pj\KWS\manual_true_quantized_8bit_model_1127_true_quant_8bit_all_parameters.json"
 
 cp = torch.load(PTH, map_location='cpu', weights_only=False)

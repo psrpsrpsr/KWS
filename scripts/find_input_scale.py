@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from bcresnet import BCResNets
 
 SR = 16000
-PTH = r"E:\vivado_pj\KWS\current_script\qat_1205_true_quant_8bit.pth"
+PTH = r"E:\vivado_pj\KWS\KWS_serial\model\qat_1205_true_quant_8bit.pth"
 TEST_DIR = r"E:\vivado_pj\KWS\test"
 
 def load_model():

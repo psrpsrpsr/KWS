@@ -17,7 +17,7 @@ import numpy as np
 import soundfile as sf
 import torchaudio
 
-PTH = r"E:\vivado_pj\KWS\current_script\qat_1205_true_quant_8bit.pth"
+PTH = r"E:\vivado_pj\KWS\KWS_serial\model\qat_1205_true_quant_8bit.pth"
 TEST_DIR = r"E:\vivado_pj\KWS\test"
 SR = 16000
 

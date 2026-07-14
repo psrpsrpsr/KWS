@@ -25,7 +25,7 @@ Then: vivado -mode batch -source run_classifier.tcl   (expect >>> PASS <<<)
 import torch, os
 import numpy as np
 
-PTH = r"E:\vivado_pj\KWS\current_script\qat_1205_true_quant_8bit.pth"
+PTH = r"E:\vivado_pj\KWS\KWS_serial\model\qat_1205_true_quant_8bit.pth"
 script_dir = os.path.dirname(os.path.abspath(__file__))
 
 ACT_SCALE = 4096

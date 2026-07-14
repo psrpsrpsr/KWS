@@ -21,7 +21,7 @@ Let's trace the scale through the full network.
 import json, re, torch, os
 import numpy as np
 
-PTH = r"E:\vivado_pj\KWS\current_script\qat_1205_true_quant_8bit.pth"
+PTH = r"E:\vivado_pj\KWS\KWS_serial\model\qat_1205_true_quant_8bit.pth"
 cp = torch.load(PTH, map_location='cpu', weights_only=False)
 qi = cp['quantization_info']
 qsd = cp['quantized_state_dict']

@@ -12,8 +12,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from bcresnet import BCResNets
 
 SR = 16000
-PTH_PATH = r"E:\vivado_pj\KWS\current_script\qat_1205_true_quant_8bit.pth"
-FLOAT_PTH = r"E:\vivado_pj\KWS\current_script\bcresnet_v1_tau1.0_best_1118.pth"
+PTH_PATH = r"E:\vivado_pj\KWS\KWS_serial\model\qat_1205_true_quant_8bit.pth"
+FLOAT_PTH = r"E:\vivado_pj\KWS\KWS_serial\model\bcresnet_v1_tau1.0_best_1118.pth"
 TEST_DIR = r"E:\vivado_pj\KWS\test"
 
 LABELS = {"_silence_":0,"_unknown_":1,"down":2,"go":3,"left":4,"no":5,"off":6,"on":7,"right":8,"stop":9,"up":10,"yes":11}
