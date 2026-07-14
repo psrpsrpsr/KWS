@@ -173,12 +173,12 @@ puts ">>> KWS model IPs created (bn_mult now uses DSP)."
 # SECTION 2: PREPROCESSOR IPs (from existing projects)
 # =============================================================
 set preproc_ips {
-    {E:/vivado_pj/KWS/reflect_padding/reflect_padding.srcs/sources_1/ip/audio_data_ram_16512_16bit/audio_data_ram_16512_16bit.xci}
-    {E:/vivado_pj/KWS/hamming_window/hamming_window.srcs/sources_1/ip/hamming_window_rom/hamming_window_rom.xci}
-    {E:/vivado_pj/KWS/hamming_window/hamming_window.srcs/sources_1/ip/mutiply_hamming_window/mutiply_hamming_window.xci}
-    {E:/vivado_pj/KWS/fft512_Useip/fft512_Useip.srcs/sources_1/ip/fft512/fft512.xci}
-    {E:/vivado_pj/KWS/mel_fliter/mel_fliter.srcs/sources_1/ip/mult_gen_0/mult_gen_0.xci}
-    {E:/vivado_pj/KWS/mel_fliter/mel_fliter.srcs/sources_1/ip/mel_rom/mel_rom.xci}
+    {E:/vivado_pj/KWS/KWS_serial/ip/audio_data_ram_16512_16bit/audio_data_ram_16512_16bit.xci}
+    {E:/vivado_pj/KWS/KWS_serial/ip/hamming_window_rom/hamming_window_rom.xci}
+    {E:/vivado_pj/KWS/KWS_serial/ip/mutiply_hamming_window/mutiply_hamming_window.xci}
+    {E:/vivado_pj/KWS/KWS_serial/ip/fft512/fft512.xci}
+    {E:/vivado_pj/KWS/KWS_serial/ip/mult_gen_0/mult_gen_0.xci}
+    {E:/vivado_pj/KWS/KWS_serial/ip/mel_rom/mel_rom.xci}
 }
 
 foreach xci_path $preproc_ips {
@@ -229,11 +229,11 @@ add_files -norecurse \
 
 # Preprocessor sub-modules (v2 reuses padding/window/fft/mel, replaces cordic+log2)
 add_files -norecurse \
-    E:/vivado_pj/TEST_UNTIL_FFT/until_fft_top.v \
-    ${kws_root}/reflect_padding/reflect_padding.srcs/sources_1/new/reflect_paddding.v \
-    ${kws_root}/hamming_window/hamming_window.srcs/sources_1/new/hamming_window_top.v \
-    ${kws_root}/fft512_Useip/fft512_Useip.srcs/sources_1/new/fft_top.v \
-    ${kws_root}/mel_fliter/mel_filter_bank_top.v
+    E:/vivado_pj/KWS/KWS_serial/src/preproc/until_fft_top.v \
+    ${kws_root}/KWS_serial/src/preproc/reflect_paddding.v \
+    ${kws_root}/KWS_serial/src/preproc/hamming_window_top.v \
+    ${kws_root}/KWS_serial/src/preproc/fft_top.v \
+    ${kws_root}/KWS_serial/src/preproc/mel_filter_bank_top.v
 
 # Testbench
 add_files -fileset sim_1 -norecurse ${tb_dir}/tb_kws_system_v2.v

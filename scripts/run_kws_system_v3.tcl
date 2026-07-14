@@ -142,12 +142,12 @@ puts ">>> All IPs created."
 # PREPROCESSOR IPs (from existing projects, NO CORDIC)
 # =============================================================
 set preproc_ips {
-    {E:/vivado_pj/KWS/reflect_padding/reflect_padding.srcs/sources_1/ip/audio_data_ram_16512_16bit/audio_data_ram_16512_16bit.xci}
-    {E:/vivado_pj/KWS/hamming_window/hamming_window.srcs/sources_1/ip/hamming_window_rom/hamming_window_rom.xci}
-    {E:/vivado_pj/KWS/hamming_window/hamming_window.srcs/sources_1/ip/mutiply_hamming_window/mutiply_hamming_window.xci}
-    {E:/vivado_pj/KWS/fft512_Useip/fft512_Useip.srcs/sources_1/ip/fft512/fft512.xci}
-    {E:/vivado_pj/KWS/mel_fliter/mel_fliter.srcs/sources_1/ip/mult_gen_0/mult_gen_0.xci}
-    {E:/vivado_pj/KWS/mel_fliter/mel_fliter.srcs/sources_1/ip/mel_rom/mel_rom.xci}
+    {E:/vivado_pj/KWS/KWS_serial/ip/audio_data_ram_16512_16bit/audio_data_ram_16512_16bit.xci}
+    {E:/vivado_pj/KWS/KWS_serial/ip/hamming_window_rom/hamming_window_rom.xci}
+    {E:/vivado_pj/KWS/KWS_serial/ip/mutiply_hamming_window/mutiply_hamming_window.xci}
+    {E:/vivado_pj/KWS/KWS_serial/ip/fft512/fft512.xci}
+    {E:/vivado_pj/KWS/KWS_serial/ip/mult_gen_0/mult_gen_0.xci}
+    {E:/vivado_pj/KWS/KWS_serial/ip/mel_rom/mel_rom.xci}
 }
 
 foreach xci_path $preproc_ips {
@@ -171,7 +171,7 @@ add_files -norecurse \
     ${src_dir}/preprocessor_v3.v \
     ${src_dir}/power_spectrum_v2.v \
     ${src_dir}/preproc_to_kws_bridge_v3.v \
-    ${kws_root}/Logarithmic_Transformation/axis_log2.v \
+    ${kws_root}/KWS_serial/src/preproc/axis_log2.v \
     ${src_dir}/kws_top.v \
     ${src_dir}/header_conv2d_v2.v \
     ${src_dir}/body_engine_full.v \
@@ -191,11 +191,11 @@ add_files -norecurse \
     ${src_dir}/conv1x1_bias.v
 
 add_files -norecurse \
-    E:/vivado_pj/TEST_UNTIL_FFT/until_fft_top.v \
-    ${kws_root}/reflect_padding/reflect_padding.srcs/sources_1/new/reflect_paddding.v \
-    ${kws_root}/hamming_window/hamming_window.srcs/sources_1/new/hamming_window_top.v \
-    ${kws_root}/fft512_Useip/fft512_Useip.srcs/sources_1/new/fft_top.v \
-    ${kws_root}/mel_fliter/mel_filter_bank_top.v
+    E:/vivado_pj/KWS/KWS_serial/src/preproc/until_fft_top.v \
+    ${kws_root}/KWS_serial/src/preproc/reflect_paddding.v \
+    ${kws_root}/KWS_serial/src/preproc/hamming_window_top.v \
+    ${kws_root}/KWS_serial/src/preproc/fft_top.v \
+    ${kws_root}/KWS_serial/src/preproc/mel_filter_bank_top.v
 
 add_files -fileset sim_1 -norecurse ${tb_dir}/tb_kws_system_v3.v
 set_property file_type SystemVerilog [get_files ${tb_dir}/tb_kws_system_v3.v]
