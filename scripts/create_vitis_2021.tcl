@@ -34,6 +34,7 @@ app create -name kws_app \
 # Copy source files to app src directory
 set app_src_dir "${ws_dir}/kws_app/src"
 file copy -force "${app_src}/kws_main.c" "${app_src_dir}/"
+file copy -force "${app_src}/test_batch.h" "${app_src_dir}/"
 file copy -force "${app_src}/audio_test_data.h" "${app_src_dir}/"
 foreach f [glob -nocomplain "${app_src}/audio_*.h"] {
     file copy -force $f "${app_src_dir}/"

@@ -8,6 +8,12 @@
 #   PS UART1 (MIO48/49) for console output
 #   PS FCLK_CLK0 = 100 MHz
 #
+# Audio capture path (AN831/WM8731 mic, added on feature/audio_mic_input):
+#   PS FCLK_CLK1 ~12.35 MHz -> i2s_mic_rx (in wrapper) -> 2:1 AXIS mux
+#   (EMIO GPIO 54 selects mic/logits) -> the SAME axi_dma_0 S2MM -> DDR.
+#   Codec config via PS I2C0 on EMIO (wm8731_i2c port + IOBUFs in wrapper).
+#   EMIO GPIO map: 54=mux_sel(O) 55=record_en(O) 56=busy(I) 57=overflow(I)
+#
 # Usage: vivado -mode batch -source create_bd.tcl
 # ==============================================================================
 
@@ -155,6 +161,24 @@ foreach xci_path $preproc_ips {
         puts "WARNING: IP not found: $xci_path"
     }
 }
+
+# The vendored .xci in KWS_serial/ip/ were customized with Vivado 2019.2 —
+# 2021.1 imports them LOCKED, generate_target then emits uncustomized shells
+# and the OOC synth fails with "module not found". Upgrade the project-local
+# copies (import_ip already copied them; the repo files stay 2019.2 for xsim).
+set locked_ips {}
+foreach ip_name {audio_data_ram_16512_16bit hamming_window_rom mutiply_hamming_window fft512 mult_gen_0 mel_rom} {
+    if {[llength [get_ips $ip_name]] > 0} {
+        if {[get_property IS_LOCKED [get_ips $ip_name]]} {
+            lappend locked_ips [get_ips $ip_name]
+        }
+    }
+}
+if {[llength $locked_ips] > 0} {
+    puts ">>> Upgrading locked imported IPs: $locked_ips"
+    upgrade_ip $locked_ips
+}
+
 foreach ip_name {audio_data_ram_16512_16bit hamming_window_rom mutiply_hamming_window fft512 mult_gen_0 mel_rom} {
     if {[llength [get_ips $ip_name]] > 0} { generate_target all [get_ips $ip_name] }
 }
@@ -195,6 +219,10 @@ add_files -norecurse \
     ${kws_root}/KWS_serial/src/preproc/fft_top.v \
     ${kws_root}/KWS_serial/src/preproc/mel_filter_bank_top.v
 
+# Audio capture (AN831/WM8731 mic path)
+add_files -norecurse ${src_dir}/i2s_mic_rx.v
+add_files -fileset constrs_1 -norecurse ${kws_root}/KWS_serial/constraints/audio_an831.xdc
+
 update_compile_order -fileset sources_1
 puts ">>> RTL sources added."
 
@@ -231,7 +259,18 @@ set_property -dict [list \
     CONFIG.PCW_UART1_UART1_IO {MIO 48 .. 49} \
     CONFIG.PCW_UART1_GRP_FULL_ENABLE {0} \
     CONFIG.PCW_UART1_BAUD_RATE {115200} \
+    CONFIG.PCW_EN_CLK1_PORT {1} \
+    CONFIG.PCW_FPGA1_PERIPHERAL_FREQMHZ {12.288} \
+    CONFIG.PCW_FCLK1_PERIPHERAL_CLKSRC {IO PLL} \
+    CONFIG.PCW_I2C0_PERIPHERAL_ENABLE {1} \
+    CONFIG.PCW_I2C0_I2C0_IO {EMIO} \
+    CONFIG.PCW_GPIO_EMIO_GPIO_ENABLE {1} \
+    CONFIG.PCW_GPIO_EMIO_GPIO_IO {4} \
 ] [get_bd_cells ps7]
+
+# NOTE: FCLK1 actual frequency comes out as 12.345679 MHz (IO PLL cannot hit
+# 12.288 exactly). Same as the ALINX AN831 reference design — benign 0.47%
+# audio time-scale error. Do NOT add an MMCM to chase 12.288.
 
 # --- 3b. AXI DMA ---
 # MM2S: PS→DMA→PL (audio input, 16-bit)
@@ -282,6 +321,21 @@ create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst_100M
 create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 xlconcat_0
 set_property CONFIG.NUM_PORTS {2} [get_bd_cells xlconcat_0]
 
+# --- 3i. Audio capture support (AN831/WM8731) ---
+# Reset synchronizer for the FCLK1 (~12.35 MHz) audio domain
+create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst_12m
+
+# Clock/reset exported for i2s_mic_rx (instantiated in the wrapper)
+create_bd_port -dir O -type clk fclk1_12m
+create_bd_port -dir O -type rst pl_resetn_12m
+
+# PS I2C0 (EMIO) to the WM8731 — IOBUFs live in the wrapper
+create_bd_intf_port -mode Master -vlnv xilinx.com:interface:iic_rtl:1.0 wm8731_i2c
+
+# EMIO GPIO: 54=mux_sel(O) 55=record_en(O) 56=busy(I) 57=overflow_sticky(I)
+create_bd_port -dir O -from 3 -to 0 emio_gpio_o
+create_bd_port -dir I -from 3 -to 0 emio_gpio_i
+
 # ==============================================================================
 # 4. Connections
 # ==============================================================================
@@ -318,6 +372,16 @@ connect_bd_net [get_bd_pins rst_100M/peripheral_aresetn] \
     [get_bd_pins axi_ic_hp/M00_ARESETN]
 
 connect_bd_net [get_bd_pins rst_100M/peripheral_aresetn] [get_bd_ports pl_resetn]
+
+# --- Audio domain clock/reset + I2C + EMIO GPIO ---
+connect_bd_net [get_bd_pins ps7/FCLK_CLK1] \
+    [get_bd_pins rst_12m/slowest_sync_clk] \
+    [get_bd_ports fclk1_12m]
+connect_bd_net [get_bd_pins ps7/FCLK_RESET0_N] [get_bd_pins rst_12m/ext_reset_in]
+connect_bd_net [get_bd_pins rst_12m/peripheral_aresetn] [get_bd_ports pl_resetn_12m]
+connect_bd_intf_net [get_bd_intf_pins ps7/IIC_0] [get_bd_intf_ports wm8731_i2c]
+connect_bd_net [get_bd_pins ps7/GPIO_O] [get_bd_ports emio_gpio_o]
+connect_bd_net [get_bd_ports emio_gpio_i] [get_bd_pins ps7/GPIO_I]
 
 # --- AXI GP: PS → DMA control ---
 connect_bd_intf_net [get_bd_intf_pins ps7/M_AXI_GP0] [get_bd_intf_pins axi_ic_gp/S00_AXI]
@@ -384,12 +448,22 @@ module kws_top_wrapper (
     inout  [53:0] FIXED_IO_mio,
     inout         FIXED_IO_ps_clk,
     inout         FIXED_IO_ps_porb,
-    inout         FIXED_IO_ps_srstb
+    inout         FIXED_IO_ps_srstb,
+    // AN831 / WM8731 audio module (pins in constraints/audio_an831.xdc)
+    inout         wm8731_scl,
+    inout         wm8731_sda,
+    output        wm8731_bclk,
+    output        wm8731_adclrc,
+    output        wm8731_daclrc,
+    output        wm8731_dacdat,
+    input         wm8731_adcdat
 );
 
     // BD outputs
     wire        pl_clk;
     wire        pl_resetn;
+    wire        fclk1_12m;      // ~12.35 MHz audio clock (PS FCLK_CLK1)
+    wire        pl_resetn_12m;
 
     // DMA MM2S → KWS audio input (16-bit AXI-Stream)
     wire [15:0] audio_tdata;
@@ -407,6 +481,31 @@ module kws_top_wrapper (
 
     // Sign-extend 24-bit logit to 32-bit for DMA
     assign logit_tdata_32 = {{8{logit_tdata_24[23]}}, logit_tdata_24};
+
+    // EMIO GPIO: 54=mux_sel(O) 55=record_en(O) 56=busy(I) 57=overflow(I)
+    wire [3:0]  emio_gpio_o;
+    wire [3:0]  emio_gpio_i;
+
+    // PS I2C0 (EMIO) tri-state breakout to the WM8731
+    wire        scl_i, scl_o, scl_t;
+    wire        sda_i, sda_o, sda_t;
+
+    // Mic capture stream from i2s_mic_rx (instantiated below)
+    wire [31:0] mic_tdata;
+    wire        mic_tvalid, mic_tready, mic_tlast;
+    wire        mic_busy, mic_ovf;
+    wire        lrclk_int;
+
+    // 2:1 AXIS mux into the single DMA S2MM channel: logits (default) or
+    // mic samples during record. sel is quasi-static — software only flips
+    // it while both streams are idle (see kws_audio_main.c).
+    wire        sel_mic = emio_gpio_o[0];
+    wire [31:0] s2mm_tdata  = sel_mic ? mic_tdata  : logit_tdata_32;
+    wire        s2mm_tvalid = sel_mic ? mic_tvalid : logit_tvalid;
+    wire        s2mm_tlast  = sel_mic ? mic_tlast  : logit_tlast;
+    wire        s2mm_tready;
+    assign logit_tready = s2mm_tready & ~sel_mic;
+    assign mic_tready   = s2mm_tready &  sel_mic;
 
     // Block Design instance
     kws_bd u_bd (
@@ -440,12 +539,23 @@ module kws_top_wrapper (
         .M_AXIS_AUDIO_tready (audio_tready),
         .M_AXIS_AUDIO_tlast  (audio_tlast),
         .M_AXIS_AUDIO_tkeep  (audio_tkeep),
-        // Logit input → DMA S2MM (32-bit sign-extended)
-        .S_AXIS_LOGIT_tdata  (logit_tdata_32),
-        .S_AXIS_LOGIT_tvalid (logit_tvalid),
-        .S_AXIS_LOGIT_tready (logit_tready),
-        .S_AXIS_LOGIT_tlast  (logit_tlast),
-        .S_AXIS_LOGIT_tkeep  (4'b1111)
+        // S2MM input via mux: logits (default) or mic samples
+        .S_AXIS_LOGIT_tdata  (s2mm_tdata),
+        .S_AXIS_LOGIT_tvalid (s2mm_tvalid),
+        .S_AXIS_LOGIT_tready (s2mm_tready),
+        .S_AXIS_LOGIT_tlast  (s2mm_tlast),
+        .S_AXIS_LOGIT_tkeep  (4'b1111),
+        // Audio capture support
+        .fclk1_12m           (fclk1_12m),
+        .pl_resetn_12m       (pl_resetn_12m),
+        .emio_gpio_o         (emio_gpio_o),
+        .emio_gpio_i         (emio_gpio_i),
+        .wm8731_i2c_scl_i    (scl_i),
+        .wm8731_i2c_scl_o    (scl_o),
+        .wm8731_i2c_scl_t    (scl_t),
+        .wm8731_i2c_sda_i    (sda_i),
+        .wm8731_i2c_sda_o    (sda_o),
+        .wm8731_i2c_sda_t    (sda_t)
     );
 
     // KWS system (audio in → logit out)
@@ -463,6 +573,34 @@ module kws_top_wrapper (
         .m_axis_logit_tready (logit_tready),
         .m_axis_logit_tlast  (logit_tlast)
     );
+
+    // I2C pads (custom wrapper replaces make_wrapper, so IOBUFs by hand)
+    IOBUF u_iobuf_scl (.I(scl_o), .T(scl_t), .O(scl_i), .IO(wm8731_scl));
+    IOBUF u_iobuf_sda (.I(sda_o), .T(sda_t), .O(sda_i), .IO(wm8731_sda));
+
+    // I2S mic receiver. BURST_WORDS must equal REC_WORDS in
+    // vitis_app/kws_audio_main.c (S2MM simple transfer ends on its tlast).
+    i2s_mic_rx #(.BURST_WORDS(192000)) u_i2s_mic (
+        .clk_12m         (fclk1_12m),
+        .rstn_12m        (pl_resetn_12m),
+        .i2s_bclk        (wm8731_bclk),
+        .i2s_lrclk       (lrclk_int),
+        .i2s_adcdat      (wm8731_adcdat),
+        .record_en       (emio_gpio_o[1]),
+        .busy            (mic_busy),
+        .overflow_sticky (mic_ovf),
+        .m_axis_aclk     (pl_clk),
+        .m_axis_aresetn  (pl_resetn),
+        .m_axis_tdata    (mic_tdata),
+        .m_axis_tvalid   (mic_tvalid),
+        .m_axis_tready   (mic_tready),
+        .m_axis_tlast    (mic_tlast)
+    );
+
+    assign wm8731_adclrc = lrclk_int;
+    assign wm8731_daclrc = lrclk_int;   // tied to the same LRCK, like the ALINX reference
+    assign wm8731_dacdat = 1'b0;        // playback unused
+    assign emio_gpio_i   = {2'b00, mic_ovf, mic_busy};
 
 endmodule}
 close $fp
