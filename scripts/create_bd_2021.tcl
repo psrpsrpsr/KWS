@@ -600,7 +600,10 @@ module kws_top_wrapper (
     assign wm8731_adclrc = lrclk_int;
     assign wm8731_daclrc = lrclk_int;   // tied to the same LRCK, like the ALINX reference
     assign wm8731_dacdat = 1'b0;        // playback unused
-    assign emio_gpio_i   = {2'b00, mic_ovf, mic_busy};
+    // GPIO_I map: bit3=ovf(pin57) bit2=busy(pin56) — matches the software
+    // defines — plus fabric debug sniffs on the input path of the two
+    // output pins: bit1=s2mm_tready(pin55 RO) bit0=sel_mic(pin54 RO).
+    assign emio_gpio_i   = {mic_ovf, mic_busy, s2mm_tready, sel_mic};
 
 endmodule}
 close $fp

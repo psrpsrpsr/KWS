@@ -115,6 +115,25 @@ static const int gain_targets[3] = { 8192, 16384, 26214 }; /* 0.25/0.5/0.8 FS */
 /* ------------------------------------------------------------------ */
 /* WM8731 over PS I2C0 (EMIO)                                          */
 /* ------------------------------------------------------------------ */
+
+/* Bounded bus-idle wait. An unbounded XIicPs_BusIsBusy() spin hangs the
+ * whole app when SCL/SDA are floating (module unplugged / wrong port):
+ * the controller latches ARB_LOST and Bus-Active sticks — seen live on
+ * 2026-07-16 (SR=0x100 BA, ISR=0x200 ARB_LOST, PC stuck in BusIsBusy). */
+static int i2c_wait_idle(void)
+{
+    XTime t0, t1;
+    XTime_GetTime(&t0);
+    while (XIicPs_BusIsBusy(&iic)) {
+        XTime_GetTime(&t1);
+        if ((t1 - t0) > (XTime)(COUNTS_PER_SECOND / 10)) { /* 100 ms */
+            XIicPs_Abort(&iic);
+            return XST_FAILURE;
+        }
+    }
+    return XST_SUCCESS;
+}
+
 static int wm8731_write(u8 reg, u16 val9)
 {
     u8 buf[2];
@@ -122,8 +141,12 @@ static int wm8731_write(u8 reg, u16 val9)
     buf[0] = (u8)((reg << 1) | ((val9 >> 8) & 1));
     buf[1] = (u8)(val9 & 0xFF);
     s = XIicPs_MasterSendPolled(&iic, buf, 2, WM8731_ADDR);
-    while (XIicPs_BusIsBusy(&iic))
-        ;
+    if (i2c_wait_idle() != XST_SUCCESS) {
+        xil_printf("  I2C bus STUCK on WM8731 reg %d (SR=%08x ISR=%08x)"
+                   " — check AN831 seating on J11\r\n",
+                   reg, Xil_In32(0xE0004004), Xil_In32(0xE0004010));
+        return XST_FAILURE;
+    }
     if (s != XST_SUCCESS)
         xil_printf("  I2C NACK on WM8731 reg %d\r\n", reg);
     return s;
