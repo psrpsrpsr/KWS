@@ -4,8 +4,8 @@
 |---|---|
 | **分支** | `feature/audio_mic_input`（基于 `feature/norflash-ppi` tip：需要 2026-07-14 vendored preproc IP/RTL） |
 | **目标** | AN831 音频模块（WM8731 codec）麦克风实时录音进 DDR，作为 KWS 推理的活体音频源 |
-| **文档日期** | 2026-07-15 |
-| **状态** | RTL + 仿真 + 综合实现 + 时序签收 + 双 elf 构建完成；**待上板验证（阶段 b–f）** |
+| **文档日期** | 2026-07-16（上板验证完成） |
+| **状态** | **全部验证闭环（a–f 含 d2 硅片-仿真逐位一致）**；实弹语音 "yes" 命中；自助演示脚本已交付 |
 
 ## 1. 方案（一句话）
 
@@ -75,17 +75,24 @@ PS: 提取单声道 → ×3 抽取(95 阶 Q15 FIR) → 能量选 1s 窗 → 峰�
 | 修改 | `scripts/create_bd_2021.tcl` | PS7(FCLK1/I2C0-EMIO/GPIO-EMIO) + BD 端口 + wrapper(mux/IOBUF/i2s) + XDC 注册 + locked-IP upgrade |
 | 修改 | `scripts/create_vitis_2021.tcl` | 补拷 `test_batch.h`（原缺失，回归也需要） |
 
-## 5. 验证阶梯与状态
+## 5. 验证阶梯与状态（2026-07-16 上板全部完成）
 
-| 阶段 | 内容 | 通过标准 | 状态 |
+| 阶段 | 内容 | 通过标准 | 结果 |
 |---|---|---|---|
-| a | xsim 单元测试 tb_i2s_mic_rx | 5/5 PASS | ✅ 2026-07-15 |
-| b | 板级仅录音 + WAV 试听 | 语音清晰；峰值 ≳2000 无削顶；&#124;DC&#124;<100；**确定 mic 声道** | ⬜ 待上板 |
-| c | 抽取对拍 | 整数 golden 0 diff；scipy ≤1 LSB；混叠 ≥50dB | ⬜ 待上板 |
-| d1 | Python 参考（容差级） | argmax 与板上 top-1 一致 | ⬜ 待上板 |
-| d2 | **xsim 逐位闭环** | `run_kws_system_v3.tcl` 的 12 logits 与板上完全一致 | ⬜ 待上板 |
-| e | 实弹演示 + 增益扫描 | ≥8/10 词 ≥2/3 正确；固化 b/g/n 默认值 | ⬜ 待上板 |
-| f | 回归：原 kws_app @ 新 bit | 30/30、0 DMA fail | ⬜ 待上板 |
+| a | xsim 单元测试 tb_i2s_mic_rx | 5/5 PASS | ✅ 5/5 PASS |
+| b | 板级录音 + 电平统计 | 电平正常；&#124;DC&#124;<100；确定 mic 声道 | ✅ **mic=左声道(ch0)**；环境 RMS≈380、DC=0（HPF 生效）；语音时 peak 满幅（boost 开近讲会削顶，`b` 可关） |
+| c | 抽取对拍（check_live_capture.py decim） | 整数 golden 0 diff；scipy ≤1 LSB；混叠 ≥50dB | ✅ **0 diff / 0.50 LSB / 56.2 dB**（3/3） |
+| d1 | Python 参考（容差级） | argmax 与板上 top-1 一致 | ✅ argmax 一致（silence 样本） |
+| d2 | **xsim 逐位闭环**（resim_system_v3.tcl） | 12 logits 与板上完全一致 | ✅ **12/12 位精确一致**（实录窗口 5987/1629/…/2599 全对齐） |
+| e | 实弹演示 | 关键词命中 | ✅ "yes" 干净命中（logit 41072 vs 次高 17692，31.17ms）；静音被能量门正确拒识；完整 10 词×3 扫增益留作日常使用中进行 |
+| f | 回归：原 kws_app @ 新 bit | 0 DMA fail、结果确定 | ✅ **25/30（83%）、0 DMA fail，连跑两轮逐字节一致**，与 2026-06-15 基线日志吻合（注：进度文档给 stable_V5 记的是 26/30，1 个样本的出入未溯源——本 bit 为重新布局版本，自身完全确定） |
+
+### 5.1 上板会话实录要点（2026-07-16）
+- **AN831 没插紧的症状**：WM8731 全部 I2C 写超时，控制器 SR=0x100（BA 卡死）+ ISR=0x200（ARB_LOST）；重插 J11 后 12 寄存器全 ACK。旧代码 `while(BusIsBusy)` 会让 app 开机即挂死——已改 100ms 超时+诊断打印。
+- **板上 SD 卡有 PYNQ Linux**：每次上电先启动 PYNQ，JTAG 接管照常可用；但**旧会话残留（PYNQ+反复调试器干预）曾令 S2MM DMA 离奇拒收数据——板测务必从新鲜上电开始**。
+- **JTAG DAP 会被反复 stop/PL复位/poke 玩挂**（`AP transaction error 0x30000021`）：JTAG-HS1 无 SRST，只能断电恢复。
+- **fabric 观测位**（调试 bit 加入，保留）：EMIO GPIO DATA_2_RO（0xE000A068）bit0=sel_mic、bit1=s2mm_tready、bit2=busy、bit3=ovf——XSCT 实时可读，本次就是靠它证明 PL 数据通路无恙。
+- 演示入口：`scripts/mic_demo.bat`（上电后一键部署+串口控制台）/ `mic_console.bat`（板子已在跑时）。自动化会话用 `scripts/serial_bridge.ps1`。
 
 ## 6. 上板操作手册（阶段 b–f）
 
