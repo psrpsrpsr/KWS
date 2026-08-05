@@ -1,0 +1,31 @@
+{
+  "addresses": {
+    "input": "0x0000000000001040",
+    "output": "0x0000000000003000",
+    "weight": "0x0000000000002004"
+  },
+  "format": "single-macro-npu-descriptor-v0.1",
+  "job_id": 1,
+  "layout": {
+    "output": "scalar-int8",
+    "weight": "linear"
+  },
+  "operation": {
+    "accumulator_bits": 24,
+    "opcode": "DOT",
+    "opcode_value": 1
+  },
+  "quantization": {
+    "multiplier": 1,
+    "rounding": "nearest_ties_away_from_zero",
+    "saturation": "signed_int8",
+    "shift": 4,
+    "zero_point": -7
+  },
+  "shape": {
+    "input_elements": 7,
+    "output_elements": 1,
+    "weight_elements": 7
+  },
+  "tag": 1
+}

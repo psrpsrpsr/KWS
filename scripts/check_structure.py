@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Check the single-Macro NPU repository scaffold and generated-vector integrity."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from typing import List
+
+
+DEFAULT_ROOT = Path(__file__).resolve().parents[1]
+REQUIRED_PATHS = (
+    "rtl/common/npu_types_pkg.sv",
+    "rtl/control/axi_lite_regs.sv",
+    "rtl/control/descriptor_queue.sv",
+    "rtl/control/npu_single_macro_ctrl.sv",
+    "rtl/dma/dma_engine.sv",
+    "rtl/macro/macro_behavior_model.sv",
+    "rtl/postop/int24_to_int8_quant.sv",
+    "rtl/top/npu_top.sv",
+    "rtl/files.f",
+    "tb/npu_smoke_tb.sv",
+    "tb/unit/quantize_unit_tb.sv",
+    "vectors/descriptors/smoke_descriptor.json",
+    "vectors/input/smoke_input.hex",
+    "vectors/weights/smoke_weights.hex",
+    "vectors/golden/smoke_accum24.hex",
+    "vectors/golden/smoke_output.hex",
+    "vectors/golden/smoke_trace.csv",
+    "vectors/generated/smoke_params.svh",
+    "vectors/manifest.json",
+    "sw/include/npu_driver.h",
+    "sw/include/npu_regs.h",
+    "sw/src/npu_driver.c",
+    "sw/tests/single_macro_smoke.c",
+    "docs/architecture.md",
+    "docs/interfaces.md",
+    "docs/integration.md",
+    "docs/known_limitations.md",
+    "scripts/check_structure.py",
+    "scripts/gen_smoke_vectors.py",
+    "scripts/compare_trace.py",
+    "scripts/lint_rtl.py",
+    "scripts/run_regression.py",
+)
+
+
+def check(root: Path) -> List[str]:
+    errors: List[str] = []
+    for relative in REQUIRED_PATHS:
+        path = root / relative
+        if not path.is_file():
+            errors.append(f"missing required file: {relative}")
+        elif path.stat().st_size == 0:
+            errors.append(f"empty required file: {relative}")
+
+    file_list = root / "rtl/files.f"
+    if file_list.is_file():
+        entries = [line.strip() for line in file_list.read_text(encoding="utf-8").splitlines() if line.strip() and not line.lstrip().startswith("#")]
+        if len(entries) != len(set(entries)):
+            errors.append("rtl/files.f contains duplicate entries")
+        for entry in entries:
+            if not (root / entry).is_file():
+                errors.append(f"rtl/files.f references missing file: {entry}")
+        required_rtl = {
+            relative
+            for relative in REQUIRED_PATHS
+            if relative.startswith("rtl/") and relative.endswith(".sv")
+        }
+        for missing_entry in sorted(required_rtl.difference(entries)):
+            errors.append(f"rtl/files.f omits required source: {missing_entry}")
+        if entries and entries[0] != "rtl/common/npu_types_pkg.sv":
+            errors.append("rtl/files.f must list npu_types_pkg.sv first")
+        if entries and entries[-1] != "rtl/top/npu_top.sv":
+            errors.append("rtl/files.f must list npu_top.sv last")
+
+    descriptor = root / "vectors/descriptors/smoke_descriptor.json"
+    if descriptor.is_file():
+        try:
+            parsed = json.loads(descriptor.read_text(encoding="utf-8"))
+            if parsed.get("format") != "single-macro-npu-descriptor-v0.1":
+                errors.append("smoke descriptor has an unexpected format identifier")
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"invalid smoke descriptor JSON: {exc}")
+
+    manifest_path = root / "vectors/manifest.json"
+    if manifest_path.is_file():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            for relative, metadata in manifest.get("files", {}).items():
+                target = root / "vectors" / relative
+                if not target.is_file():
+                    errors.append(f"vector manifest references missing file: vectors/{relative}")
+                    continue
+                digest = hashlib.sha256(target.read_bytes()).hexdigest()
+                if digest != metadata.get("sha256"):
+                    errors.append(f"vector checksum mismatch: vectors/{relative}")
+        except (OSError, json.JSONDecodeError, AttributeError) as exc:
+            errors.append(f"invalid vector manifest: {exc}")
+
+    for script_name in (
+        "check_structure.py",
+        "gen_smoke_vectors.py",
+        "compare_trace.py",
+        "lint_rtl.py",
+        "run_regression.py",
+    ):
+        script = root / "scripts" / script_name
+        if script.is_file():
+            try:
+                compile(script.read_text(encoding="utf-8"), str(script), "exec")
+            except (OSError, SyntaxError) as exc:
+                errors.append(f"Python syntax error in scripts/{script_name}: {exc}")
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
+    args = parser.parse_args()
+    root = args.root.resolve()
+    errors = check(root)
+    if errors:
+        print(f"[FAIL] repository structure: {len(errors)} issue(s)")
+        for error in errors:
+            print(f"       {error}")
+        return 1
+    print(f"[PASS] repository structure ({len(REQUIRED_PATHS)} required files)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

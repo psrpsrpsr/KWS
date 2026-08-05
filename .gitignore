@@ -1,0 +1,42 @@
+# Generated build and simulation output
+build/
+out/
+logs/
+coverage/
+*.log
+*.vcd
+*.fst
+*.wlf
+*.vvp
+*.jou
+*.pb
+
+# Simulator and synthesis work directories
+obj_dir/
+work/
+.Xil/
+xsim.dir/
+simv*
+csrc/
+
+# Native build output
+*.o
+*.obj
+*.exe
+*.out
+
+# Python cache and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# IDE and operating-system metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Keep checked-in golden data, ignore generated actual results
+vectors/actual/
