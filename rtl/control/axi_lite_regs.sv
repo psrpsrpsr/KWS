@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module axi_lite_regs #(
   parameter int unsigned ADDR_WIDTH = 8
 ) (

@@ -38,6 +38,8 @@ python scripts/lint_rtl.py --tool auto
 python scripts/gen_smoke_vectors.py --check
 python scripts/compare_trace.py --expected vectors/golden/smoke_trace.csv --actual vectors/golden/smoke_trace.csv
 python scripts/run_regression.py --sim auto
+# Or select the primary four-state local backend explicitly:
+python scripts/run_regression.py --sim xsim
 ```
 
 On a machine with GNU Make, the same entry points are available as:
@@ -49,12 +51,47 @@ make smoke
 make regress
 ```
 
-`--sim auto` uses an installed supported simulator. If no RTL simulator is
-found, RTL compilation/simulation is reported as `SKIP`; structure, vector,
-comparison, and host-software checks still run, and the summary is marked
-`INCOMPLETE`. A skipped RTL simulation is not evidence that the RTL compiles.
-For CI, select `--sim iverilog` or `--sim verilator` explicitly so a missing
-simulator fails the job.
+## Simulator backends
+
+`--sim auto` selects XSIM first, then Icarus, then Verilator. VCS is only used
+when selected explicitly with `--sim vcs`, so an automatic local run never
+checks out a VCS license. If no RTL simulator is found, RTL compilation and
+simulation are reported as `SKIP`; with the default `all` suite, structure,
+vector, comparison, and host-software checks still run, and the summary is
+marked `INCOMPLETE`. A skipped RTL simulation is not evidence that the RTL
+compiles.
+
+For XSIM, the runner resolves all three commands (`xvlog`, `xelab`, and
+`xsim`) in this order:
+
+1. `--xsim-bin <directory>`;
+2. `NPU_XSIM_BIN`, `XILINX_VIVADO`, or `VIVADO_HOME`;
+3. `PATH`;
+4. installed Vivado/Vitis entries in the Windows registry;
+5. standard `C:/AMD/Vivado` and `C:/Xilinx/Vivado` installations.
+
+Examples:
+
+```powershell
+python scripts/run_regression.py --suite all --sim xsim
+python scripts/run_regression.py --suite all --sim xsim --xsim-bin C:/AMD/Vivado/2025.1/bin
+make regress SIM=xsim XSIM_BIN=C:/AMD/Vivado/2025.1/bin
+```
+
+Every test has an explicit top and an isolated temporary work directory under
+`build/`, preventing simulator work libraries and logs from polluting the
+repository root. All shared SystemVerilog compilation units declare a
+`1ns/1ps` timebase. Each smoke result is compared inside its isolated work
+directory; after a successful comparison, the last passing output is published
+atomically to `build/rtl_smoke_output.hex` for inspection.
+
+For CI, select `--sim xsim`, `--sim iverilog`, `--sim verilator`, or
+`--sim vcs` explicitly so a missing requested simulator fails any suite that
+runs RTL. The VCS adapter resolves `NPU_VCS_BIN`, then `$VCS_HOME/bin`, then
+`PATH`, and uses the same source manifest, top modules, timebase, and output
+comparison as the local backends. It must still be validated on the licensed
+Linux environment; once validated, VCS becomes the authoritative compatibility
+and regression lane, while XSIM remains the primary local functional simulator.
 
 When the RTL smoke runs, it writes `build/rtl_smoke_output.hex`; the regression
 compares that actual writeback against `vectors/golden/smoke_output.hex`.

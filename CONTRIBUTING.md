@@ -17,6 +17,10 @@ Before handing a module to the integrator:
 ## RTL conventions
 
 - SystemVerilog-2012, one module per file.
+- Every project-owned `.sv` compilation unit begins with
+  `` `timescale 1ns/1ps``. Do not depend on file order or a simulator-specific
+  time-unit override. Imported files under `rtl/vendor/` or `rtl/ip/` retain
+  their supplied timebase and must not be overridden globally.
 - One clock domain in v0.1: `clk_i`; active-low reset: `rst_ni`. The v0.1 RTL
   uses asynchronous assertion where shown by the module implementation.
 - Sequential logic uses `always_ff`; combinational logic uses `always_comb`.
@@ -32,3 +36,10 @@ Before handing a module to the integrator:
 The behavior model is the reference integration target until the complete
 descriptor-to-interrupt smoke test passes. Replace one behavior block at a time
 and run the regression after every replacement.
+
+Each regression case must select exactly one top module and run in its own work
+directory. Shared RTL and testbenches must not use simulator-specific language
+extensions. Record the simulator name/version and suite with integration
+results. XSIM is the primary local four-state lane; once the licensed VCS lane
+is available, run it for key changes and at least daily, and treat VCS as the
+authoritative compatibility result.

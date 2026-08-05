@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module npu_top #(
   parameter int unsigned AXIL_ADDR_WIDTH       = 8,
   parameter int unsigned DESC_QUEUE_DEPTH      = 2,

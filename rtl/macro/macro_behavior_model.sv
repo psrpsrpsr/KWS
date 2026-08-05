@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module macro_behavior_model #(
   parameter int unsigned COMPUTE_LATENCY = 4
 ) (

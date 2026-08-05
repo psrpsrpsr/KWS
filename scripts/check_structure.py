@@ -11,6 +11,7 @@ from typing import List
 
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
+TIMESCALE_EXEMPT_PREFIXES = ("rtl/vendor/", "rtl/ip/")
 REQUIRED_PATHS = (
     "rtl/common/npu_types_pkg.sv",
     "rtl/control/axi_lite_regs.sv",
@@ -49,6 +50,7 @@ REQUIRED_PATHS = (
 
 def check(root: Path) -> List[str]:
     errors: List[str] = []
+    rtl_entries: List[str] = []
     for relative in REQUIRED_PATHS:
         path = root / relative
         if not path.is_file():
@@ -58,10 +60,10 @@ def check(root: Path) -> List[str]:
 
     file_list = root / "rtl/files.f"
     if file_list.is_file():
-        entries = [line.strip() for line in file_list.read_text(encoding="utf-8").splitlines() if line.strip() and not line.lstrip().startswith("#")]
-        if len(entries) != len(set(entries)):
+        rtl_entries = [line.strip() for line in file_list.read_text(encoding="utf-8").splitlines() if line.strip() and not line.lstrip().startswith("#")]
+        if len(rtl_entries) != len(set(rtl_entries)):
             errors.append("rtl/files.f contains duplicate entries")
-        for entry in entries:
+        for entry in rtl_entries:
             if not (root / entry).is_file():
                 errors.append(f"rtl/files.f references missing file: {entry}")
         required_rtl = {
@@ -69,12 +71,45 @@ def check(root: Path) -> List[str]:
             for relative in REQUIRED_PATHS
             if relative.startswith("rtl/") and relative.endswith(".sv")
         }
-        for missing_entry in sorted(required_rtl.difference(entries)):
-            errors.append(f"rtl/files.f omits required source: {missing_entry}")
-        if entries and entries[0] != "rtl/common/npu_types_pkg.sv":
+        discovered_rtl = {
+            path.relative_to(root).as_posix()
+            for path in (root / "rtl").rglob("*.sv")
+        }
+        for missing_entry in sorted(discovered_rtl.difference(rtl_entries)):
+            errors.append(f"rtl/files.f omits RTL source: {missing_entry}")
+        for missing_entry in sorted(required_rtl.difference(rtl_entries)):
+            if missing_entry not in discovered_rtl:
+                errors.append(f"rtl/files.f omits required source: {missing_entry}")
+        if rtl_entries and rtl_entries[0] != "rtl/common/npu_types_pkg.sv":
             errors.append("rtl/files.f must list npu_types_pkg.sv first")
-        if entries and entries[-1] != "rtl/top/npu_top.sv":
+        if rtl_entries and rtl_entries[-1] != "rtl/top/npu_top.sv":
             errors.append("rtl/files.f must list npu_top.sv last")
+
+    expected_timescale = "`timescale 1ns/1ps"
+    sv_paths = sorted((root / "rtl").rglob("*.sv")) + sorted(
+        (root / "tb").rglob("*.sv")
+    )
+    for path in sv_paths:
+        relative = path.relative_to(root).as_posix()
+        if relative.startswith(TIMESCALE_EXEMPT_PREFIXES):
+            continue
+        try:
+            first_line = next(
+                (
+                    line.strip()
+                    for line in path.read_text(encoding="utf-8").splitlines()
+                    if line.strip()
+                ),
+                "",
+            )
+        except (OSError, UnicodeError) as exc:
+            errors.append(f"cannot check timebase for {path.relative_to(root)}: {exc}")
+            continue
+        if first_line != expected_timescale:
+            errors.append(
+                f"{relative} must begin with "
+                f"{expected_timescale}"
+            )
 
     descriptor = root / "vectors/descriptors/smoke_descriptor.json"
     if descriptor.is_file():

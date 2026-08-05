@@ -48,6 +48,21 @@ make smoke       运行 descriptor-to-interrupt smoke
 make regress     汇总全部可用检查
 ```
 
+推荐本地使用 XSIM 执行完整四态回归：
+
+```sh
+make regress SIM=xsim
+# Vivado 未加入 PATH 且无法自动发现时：
+make regress SIM=xsim XSIM_BIN=C:/AMD/Vivado/2025.1/bin
+```
+
+`SIM=auto` 的顺序是 XSIM、Icarus、Verilator；VCS 为避免自动占用许可证，
+只在 `SIM=vcs` 时启用。对于会执行 RTL 的 suite，显式选择的仿真器缺失会
+让命令失败，`auto` 未找到仿真器则明确报告 `INCOMPLETE`。每个 test 使用独立工作目录和唯一 top，
+所有 RTL/TB 统一为 `1ns/1ps`，从而避免两个 testbench 的 `$finish` 或工具
+生成物相互影响。VCS 接入授权 Linux 环境后，应作为关键变更及每日回归的
+权威结果。
+
 如果尚未安装 RTL simulator，可先独立验证 C 控制面：
 
 ```sh

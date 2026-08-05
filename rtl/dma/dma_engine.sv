@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module dma_engine #(
   parameter int unsigned BASE_LATENCY = 2,
   parameter int unsigned BYTES_PER_CYCLE = 16

@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module npu_single_macro_ctrl (
   input  logic                                  clk_i,
   input  logic                                  rst_ni,

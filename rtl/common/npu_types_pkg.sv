@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 package npu_types_pkg;
 
   // Single-Macro NPU v0.1 uses byte-addressed, 64-bit system addresses and a

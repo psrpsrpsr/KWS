@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module descriptor_queue #(
   parameter int unsigned DEPTH = 2
 ) (

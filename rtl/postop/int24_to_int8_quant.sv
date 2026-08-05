@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module int24_to_int8_quant (
   input  logic signed [23:0] value_i,
   input  logic signed [15:0] multiplier_i,
