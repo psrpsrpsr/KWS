@@ -5,6 +5,9 @@
 ## 1. 基本总线约定
 
 - 控制面为 32-bit AXI-Lite，寄存器地址按 byte 编址，合法访问自然 4-byte 对齐。
+- 数据面为 64-bit address、32-bit data 的 single-outstanding AXI4 功能子集；
+  当前只发 single-beat byte narrow transfer，详见
+  [data_path_spec.md](data_path_spec.md)。
 - 当前寄存器值按 little-endian CPU/MMIO 约定表达。
 - descriptor 中的系统地址为 64-bit byte address；软件先写 low word，再写 high word。
 - descriptor shadow 寄存器可分多次更新，只有成功接受 START 时才原子快照到执行队列。
@@ -49,7 +52,7 @@
 | `[4:0]` | `quant_shift` | unsigned，0–31 |
 | `[7:5]` | reserved | 写 0 |
 | `[15:8]` | `output_zero_point` | signed 8-bit，-128–127 |
-| `[17:16]` | `opcode` | 2-bit enum |
+| `[17:16]` | `opcode` | 2-bit enum；v0.1 只接受 DOT |
 | `[23:18]` | reserved | 写 0 |
 | `[31:24]` | `tag` | unsigned 8-bit，原样随命令和响应传播 |
 
@@ -57,10 +60,10 @@ Opcode 编码必须与 `macro_opcode_e` 一致：
 
 | Value | Opcode | 说明 |
 |---:|---|---|
-| 0 | `NOP` | 空操作/保留的诊断行为 |
+| 0 | `NOP` | 保留；v0.1 descriptor 拒绝 |
 | 1 | `DOT` | v0.1 主路径点积操作 |
-| 2 | `ADD` | Macro 定义的加法操作 |
-| 3 | `MUL` | Macro 定义的乘法操作 |
+| 2 | `ADD` | 保留；v0.1 descriptor 拒绝 |
+| 3 | `MUL` | 保留；v0.1 descriptor 拒绝 |
 
 ## 3. Descriptor 逻辑结构
 
@@ -68,7 +71,7 @@ Opcode 编码必须与 `macro_opcode_e` 一致：
 input_addr             u64, 4-byte aligned and non-zero
 weight_addr            u64, 4-byte aligned and non-zero
 output_addr            u64, 4-byte aligned and non-zero
-element_count          u16, 1..65535
+element_count          u16 field, implemented range 1..256
 quant_multiplier       s16
 quant_shift            u5, 0..31
 output_zero_point      s8
@@ -76,7 +79,11 @@ opcode                 u2
 tag                    u8
 ```
 
-v0.1 中，权重和输入 DMA 的长度均为 `element_count`，Macro 返回一个 24-bit accumulator，最终向 `output_addr` 写回一个 INT8。`tag` 用于检测响应错配；Macro response tag 不同即为 protocol error。
+v0.1 中 input/weight 都是 linear signed INT8，所以 DMA 长度（byte）与
+`element_count`（element）数值相同。Macro 执行
+`sum(input[i] * weight[i])`，返回一个 signed 24-bit accumulator，最终向
+`output_addr` 写回一个 INT8。`tag` 用于检测响应错配；DMA 或 Macro response
+tag 不同即为 protocol error。
 
 `irq_enable` 是 C 驱动提交策略，不属于硬件 descriptor payload：驱动用它决定 START 写入时 `CONTROL.IRQ_ENABLE` 的值。
 
@@ -102,14 +109,15 @@ v0.1 中，权重和输入 DMA 的长度均为 `element_count`，Macro 返回一
 |---:|---|---|---|
 | 0 | `NPU_HW_ERROR_NONE` | `NPU_ERR_NONE` | 无错误 |
 | 1 | `NPU_HW_ERROR_BAD_DESCRIPTOR` | `NPU_ERR_INVALID_DESC` | descriptor 非法 |
-| 2 | `NPU_HW_ERROR_DMA` | `NPU_ERR_DMA` | 任一 DMA 阶段失败 |
+| 2 | `NPU_HW_ERROR_DMA` | `NPU_ERR_DMA` | AXI SLVERR/DECERR 或 DMA endpoint 失败 |
 | 3 | `NPU_HW_ERROR_MACRO` | `NPU_ERR_MACRO` | Macro 返回错误 |
-| 4 | `NPU_HW_ERROR_PROTOCOL` | `NPU_ERR_PROTOCOL` | tag/握手/响应不一致 |
-| 5 | `NPU_HW_ERROR_TIMEOUT` | `NPU_ERR_TIMEOUT` | 配置的阶段超时 |
+| 4 | `NPU_HW_ERROR_PROTOCOL` | `NPU_ERR_PROTOCOL` | tag、RID/BID/RLAST 或握手契约不一致 |
+| 5 | `NPU_HW_ERROR_TIMEOUT` | `NPU_ERR_TIMEOUT` | 保留给带 drain/abort 语义的阶段超时 |
 
 ## 6. 内部 ready/valid 契约
 
-适用于 descriptor、DMA command、Macro command 和 Macro response：
+适用于 descriptor、DMA command/read beat、Macro command/response 和 AXI 各
+channel：
 
 - 发送者只根据自身状态产生 `valid`，不得组合依赖 `ready` 才拉高 `valid`。
 - `valid && !ready` 期间，发送者保持 `valid` 和所有 payload 字段稳定。
@@ -117,5 +125,9 @@ v0.1 中，权重和输入 DMA 的长度均为 `element_count`，Macro 返回一
 - 接收者可任意反压；功能正确性不得依赖固定 latency。
 - response 的 `tag` 必须等于当前 descriptor tag；不匹配转为 protocol error。
 - `done`/`error` 事件必须与当前命令一一对应，不可重复消费。
+
+DMA read beat 额外携带 `is_weight`、signed INT8 `data`、`index`、`last` 和
+`tag`。最后一个 payload beat 被 operand buffer 接受后，DMA 才能报告 read
+completion。write completion 必须等待成功 AXI B response。
 
 若未来接口变为多 outstanding，必须新增唯一 transaction ID 和乱序规则；仅扩大 queue 深度不足以保持本契约。

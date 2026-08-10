@@ -1,33 +1,39 @@
 # v0.1 当前限制
 
-当前仓库已经具备单 Macro 的控制流行为闭环，但还不是最终真实数据通路。交付和日报中应区分以下边界。
+当前仓库已经具备单 Macro 的真实 payload 功能闭环；行为 memory 和 Macro 可以
+替换，但仍不是量产级 NPU 实现。
 
 ## 已具备
 
-- AXI-Lite descriptor 配置、START、sticky DONE/ERROR、IRQ pending 和清除；
-- descriptor 队列及单任务在途约束；
-- weight DMA、input DMA、Macro、量化、writeback 的顺序控制；
+- AXI-Lite descriptor、START、sticky DONE/ERROR、IRQ pending 和清除；
+- 单 descriptor 在途约束及 weight → input → Macro → quant → writeback 控制；
+- 32-bit AXI4-compatible single-outstanding memory master；
+- AXI read payload 到独立 input/weight operand buffer 的真实数据路径；
+- 数据准确的 signed INT8 DOT Macro behavior model；
 - signed INT24 到 INT8 的取整、zero-point 与饱和；
-- 行为模型 writeback 与生成的 golden output 自动比较；
-- 软件寄存器、驱动、host mock smoke、向量生成及比较器正反例；
-- XSIM 的独立 `xvlog`/`xelab`/`xsim` 回归入口，以及量化单测、单 Macro
-  smoke 和 golden writeback 比较；
-- 无外部 HDL 工具时可运行的结构检查，并明确报告 RTL 仿真为 `INCOMPLETE`。
+- 成功 B response 后才产生 writeback completion、DONE 和 IRQ；
+- 带确定性 AR/AW/W ready stall 的 memory model、真实 memory readback、guard
+  byte、逐拍读地址和精确 read/write count 检查；
+- RTL actual trace 与软件 golden trace 比较；
+- 故意与旧地址 seed 结果不同的混合正负 payload 向量；
+- XSIM compile、量化/Macro DOT 边界单测和真实 payload 端到端 smoke 回归入口；
+- VCS 编译/执行 backend 入口。
 
 ## 尚未具备
 
-- `dma_engine` 尚未连接真实 AXI memory master，也不读取 `.hex` payload；
-- `macro_behavior_model` 使用输入、权重地址低字节作为确定性数据种子；
-- 尚未输出 RTL actual trace，因此还没有完成 Jackey 软件 trace 与 RTL trace 的 M4 对比；
-- 控制器等待 DMA/Macro 的状态尚未实现阶段 timeout，`NPU_ERR_TIMEOUT` 当前不可达；
-- 顶层 testbench 尚未覆盖 AW/W 分离、B/R 反压、WSTRB、非法地址、重复 START 和错误注入；
-- VCS 后端命令已经预留，但尚未在授权 Linux/VCS 环境完成首次验证；
-- 尚未接入真实 Macro RTL，也未进行 2/4 Macro 扩展。
+- 真实 Macro RTL 及其物理 programming/timing wrapper；
+- AXI burst 合并、多 outstanding、ID/乱序、cache/QoS 等性能能力；
+- timeout 后安全 drain/abort；`NPU_ERR_TIMEOUT` 当前保留但不可达；
+- AXI error injection、Macro error/tag mismatch、reset during transaction 等完整
+  负向回归；
+- 形式化 ready/valid assertion、功能覆盖率和 gate-level/SDF 验证；
+- 授权 Linux/VCS 环境的首次实机验证；
+- 2/4 Macro、tiling/AGU、partial-sum buffer、算子融合和性能优化。
 
 ## 下一步顺序
 
-1. 在授权 Linux 环境执行 `make regress SIM=vcs`，完成 VCS 后端首次验证并纳入每日回归。
-2. 为 DMA 增加 memory adapter/模型，让输入和权重 payload 真正进入 Macro 接口。
-3. 定义并输出 RTL actual trace，接入 `compare_trace.py`。
-4. 加入每阶段 timeout、错误注入、反压与非法 descriptor 回归。
-5. 用真实 Macro RTL 替换行为模型，并重跑同一套向量与比较流程。
+1. 增加 DMA/Macro 错误注入、协议 assertion、reset 和边界回归。
+2. 冻结 timeout drain/abort 契约并实现 watchdog。
+3. 在授权 Linux 环境执行 `make regress SIM=vcs`。
+4. 用真实 Macro RTL + wrapper 替换行为模型并重跑同一回归。
+5. 增加 burst/data reuse，再扩展到 2/4 Macro。

@@ -163,6 +163,13 @@ int main(void)
     CHECK(status.irq_pending != 0);
     CHECK(npu_ack_completion(&device) == NPU_OK);
 
+    /* Provisional v0.1 payload limits are enforced before MMIO submission. */
+    descriptor.element_count = NPU_V01_MAX_ELEMENTS + UINT32_C(1);
+    CHECK(npu_submit(&device, &descriptor) == NPU_EINVAL);
+    descriptor.element_count = UINT32_C(64);
+    descriptor.opcode = NPU_OPCODE_NOP;
+    CHECK(npu_submit(&device, &descriptor) == NPU_EINVAL);
+
     (void)printf("PASS: single-Macro host MMIO submit/completion smoke\n");
     return 0;
 }

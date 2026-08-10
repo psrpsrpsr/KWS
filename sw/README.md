@@ -3,6 +3,9 @@
 This directory contains the v0.1 register definitions, a small portable C
 driver, and a host-only MMIO smoke test. The smoke test validates the software
 control sequence; it does **not** execute Macro arithmetic or prove the RTL.
+The provisional payload contract accepts only DOT descriptors with
+`element_count` in `1..256`; the driver rejects unsupported requests before
+writing MMIO.
 
 Layout:
 

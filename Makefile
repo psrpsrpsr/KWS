@@ -9,7 +9,7 @@ XSIM_OPTION = $(if $(strip $(XSIM_BIN)),--xsim-bin "$(XSIM_BIN)",)
 .PHONY: help structure vectors compare lint compile unit smoke regress check clean
 
 help:
-	@$(PYTHON) -c "print('Single-Macro NPU targets:\n  structure  validate required files and contracts\n  vectors    verify checked-in smoke vectors are reproducible\n  compare    compare the checked-in golden trace\n  lint       run structural and available external RTL lint\n  compile    compile and elaborate RTL tests without running them\n  unit       run the quantization unit test\n  smoke      run host and descriptor-to-interrupt smoke tests\n  regress    run all available checks; SIM=auto|xsim|iverilog|verilator|vcs|none\n  check      alias for regress\n  clean      remove generated build output\n\nOptional XSIM override: XSIM_BIN=<Vivado>/bin')"
+	@$(PYTHON) -c "print('Single-Macro NPU targets:\n  structure  validate scaffold, filelist, timebase, and vector integrity\n  vectors    verify checked-in smoke vectors are reproducible\n  compare    compare the checked-in golden trace\n  lint       run structural and available external RTL lint\n  compile    compile and elaborate RTL tests without running them\n  unit       run quantization and Macro DOT boundary tests\n  smoke      run host and descriptor-to-interrupt smoke tests\n  regress    run all available checks; SIM=auto|xsim|iverilog|verilator|vcs|none\n  check      alias for regress\n  clean      remove generated build output\n\nOptional XSIM override: XSIM_BIN=<Vivado>/bin')"
 
 structure:
 	$(PYTHON) scripts/check_structure.py

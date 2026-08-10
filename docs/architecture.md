@@ -4,13 +4,17 @@
 
 v0.1 的唯一端到端目标是：CPU 提交一个 descriptor 后，NPU 自动完成权重和输入搬运、单 Macro 计算、24-bit 结果量化、INT8 写回，并以 sticky 状态和中断通知 CPU。
 
-本文定义的是首版集成契约。仓库中的部分模块仍是可编译骨架或行为模型；host MMIO smoke 只验证软件控制序列，不能代替 RTL 仿真、真实 DMA 或真实 Macro 验证。
+本文定义的是首版集成契约。当前 RTL 已用 AXI memory model 跑通真实 payload
+数据路径；Macro 仍是可替换的行为模型，真实 Macro RTL 尚未接入。详细补充约定
+见 [data_path_spec.md](data_path_spec.md)。
 
 v0.1 有意限制为：
 
 - 单 Macro、单 descriptor in-flight；
 - 32-bit AXI-Lite 控制面和 64-bit 系统地址；
-- 每个 descriptor 从输入和权重各读取 `element_count` 个元素；
+- 每个 descriptor 从输入和权重各读取 `element_count` 个 signed INT8 元素，
+  当前实现范围为 `1..256`；
+- v0.1 只接受 DOT opcode；
 - Macro 返回一个 signed 24-bit accumulator；
 - 后处理生成一个 signed INT8 结果并写回一个字节；
 - 暂不包含 2/4 Macro 调度、descriptor ring、多上下文或性能优化。
@@ -25,11 +29,13 @@ axi_lite_regs ── descriptor_queue ── npu_single_macro_ctrl
                                          │
                        ┌─────────────────┼──────────────────┐
                        ▼                 ▼                  ▼
-                  dma_engine      Macro behavior RTL   INT24→INT8
-                 read/write          / real Macro        quantizer
-                       └─────────────────┬──────────────────┘
-                                         ▼
-                              completion status + IRQ
+     AXI memory ↔ dma_engine → operand_buffer → Macro behavior RTL
+                       ▲                              │ signed INT24
+                       │                              ▼
+                       └──────── writeback ← INT24→INT8 quantizer
+                                                      │
+                                                      ▼
+                                           completion status + IRQ
 ```
 
 模块职责如下：
@@ -39,8 +45,9 @@ axi_lite_regs ── descriptor_queue ── npu_single_macro_ctrl
 | `axi_lite_regs` | AXI-Lite 访问、descriptor shadow 寄存器、START 原子快照、sticky DONE/ERROR/IRQ |
 | `descriptor_queue` | 控制面与执行控制器之间的一项 ready/valid 缓冲；不承担多任务排队 |
 | `npu_single_macro_ctrl` | 保存当前 descriptor，按阶段发 DMA/Macro 命令，汇总错误并产生一次 completion |
-| `dma_engine` | 接收权重读、输入读和 INT8 写回命令；数据总线后端可由行为模型或真实接口替换 |
-| `macro_behavior_model` | 在真实 Macro RTL 接入前提供确定性的命令/响应行为 |
+| `dma_engine` | 通过 single-outstanding AXI4 narrow transfer 搬运真实 byte payload，并等待 read/B response |
+| `operand_buffer` | 保存最多 256 个 signed INT8 input 和 weight，向 Macro 提供按 index 读取 |
+| `macro_behavior_model` | 从 operand buffer 逐项执行 signed INT8 DOT，在真实 Macro RTL 接入前提供数据准确模型 |
 | `int24_to_int8_quant` | signed 24-bit accumulator 的定点缩放、舍入、zero-point 和饱和 |
 | `npu_top` | 只负责实例化和连线，不复制子模块算法或控制状态机 |
 
@@ -51,9 +58,11 @@ axi_lite_regs ── descriptor_queue ── npu_single_macro_ctrl
 1. `IDLE` 接收并锁存一个 descriptor；`element_count == 0` 进入错误完成。
 2. `WEIGHT_REQ/WAIT`：从 `weight_addr` 发起长度为 `element_count` 的权重读取。
 3. `INPUT_REQ/WAIT`：从 `input_addr` 发起相同长度的输入读取。
-4. `MACRO_REQ/WAIT`：向 Macro 提交 opcode、地址、长度和 tag，并等待 signed 24-bit 响应。
+4. `MACRO_REQ/WAIT`：向 Macro 提交 opcode、元素数和 tag；Macro 从本地
+   operand buffer 读取真实 payload，并返回 signed 24-bit 响应。
 5. `POST_OP`：应用 descriptor 中的量化参数。
-6. `WRITEBACK_REQ/WAIT`：向 `output_addr` 写一个 signed INT8 结果。
+6. `WRITEBACK_REQ/WAIT`：通过 AXI 向 `output_addr` 写一个 signed INT8，收到
+   成功 B response 后才完成。
 7. `COMPLETE` 或 `ERROR`：产生一次 completion，更新 sticky 状态并按配置拉高中断。
 8. 返回 `IDLE`，等待 CPU 清状态并提交下一项任务。
 

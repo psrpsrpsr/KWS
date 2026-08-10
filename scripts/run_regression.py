@@ -251,7 +251,10 @@ def memory_comparator_negative_test(temp_dir: Path) -> bool:
     expected = ROOT / "vectors/golden/smoke_output.hex"
     actual = temp_dir / "intentionally_bad_output.hex"
     lines = expected.read_text(encoding="utf-8").splitlines()
-    lines[0] = "01" if lines[0].lower() != "01" else "02"
+    data_line = next(
+        index for index, line in enumerate(lines) if line and not line.startswith("@")
+    )
+    lines[data_line] = "01" if lines[data_line].lower() != "01" else "02"
     actual.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     result = run_process(
         [sys.executable, str(SCRIPTS / "compare_trace.py"), "--expected", str(expected), "--actual", str(actual)],
@@ -271,7 +274,7 @@ def trace_comparator_negative_test(temp_dir: Path) -> bool:
     actual = temp_dir / "intentionally_bad_trace.csv"
     text = expected.read_text(encoding="utf-8")
     actual.write_text(
-        text.replace("DESC_SUBMIT", "DESC_CORRUPT", 1),
+        text.replace("DESC_ACCEPT", "DESC_CORRUPT", 1),
         encoding="utf-8",
         newline="\n",
     )
@@ -525,8 +528,15 @@ def simulation_sources(testbench: str, full_rtl: bool) -> List[str]:
             if line.strip() and not line.lstrip().startswith("#")
         ]
         sources = [str((ROOT / entry).resolve()) for entry in entries]
+    elif testbench == "tb/unit/macro_dot_unit_tb.sv":
+        sources = [
+            str((ROOT / "rtl/common/npu_types_pkg.sv").resolve()),
+            str((ROOT / "rtl/macro/macro_behavior_model.sv").resolve()),
+        ]
     else:
         sources = [str((ROOT / "rtl/postop/int24_to_int8_quant.sv").resolve())]
+    if testbench == "tb/npu_smoke_tb.sv":
+        sources.append(str((ROOT / "tb/models/axi_memory_model.sv").resolve()))
     sources.append(str((ROOT / testbench).resolve()))
     return sources
 
@@ -863,23 +873,32 @@ def main() -> int:
                     f"[INFO] RTL simulator: {simulator.name}; "
                     f"version={version}; {simulator.detail}"
                 )
-                all_tests = {
-                    "unit": ("quantize boundary RTL", "tb/unit/quantize_unit_tb.sv", "quantize_unit_tb", False),
-                    "smoke": ("single-Macro smoke RTL", "tb/npu_smoke_tb.sv", "npu_smoke_tb", True),
-                }
-                selected = (
-                    ("unit", "smoke")
-                    if args.suite in ("all", "compile")
-                    else (args.suite,)
+                all_tests = (
+                    ("unit", "quantize boundary RTL", "tb/unit/quantize_unit_tb.sv", "quantize_unit_tb", False),
+                    ("unit", "Macro signed-DOT boundary RTL", "tb/unit/macro_dot_unit_tb.sv", "macro_dot_unit_tb", False),
+                    ("smoke", "single-Macro smoke RTL", "tb/npu_smoke_tb.sv", "npu_smoke_tb", True),
                 )
-                for test_name in selected:
-                    name, testbench, top, full_rtl = all_tests[test_name]
+                selected = (
+                    all_tests
+                    if args.suite in ("all", "compile")
+                    else tuple(test for test in all_tests if test[0] == args.suite)
+                )
+                for test_name, name, testbench, top, full_rtl in selected:
                     work_dir = temp_dir / top
                     work_dir.mkdir()
                     (work_dir / "build").mkdir()
+                    if test_name == "smoke":
+                        for vector_name in (
+                            "input/smoke_input.hex",
+                            "weights/smoke_weights.hex",
+                        ):
+                            destination = work_dir / "vectors" / vector_name
+                            destination.parent.mkdir(parents=True, exist_ok=True)
+                            shutil.copy2(ROOT / "vectors" / vector_name, destination)
                     if args.suite == "compile":
                         name = name.replace(" RTL", " RTL compile")
                     actual_output = ROOT / "build/rtl_smoke_output.hex"
+                    actual_trace = ROOT / "build/rtl_smoke_trace.csv"
                     result = simulate_rtl(
                         simulator,
                         work_dir,
@@ -916,6 +935,30 @@ def main() -> int:
                             (
                                 "PASS" if compare_passed else "FAIL",
                                 "RTL writeback versus golden output",
+                            )
+                        )
+                        generated_trace = work_dir / "build/rtl_smoke_trace.csv"
+                        trace_result = run_process(
+                            [
+                                sys.executable,
+                                str(SCRIPTS / "compare_trace.py"),
+                                "--expected",
+                                "vectors/golden/smoke_trace.csv",
+                                "--actual",
+                                str(generated_trace),
+                            ]
+                        )
+                        trace_passed = trace_result.returncode == 0
+                        if trace_passed:
+                            try:
+                                publish_output(generated_trace, actual_trace)
+                            except OSError as exc:
+                                print(f"[FAIL] unable to publish RTL smoke trace: {exc}")
+                                trace_passed = False
+                        results.append(
+                            (
+                                "PASS" if trace_passed else "FAIL",
+                                "RTL event trace versus software golden trace",
                             )
                         )
     finally:

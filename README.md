@@ -12,9 +12,11 @@ CPU submits one descriptor
   -> completion status and interrupt are raised
 ```
 
-The initial Macro and memory paths are intentionally behavioral. Their ports
-are stable integration contracts so that implementation RTL can replace them
-incrementally.
+The memory slave and Macro are behavioral, but payload movement is real: the
+RTL issues AXI reads, stores signed INT8 operands, performs a data-driven DOT,
+quantizes the signed INT24 result, and waits for the AXI write response before
+raising completion. Their ports are provisional, versioned replacement
+boundaries for this feature branch.
 
 ## Repository layout
 
@@ -93,19 +95,24 @@ comparison as the local backends. It must still be validated on the licensed
 Linux environment; once validated, VCS becomes the authoritative compatibility
 and regression lane, while XSIM remains the primary local functional simulator.
 
-When the RTL smoke runs, it writes `build/rtl_smoke_output.hex`; the regression
-compares that actual writeback against `vectors/golden/smoke_output.hex`.
-Actual RTL event-trace generation is a documented follow-up rather than a
-claimed v0.1 result.
+When the RTL smoke runs, it reads the committed byte from the modeled memory
+and writes `build/rtl_smoke_output.hex`; it also emits
+`build/rtl_smoke_trace.csv`. The regression compares both artifacts with their
+software-generated golden files. The test additionally checks the expected
+byte-read address sequence and transfer counts, operand-buffer routing, output
+guard bytes, deterministic AR/AW/W ready stalls, and B-response-before-IRQ. A
+separate Macro unit test covers signed product extremes, response backpressure,
+and the 256-element limit.
 
 ## Definition of done for v0.1
 
 The baseline is complete when a CPU writes exactly one descriptor and starts
 the NPU, the expected INT8 output is written to the modeled memory, and the CPU
 observes and clears the completion interrupt. The RTL trace must match the
-software reference trace, followed by backpressure, timeout, malformed
+generated smoke golden trace, followed by backpressure, timeout, malformed
 descriptor, alignment, and quantization-boundary tests.
 
 See [architecture](docs/architecture.md), [interface contracts](docs/interfaces.md),
-[integration guide](docs/integration.md), and [known limitations](docs/known_limitations.md)
-for the current design contract.
+[provisional data-path spec](docs/data_path_spec.md),
+[integration guide](docs/integration.md), and
+[known limitations](docs/known_limitations.md) for the current design contract.

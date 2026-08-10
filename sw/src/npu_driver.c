@@ -35,10 +35,10 @@ static int npu_descriptor_is_valid(const npu_descriptor_t *descriptor)
         return 0;
     }
     if (descriptor->element_count == 0 ||
-        descriptor->element_count > UINT16_MAX) {
+        descriptor->element_count > NPU_V01_MAX_ELEMENTS) {
         return 0;
     }
-    if (descriptor->opcode > NPU_OPCODE_MAX || descriptor->quant_shift > 31) {
+    if (descriptor->opcode != NPU_OPCODE_DOT || descriptor->quant_shift > 31) {
         return 0;
     }
     if (descriptor->quant_multiplier < INT16_MIN ||

@@ -47,6 +47,7 @@
 #define NPU_OPCODE_ADD                   UINT32_C(2)
 #define NPU_OPCODE_MUL                   UINT32_C(3)
 #define NPU_OPCODE_MAX                   UINT32_C(3)
+#define NPU_V01_MAX_ELEMENTS             UINT32_C(256)
 
 /* DESC_PARAMS fields: shift[4:0], zero_point[15:8], opcode[17:16], tag[31:24]. */
 #define NPU_PARAMS_SHIFT_SHIFT           0U

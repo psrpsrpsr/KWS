@@ -5,10 +5,18 @@
     "weight": "0x0000000000002004"
   },
   "format": "single-macro-npu-descriptor-v0.1",
-  "job_id": 1,
+  "implementation_limits": {
+    "max_elements": 256
+  },
+  "job_id": 42,
   "layout": {
     "output": "scalar-int8",
     "weight": "linear"
+  },
+  "memory_interface": {
+    "data_bits": 32,
+    "protocol": "axi4-single-outstanding",
+    "transfer_bits": 8
   },
   "operation": {
     "accumulator_bits": 24,
@@ -19,13 +27,13 @@
     "multiplier": 1,
     "rounding": "nearest_ties_away_from_zero",
     "saturation": "signed_int8",
-    "shift": 4,
-    "zero_point": -7
+    "shift": 2,
+    "zero_point": 5
   },
   "shape": {
-    "input_elements": 7,
+    "input_elements": 8,
     "output_elements": 1,
-    "weight_elements": 7
+    "weight_elements": 8
   },
   "tag": 1
 }

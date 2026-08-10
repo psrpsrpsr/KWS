@@ -15,18 +15,18 @@ from typing import Dict, Iterable, List
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT_DIR = REPO_ROOT / "vectors"
 
-INPUT_VALUES = [64] * 7
-WEIGHT_VALUES = [4] * 7
+INPUT_VALUES = [127, -128, 127, 127, 3, -2, 7, 11]
+WEIGHT_VALUES = [127, -128, -128, -128, -4, 9, 2, -3]
 INPUT_ADDR = 0x1040
 WEIGHT_ADDR = 0x2004
 OUTPUT_ADDR = 0x3000
-ELEMENT_COUNT = 7
+ELEMENT_COUNT = 8
 QUANT_MULTIPLIER = 1
-QUANT_SHIFT = 4
-ZERO_POINT = -7
+QUANT_SHIFT = 2
+ZERO_POINT = 5
 OPCODE = 1  # MACRO_OP_DOT
 TAG = 1
-JOB_ID = 1
+JOB_ID = 42  # Software-only metadata; intentionally different from RTL tag.
 OPCODE_NAMES = {0: "NOP", 1: "DOT", 2: "ADD", 3: "MUL"}
 
 
@@ -64,22 +64,20 @@ def hex_lines(values: Iterable[int], bits: int) -> str:
 def build_trace(accumulator: int, output: int) -> str:
     stream = io.StringIO(newline="")
     writer = csv.writer(stream, lineterminator="\n")
-    writer.writerow(["cycle", "job_id", "event", "state", "address", "data", "status"])
+    writer.writerow(["cycle", "tag", "event", "state", "address", "data", "status"])
     rows = [
-        (0, JOB_ID, "DESC_SUBMIT", "IDLE", "", f"0x{TAG:08x}", "OK"),
-        (1, JOB_ID, "DESC_ACCEPT", "FETCH_DESC", "", f"0x{ELEMENT_COUNT:08x}", "OK"),
-        (2, JOB_ID, "DMA_WEIGHT_START", "LOAD_WEIGHT", f"0x{WEIGHT_ADDR:016x}", f"0x{ELEMENT_COUNT:08x}", "OK"),
-        (3, JOB_ID, "DMA_WEIGHT_DONE", "LOAD_WEIGHT", f"0x{WEIGHT_ADDR:016x}", f"0x{ELEMENT_COUNT:08x}", "OK"),
-        (4, JOB_ID, "DMA_INPUT_START", "LOAD_INPUT", f"0x{INPUT_ADDR:016x}", f"0x{ELEMENT_COUNT:08x}", "OK"),
-        (5, JOB_ID, "DMA_INPUT_DONE", "LOAD_INPUT", f"0x{INPUT_ADDR:016x}", f"0x{ELEMENT_COUNT:08x}", "OK"),
-        (6, JOB_ID, "MACRO_PROGRAM", "PROGRAM_MACRO", "", f"0x{OPCODE:08x}", "OK"),
-        (7, JOB_ID, "COMPUTE_START", "COMPUTE", "", f"0x{ELEMENT_COUNT:08x}", "OK"),
-        (8, JOB_ID, "MACRO_RESULT", "COMPUTE", "", f"0x{signed_hex(accumulator, 24)}", "OK"),
-        (9, JOB_ID, "COMPUTE_DONE", "COMPUTE", "", f"0x{TAG:08x}", "OK"),
-        (10, JOB_ID, "POST_OP_DONE", "POST_OP", "", f"0x{signed_hex(output, 8)}", "OK"),
-        (11, JOB_ID, "WRITEBACK_START", "WRITEBACK", f"0x{OUTPUT_ADDR:016x}", "0x00000001", "OK"),
-        (12, JOB_ID, "WRITEBACK_DONE", "WRITEBACK", f"0x{OUTPUT_ADDR:016x}", f"0x{signed_hex(output, 8)}", "OK"),
-        (13, JOB_ID, "IRQ_ASSERT", "COMPLETE", "", f"0x{TAG:08x}", "OK"),
+        (0, TAG, "DESC_ACCEPT", "IDLE", "", f"0x{ELEMENT_COUNT:08x}", "OK"),
+        (1, TAG, "DMA_WEIGHT_START", "WEIGHT_REQ", f"0x{WEIGHT_ADDR:016x}", f"0x{ELEMENT_COUNT:08x}", "OK"),
+        (2, TAG, "DMA_WEIGHT_DONE", "WEIGHT_WAIT", f"0x{WEIGHT_ADDR:016x}", f"0x{ELEMENT_COUNT:08x}", "OK"),
+        (3, TAG, "DMA_INPUT_START", "INPUT_REQ", f"0x{INPUT_ADDR:016x}", f"0x{ELEMENT_COUNT:08x}", "OK"),
+        (4, TAG, "DMA_INPUT_DONE", "INPUT_WAIT", f"0x{INPUT_ADDR:016x}", f"0x{ELEMENT_COUNT:08x}", "OK"),
+        (5, TAG, "MACRO_PROGRAM", "MACRO_REQ", "", f"0x{OPCODE:08x}", "OK"),
+        (6, TAG, "COMPUTE_START", "MACRO_WAIT", "", f"0x{ELEMENT_COUNT:08x}", "OK"),
+        (7, TAG, "MACRO_RESULT", "MACRO_WAIT", "", f"0x00{signed_hex(accumulator, 24)}", "OK"),
+        (8, TAG, "POST_OP_DONE", "POST_OP", "", f"0x000000{signed_hex(output, 8)}", "OK"),
+        (9, TAG, "WRITEBACK_START", "WRITEBACK_REQ", f"0x{OUTPUT_ADDR:016x}", "0x00000001", "OK"),
+        (10, TAG, "WRITEBACK_DONE", "WRITEBACK_WAIT", f"0x{OUTPUT_ADDR:016x}", f"0x000000{signed_hex(output, 8)}", "OK"),
+        (11, TAG, "COMPLETE", "COMPLETE", "", "0x00000000", "OK"),
     ]
     writer.writerows(rows)
     return stream.getvalue()
@@ -102,9 +100,13 @@ def build_files() -> Dict[str, str]:
         * ((WEIGHT_ADDR & 0xFF) - (0x100 if (WEIGHT_ADDR & 0x80) else 0))
         * ELEMENT_COUNT
     )
-    if accumulator != address_model_accumulator:
-        raise AssertionError("vector payload and Macro address-seed model disagree")
+    if accumulator == address_model_accumulator:
+        raise AssertionError("smoke vector must distinguish payload data from address seeds")
     output = quantize(accumulator, QUANT_MULTIPLIER, QUANT_SHIFT, ZERO_POINT)
+    if output == quantize(
+        address_model_accumulator, QUANT_MULTIPLIER, QUANT_SHIFT, ZERO_POINT
+    ):
+        raise AssertionError("address-seed placeholder would produce the same output")
     params_word = (
         (QUANT_SHIFT & 0x1F)
         | ((ZERO_POINT & 0xFF) << 8)
@@ -126,6 +128,12 @@ def build_files() -> Dict[str, str]:
             "weight_elements": ELEMENT_COUNT,
         },
         "layout": {"weight": "linear", "output": "scalar-int8"},
+        "implementation_limits": {"max_elements": 256},
+        "memory_interface": {
+            "protocol": "axi4-single-outstanding",
+            "data_bits": 32,
+            "transfer_bits": 8,
+        },
         "operation": {
             "opcode": OPCODE_NAMES[OPCODE],
             "opcode_value": OPCODE,
@@ -144,7 +152,9 @@ def build_files() -> Dict[str, str]:
         "input/smoke_input.hex": hex_lines(INPUT_VALUES, 8),
         "weights/smoke_weights.hex": hex_lines(WEIGHT_VALUES, 8),
         "golden/smoke_accum24.hex": hex_lines([accumulator], 24),
-        "golden/smoke_output.hex": hex_lines([output], 8),
+        "golden/smoke_output.hex": (
+            f"@{OUTPUT_ADDR:016x}\n" + hex_lines([output], 8)
+        ),
         "golden/smoke_trace.csv": build_trace(accumulator, output),
         "generated/smoke_params.svh": (
             "`ifndef NPU_SMOKE_PARAMS_SVH\n"

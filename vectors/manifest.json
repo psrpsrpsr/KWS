@@ -1,25 +1,25 @@
 {
   "files": {
     "descriptors/smoke_descriptor.json": {
-      "sha256": "d7e2493effed24eb0c261f8d97a73e1e24d08194c96c49dc5e06d406663f88d4"
+      "sha256": "a66f5d1a381dc71395fe7e73398de42c360fff5a4c55ead83771a78a68cb347f"
     },
     "generated/smoke_params.svh": {
-      "sha256": "00ba343635125dce8f60bbef5beb7311fd4cc1088b7e263a67491dc9ff32bc2e"
+      "sha256": "9d3fd9d2779cac95dd9de3a41c2695973421bd680d4adf5b4288b683d0ca6985"
     },
     "golden/smoke_accum24.hex": {
-      "sha256": "d9538cafe283d8638627babd43e2e24853c9f01592f1c2b33edb61d2ab063a24"
+      "sha256": "57bb3bf19472e55b5ea351abe1adfde6ab778a4d08e41e4117b1403575e59bd2"
     },
     "golden/smoke_output.hex": {
-      "sha256": "b35e87b5838011a3637be660e4238af9a55e4edc74404c990f7a558e7f416658"
+      "sha256": "4ca2ef0530576f968a1a9b4e5886ab43c6d6b772a82e4687b13f2e8e2479f751"
     },
     "golden/smoke_trace.csv": {
-      "sha256": "3c8e25ff8411342842f9d6f22404a3e35be3d10b1998ecba431f83379cc0c6ba"
+      "sha256": "9dd948129333c4a5b6a54e06b00c8ca355c46a066f64029fe4c0b6c3acd83a0c"
     },
     "input/smoke_input.hex": {
-      "sha256": "ec6689bd259afa924386c85bf8af6fac0b0cd7c9c974875f1a575dca0d8ef9b6"
+      "sha256": "f2be5c6d1f2722f6a69d9d6d5f62a8d6e1f50317d19642da62fae918340235b4"
     },
     "weights/smoke_weights.hex": {
-      "sha256": "41837a32066f998cda78ed4fa6192a103c4393856617eedbf7123be10422573d"
+      "sha256": "eec13a5f5ebf1b3f42e715f548a80ac8d231d115740265f6ee4adbbd5eb1ec33"
     }
   },
   "format": "single-macro-npu-vector-manifest-v0.1",

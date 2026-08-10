@@ -6,11 +6,13 @@
 rtl/
   common/       公共 package、枚举和结构体
   control/      AXI-Lite、descriptor queue、单 Macro 控制器
-  dma/          DMA 命令执行模块/后端适配
+  dma/          AXI memory DMA 命令和 payload 执行模块
+  buffer/       input/weight operand buffer
   macro/        Macro 行为模型及真实 RTL 接入点
   postop/       24-bit 到 INT8 后处理
   top/          npu_top，只放系统连线
 tb/
+  models/       AXI memory 等 testbench-only 行为模型
   unit/         叶模块单元测试
   npu_smoke_tb.sv  descriptor-to-interrupt 测试
 vectors/
@@ -38,7 +40,7 @@ docs/           架构、接口和集成契约
 仓库统一目标以根目录 Makefile 为准：
 
 ```text
-make structure   检查必需文件与接口契约
+make structure   检查目录、filelist、timebase 与向量完整性
 make vectors     检查向量可复现性
 make compare     对比 checked-in golden trace（负例自测由 regress 执行）
 make lint        静态检查
@@ -98,8 +100,10 @@ gcc -std=c11 -Wall -Wextra -Werror -pedantic -Isw/include \
 1. 公共 package、全部端口和 `npu_top` stub 可以 lint/compile。
 2. AXI-Lite 写 descriptor、START、模拟 completion、IRQ clear 闭环。
 3. 接入 descriptor queue 和控制 FSM，逐状态验证反压。
-4. 接入 DMA 命令行为模型，先跑 weight read，再 input read，再 writeback。
-5. 接入 Macro 行为模型，核对 opcode、element_count 和 tag。
+4. 接入 AXI DMA 和 memory model，先搬真实 weight payload，再搬 input payload，
+   最后等待 write response。
+5. 接入 operand buffer 和数据准确 Macro 行为模型，核对 signed DOT、
+   element_count 和 tag。
 6. 接入真实量化模块，覆盖 rounding 和 ±饱和边界。
 7. 使用 Jackey 的软件 trace 做逐事件/逐字段比较。
 8. 行为模型替换为真实 Macro RTL，并重跑同一套回归。
@@ -113,9 +117,9 @@ gcc -std=c11 -Wall -Wextra -Werror -pedantic -Isw/include \
 |---|---|---|
 | M0 | 结构检查、lint、全 stub compile/elaborate | 仓库骨架可集成 |
 | M1 | CPU descriptor → 模拟 completion/IRQ | 控制面最小闭环 |
-| M2 | DMA + Macro 行为模型完成固定算例 | 行为模型数据流贯通 |
-| M3 | signed 24-bit → INT8 → writeback 边界通过 | 后处理/writeback 贯通 |
-| M4 | 软件与 RTL trace 在约定 schema 下完全一致 | 参考模型一致 |
+| M2 | AXI payload → buffer → Macro 完成固定算例 | 行为模型数据流贯通；本分支 XSIM smoke 已验证 |
+| M3 | signed 24-bit → INT8 → memory writeback 通过 | 后处理/writeback 贯通；本分支 XSIM smoke 已验证 |
+| M4 | 独立参考模型与 RTL actual trace 在约定 schema 下完全一致 | 当前仅固定 smoke golden trace 已比对，尚未具备独立参考模型 |
 | M5 | 替换真实 Macro RTL 并通过适用回归 | 真实单 Macro 集成 |
 | M6 | 反压、错误、超时和边界回归通过 | 单 Macro v0.1 端到端完成 |
 
