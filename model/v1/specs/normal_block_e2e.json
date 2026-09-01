@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "model": {
+    "name": "normal_block_e2e",
+    "id": "0x4e420001",
+    "profile": 1
+  },
+  "descriptors": [
+    {
+      "name": "dw_h_ssn",
+      "opcode": "DWCONV",
+      "engine": "NFU",
+      "phase_barrier": true,
+      "fuse_ssn": true,
+      "kernel_h": 3,
+      "kernel_w": 1,
+      "pad": "SAME_ZERO",
+      "cin": 12,
+      "cout": 12,
+      "hin": 4,
+      "hout": 4,
+      "width": 3,
+      "src_base": 0,
+      "dst_base": 0,
+      "src": "ACT_SRC",
+      "dst": "ACT_DST",
+      "aux": "ACT_SRC",
+      "weight_base": 0,
+      "param_base": 0,
+      "expected_raw": "00000000_10000000_0310430c_00442123"
+    },
+    {
+      "name": "avgpool_h",
+      "opcode": "AVGPOOL_H",
+      "engine": "NFU",
+      "kernel_h": 1,
+      "kernel_w": 1,
+      "pad": "VALID",
+      "cin": 12,
+      "cout": 12,
+      "hin": 4,
+      "hout": 1,
+      "width": 3,
+      "src_base": 0,
+      "dst_base": 0,
+      "src": "ACT_DST",
+      "dst": "F1_P0",
+      "aux": "ACT_SRC",
+      "weight_base": 0,
+      "param_base": 64,
+      "expected_raw": "00080000_24000000_0304430c_00000024"
+    },
+    {
+      "name": "dw_w_bn_silu",
+      "opcode": "DWCONV",
+      "engine": "NFU",
+      "fuse_bn": true,
+      "fuse_silu": true,
+      "dilation_log2": 1,
+      "kernel_h": 1,
+      "kernel_w": 3,
+      "pad": "SAME_ZERO",
+      "cin": 12,
+      "cout": 12,
+      "hin": 1,
+      "hout": 1,
+      "width": 3,
+      "src_base": 0,
+      "dst_base": 0,
+      "src": "F1_P0",
+      "dst": "F1_P1",
+      "aux": "ACT_SRC",
+      "weight_base": 64,
+      "param_base": 80,
+      "expected_raw": "000a0040_38000000_0304130c_01059023"
+    },
+    {
+      "name": "pw_identity",
+      "opcode": "PWCONV",
+      "engine": "NFU",
+      "phase_barrier": true,
+      "kernel_h": 1,
+      "kernel_w": 1,
+      "pad": "VALID",
+      "cin": 12,
+      "cout": 12,
+      "hin": 1,
+      "hout": 1,
+      "width": 3,
+      "src_base": 0,
+      "dst_base": 0,
+      "src": "F1_P1",
+      "dst": "F1_P0",
+      "aux": "ACT_SRC",
+      "weight_base": 128,
+      "param_base": 96,
+      "expected_raw": "000c0080_2c000000_0304130c_00000122"
+    },
+    {
+      "name": "resadd_relu",
+      "opcode": "RESADD",
+      "engine": "NFU",
+      "last": true,
+      "phase_barrier": true,
+      "swap_on_done": true,
+      "has_shortcut": true,
+      "fuse_relu": true,
+      "kernel_h": 1,
+      "kernel_w": 1,
+      "pad": "VALID",
+      "cin": 12,
+      "cout": 12,
+      "hin": 4,
+      "hout": 4,
+      "width": 3,
+      "src_base": 0,
+      "dst_base": 0,
+      "src": "ACT_DST",
+      "dst": "ACT_DST",
+      "aux": "F1_P0",
+      "weight_base": 0,
+      "param_base": 112,
+      "expected_raw": "000e0000_94000000_0310430c_000047a6"
+    }
+  ],
+  "weight_images": [
+    {
+      "name": "dw_h_center",
+      "layout": "depthwise_tap_major",
+      "base": 0,
+      "channels": 12,
+      "tap_values": [0, 1, 0]
+    },
+    {
+      "name": "dw_w_center",
+      "layout": "depthwise_tap_major",
+      "base": 64,
+      "channels": 12,
+      "tap_values": [0, 1, 0]
+    },
+    {
+      "name": "pw_identity",
+      "layout": "dense_output_major_identity",
+      "base": 128,
+      "cin": 12,
+      "cout": 12,
+      "diagonal": 1,
+      "off_diagonal": 0
+    }
+  ],
+  "parameter_images": [
+    {
+      "name": "ssn_identity",
+      "base": 0,
+      "count": 60,
+      "record": {
+        "post_mult": 1,
+        "post_shift": 0,
+        "post_round": "ARSHIFT",
+        "post_add": 0
+      }
+    },
+    {
+      "name": "pool_div4",
+      "base": 64,
+      "count": 1,
+      "record": {
+        "post_mult": 1,
+        "post_shift": 2,
+        "post_round": "ARSHIFT",
+        "post_add": 0
+      }
+    },
+    {
+      "name": "dw_w_identity_bn",
+      "base": 80,
+      "count": 12,
+      "record": {
+        "post_mult": 1,
+        "post_shift": 0,
+        "post_round": "ARSHIFT",
+        "post_add": 0
+      }
+    },
+    {
+      "name": "pw_identity_postop",
+      "base": 96,
+      "count": 12,
+      "record": {
+        "post_mult": 1,
+        "post_shift": 0,
+        "post_round": "ARSHIFT",
+        "post_add": 0
+      }
+    },
+    {
+      "name": "resadd_identity_postop",
+      "base": 112,
+      "count": 12,
+      "record": {
+        "post_mult": 1,
+        "post_shift": 0,
+        "post_round": "ARSHIFT",
+        "post_add": 0
+      }
+    }
+  ],
+  "lut": {
+    "kind": "constant",
+    "value": 128
+  },
+  "golden": {
+    "input_shape": {
+      "width": 3,
+      "height": 4,
+      "channels": 12
+    },
+    "input_formula": {
+      "w_mul": 31,
+      "h_mul": 11,
+      "c_mul": 5,
+      "offset": 3,
+      "modulus": 19,
+      "subtract": 9
+    },
+    "expected": {
+      "dma_output": [0, 0, 8, 18, 0, 0, 11, 0, 0, 1, 13, 0],
+      "final_checksum": 669,
+      "final_nonzero": 70,
+      "final_min": 0,
+      "final_max": 19
+    }
+  }
+}

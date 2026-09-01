@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "model": {
+    "name": "transition_block0_t05_e2e",
+    "id": "0x54520001",
+    "profile": 1
+  },
+  "program": {
+    "kind": "transition_t05",
+    "production_width": 101,
+    "fixture_width": 12,
+    "dma_input_elements": 4040,
+    "valid_input_elements": 3840,
+    "tail_poison_elements": 200,
+    "scope": "T-05 NFU-only topology/shape fixture; not T-07 production-width signoff"
+  },
+  "descriptors": [
+    {
+      "name": "transition_pw_bn_relu",
+      "opcode": "PWCONV",
+      "engine": "NFU",
+      "phase_barrier": true,
+      "swap_on_done": true,
+      "fuse_bn": true,
+      "fuse_relu": true,
+      "kernel_h": 1,
+      "kernel_w": 1,
+      "pad": "VALID",
+      "cin": 16,
+      "cout": 8,
+      "hin": 20,
+      "hout": 20,
+      "width": 12,
+      "src_base": 0,
+      "dst_base": 0,
+      "src": "ACT_SRC",
+      "dst": "ACT_DST",
+      "aux": "ACT_SRC",
+      "weight_base": 0,
+      "param_base": 0,
+      "expected_raw": "00000000_10000000_0c514210_00005322"
+    },
+    {
+      "name": "transition_dw_h_ssn",
+      "opcode": "DWCONV",
+      "engine": "NFU",
+      "phase_barrier": true,
+      "fuse_ssn": true,
+      "kernel_h": 3,
+      "kernel_w": 1,
+      "pad": "SAME_ZERO",
+      "cin": 8,
+      "cout": 8,
+      "hin": 20,
+      "hout": 20,
+      "width": 12,
+      "src_base": 0,
+      "dst_base": 0,
+      "src": "ACT_SRC",
+      "dst": "ACT_DST",
+      "aux": "ACT_SRC",
+      "weight_base": 128,
+      "param_base": 16,
+      "expected_raw": "00020080_10000000_0c514208_00442123"
+    },
+    {
+      "name": "transition_avgpool_h",
+      "opcode": "AVGPOOL_H",
+      "engine": "NFU",
+      "kernel_h": 1,
+      "kernel_w": 1,
+      "pad": "VALID",
+      "cin": 8,
+      "cout": 8,
+      "hin": 20,
+      "hout": 1,
+      "width": 12,
+      "src_base": 0,
+      "dst_base": 0,
+      "src": "ACT_DST",
+      "dst": "F1_P0",
+      "aux": "ACT_SRC",
+      "weight_base": 0,
+      "param_base": 64,
+      "expected_raw": "00080000_24000000_0c054208_00000024"
+    },
+    {
+      "name": "transition_dw_w_bn_silu",
+      "opcode": "DWCONV",
+      "engine": "NFU",
+      "fuse_bn": true,
+      "fuse_silu": true,
+      "dilation_log2": 0,
+      "kernel_h": 1,
+      "kernel_w": 3,
+      "pad": "SAME_ZERO",
+      "cin": 8,
+      "cout": 8,
+      "hin": 1,
+      "hout": 1,
+      "width": 12,
+      "src_base": 0,
+      "dst_base": 0,
+      "src": "F1_P0",
+      "dst": "F1_P1",
+      "aux": "ACT_SRC",
+      "weight_base": 160,
+      "param_base": 80,
+      "expected_raw": "000a00a0_38000000_0c041208_01049023"
+    },
+    {
+      "name": "transition_pw_f1",
+      "opcode": "PWCONV",
+      "engine": "NFU",
+      "phase_barrier": true,
+      "kernel_h": 1,
+      "kernel_w": 1,
+      "pad": "VALID",
+      "cin": 8,
+      "cout": 8,
+      "hin": 1,
+      "hout": 1,
+      "width": 12,
+      "src_base": 0,
+      "dst_base": 0,
+      "src": "F1_P1",
+      "dst": "F1_P0",
+      "aux": "ACT_SRC",
+      "weight_base": 192,
+      "param_base": 96,
+      "expected_raw": "000c00c0_2c000000_0c041208_00000122"
+    },
+    {
+      "name": "transition_resadd_relu_no_shortcut",
+      "opcode": "RESADD",
+      "engine": "NFU",
+      "last": true,
+      "phase_barrier": true,
+      "swap_on_done": true,
+      "has_shortcut": false,
+      "fuse_relu": true,
+      "kernel_h": 1,
+      "kernel_w": 1,
+      "pad": "VALID",
+      "cin": 8,
+      "cout": 8,
+      "hin": 20,
+      "hout": 20,
+      "width": 12,
+      "src_base": 0,
+      "dst_base": 0,
+      "src": "ACT_DST",
+      "dst": "ACT_DST",
+      "aux": "F1_P0",
+      "weight_base": 0,
+      "param_base": 112,
+      "expected_raw": "000e0000_94000000_0c514208_000043a6"
+    }
+  ],
+  "weight_images": [
+    {
+      "name": "transition_pw_pair_sum",
+      "layout": "dense_output_major_pair_sum",
+      "base": 0,
+      "cin": 16,
+      "cout": 8,
+      "primary": 1,
+      "secondary": 1,
+      "off_diagonal": 0
+    },
+    {
+      "name": "transition_dw_h_nontrivial",
+      "layout": "depthwise_tap_major",
+      "base": 128,
+      "channels": 8,
+      "tap_values": [1, 2, -1]
+    },
+    {
+      "name": "transition_dw_w_nontrivial",
+      "layout": "depthwise_tap_major",
+      "base": 160,
+      "channels": 8,
+      "tap_values": [1, -1, 1]
+    },
+    {
+      "name": "transition_pw_f1_identity",
+      "layout": "dense_output_major_identity",
+      "base": 192,
+      "cin": 8,
+      "cout": 8,
+      "diagonal": 1,
+      "off_diagonal": 0
+    }
+  ],
+  "parameter_images": [
+    {
+      "name": "transition_pw_bn",
+      "base": 0,
+      "count": 8,
+      "record": {
+        "post_mult": 1,
+        "post_shift": 0,
+        "post_round": "ARSHIFT",
+        "post_add": 65536
+      }
+    },
+    {
+      "name": "transition_dw_h_ssn",
+      "base": 16,
+      "count": 40,
+      "record": {
+        "post_mult": 1,
+        "post_shift": 0,
+        "post_round": "ARSHIFT",
+        "post_add": -32768
+      }
+    },
+    {
+      "name": "transition_pool_scale",
+      "base": 64,
+      "count": 1,
+      "record": {
+        "post_mult": 1,
+        "post_shift": 4,
+        "post_round": "ARSHIFT",
+        "post_add": 0
+      }
+    },
+    {
+      "name": "transition_dw_w_bn",
+      "base": 80,
+      "count": 8,
+      "record": {
+        "post_mult": 1,
+        "post_shift": 0,
+        "post_round": "ARSHIFT",
+        "post_add": 65536
+      }
+    },
+    {
+      "name": "transition_pw_postop",
+      "base": 96,
+      "count": 8,
+      "record": {
+        "post_mult": 1,
+        "post_shift": 0,
+        "post_round": "ARSHIFT",
+        "post_add": 0
+      }
+    },
+    {
+      "name": "transition_resadd_postop",
+      "base": 112,
+      "count": 8,
+      "record": {
+        "post_mult": 1,
+        "post_shift": 0,
+        "post_round": "ARSHIFT",
+        "post_add": 0
+      }
+    }
+  ],
+  "lut": {
+    "kind": "ramp",
+    "base": 32,
+    "numerator": 3,
+    "denominator": 4
+  },
+  "golden": {
+    "input_shape": {
+      "width": 12,
+      "height": 20,
+      "channels": 16
+    },
+    "input_formula": {
+      "w_mul": 17321,
+      "h_mul": 7919,
+      "c_mul": 12347,
+      "offset": 34567,
+      "modulus": 400001,
+      "subtract": 200000
+    },
+    "expected": {
+      "dma_output": [20722, 24180, 27452, 30909, 34704, 38189, 41998, 34362, 20722, 24180, 27452, 30909],
+      "final_checksum": 884146847,
+      "final_nonzero": 1918,
+      "final_min": 0,
+      "final_max": 1321416
+    }
+  }
+}

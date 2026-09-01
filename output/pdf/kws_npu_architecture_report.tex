@@ -1,0 +1,1012 @@
+% !TEX program = xelatex
+\documentclass[UTF8,11pt,fontset=windows]{ctexart}
+
+\usepackage[a4paper,margin=20mm,headheight=15pt]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{fancyvrb}
+\usepackage{caption}
+\usepackage{lscape}
+
+\definecolor{Navy}{HTML}{153B5B}
+\definecolor{Teal}{HTML}{087E8B}
+\definecolor{Cyan}{HTML}{D9F0F2}
+\definecolor{Orange}{HTML}{F59E0B}
+\definecolor{OrangeLight}{HTML}{FEF3C7}
+\definecolor{Green}{HTML}{15803D}
+\definecolor{GreenLight}{HTML}{DCFCE7}
+\definecolor{Red}{HTML}{B42318}
+\definecolor{RedLight}{HTML}{FEE4E2}
+\definecolor{GrayText}{HTML}{475467}
+\definecolor{GrayLine}{HTML}{D0D5DD}
+\definecolor{GrayLight}{HTML}{F2F4F7}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  urlcolor=Teal,
+  citecolor=Teal,
+  pdftitle={KWS-NPU v1 Architecture Plan},
+  pdfauthor={Codex},
+  pdfsubject={Hybrid CIM and digital NFU architecture for BCResNet-1 KWS}
+}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.35em}
+\setlist[itemize]{leftmargin=1.8em,itemsep=0.25em,topsep=0.35em}
+\setlist[enumerate]{leftmargin=2.0em,itemsep=0.3em,topsep=0.35em}
+\renewcommand{\arraystretch}{1.22}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{GrayText}KWS-NPU v1 异构 CIM/NFU 架构规划}
+\fancyhead[R]{\small\color{GrayText}Zynq-7020 / BCResNet-1}
+\fancyfoot[C]{\small\color{GrayText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\ctexset{
+  section={format=\Large\bfseries\color{Navy}},
+  subsection={format=\large\bfseries\color{Teal}},
+  subsubsection={format=\normalsize\bfseries\color{Navy}}
+}
+
+\tikzset{
+  block/.style={draw=Navy,rounded corners=2pt,thick,fill=white,align=center,
+                minimum height=10mm,text width=27mm,font=\small},
+  mem/.style={draw=Teal,rounded corners=2pt,thick,fill=Cyan,align=center,
+              minimum height=10mm,text width=29mm,font=\small},
+  compute/.style={draw=Orange,rounded corners=2pt,thick,fill=OrangeLight,align=center,
+                  minimum height=11mm,text width=31mm,font=\small},
+  ctrl/.style={draw=Green,rounded corners=2pt,thick,fill=GreenLight,align=center,
+               minimum height=10mm,text width=29mm,font=\small},
+  risk/.style={draw=Red,rounded corners=2pt,thick,fill=RedLight,align=center,
+               minimum height=10mm,text width=30mm,font=\small},
+  arrow/.style={-{Latex[length=2.3mm]},thick,draw=Navy},
+  dataarrow/.style={-{Latex[length=2.3mm]},thick,draw=Teal},
+  ctrlarrow/.style={-{Latex[length=2.3mm]},thick,dashed,draw=Green}
+}
+
+\newcommand{\status}[2]{\fcolorbox{#1}{#1!10}{\strut\textcolor{#1}{\bfseries #2}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+\begin{document}
+
+\begin{titlepage}
+  \pagecolor{Navy}
+  \color{white}
+  \vspace*{22mm}
+  {\fontsize{30}{36}\selectfont\bfseries KWS-NPU v1 架构规划\par}
+  \vspace{7mm}
+  {\fontsize{17}{22}\selectfont 面向 BCResNet-1 KWS 的\par
+  CIM Macro 与数字 NFU 异构数据流处理器\par}
+  \vspace{14mm}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \draw[white!35,very thick] (0,0) -- (15.5,0);
+    \node[anchor=west,text=white!88,font=\large] at (0,-0.65)
+      {基于 KWS\_serial 工程审计与经典 NPU 论文的可实现方案};
+  \end{tikzpicture}
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    目标器件： & XC7Z020-CLG400-2，100 MHz\\
+    目标网络： & BCResNet-1，12 类关键词识别\\
+    设计版本： & Draft 0.3，经典架构图文增强版\\
+    资料日期： & 2026-08-25
+  \end{tabular}\par
+  \vspace{18mm}
+  {\small 本报告给出微架构、数据流、存储、描述符、量化、性能预算与验证路线。\par
+  所有“实测”“精确计算”“设计目标”“待综合估算”均显式区分。}
+\end{titlepage}
+\pagecolor{white}\color{black}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{结论与推荐方案}
+
+\noindent\fcolorbox{Navy}{GrayLight}{%
+\begin{minipage}{0.95\textwidth}
+\textbf{推荐结论：}不要在该器件上复刻大型 TPU 脉动阵列，也不要继续为每类层堆独立状态机。
+建议实现一颗小型、层级可编程的 \textbf{Hybrid KWS-NPU v1}：以一颗 N16/M2/R18 \textbf{CIM Macro}
+处理通过 A8 签核的稠密线性层，以可扩展的四 lane \textbf{Digital NFU} 处理 depthwise、池化、残差与数字 fallback；
+二者共享四银行激活 scratchpad、ACC40/PSUM、片上参数 SRAM 和 descriptor sequencer。
+\end{minipage}}
+
+推荐配置如下：
+
+\begin{table}[htbp]
+\centering
+\caption{KWS-NPU v1 冻结配置}
+\begin{tabularx}{\textwidth}{L{31mm}Y L{34mm}}
+\toprule
+项目 & 冻结方案 & 状态属性\\
+\midrule
+计算阵列 & 1 个 N16/M2/R18 CIM Macro；Digital NFU 采用 1--4 cluster $\times$ 4 lane，支持向量和可变规约 & 设计选择\\
+数据流 & CIM 权重驻留；NFU 输出部分和驻留；两路通过 ACC40/PSUM 与 shared post-op 汇合 & 设计选择\\
+激活存储 & Ping/Pong 各 4 bank，单 bank 深度 8192、宽度 24 bit；最大特征图恰好落入 4 bank & 精确容量推导\\
+权重存储 & 权重、BN/SSN、bias、SiLU LUT 全部驻留片上；建议物理预算 16 KiB & 精确需求 11,928 B\\
+控制方式 & 最多 96 条、每条 128 bit 的层描述符；硬件嵌套循环地址发生器 & 设计选择\\
+量化 & SPAD 保持 A24/Q12 canonical；CIM 前 A24$\rightarrow$A8 requant；未签核层走 W8A24 NFU fallback & 分阶段实施\\
+时钟/接口 & 100 MHz；AXI DMA 数据面、AXI-Lite CSR 控制面；保留 24 bit 特征与 Logit 边界 & 与现工程兼容\\
+性能目标 & 模型核心 $\leq12$ ms，端到端 $\leq25$ ms；必须以周期计数器和上板数据签收 & 待 RTL 验证\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+该方案的论文来源不是简单拼接，而是有选择地吸收：DianNao 的显式 scratchpad 和粗粒度控制\cite{diannao}，
+Eyeriss 的数据复用优先思想\cite{eyeriss}，TPU 的输出驻留规则 MAC\cite{tpuv1}，以及 MAERI 的可变归约思想\cite{maeri}。
+没有采用完整 NoC、通用缓存、SIMT 或压缩稀疏元数据，因为它们会直接消耗本工程最紧张的 LUT 和布线资源。
+
+\section{现有工程审计与约束}
+
+\subsection{审计范围与事实优先级}
+
+本报告只读审计了
+\path{E:/vivado_pj/KWS/KWS_serial/}（下列源文件均相对此目录）以及同级 Vivado 实现报告：
+
+\begin{itemize}
+  \item 模型：\path{model/bcresnet.py}；
+  \item 模型 RTL：\path{src/kws_top.v}、\path{src/body_engine_full.v}、\path{src/bcresblock_engine_rt.v} 与 classifier；
+  \item 定点与参数生成：\path{scripts/gen_all_coe_from_pth.py}、\path{scripts/integer_inference.py}；
+  \item 路由后报告：\path{../kws_bd_2021/bd_utilization.rpt} 与 \path{../kws_bd_2021/bd_timing.rpt}；
+  \item 工程说明：\path{doc/progress_2026_06_22.md}；
+  \item 工程说明：\path{doc/implementation_guide.md}；
+  \item 工程说明：\path{doc/design_improvements.md}。
+\end{itemize}
+
+当文档和 RTL 不一致时，本报告以当前 RTL、PyTorch 模型及路由后报告为准。审计发现的三个重要差异是：
+
+\begin{enumerate}
+  \item Body 实际加载的是 Header 输出的 32,320 个元素，不是旧手册中的 4,040；
+  \item block 8 属于 stage 3，dilation 为 8，不是旧手册表中的 4；
+  \item 当前 \code{body_engine_full.v} 的 \code{S_DONE} 是终态，多帧运行依赖外部复位。新 NPU 必须实现可重入的 \code{DONE -> IDLE} 和显式状态清理。
+\end{enumerate}
+
+\subsection{现有系统链路}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=7mm and 8mm]
+  \node[block] (audio) {16 bit PCM\\16,000 samples};
+  \node[block,right=of audio] (pre) {预处理器\\窗函数/FFT/功率谱\\40 Mel/Log2};
+  \node[block,right=of pre] (bridge) {Bridge v3\\Q16.16 Log2\\到 21 bit Q12};
+  \node[compute,right=of bridge] (model) {现有固定模型 RTL\\Header + 12 Blocks\\Classifier};
+  \node[block,right=of model] (out) {12 个\\24 bit Logit};
+  \draw[arrow] (audio) -- (pre);
+  \draw[arrow] (pre) -- node[above,font=\scriptsize]{40$\times$101} (bridge);
+  \draw[arrow] (bridge) -- node[above,font=\scriptsize]{AXIS-24} (model);
+  \draw[arrow] (model) -- (out);
+\end{tikzpicture}
+}
+\caption{当前系统数据链路。UART 只承担 PS 控制台；样本和结果实际通过 AXI DMA。}
+\end{figure}
+
+预处理器继续保留为专用前端。原因是 FFT、Mel 滤波和 Log2 与 CNN 数据流差异明显，把它们塞进第一版 NPU
+会增加控制和验证风险，却不会改善 Body 的 LUT 拥塞。
+
+\subsection{当前路由后基线}
+
+\begin{table}[htbp]
+\centering
+\caption{当前完整 BD 路由后实测基线，2026-07-16 报告}
+\begin{tabular}{lrrr}
+\toprule
+指标 & 使用 & 器件总量 & 利用率/结果\\
+\midrule
+Slice LUT & 47,949 & 53,200 & 90.13\%\\
+Slice Register & 54,004 & 106,400 & 50.76\%\\
+BRAM36 等价 & 89.5 & 140 & 63.93\%\\
+DSP48E1 & 123 & 220 & 55.91\%\\
+100 MHz Setup & \multicolumn{2}{c}{WNS = +0.201 ns, TNS = 0} & 满足\\
+端到端延迟 & \multicolumn{2}{c}{31.17 ms/次，约 3.117 Mcycle} & 上板记录\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+现有设计已经约 32 倍实时，功能上并不失败。重新设计 NPU 的主要动机是：释放 LUT/布线裕量、提高模型可更新性、
+消除模块复制和状态机气泡，并建立统一的周期计数与算子接口。建议在新分支并行开发，稳定版本在全回归前保持不动。
+
+\section{工作负载定量分析}
+
+\subsection{BCResNet-1 张量形状}
+
+当前网络来源于 BC-ResNet\cite{bcresnet}，输入为 $1\times40\times101$，通道/频率/时间采用现工程的
+$C,H,W$ 记法。Body 配置如下。
+
+\begin{table}[htbp]
+\centering
+\caption{12 个 BCResBlock 的真实配置}
+\small
+\begin{tabular}{crrrrrrr}
+\toprule
+Block & $C_{in}$ & $C_{out}$ & $H_{in}$ & $H_{out}$ & Stride-H & Dilation & Shortcut\\
+\midrule
+0 & 16 & 8  & 20 & 20 & 1 & 1 & 否\\
+1 & 8  & 8  & 20 & 20 & 1 & 1 & 是\\
+2 & 8  & 12 & 20 & 10 & 2 & 2 & 否\\
+3 & 12 & 12 & 10 & 10 & 1 & 2 & 是\\
+4 & 12 & 16 & 10 & 5  & 2 & 4 & 否\\
+5 & 16 & 16 & 5  & 5  & 1 & 4 & 是\\
+6 & 16 & 16 & 5  & 5  & 1 & 4 & 是\\
+7 & 16 & 16 & 5  & 5  & 1 & 4 & 是\\
+8 & 16 & 20 & 5  & 5  & 1 & 8 & 否\\
+9 & 20 & 20 & 5  & 5  & 1 & 8 & 是\\
+10& 20 & 20 & 5  & 5  & 1 & 8 & 是\\
+11& 20 & 20 & 5  & 5  & 1 & 8 & 是\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{精确 MAC 与参数规模}
+
+卷积 MAC 采用：
+\begin{equation}
+N_{MAC}=H_oW_oC_o\frac{K_hK_wC_i}{groups}.
+\end{equation}
+
+\begin{table}[htbp]
+\centering
+\caption{每次推理的 MAC 分布，不含 BN、激活、池化与残差加法}
+\begin{tabularx}{\textwidth}{Y r r r}
+\toprule
+算子组 & 权重数 & MAC & MAC 占比\\
+\midrule
+Header 5$\times$5 普通卷积 & 400 & 808,000 & 32.55\%\\
+4 个 Transition 1$\times$1 & 736 & 808,000 & 32.55\%\\
+Body DW 3$\times$1 & 552 & 387,840 & 15.63\%\\
+Body DW 1$\times$3 & 552 & 55,752 & 2.25\%\\
+Body Pointwise 1$\times$1 & 3,040 & 307,040 & 12.37\%\\
+Classifier DW 5$\times$5 & 500 & 50,500 & 2.03\%\\
+Classifier 20$\to$32 Pointwise & 640 & 64,640 & 2.60\%\\
+最终 FC 32$\to$12 & 384 & 384 & 0.02\%\\
+\midrule
+\textbf{合计} & \textbf{6,804 B(INT8)} & \textbf{2,482,156} & \textbf{100\%}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.12cm,y=0.72cm,font=\small]
+  \foreach \name/\pct/\y/\col in {
+    {Header 5x5}/32.55/7/Navy,
+    {Transition 1x1}/32.55/6/Teal,
+    {Body DW 3x1}/15.63/5/Orange,
+    {Body PW 1x1}/12.37/4/Green,
+    {Body DW 1x3}/2.25/3/GrayText,
+    {Classifier}/4.65/2/Red}
+  {
+    \node[anchor=east] at (0,\y) {\name};
+    \fill[\col!75] (0.3,\y-0.22) rectangle (\pct,\y+0.22);
+    \node[anchor=west] at (\pct+0.5,\y) {\pct\%};
+  }
+  \draw[GrayLine] (0.3,1.4) -- (0.3,7.6);
+\end{tikzpicture}
+\caption{MAC 分布。Header、Transition 和 Pointwise 合计约 77.5\%，因此小型可变归约 dot-product 单元比纯 depthwise 专机更重要。}
+\end{figure}
+
+BN、SSN、bias 和 sigmoid LUT 的数学镜像约 5,124 B，总权重与参数仅 11,928 B。它们应在推理期间完全驻留片上，
+不需要 DDR 权重流。相比之下，最大特征图 $16\times20\times101$ 在 24 bit 下为 96,960 B，激活才是存储规划主体。
+
+\subsection{架构含义}
+
+\begin{itemize}
+  \item 所有主要通道数 $8,12,16,20,32$ 均能被 4 整除，4-lane 是无尾部浪费的自然粒度；
+  \item 最大 $C$ 仅 32，8$\times$8 或更大的二维 systolic array 会在 depthwise、小 FC 和通道尾部形成空闲；
+  \item 权重很小，无需缓存层次；应把 BRAM 用在银行化激活和分支复用上；
+  \item 当前端到端有效率约 $2.482\text{ M}/3.117\text{ M}=0.796$ MAC/cycle，说明主要损失来自状态机和流水气泡，而非原始带宽；
+  \item 非结构化稀疏不值得：6.8 KiB 权重不构成容量问题，索引与 scatter 反而会消耗 LUT。SCNN 的 dense 退化也支持这一判断\cite{scnn}。
+\end{itemize}
+
+\section{经典 NPU 架构与本方案对比}
+\label{sec:npu-architecture-comparison}
+
+NPU 的关键区别不仅是 MAC 数量，更在于权重、激活和部分和驻留在哪里，以及数据以何种顺序穿过计算阵列\cite{sze-survey}。
+本节先结合三篇代表性论文的架构图读懂数据流，再说明哪些思想适合本项目，哪些结构不应照搬。
+
+\subsection{DianNao：分离缓冲器围绕数字 NFU}
+
+\begin{center}
+  \includegraphics[width=0.82\textwidth]{output/pdf/figures/diannao_architecture.png}
+  \captionof{figure}{DianNao 顶层数据通路与三级 NFU（根据论文 Fig.~11 改绘，用户提供图片）\cite{diannao}}
+  \label{fig:diannao-architecture}
+\end{center}
+
+图\ref{fig:diannao-architecture}体现的是一种 \textbf{split-buffer + digital NFU} 组织，而不是脉动阵列或 CIM。
+\textbf{SB}（Synapse Buffer）保存权重，\textbf{NBin} 保存输入神经元/激活，\textbf{NBout} 保存输出，并在分块计算时临时承接尚未完成的部分和；
+\textbf{CP}（Control Processor）用粗粒度指令同时驱动三个缓冲器、DMA 和 NFU，其硬件本质更接近可配置状态机。
+
+一批数据的执行顺序为：NBin 与 SB 向 \textbf{NFU-1} 提供激活和权重并完成并行乘法；
+\textbf{NFU-2} 用加法树归约乘积，在专用寄存器中累加部分和，执行池化时还可使用移位和最大值单元；
+累加完成后，\textbf{NFU-3} 用分段线性单元实现 sigmoid 等非线性，最后写入 NBout。
+论文的 $T_n=T_i=16$ 配置包含 256 个 16-bit 乘法器和 16 棵归约树，三个主缓冲器共承担了数据复用、预装和部分和回转\cite{diannao}。
+
+\noindent\textbf{对本方案的启发：}
+保留显式 SPAD、专用结果/PSUM 缓冲和粗粒度描述符；但将适合的稠密线性点积从数字 NFU-1 迁移到 \code{macro\_cim}，
+数字 NFU 则承担 DW、归约、池化、激活以及 CIM fallback。DianNao 的 NFU 与本报告的 NFU 名称相同，但内部划分并非一一复制。
+
+\clearpage
+\subsection{TPU v1：软件管理 SRAM 与脉动矩阵单元}
+
+\begin{center}
+  \includegraphics[width=0.72\textwidth]{output/pdf/figures/tpu_v1_architecture.png}
+  \captionof{figure}{TPU v1 顶层架构（论文 Fig.~1，用户提供截图）\cite{tpuv1}}
+  \label{fig:tpu-v1-architecture}
+\end{center}
+
+TPU v1 把控制和数据搬运显式化：Host 经 PCIe 下发粗粒度指令；权重从 DDR3 经 Weight FIFO 装入
+$256\times256$ Matrix Multiply Unit，激活和中间结果驻留在 24 MiB Unified Buffer 中。
+Systolic Data Setup 将激活整理成阵列需要的节拍，阵列中的 65,536 个 8-bit MAC 以规则波前执行乘加；
+结果进入 4 MiB、32-bit Accumulators，再依次经过 Activation、Normalize/Pool，并可回写 Unified Buffer\cite{tpuv1}。
+
+这条通路的重点不是“所有数据都自动缓存”，而是由软件明确安排 weight load、matrix multiply 和后处理。
+大阵列在足够大的稠密矩阵上吞吐很高，但二维尺寸固定，矩阵较小或形状不整齐时会出现阵列内部碎片；论文也指出继续把阵列从
+$256\times256$ 放大到 $512\times512$ 未必提高平均性能\cite{tpuv1}。
+
+\noindent\textbf{对本方案的启发：}
+采用确定性的 layer descriptor、DMA/SPAD 显式管理和“线性计算---累加---后处理”分段通路；
+不复制 64K-MAC 大阵列。BC-ResNet 的 batch=1、通道数至多 32 且 DW 比例高，宜让 \code{macro\_cim} 处理小规模通道混合，
+让 NFU 处理窗口型和向量型算子，以避免大面积 PE 空闲。
+
+\clearpage
+\subsection{Eyeriss：row-stationary 的多层级复用}
+
+\begin{center}
+  \includegraphics[width=0.96\textwidth]{output/pdf/figures/eyeriss_row_stationary.png}
+  \captionof{figure}{Eyeriss row-stationary 逻辑 PE 集的数据映射（对应论文 Fig.~6，用户提供标注图）\cite{eyeriss}}
+  \label{fig:eyeriss-row-stationary}
+\end{center}
+
+Row-stationary（RS）并不是只让一种张量永远不动，而是把一个二维卷积拆成若干一维卷积 primitive，
+在 PE 的寄存器、PE 间链路和全局缓冲三个层级同时争取 filter、ifmap 与 psum 的复用。
+图\ref{fig:eyeriss-row-stationary}给出了一个逻辑 PE 集：其高度由卷积核高度 $R$ 决定，宽度由输出特征图高度 $E$ 决定\cite{eyeriss}。
+
+读图时可沿三条方向观察数据：
+\begin{enumerate}
+  \item \textbf{绿色水平路径：}同一 filter row 在一行 PE 中复用，对应权重复用；
+  \item \textbf{蓝色对角路径：}相邻滑窗共享的 ifmap row 沿对角线送入对应 PE，对应输入窗口复用；
+  \item \textbf{红色垂直路径：}同一输出行的 psum 纵向累加，减少部分和往返高层存储。
+\end{enumerate}
+物理实现再把多个逻辑 PE 集折叠到 12$\times$14、共 168 个 PE 的阵列上，并借助片上网络进行 multicast 与归约；
+流片配置为 16-bit 定点、200 MHz，每个 PE 配置 0.5 kB RF，阵列共享 108 kB Global Buffer\cite{eyeriss}。
+
+\noindent\textbf{对本方案的启发：}
+数字 NFU 的 tap/window buffer 应让相邻输出复用输入窗口，PSUM/ACC 应就地保持尚未完成的输出；
+但本项目不实现完整二维 PE NoC。对仅 2.482 M MAC 的 KWS 网络，4--16 lane 的受限数据通路配合银行化 SPAD，
+比 168-PE 空间阵列更易获得稳定利用率，也更容易与 \code{macro\_cim} 协同。
+
+\clearpage
+\subsection{其它典型分支与总体取舍}
+
+除上述三类外，MAERI 以可配置分发/归约网络适配不同张量形状\cite{maeri}，SCNN 通过压缩格式和零值跳过加速稀疏网络\cite{scnn}，
+Eyeriss v2 加强了紧凑网络和 depthwise 的映射灵活性\cite{eyerissv2}，ISAAC 则代表将权重存储和点积合并的 CIM 路线\cite{isaac}。
+表\ref{tab:npu-architecture-comparison}给出面向本 KWS 工作负载的最终取舍。
+
+\begin{table}[htbp]
+\centering
+\caption{经典 NPU 架构与本项目方案的比较}
+\label{tab:npu-architecture-comparison}
+\small
+\begin{tabularx}{\textwidth}{L{27mm} L{38mm} L{39mm} Y}
+\toprule
+架构 & 核心组织 & 对小型 KWS 的适配性 & 本项目取舍\\
+\midrule
+TPU-like\cite{tpuv1} & 规则 systolic PE 阵列 & 稠密大矩阵高效；小通道、DW 和 batch=1 利用率偏低 & 不采用大型阵列，只保留显式存储管理与确定性执行\\\addlinespace[2pt]
+Eyeriss-like\cite{eyeriss,eyerissv2} & PE 局部存储与空间数据流 & 卷积窗口复用好，但完整 RF/NoC 与多套 mapping 偏重 & 吸收窗口、权重和 PSUM 复用，不实现完整空间 NoC\\\addlinespace[2pt]
+DianNao-like\cite{diannao} & 分离输入、权重、输出缓冲与数字 NFU & 结构紧凑，适合受控算子集合 & 吸收 SPAD、共享 NFU 和粗粒度描述符控制\\\addlinespace[2pt]
+MAERI-like\cite{maeri} & 可重构分发与归约网络 & 形状适应性强，互连和控制成本较高 & NFU 只保留必要的向量与分段归约\\\addlinespace[2pt]
+SCNN-like\cite{scnn} & 压缩数据和稀疏执行 & 高稀疏率下有效；本模型权重太小，元数据收益有限 & v1 不引入索引、scatter 和负载均衡网络\\\addlinespace[2pt]
+纯 CIM\cite{isaac} & 权重驻留阵列内完成线性点积 & 稠密线性层能效高；DW、池化和非线性支持受限 & 只把适合的 Transition、PW 和 FC 映射到 \code{macro\_cim}\\
+\midrule
+\textbf{本项目 Hybrid CIM/NFU} & \textbf{macro\_cim + Digital NFU + 共享 SPAD/post-op} & \textbf{分别覆盖稠密线性、DW、池化、残差与向量运算} & \textbf{以精度桥、PSUM 通路和统一 Sequencer 协同两条路径}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+BC-ResNet 的 batch 为 1，通道数小，且包含较多 depthwise、池化和残差运算\cite{bcresnet}。
+因此本方案不是把经典架构直接叠加，而是采用受限异构组织：稠密线性计算由 \code{macro\_cim} 执行，
+空间、向量及 CIM fallback 运算由数字 NFU 执行；两条路径共享 Activation SPAD、PSUM/ACC、shared post-op 和描述符 Sequencer。
+
+\clearpage
+\begin{landscape}
+\special{pdf: put @thispage <</Rotate 90>>}
+\section{KWS-NPU v1 总体架构}
+\centering
+\resizebox{0.95\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\large]
+  \node[block,text width=24mm,minimum height=13mm] (host) at (0,7.0) {Host / CSR};
+  \node[ctrl,text width=29mm,minimum height=13mm] (seq) at (4.0,7.0) {Layer Sequencer};
+
+  \node[block,text width=24mm,minimum height=13mm] (ddr) at (0,4.0) {DDR / AXI};
+  \node[block,text width=24mm,minimum height=13mm] (dma) at (3.2,4.0) {DMA};
+  \node[mem,text width=29mm,minimum height=13mm] (spad) at (6.6,4.0) {Activation SPAD};
+  \node[block,text width=26mm,minimum height=13mm] (router) at (10.0,4.0) {Tensor Router};
+  \node[mem,text width=26mm,minimum height=13mm] (weights) at (10.0,0.8) {Weight SRAM};
+
+  \node[compute,text width=27mm,minimum height=14mm] (cim) at (13.6,5.8) {\textbf{macro\_cim}};
+  \node[compute,text width=27mm,minimum height=14mm] (nfu) at (13.6,2.2) {\textbf{Digital NFU}};
+  \node[mem,text width=30mm,minimum height=14mm] (result) at (17.3,4.0) {Result / PSUM Buffer};
+  \node[compute,text width=29mm,minimum height=14mm] (post) at (20.9,4.0) {Shared Post-op};
+  \node[block,text width=24mm,minimum height=14mm] (out) at (24.2,4.0) {Writeback};
+
+  \draw[ctrlarrow] (host) -- (seq);
+  \draw[ctrlarrow] (seq.south) -| (dma.north);
+  \draw[ctrlarrow] (seq.east) -| (router.north);
+
+  \draw[dataarrow,<->] (ddr) -- (dma);
+  \draw[dataarrow,<->] (dma) -- (spad);
+  \draw[dataarrow] (spad) -- (router);
+  \draw[dataarrow] (weights) -- (router);
+  \draw[dataarrow] (router.east) |- (cim.west);
+  \draw[dataarrow] (router.east) |- (nfu.west);
+  \draw[dataarrow] (cim.east) -| (result.north);
+  \draw[dataarrow] (nfu.east) -| (result.south);
+  \draw[dataarrow] (result) -- (post);
+  \draw[dataarrow] (post) -- (out);
+\end{tikzpicture}
+}
+\captionof{figure}{KWS-NPU 高层架构框图。}
+\label{fig:hybrid-npu-overview}
+\end{landscape}
+\clearpage
+\begin{landscape}
+\special{pdf: put @thispage <</Rotate 90>>}
+\subsection{NFU 内部架构}
+NFU 由缓冲、乘加、累加、向量与规约通路组成。
+\vspace{3mm}
+\centering
+\resizebox{0.90\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\large]
+  \node[mem,text width=27mm,minimum height=14mm] (ibuf) at (1.6,5.0) {Input Buffer};
+  \node[mem,text width=27mm,minimum height=14mm] (wbuf) at (1.6,2.2) {Weight Buffer};
+  \node[compute,text width=27mm,minimum height=15mm] (mac) at (5.3,3.6) {MAC Array};
+  \node[mem,text width=27mm,minimum height=15mm] (acc) at (8.8,3.6) {Accumulator};
+  \node[compute,text width=29mm,minimum height=15mm] (valu) at (12.4,5.2) {Vector ALU};
+  \node[compute,text width=29mm,minimum height=15mm] (ralu) at (12.4,2.0) {Reduction ALU};
+  \node[block,text width=25mm,minimum height=15mm] (mux) at (16.0,3.6) {Result MUX};
+  \node[mem,text width=27mm,minimum height=15mm] (obuf) at (19.4,3.6) {Output Buffer};
+  \node[ctrl,text width=27mm,minimum height=13mm] (ctrl) at (8.8,6.8) {NFU Controller};
+
+  \draw[dataarrow] (ibuf.east) -| (mac.north);
+  \draw[dataarrow] (wbuf.east) -| (mac.south);
+  \draw[dataarrow] (mac) -- (acc);
+  \draw[dataarrow] (acc.east) |- (valu.west);
+  \draw[dataarrow] (acc.east) |- (ralu.west);
+  \draw[dataarrow] (valu.east) -| (mux.north);
+  \draw[dataarrow] (ralu.east) -| (mux.south);
+  \draw[dataarrow] (mux) -- (obuf);
+  \draw[ctrlarrow] (ctrl) -- (acc);
+  \begin{scope}[on background layer]
+    \node[draw=Navy,very thick,rounded corners=4pt,fit=(ibuf)(wbuf)(mac)(acc)(valu)(ralu)(mux)(obuf)(ctrl),
+      inner sep=6mm,label={[Navy,font=\bfseries]above:Digital NFU}] {};
+  \end{scope}
+\end{tikzpicture}
+}
+\captionof{figure}{NFU 高层内部框图。}
+\label{fig:nfu-microarchitecture}
+\end{landscape}
+\clearpage
+
+\begin{table}[htbp]
+\centering
+\caption{算子到 NFU 模式的映射}
+\small
+\begin{tabularx}{\textwidth}{L{32mm} L{25mm} Y Y}
+\toprule
+算子 & 模式 & 并行维度 & 复用方式\\
+\midrule
+Header 5$\times$5 & CIM（可选）/ NFU fallback & 25 输入项分成 2 个 DOT16 tile；2 输出/拍 & window gather 后映射 CIM；未通过 A8 签核时走数字 NFU\\
+Transition/PW/\linebreak FC & CIM Linear Engine & 16 输入、2 输出；按 K tile/OC pair 分页 & Macro row 中权重驻留，沿 $H\times W$ 位置复用 XIN\\
+DW 3$\times$1 & NFU output-stationary & 4 个通道、3 个 tap & 每 lane 保存一个输出 PSUM；tap buffer 提供三行\\
+DW 1$\times$3 dilation & NFU output-stationary & 4 个通道、3 个时间 tap & 地址发生器支持 dilation 1/2/4/8\\
+DW 5$\times$5 & NFU output-stationary & 4 个通道、25 个 tap & line/window buffer 复用输入，ACC40 保持到 25 tap 完成\\
+BN/SSN/Activation & Shared post-op & 2/4 个逐元素 lane & 相同 affine datapath，BN/SSN 只改变参数寻址\\
+Pooling/Residual & Reduction /\linebreak Vector ALU & sum/avg 或 4-lane elementwise & Pool 走规约模式；aux/shortcut 加法走向量模式\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{NFU 为何保留 4--16 lane 可扩展范围}
+
+16 lane 的峰值为 1.6 GMAC/s，纯 MAC 下界为：
+\begin{equation}
+T_{MAC,min}=\frac{2{,}482{,}156}{16\times100\times10^6}=1.55\ \mathrm{ms}.
+\end{equation}
+
+4 lane 的下界为 6.21 ms，仍然可用，但很难给预处理、requant、窗口装载和控制留出低于 10 ms 的余量。
+32 lane 需要至少 256 bit/周期权重供给和更宽的 tap staging；64-lane systolic 更不符合 $C\le32$ 的形状。
+由于 DSP 尚有余量而 LUT/布线紧张，16 个规则 DSP lane 是更平衡的资源交换。
+
+\section{存储组织与 BCResBlock 数据流}
+
+\subsection{四银行激活 scratchpad}
+
+采用通道连续的 WHC/NHWC 物理布局，四个通道分布在四个 bank：
+\begin{align}
+bank &= c\bmod4,\\
+addr &= ((w\cdot H+h)\cdot(C/4)) + \lfloor c/4\rfloor.
+\end{align}
+
+最大特征图包含 32,320 个元素，每 bank 8,080 个元素，因此 8192 深度正好覆盖，无需通用地址乘法器。
+层开始时预先计算 row/plane increment，运行中只做注册加法，延续现工程已验证的时序优化方法。
+
+\begin{table}[htbp]
+\centering
+\caption{建议片上存储预算}
+\begin{tabularx}{\textwidth}{L{34mm} L{35mm} r Y}
+\toprule
+存储 & 逻辑容量 & 原始字节 & 说明\\
+\midrule
+Activation A & 4$\times$8192$\times$24 bit & 98,304 & Ping/源/shortcut\\
+Activation B & 4$\times$8192$\times$24 bit & 98,304 & Pong/aux/结果原位写回\\
+Pooled/F1 P0/P1 & 2$\times$2020$\times$24 bit & 12,120 & $C\times W$ 广播分支双缓冲\\
+Weight/Param & 16 KiB & 16,384 & 精确需求 11,928 B，保留版本和对齐空间\\
+Descriptor & 96$\times$128 bit & 1,536 & 69 条左右即可覆盖当前网络\\
+Tap/Vector RF & 寄存器或小 BRAM & $<2$ KiB & 5$\times$5 窗口、dilation 8、partial sum\\
+\midrule
+合计 & & 约 227 KiB & 物理 BRAM36 预计 55--65，须 OOC 综合确认\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+当前核心缓冲约 314 KiB，其中包括两块全尺寸 ping-pong、两块 residual aux 和多个 FIFO。
+新调度通过原位 residual 写回，取消独立的全尺寸 residual aux，并把 broadcast f1 限定在小型 $C\times W$ 缓冲中。
+
+\subsection{单个 BCResBlock 的无死锁时序}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\large]
+  \node[mem,text width=21mm,minimum height=14mm] (src) at (0,0) {Source A};
+  \node[compute,text width=24mm,minimum height=14mm] (f2) at (2.8,0) {F2 / Aux};
+  \node[ctrl,text width=20mm,minimum height=14mm] (bar1) at (5.4,0) {Barrier};
+  \node[compute,text width=25mm,minimum height=14mm] (f1) at (8.1,0) {Pool / F1};
+  \node[ctrl,text width=20mm,minimum height=14mm] (bar2) at (10.8,0) {Barrier};
+  \node[compute,text width=24mm,minimum height=14mm] (res) at (13.5,0) {Residual};
+  \node[mem,text width=22mm,minimum height=14mm] (swap) at (16.2,0) {A/B Swap};
+
+  \draw[dataarrow] (src) -- (f2);
+  \draw[dataarrow] (f2) -- (bar1);
+  \draw[dataarrow] (bar1) -- (f1);
+  \draw[dataarrow] (f1) -- (bar2);
+  \draw[dataarrow] (bar2) -- (res);
+  \draw[dataarrow] (res) -- (swap);
+\end{tikzpicture}
+}
+\caption{单个 BCResBlock 的串行分阶段时序。}
+\end{figure}
+
+Residual phase 中，B 的读口读取 aux、写口原位写回结果；A 只读 shortcut。BRAM 必须配置并验证为确定的 read-first 行为，
+或在写回前插入显式读寄存级。Transition block 不读 shortcut。完成后 A/B 逻辑角色交换。
+
+这种分阶段调度牺牲了少量流水重叠，但换来三个直接收益：不需要第三块全尺寸缓冲；不存在现有 fork/FIFO 的死锁环；
+所有层共享同一 NFU 和 postprocess。对于 2.48 MMAC 的网络，确定性和面积比追求层间完全重叠更重要。
+
+\section{层描述符、控制器与接口}
+
+\subsection{128 bit 层描述符}
+
+建议使用四个 32 bit word，而不是细粒度 RISC 指令。它接近 TPU 的粗粒度命令思路，并复用当前 block LUT 已有字段。
+
+\begin{table}[htbp]
+\centering
+\caption{建议描述符格式}
+\begin{tabularx}{\textwidth}{C{18mm} L{42mm} Y}
+\toprule
+Word & 字段 & 说明\\
+\midrule
+W0 & opcode[4:0], flags, src/dst bank & CONV、DW、POOL、RESADD、GAP、FC；BN/SSN/ReLU/SiLU/shortcut 标志\\
+W1 & $C_{in},C_{out},H_{in},H_{out},W$ & 每字段采用有界位宽；当前最大 $C=32,H=40,W=101$\\
+W2 & src base, dst base, weight base & 16 bit 激活地址和权重向量偏移；可与 bank 选择组合\\
+W3 & kernel/stride/pad/\linebreak dilation, param base, shift & kernel 至 5，dilation 至 8；Q12、BN\_SHIFT=16 和无 BN 右移\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+当前网络约需要：Header 1 条；4 个 transition block 各 6 条；8 个 normal block 各 5 条；Classifier 4 条，
+合计约 69 条。96-entry ROM 留有模型版本、清零和调试指令空间。
+
+\clearpage
+\subsection{Sequencer 状态机}
+
+\begin{center}
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\large]
+  \node[ctrl,text width=20mm,minimum height=14mm] (idle) at (0,3) {IDLE};
+  \node[ctrl,text width=20mm,minimum height=14mm] (fetch) at (3,3) {FETCH};
+  \node[ctrl,text width=22mm,minimum height=14mm] (cfg) at (6,3) {CONFIG};
+  \node[compute,text width=20mm,minimum height=14mm] (run) at (9,3) {RUN};
+  \node[ctrl,text width=20mm,minimum height=14mm] (next) at (12,3) {NEXT};
+  \node[ctrl,text width=20mm,minimum height=14mm] (done) at (12,0) {DONE};
+  \node[risk,text width=20mm,minimum height=14mm] (err) at (9,0) {ERROR};
+
+  \draw[arrow] (idle) -- (fetch);
+  \draw[arrow] (fetch) -- (cfg);
+  \draw[arrow] (cfg) -- (run);
+  \draw[arrow] (run) -- (next);
+  \draw[arrow] (next.south) -- node[right,font=\small]{LAST} (done.north);
+  \draw[arrow] (next.north) -- (12,4.5) -- node[above,font=\small]{MORE} (3,4.5) -- (fetch.north);
+  \draw[arrow,draw=Red] (run) -- node[right,font=\small]{FAULT} (err);
+  \draw[arrow] (done.east) -- (14,0) -- (14,5.5) -- node[above,font=\small]{CLEAR} (0,5.5) -- (idle.north);
+  \draw[arrow,draw=Red] (err.south) -- (9,-1.5) -- (-1.5,-1.5) -- node[left,font=\small]{CLEAR} (-1.5,3) -- (idle.west);
+\end{tikzpicture}
+}
+\captionof{figure}{Sequencer 高层状态机。}
+\end{center}
+
+\subsection{建议 CSR}
+
+\begin{table}[htbp]
+\centering
+\caption{最小 AXI-Lite CSR 集合}
+\begin{tabular}{cll}
+\toprule
+Offset & 名称 & 功能\\
+\midrule
+0x00 & CONTROL & bit0 START，bit1 SOFT\_CLEAR，bit2 IRQ\_EN\\
+0x04 & STATUS & BUSY、DONE、ERROR、ERR\_CODE\\
+0x08 & MODEL\_ID & 描述符/权重镜像版本与 CRC\\
+0x0C & TOTAL\_CYCLES & 本次 NPU 总周期\\
+0x10 & LAYER\_CYCLES & 当前/最近层周期\\
+0x14 & STALL\_CYCLES & SPAD、output backpressure、postprocess stall\\
+0x18 & DESC\_INDEX & 当前描述符，便于上板定位死锁\\
+0x1C & WATCHDOG & 最大允许周期与超时使能\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+当前 v1.1 已由 CPU 通过 AXI-Lite staging window 写入双 bank Descriptor Store，并以 COMMIT 原子发布；描述符不再
+依赖 COE 固化。其逻辑容量、访问接口和原子切换语义与物理介质解耦，可实现为 standard-cell/compiled Register File
+或 SRAM macro，最终由目标 ASIC 工艺的 PPA 与 DFT 结果决定。Weight/Parameter/LUT 的模型常量 loader 另行规划，
+不应与 CPU 运行时 Descriptor 配置路径混为一体，也不要求 NPU Core 在 v1 内引入通用 AXI master。
+
+\section{数值格式与 Requant 设计}
+
+\subsection{v1 兼容配置}
+
+\begin{itemize}
+  \item Weight: signed INT8，继续以 QAT \code{.pth} 为唯一真源；
+  \item Activation: signed 24 bit，统一 \code{ACT\_SCALE=4096}，即 Q12；Header 输入为 21 bit 后符号扩展；
+  \item Product: 32 bit；Accumulator: 40 bit，覆盖最大 32 项 channel reduction 与 25 tap；
+  \item BN/SSN multiplier: 16 bit fraction，\code{BN\_SHIFT=16}；
+  \item 无 BN 的 PW、DW5x5、FC 使用描述符中的右移量；
+  \item 每个可见输出节点执行舍入策略、24 bit 饱和，并按现有参考决定 ReLU/SiLU。
+\end{itemize}
+
+当前 34$\times$16 BN/SSN 乘法使用 LUT，是 LUT 压力的重要来源。DSP48E1 乘法口为 25$\times$18，
+不能一次完成 40$\times$16。建议每 cluster 配置一个 split-DSP requant：把 ACC40 分成两个不重叠部分，
+用两个 DSP 形成 partial product 后移位合并。4 cluster 共增加约 8 个 DSP，但可以移除宽 LUT 乘法器。
+该变换必须用随机、极值和负数向量证明与 Python 整数公式 bit-exact。
+
+\subsection{v1.1 W8A16 优化配置}
+
+W8A16 可把两块主 scratchpad 从约 192 KiB 降至 128 KiB，理论减少约 15--22 个 BRAM36，并降低 MUX/布线压力。
+但不能直接截断当前 24 bit 激活。实施前必须：
+
+\begin{enumerate}
+  \item 在 PyTorch/QAT 中引入 per-channel 或逐层 activation scale；
+  \item 收集每层极值、溢出率和 residual 三路相加分布；
+  \item 重新生成所有 requant 参数与 bit-exact Python 镜像；
+  \item 对软件基线和 30 样本板级回归确认准确率损失边界。
+\end{enumerate}
+
+第一版不做 A8、不做 INT16 权重、不做非结构化/2:4 稀疏。若未来需要进一步降面积，优先考虑结构化通道裁剪，
+因为只有降低最大 $C$ 才会真正缩小 bank、router 和 accumulator。
+
+\section{性能、带宽与资源预算}
+
+\subsection{周期模型}
+
+通用容量公式为：
+\begin{equation}
+P_{req}=\left\lceil\frac{N_{MAC}}{f_{clk}T_{budget}\eta}\right\rceil,
+\end{equation}
+其中 $\eta$ 必须取路由后实测利用率，而不是峰值宣传值。
+
+\begin{table}[htbp]
+\centering
+\caption{C4L4 Digital NFU fallback 的一级周期估算（不含 CIM 加速收益）}
+\begin{tabularx}{\textwidth}{L{35mm} r Y}
+\toprule
+组成 & 估算周期 & 假设\\
+\midrule
+纯 MAC 理论下界 & 155,135 & 16 MAC/cycle，无装载和 postprocess\\
+Header tap load + replay & 约 83,000 & 25 项窗口双口装载，向 16 输出通道分组重放\\
+1x1/PW/FC 主 MAC & 约 74,000 & 4 输入通道/周期，4 输出通道并行\\
+Depthwise tap load + MAC & 约 121,000 & 3/25 tap 预取，4 通道组并行\\
+BN/SSN/Pool/\linebreak Residual & 约 80,000--250,000 & 取决于 split requant 吞吐和是否与下一 tile 重叠\\
+控制、flush 与 backpressure & 约 50,000--450,000 & 由 RTL 计数器签收\\
+\midrule
+\textbf{模型核心设计目标} & \textbf{$\le1.2$ Mcycle} & \textbf{$\le12$ ms @100 MHz，非已测结果}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+端到端目标定为 25 ms，而不是根据 1.55 ms 理论下界承诺单毫秒。预处理器、DMA、描述符 phase barrier、
+BRAM 端口冲突和 requant 都会降低利用率。完成 RTL 后必须分别报告 preprocessor、Header、每个 block、Classifier 周期。
+
+\subsection{带宽结论}
+
+外部每次仅输入 32,000 B 音频、输出 48 B logit；以当前 31.17 ms 计算也只有约 1--2 MB/s，DDR 不是瓶颈。
+当前 Body 主要片上存储流量约 1.87 MB/次，而单个 24 bit BRAM 端口在 100 MHz 已约 300 MB/s。
+因此新设计重点不是增加总 BRAM 带宽，而是四银行端口编排、消除重复读写和让 MAC 持续收到操作数。
+
+\subsection{资源设计门限}
+
+下表是工程门限，不是综合结果。
+
+\begin{table}[htbp]
+\centering
+\caption{KWS-NPU v1 OOC 与完整系统资源门限}
+\begin{tabularx}{\textwidth}{L{32mm} C{28mm} C{30mm} Y}
+\toprule
+指标 & NPU Core OOC & 完整系统 & 判定原则\\
+\midrule
+LUT & $\le25,000$ & $\le42,560$ (80\%) & 为布线、麦克风与后续控制保留至少 20\%\\
+FF & $\le30,000$ & $\le65,000$ & 非绑定资源，但避免巨大分布式窗口\\
+BRAM36 等价 & 55--65 & $\le105$ (75\%) & W8A24 profile；W8A16 应进一步下降\\
+DSP48E1 & 24--32 & $\le160$ & 16 MAC + split requant；优先用 DSP 换 LUT\\
+时序 & \multicolumn{2}{c}{100 MHz，WNS 目标 $\ge+0.5$ ns，TNS=0} & 比当前 +0.201 ns 留更大拥塞余量\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+若 OOC 超门限，第一优先级是减少 router/窗口的 LUT，而不是减少 DSP：将窗口改成 BRAM tap buffer、取消通用动态索引、
+把宽 BN 乘法保持在 DSP，并继续使用注册地址增量和显式 S\_ADDR 流水级。
+
+\section{网络映射与生成流程}
+
+\subsection{层级映射}
+
+\begin{longtable}{L{28mm} L{34mm} L{32mm} L{55mm}}
+\caption{BCResNet-1 到 KWS-NPU 描述符映射}\\
+\toprule
+网络阶段 & 输入/输出 & Descriptor 序列 & 关键数据流\\
+\midrule
+\endfirsthead
+\toprule
+网络阶段 & 输入/输出 & Descriptor 序列 & 关键数据流\\
+\midrule
+\endhead
+Header & $1,40,101\to16,20,101$ & CONV5x5+BN+\linebreak ReLU & 输入存 bank0；25 tap 装入窗口并跨 Cout 重放\\
+Transition block & $C_i,H_i,W\to C_o,H_o,W$ & PW+BN+ReLU; DW3x1+SSN; AVG; DW1x3+BN+\linebreak SiLU; PW; RESADD & 无 shortcut；aux 留在目标 SPAD\\
+Normal block & shape 不变 & DW3x1+SSN; AVG; DW1x3+BN+\linebreak SiLU; PW; RESADD+shortcut & 源 SPAD 同时保留 shortcut；目标 SPAD 原位写回\\
+Classifier DW & $20,5,101\to20,1,101$ & DW5x5+SHIFT & 4 通道组，25 tap 分块归约\\
+Classifier PW & $20,1,101\to32,1,101$ & PW+BN+ReLU & DOT4，4 Cout 并行\\
+Global pool & $32,1,101\to32$ & GAP-W & Vector accumulator + reciprocal multiply\\
+FC & $32\to12$ & FC+BIAS+SHIFT & 3 个 Cout group，无尾部浪费\\
+\bottomrule
+\end{longtable}
+
+\subsection{软件生成链}
+
+建议把现有脚本扩展为以下流程：
+
+\begin{Verbatim}[fontsize=\small,frame=single,rulecolor=\color{GrayLine}]
+QAT checkpoint (.pth)
+  |-- gen_all_coe_from_pth.py  [继续作为参数真源]
+  |-- integer_inference.py     [继续作为 bit-exact golden]
+  `-- gen_npu_image.py         [新增]
+        |-- weights_128b.coe
+        |-- params_32b.coe
+        |-- descriptors_128b.mem
+        |-- model_manifest.json (shape/offset/CRC/version)
+        `-- golden_layer_trace/*.hex
+\end{Verbatim}
+
+\code{gen\_npu\_image.py} 不应重新解析 JSON 权重 dump；必须直接读取与现工程相同的 QAT \code{.pth}。
+Descriptor 编译器同时检查：所有 channel 是否为 4 的整数倍、SPAD 地址是否越界、weight/param 区间是否重叠、
+dilation 和 kernel 是否在硬件支持范围内。
+
+\section{建议 RTL 划分}
+
+\begin{Verbatim}[fontsize=\small,frame=single,rulecolor=\color{GrayLine}]
+kws_npu_top
+|-- npu_axis_frontend
+|-- npu_csr_axil
+|-- npu_layer_sequencer
+|   |-- descriptor_rom
+|   |-- loop_controller
+|   |-- engine_residency_scoreboard
+|   `-- watchdog_perf_counters
+|-- npu_dma
+|   |-- axi_burst_reader
+|   `-- axi_burst_writer
+|-- npu_tensor_memory
+|   |-- activation_spad_a_bank[4]
+|   |-- activation_spad_b_bank[4]
+|   |-- psum_acc40_spad
+|   |-- aux_shortcut_spad
+|   |-- weight_param_spad
+|   `-- tap_prefetch_buffer
+|-- npu_address_generator
+|-- npu_operand_router
+|-- npu_cim_linear_engine
+|   |-- a24_to_a8_precision_bridge
+|   |-- cim_weight_page_loader
+|   |-- cim_xin_fifo_packer
+|   |-- cim_macro_adapter
+|   |-- macro_cim
+|   `-- cim_acc_capture_psum
+|-- npu_digital_nfu
+|   |-- input_window_buffer
+|   |-- weight_buffer
+|   |-- aux_residual_buffer
+|   |-- npu_mac_cluster[1:4]
+|   |-- mac_lane[4]
+|   |-- segmented_reduction
+|   |-- acc40_register_file
+|   |-- vector_alu[4]
+|   |-- reduction_alu
+|   `-- result_fifo
+|-- npu_postprocess
+|   |-- split_dsp_requant[4]
+|   |-- bn_ssn_bias_shift
+|   |-- relu_silu_lut
+|   `-- residual_broadcast_add
+`-- npu_writeback
+\end{Verbatim}
+
+实现时必须沿用现工程已经证明有效的规则：Xilinx BRAM/DSP IP 显式实例化；异步 ROM 到 DSP 前增加寄存级；
+地址使用预计算增量而不是组合乘法；valid/pad/last 明确流水对齐；所有动态配置先锁存后参与 datapath。
+
+\section{验证、综合与迁移计划}
+
+\subsection{分阶段实施}
+
+\begin{longtable}{C{12mm} L{34mm} L{74mm} L{31mm}}
+\caption{建议实施里程碑}\\
+\toprule
+阶段 & 交付物 & 通过条件 & 建议风险门\\
+\midrule
+\endfirsthead
+\toprule
+阶段 & 交付物 & 通过条件 & 建议风险门\\
+\midrule
+\endhead
+P0 & 工作负载 manifest & 69 条左右 descriptor、MAC/地址/offset 与 Python 一致 & 不改稳定 RTL\\
+P1 & C++/Python cycle model & 每层输出与 \code{integer\_inference.py} bit-exact；给出周期与 bank conflict trace & 先证明数据流\\
+P2 & SPAD/AGU/\linebreak Descriptor RTL & 随机 shape、padding、stride、dilation 测试；越界和非法 descriptor 报错 & OOC LUT/BRAM 门限\\
+P3 & Digital NFU + Requant RTL & 随机/极值/负数向量；40x16 split 乘与 Python bit-exact & 100 MHz WNS$\ge0.5$ ns\\
+P4 & Operator 回归 & Header、PW、DW、SSN、SiLU、Residual、Classifier 单算子全等 & 每算子 cycle counter\\
+P5 & 模型集成 & 12 logits 全等；10 样本/120 logits 0 diff；重复 START 无全局复位 & 无 deadlock/watchdog\\
+P6 & 完整 BD/上板 & 30 样本、0 DMA fail、连续 3 次逐字节确定；时序/DRC 全通过 & 完整资源门限\\
+P7 & W8A16 可选优化 & 新 QAT 准确率、资源、功耗和延迟同时签收 & 独立 profile/tag\\
+\bottomrule
+\end{longtable}
+
+\subsection{关键风险与处置}
+
+\begin{table}[htbp]
+\centering
+\caption{风险清单}
+\small
+\begin{tabularx}{\textwidth}{L{32mm} L{23mm} Y Y}
+\toprule
+风险 & 严重度 & 触发机制 & 处置\\
+\midrule
+SPAD 原位写回冲突 & 高 & B 同地址读 aux、写 result & 明确 BRAM read-first；读数据寄存后再写；针对同地址随机验证\\
+Requant 不 bit-exact & 高 & 40x16 split、负数符号扩展、舍入次序 & 使用 Python 大规模随机与边界向量；冻结运算顺序\\
+通用 router 吃 LUT & 高 & 动态 crossbar/索引综合成大 MUX & 只保留 broadcast/partition；channel mod4 固定 banking\\
+100 MHz 拥塞 & 高 & 宽 SPAD、ACC、描述符扇出 & 配置寄存；局部 pblock；S\_ADDR；目标 WNS +0.5 ns\\
+多帧脏状态 & 中 & DONE 终态、valid/FIFO/ACC 未清 & START 原子清理；DONE->IDLE；连续推理 testbench\\
+模型精度下降 & 高 & 未重训直接 A24->A16/A8 & v1 保持 A24；W8A16 必须独立 QAT profile\\
+描述符越界 & 中 & 地址/offset 生成错误 & 生成时静态检查、运行时范围保护、MODEL\_ID/CRC\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{设计决策与论文对应关系}
+
+\begin{table}[!htbp]
+\centering
+\caption{论文思想如何落到本工程}
+\begin{tabularx}{\textwidth}{L{28mm} L{43mm} Y Y}
+\toprule
+来源 & 吸收的思想 & 本方案实现 & 刻意不采用\\
+\midrule
+DianNao\cite{diannao} & 显式输入/权重/输出缓冲，粗粒度 NN 控制 & Weight/Param 全驻留，layer descriptor，CIM/NFU 异构执行 & 每一层固定专用 datapath\\
+Eyeriss\cite{eyeriss} & 数据搬运和多级复用优先于峰值 MAC & tap buffer、输入广播、aux/f1/shortcut 原位复用 & 完整 row-stationary PE 阵列和 multicast NoC\\
+TPU v1\cite{tpuv1} & 规则矩阵单元、软件管理 SRAM、确定性执行 & DOT4 output-stationary，显式 SPAD，无 cache & 256$\times$256 大 systolic array\\
+MAERI\cite{maeri} & 可变 distribution/reduction 改善形状利用率 & 仅实现 DOT4/DOT2x2/MAP4 分段归约 & 通用分发树、归约树和复杂 mapping network\\
+Eyeriss v2\cite{eyerissv2} & compact/depthwise 网络需要灵活 mapping & 普通/PW/DW 三种受限路由模式 & 层次化 mesh NoC\\
+SCNN\cite{scnn} & 稀疏执行需元数据、scatter 和负载均衡 & v1 不做非结构化稀疏 & 为 6.8 KiB 权重引入压缩稀疏 datapath\\
+ISAAC\cite{isaac} & 存储阵列内完成权重点积以减少搬运 & 通过 adapter 接入 \code{macro\_cim}，仅承担适合的稠密线性层 & 全网络模拟交叉阵列和逐层专用流水\\
+BC-ResNet\cite{bcresnet} & 2D + 1D broadcast residual 降低 KWS 计算 & 小 $C\times W$ f1 buffer + 2D aux 原位 residual pass & 将 broadcast 展开成完整复制张量\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{审查结论}
+
+\noindent\fcolorbox{Teal}{Cyan}{%
+\begin{minipage}{0.95\textwidth}
+\textbf{建议进入 P0/P1，而不是直接写完整 RTL。}先生成 descriptor/weight image 和可输出 bank conflict 的 cycle model，
+证明两块四银行 SPAD 可以完成所有 residual、dilation 和 classifier 映射；随后分别实现一个 CIM adapter 原型和一个四 lane NFU 原型并 OOC 综合。
+只有在 LUT、BRAM、DSP、WNS 和 bit-exact 五个门同时通过后，才替换稳定工程中的 Header/Body/Classifier。
+\end{minipage}}
+
+KWS-NPU v1 的本质不是“把现有两通道模块改成十六通道”，而是把模型重构成一个
+\textbf{描述符驱动、存储中心、CIM/NFU 异构}处理器：稠密线性计算采用 CIM 权重驻留，空间/向量计算采用 NFU 输出驻留。
+它利用了本网络权重极小、通道均为 4 的倍数、特征图可完全片上驻留、
+实时预算宽松这四个确定事实。若最终只需要冻结当前单一模型，稳定双引擎仍是最低风险产品版本；若需要继续换模型、降低占用或扩展命令词，
+本报告方案更适合作为下一版基础架构。
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{bcresnet}
+B. Kim, S. Chang, J. Lee, and D. Sung,
+``Broadcasted Residual Learning for Efficient Keyword Spotting,'' INTERSPEECH 2021.
+\href{https://doi.org/10.21437/Interspeech.2021-383}{doi:10.21437/Interspeech.2021-383}.
+
+\bibitem{diannao}
+T. Chen et al.,
+``DianNao: A Small-Footprint High-Throughput Accelerator for Ubiquitous Machine-Learning,'' ASPLOS 2014.
+\href{https://doi.org/10.1145/2541940.2541967}{doi:10.1145/2541940.2541967}.
+
+\bibitem{eyeriss}
+Y.-H. Chen, J. Emer, and V. Sze,
+``Eyeriss: A Spatial Architecture for Energy-Efficient Dataflow for Convolutional Neural Networks,'' ISCA 2016.
+\href{https://doi.org/10.1109/ISCA.2016.40}{doi:10.1109/ISCA.2016.40}.
+
+\bibitem{tpuv1}
+N. P. Jouppi et al.,
+``In-Datacenter Performance Analysis of a Tensor Processing Unit,'' ISCA 2017.
+\href{https://doi.org/10.1145/3079856.3080246}{doi:10.1145/3079856.3080246}.
+
+\bibitem{scnn}
+A. Parashar et al.,
+``SCNN: An Accelerator for Compressed-sparse Convolutional Neural Networks,'' ISCA 2017.
+\href{https://doi.org/10.1145/3079856.3080254}{doi:10.1145/3079856.3080254}.
+
+\bibitem{maeri}
+H. Kwon, A. Samajdar, and T. Krishna,
+``MAERI: Enabling Flexible Dataflow Mapping over DNN Accelerators via Reconfigurable Interconnects,'' ASPLOS 2018.
+\href{https://doi.org/10.1145/3173162.3173176}{doi:10.1145/3173162.3173176}.
+
+\bibitem{eyerissv2}
+Y.-H. Chen, T.-J. Yang, J. Emer, and V. Sze,
+``Eyeriss v2: A Flexible Accelerator for Emerging Deep Neural Networks on Mobile Devices,'' JETCAS 2019.
+\href{https://doi.org/10.1109/JETCAS.2019.2910232}{doi:10.1109/JETCAS.2019.2910232}.
+
+\bibitem{isaac}
+A. Shafiee et al.,
+``ISAAC: A Convolutional Neural Network Accelerator with In-Situ Analog Arithmetic in Crossbars,'' ISCA 2016, pp. 14--26.
+\href{https://doi.org/10.1109/ISCA.2016.12}{doi:10.1109/ISCA.2016.12}.
+
+\bibitem{sze-survey}
+V. Sze, Y.-H. Chen, T.-J. Yang, and J. Emer,
+``Efficient Processing of Deep Neural Networks: A Tutorial and Survey,'' Proceedings of the IEEE, 2017.
+\href{https://doi.org/10.1109/JPROC.2017.2761740}{doi:10.1109/JPROC.2017.2761740}.
+
+\end{thebibliography}
+
+\appendix
+\section{数字口径说明}
+
+\begin{itemize}
+  \item “2,482,156 MAC”由当前模型张量尺寸逐层精确计算；1 MAC 按一次乘加计，若乘与加分开则为 4.964 MOPS；
+  \item “6,804 B 权重”和“11,928 B 权重+参数”是数学镜像大小，不等于 BRAM 物理打包大小；
+  \item “31.17 ms、47,949 LUT、89.5 BRAM、123 DSP、WNS +0.201 ns”来自当前工程记录/路由后报告；
+  \item “12 ms 模型目标、25 ms 端到端目标、55--65 BRAM、24--32 DSP”等均为架构预算，必须经 OOC 综合、全实现和上板重新确认；
+  \item 当前工程分支包含用户未提交改动，本报告没有修改 \path{E:/vivado_pj/KWS/KWS_serial} 中任何文件。
+\end{itemize}
+
+\end{document}

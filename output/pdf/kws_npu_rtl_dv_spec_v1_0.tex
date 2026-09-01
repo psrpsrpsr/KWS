@@ -1,0 +1,1751 @@
+% !TEX program = xelatex
+\documentclass[UTF8,11pt,fontset=windows]{ctexart}
+
+\usepackage[a4paper,margin=19mm,headheight=15pt]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs,longtable,tabularx,array,multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{fancyvrb}
+\usepackage{caption}
+\usepackage{lscape}
+
+\definecolor{Navy}{HTML}{153B5B}
+\definecolor{Teal}{HTML}{087E8B}
+\definecolor{Cyan}{HTML}{D9F0F2}
+\definecolor{Orange}{HTML}{F59E0B}
+\definecolor{OrangeLight}{HTML}{FEF3C7}
+\definecolor{Green}{HTML}{15803D}
+\definecolor{GreenLight}{HTML}{DCFCE7}
+\definecolor{Red}{HTML}{B42318}
+\definecolor{RedLight}{HTML}{FEE4E2}
+\definecolor{GrayText}{HTML}{475467}
+\definecolor{GrayLine}{HTML}{D0D5DD}
+\definecolor{GrayLight}{HTML}{F2F4F7}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  urlcolor=Teal,
+  citecolor=Teal,
+  pdftitle={KWS-NPU v1.1 RTL and DV Specification},
+  pdfauthor={Codex},
+  pdfsubject={Descriptor-driven hybrid macro-CIM and NFU RTL/DV contract}
+}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.32em}
+\setlength{\emergencystretch}{1.5em}
+\setlist[itemize]{leftmargin=1.8em,itemsep=0.18em,topsep=0.28em}
+\setlist[enumerate]{leftmargin=2.0em,itemsep=0.2em,topsep=0.3em}
+\renewcommand{\arraystretch}{1.20}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\must}{\textbf{必须}}
+\newcommand{\mustnot}{\textbf{禁止}}
+\newcommand{\should}{\textbf{应}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{GrayText}KWS-NPU v1.1 RTL/DV Specification}
+\fancyhead[R]{\small\color{GrayText}Hybrid macro-CIM + NFU}
+\fancyfoot[C]{\small\color{GrayText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\ctexset{
+  section={format=\Large\bfseries\color{Navy}},
+  subsection={format=\large\bfseries\color{Teal}},
+  subsubsection={format=\normalsize\bfseries\color{Navy}}
+}
+
+\tikzset{
+  block/.style={draw=Navy,rounded corners=2pt,thick,fill=white,align=center,
+                minimum height=10mm,text width=28mm,font=\small},
+  mem/.style={draw=Teal,rounded corners=2pt,thick,fill=Cyan,align=center,
+              minimum height=10mm,text width=29mm,font=\small},
+  compute/.style={draw=Orange,rounded corners=2pt,thick,fill=OrangeLight,align=center,
+                  minimum height=11mm,text width=29mm,font=\small},
+  ctrl/.style={draw=Green,rounded corners=2pt,thick,fill=GreenLight,align=center,
+               minimum height=10mm,text width=29mm,font=\small},
+  risk/.style={draw=Red,rounded corners=2pt,thick,fill=RedLight,align=center,
+               minimum height=10mm,text width=29mm,font=\small},
+  arrow/.style={-{Latex[length=2.2mm]},thick,draw=Navy},
+  dataarrow/.style={-{Latex[length=2.2mm]},thick,draw=Teal},
+  ctrlarrow/.style={-{Latex[length=2.2mm]},thick,dashed,draw=Green}
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \pagecolor{Navy}\color{white}
+  \vspace*{20mm}
+  {\fontsize{29}{35}\selectfont\bfseries KWS-NPU v1.1\par}
+  \vspace{4mm}
+  {\fontsize{22}{28}\selectfont RTL 与验证规格书\par}
+  \vspace{10mm}
+  {\fontsize{15}{21}\selectfont Descriptor 驱动的 macro-CIM / Digital NFU\par
+  异构关键词识别处理器\par}
+  \vspace{14mm}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \draw[white!35,very thick] (0,0) -- (15.5,0);
+    \node[anchor=west,text=white!88,font=\large] at (0,-0.65)
+      {可直接启动 RTL、UVM、断言与 bit-exact reference model 设计};
+  \end{tikzpicture}
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    规格版本： & 1.1-draft.1\\
+    架构选择： & 方案 A，CPU 可编程描述符与片上模型参数\\
+    实现目标： & 可流片 ASIC NPU Core；FPGA 仅作早期原型\\
+    网络： & BCResNet-1，12 类 KWS\\
+    文档日期： & 2026-08-27
+  \end{tabular}\par
+  \vspace{14mm}
+  {\small 本文中的“必须/禁止”是 RTL、软件模型和验证环境的规范性要求；
+  “建议/目标”不是已经取得的综合或性能结果。}
+\end{titlepage}
+\pagecolor{white}\color{black}
+
+\pagenumbering{roman}
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+
+\section{文档状态、范围与优先级}
+
+\subsection{规范目标}
+
+本规格冻结一颗可直接开始实现的 KWS-NPU v1.1。CPU 先经 AXI-Lite 把算子程序写入
+inactive staging Descriptor bank，并以原子 \code{COMMIT} 发布；随后由 \code{START}
+提交任务。硬件在 START 接受沿快照 active bank、count、generation、program ID 及 job 配置，
+用 AXI4 把输入张量搬入片上 Activation SPAD，再从该快照指定的 Descriptor Store 顺序取指并唯一分发给
+Digital NFU 或 \code{macro_CIM}，最后把 12 个 signed 24-bit logit 写回系统内存。
+只有最后一次 AXI B response 成功返回后，任务才允许设置 DONE 和 IRQ pending。
+
+本文覆盖：顶层接口、CSR、描述符 ABI、状态机、DMA、片上存储、地址生成、NFU、CIM adapter、
+shared post-op、错误/中断、可综合性约束、UVM 环境、断言、覆盖率和签收标准。
+
+本文不覆盖 CPU、SoC interconnect、音频采集、FFT/Mel/log 预处理、操作系统驱动细节、模拟 Macro 的
+电路实现、物理版图和功耗 signoff。CPU 与系统内存在验证环境中分别由 AXI-Lite master agent 和
+AXI memory slave agent 代表。
+
+\subsection{现有 v0.1 与目标 v1.1 的边界}
+
+当前仓库 v0.1 已实现“AXI-Lite shadow descriptor $\rightarrow$ 单个 signed INT8 DOT
+$\rightarrow$ INT8 单字节写回”的 bring-up 闭环。它可以复用的内容包括 AXI-Lite AW/W 解耦处理、
+sticky status/IRQ、ready/valid 习惯、AXI memory model 的基础结构、量化边界测试和 trace 机制。
+
+v1.1 是显式升级，不把以下能力描述成 v0.1 已有：CPU 可编程片内算子程序、Activation SPAD、NFU、CIM/NFU dispatcher、
+AXI burst、BCResBlock 调度、ACC40、shared post-op、Barrier 和完整模型中断。v0.1 的 CSR-inline
+\code{npu_descriptor_t} 也不是 v1.1 的 128-bit 算子描述符 ABI。
+
+\subsection{规范资料优先级}
+
+发生不一致时按以下优先级处理：
+
+\begin{enumerate}
+  \item 本规格书及其后续显式版本更新；
+  \item \path{cim_macro_ip_datasheet.zh.pdf} 中的真实 \code{cim_macro_top} 端口及时序；
+  \item \path{E:/vivado_pj/KWS/KWS_serial/scripts/integer_inference.py} 的 KWS 整数数值语义；
+  \item \path{output/pdf/kws_npu_architecture_report.pdf} 的容量、数据流和资源规划；
+  \item 当前仓库 v0.1 文档和行为模型，仅作为迁移参考。
+\end{enumerate}
+
+\subsection{规范语言}
+
+“必须”表示 RTL、reference model 和测试必须共同遵守；“禁止”表示违反即为设计缺陷；
+“应”表示默认实现选择，若偏离必须有书面理由和等价验证；“目标”表示尚需综合或板级数据确认。
+
+\section{冻结配置与顶层行为}
+
+\begin{table}[htbp]
+\centering
+\caption{KWS-NPU v1.1 冻结配置}
+\label{tab:frozen-config}
+\small
+\begin{tabularx}{\textwidth}{L{36mm}Y L{34mm}}
+\toprule
+项目 & v1.1 冻结值 & 属性\\
+\midrule
+Clock & 单时钟 100 MHz & 规范要求\\
+Reset & \code{rst_ni} 低有效，异步置位、同步释放 & 规范要求\\
+控制面 & 32-bit AXI-Lite slave，12-bit byte address（4 KiB aperture） & 规范要求\\
+数据面 & 64-bit AXI4 master，64-bit byte address，INCR burst，最多一个 transaction outstanding & 规范要求\\
+任务并发 & 一次只允许一个 active job，不设置 job queue & v1.1 限制\\
+算子程序 & $2\times96\times128$ bit active/staging Store；CPU 写 staging、原子 COMMIT，Sequencer 同步读 active snapshot & 方案 A\\
+参数存储 & $4\times512\times128$ bit，2,048 records/32 KiB；11-bit index、9-bit row & v1.1 ABI\\
+计算单元 & 1 个 N16/M2/R18/ACC24 CIM Macro；4 cluster $\times$ 4 lane NFU & 规范要求\\
+激活 & signed 24-bit，Q12 canonical，外存用 32-bit sign-extended container & 规范要求\\
+权重 & signed INT8，片上驻留 & 规范要求\\
+累加 & signed 40-bit，写可见张量时饱和到 signed 24-bit & 规范要求\\
+结果 & 12 个 signed 24-bit logit，外存占 48 byte & 规范要求\\
+中断 & 每个 job 最多一次；成功或失败均置 pending；成功必须晚于最终 B response & 规范要求\\
+性能 & 模型核心 $\le1.2$ Mcycle，$\le12$ ms @100 MHz & 设计目标\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{外部可观察任务流程}
+
+\begin{enumerate}
+  \item 软件 CLEAR inactive staging bank，逐 word 写入 1--96 条 descriptor，并配置 count、program ID、expected model ID 和 profile；
+  \item 软件在 NPU idle 时发 \code{PROGRAM_COMMIT}；仅当 byte-valid、count、末条 last=1、model ID/profile 均合法时原子翻转 active bank并递增 generation；
+  \item 软件写入 \code{INPUT_ADDR}、\code{OUTPUT_ADDR}、\code{JOB_ID}、watchdog 和 IRQ enable；
+  \item 软件最后写 \code{CONTROL.START=1}；硬件原子快照 job 配置以及 active bank/count/generation/program ID；
+  \item DMA 将固定输入 $1\times40\times101$ 的 signed A24/Q12 张量从系统内存装入逻辑 \code{ACT_SRC}；
+  \item Sequencer 从 descriptor index 0 开始执行片内程序；每条计算描述符只能由一个 engine 接受；
+  \item engine 结果通过 shared post-op 写入 ACT A/B 或 F1 P0/P1，描述符完成意味着最后一次片上写已提交；
+  \item 最后一条描述符完成并满足 Barrier 后，DMA 把 12 个 logit 写到 \code{OUTPUT_ADDR}；
+  \item 只有全部 W beat 已接受且成功 B response 已握手，才产生成功 completion；
+  \item completion 设置 sticky DONE 或 ERROR、保存 \code{JOB_ID}/错误上下文并设置 IRQ pending。
+\end{enumerate}
+
+\subsection{顶层架构}
+
+\begin{center}
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \node[block,text width=22mm] (axil) at (0,5.7) {AXI-Lite};
+  \node[ctrl,text width=25mm] (csr) at (3.2,5.7) {Cfg / IRQ};
+  \node[ctrl,text width=26mm] (job) at (6.6,5.7) {Job Control};
+  \node[mem,text width=27mm] (desc) at (10.1,5.7) {Descriptor Store};
+  \node[ctrl,text width=27mm] (disp) at (13.7,5.7) {Sequencer};
+
+  \node[block,text width=22mm] (axi) at (0,2.2) {AXI4};
+  \node[block,text width=24mm] (dma) at (3.2,2.2) {DMA64};
+  \node[mem,text width=27mm] (spad) at (6.6,2.2) {A/B + P0/P1};
+  \node[compute,text width=25mm] (cim) at (10.2,3.3) {macro\_CIM};
+  \node[compute,text width=25mm] (nfu) at (10.2,1.1) {Digital NFU};
+  \node[compute,text width=27mm] (post) at (13.7,2.2) {Shared Post-op};
+  \node[block,text width=22mm] (commit) at (17.0,2.2) {Commit};
+
+  \draw[arrow,<->] (axil) -- (csr);
+  \draw[ctrlarrow] (csr) -- (job);
+  \draw[ctrlarrow] (job) -- (desc);
+  \draw[ctrlarrow] (desc) -- (disp);
+  \draw[ctrlarrow] (disp.south) |- (cim.west);
+  \draw[ctrlarrow] (disp.south) |- (nfu.west);
+
+  \draw[dataarrow,<->] (axi) -- (dma);
+  \draw[dataarrow,<->] (dma) -- (spad);
+  \draw[dataarrow] (spad.east) |- (cim.west);
+  \draw[dataarrow] (spad.east) |- (nfu.west);
+  \draw[dataarrow] (cim.east) -| (post.north);
+  \draw[dataarrow] (nfu.east) -| (post.south);
+  \draw[dataarrow] (post) -- (commit);
+  \draw[dataarrow] (commit.south) |- (spad.east);
+  \draw[ctrlarrow] (commit.north) |- (job.east);
+\end{tikzpicture}}
+\captionof{figure}{KWS-NPU v1.1 规范性顶层数据与控制边界。}
+\label{fig:spec-top}
+\end{center}
+
+\section{时钟、复位与顶层端口}
+
+\subsection{时钟与复位}
+
+所有 NPU 数字逻辑和 CIM Macro 工作在同一 \code{clk_i} 域，目标频率 100 MHz。v1.1 不包含 CDC。
+顶层 \code{rst_ni} 低有效；复位可以异步拉低，但核心复位必须经两级同步器在时钟上升沿同步释放。
+所有状态机、valid、outstanding counter、sticky status 和 IRQ 必须复位；大容量 SPAD、Weight/Param SRAM
+内容不要求清零。Weight/Parameter/LUT 可由 FPGA 构建镜像初始化；Descriptor 生产路径由 CPU staging/COMMIT，
+boot-init 参数只保留为兼容/局部验证入口。
+
+外部硬复位期间，AXI-Lite/AXI4 输出 valid 必须为 0，IRQ 必须为 0。硬复位可终止在途 AXI transaction；
+系统级验证必须把这视为 fabric 和 NPU 共同复位，不允许只复位 NPU 而让旧 response 在新任务中被消费。
+
+\subsection{顶层端口冻结}
+
+顶层模块名为 \code{kws_npu_top}。除参数化宽度外，端口命名必须使用下列边界：
+
+\begin{longtable}{L{40mm} C{16mm} C{24mm} L{74mm}}
+\caption{顶层端口组}\label{tab:top-ports}\\
+\toprule
+端口组 & 方向 & 宽度 & 契约\\
+\midrule
+\endfirsthead
+\toprule
+端口组 & 方向 & 宽度 & 契约\\
+\midrule
+\endhead
+\code{clk_i}, \code{rst_ni} & in & 1 & 单时钟和低有效复位\\
+\code{s_axil_aw*}, \code{s_axil_w*}, \code{s_axil_b*} & in/out & addr 12, data 32 & 完整 AXI-Lite write channel，AW/W 可独立到达\\
+\code{s_axil_ar*}, \code{s_axil_r*} & in/out & addr 12, data 32 & 完整 AXI-Lite read channel，包含 PROT 和 RESP\\
+\code{m_axi_ar*}, \code{m_axi_r*} & out/in & addr 64, data 64, ID 1 & AXI4 read，ID 固定 0，INCR burst\\
+\code{m_axi_aw*}, \code{m_axi_w*}, \code{m_axi_b*} & out/in & addr 64, data 64, ID 1 & AXI4 write，AW/W 独立握手，等待 B completion\\
+\code{irq_o} & out & 1 & level interrupt，等于 \texttt{IRQ\_ENABLE.EN \& IRQ\_STATUS.PENDING}\\
+\bottomrule
+\end{longtable}
+
+标准 AXI sideband 必须显式驱动：\code{AxBURST=INCR}、\code{AxLOCK=0}、
+\code{AxCACHE=4'b0011}、\code{AxPROT=3'b000}、\code{AxQOS=0}。若具体 SoC wrapper 要求其他
+CACHE/PROT 值，只允许在 wrapper 参数中修改，不得改变核心事务语义。
+
+\subsection{内部 ready/valid 通用规则}
+
+Descriptor dispatch、engine command、engine result、post-op packet 和 commit response 均使用 ready/valid：
+
+\begin{itemize}
+  \item 发送端不得等待 ready 才产生 valid；
+  \item \texttt{valid \&\& !ready} 时 valid 及全部 payload 必须稳定；
+  \item 仅在时钟沿上的 \texttt{valid \&\& ready} 完成一次传输；
+  \item response 被反压时，status、tag、last 和 data 必须保持；
+  \item 每个 accepted command 必须产生且只能产生一个成功或错误 retire 事件。
+\end{itemize}
+
+\section{AXI-Lite CSR 规格}
+
+\subsection{总线行为}
+
+AXI-Lite 为 32-bit little-endian、byte-addressed、自然 4-byte 对齐。AW 与 W 通道可任意先后到达；
+模块分别保存一个 pending AW 和一个 pending W，组合成一次写事务。最多一个 B response 和一个 R response 在途。
+WSTRB 必须生效。未映射访问、非 4-byte 对齐访问、写 RO 寄存器、busy 时修改任务配置或重复 START，均返回 SLVERR。
+
+\subsection{寄存器表}
+
+\begin{longtable}{C{14mm} L{42mm} C{16mm} L{82mm}}
+\caption{KWS-NPU v1.1 CSR map}\label{tab:csr-map}\\
+\toprule
+Offset & 名称 & 访问 & 定义\\
+\midrule
+\endfirsthead
+\toprule
+Offset & 名称 & 访问 & 定义\\
+\midrule
+\endhead
+0x00 & VERSION & RO & \code{0x0101_0000}，major=1、minor=1、patch=0\\
+0x04 & CONTROL & W1P & bit0 START；bit1 SOFT\_ABORT；bit2 STATUS\_CLEAR\\
+0x08 & STATUS & RO & bit0 BUSY；1 DONE；2 ERROR；3 FATAL；4 MODEL\_VALID；5 ABORTING；6 IRQ\_PENDING；7 PROGRAM\_COMPATIBLE；8 PROGRAM\_VALID\\
+0x0C & ERROR\_STATUS & RO & code[7:0]、descriptor index[15:8]、controller state[23:16]、detail[31:24]\\
+0x10 & IRQ\_ENABLE & RW & bit0 EN；其余写 0\\
+0x14 & IRQ\_STATUS & RW1C & bit0 PENDING；写 1 清 pending\\
+0x18 & INPUT\_ADDR\_LO & RW & 输入张量 byte address[31:0]\\
+0x1C & INPUT\_ADDR\_HI & RW & 输入张量 byte address[63:32]\\
+0x20 & OUTPUT\_ADDR\_LO & RW & 12 个 logit 输出 byte address[31:0]\\
+0x24 & OUTPUT\_ADDR\_HI & RW & 输出 byte address[63:32]\\
+0x28 & JOB\_ID & RW & [15:0] 由软件提供，completion 时原样保留\\
+0x2C & WATCHDOG\_LIMIT & RW & job 最大周期；0 禁用；复位默认 2,500,000\\
+0x30 & DRAIN\_LIMIT & RW & abort/error drain 最大周期；0 禁用；复位默认 65,535\\
+0x34 & MODEL\_ID & RO & 由模型生成器写入的版本/CRC 缩略值\\
+0x38 & MODEL\_INFO & RO & active descriptor count[7:0]、NFU cluster 数[11:8]、lane 数[15:12]、model profile[23:16]\\
+0x3C & TOTAL\_CYCLES & RO & 最近一次 job 从 START accept 到 completion 的周期数\\
+0x40 & OP\_CYCLES & RO & 当前或最近一条算子描述符周期数\\
+0x44 & STALL\_CYCLES & RO & 任一内部 valid 被 ready 反压的 job 周期数\\
+0x48 & DESC\_INDEX & RO & 当前或最近执行的 descriptor index\\
+0x4C & DMA\_CYCLES & RO & DMA active 周期\\
+0x50 & NFU\_CYCLES & RO & NFU owner active 周期\\
+0x54 & CIM\_CYCLES & RO & CIM engine owner active 周期\\
+0x58 & POSTOP\_CYCLES & RO & shared post-op 中存在有效 packet 的周期\\
+0x5C & ERROR\_ADDR\_LO & RO & 首个 AXI/存储错误地址[31:0]\\
+0x60 & ERROR\_ADDR\_HI & RO & 首个错误地址[63:32]\\
+0x64 & DEBUG\_CTRL & RW & bit0 trace enable；bit1 counter freeze；综合可关闭\\
+0x68 & DEBUG\_STATUS & RO & 实现相关 debug，只保证读，无软件 ABI 稳定性\\
+\bottomrule
+\end{longtable}
+
+\subsection{Descriptor 编程窗口}
+
+配置口只暴露 inactive staging bank；active bank 没有 CPU 写入口。除下表外，\code{0x06C--0x0FF}、
+\code{0x728--0xFFF} 均为 reserved/unmapped 并返回 SLVERR；v1.1 不定义 active-bank 调试窗口。
+
+\begin{longtable}{C{20mm} L{45mm} C{16mm} L{73mm}}
+\caption{Descriptor Store v1.1 配置地址图}\label{tab:desc-cfg-map}\\
+\toprule
+Offset & 名称 & 访问 & 定义\\
+\midrule
+\endfirsthead
+\toprule
+Offset & 名称 & 访问 & 定义\\
+\midrule
+\endhead
+0x100--0x6FF & STAGING\_DESC[0:95] & RW & 每条 16 B；W0/W1/W2/W3 位于 base+$\{0,4,8,12\}$，WSTRB 累积 byte-valid\\
+0x700 & PROGRAM\_CONTROL & W1P & bit0 STAGING\_CLEAR；bit1 PROGRAM\_COMMIT；同时置位或高位非零非法\\
+0x704 & STAGING\_COUNT & RW & [6:0]，合法提交范围 1--96\\
+0x708 & PROGRAM\_ID & RW & staging program ID，COMMIT 成功后成为 active ID\\
+0x70C & EXPECT\_MODEL & RW & staging 程序绑定的 expected model ID\\
+0x710 & PROGRAM\_PROFILE & RW & [7:0]，必须与 active model profile 相容\\
+0x714 & ACTIVE\_INFO & RO & count[7:0]、bank[8]、valid[9]、profile[23:16]\\
+0x718 & ACTIVE\_GEN & RO & 每次成功 COMMIT 递增的 generation\\
+0x71C & ACTIVE\_ID & RO & active program ID\\
+0x720 & STAGING\_STATUS & RO & count[6:0]、clear-ready[8]、commit-ready[9]、commit-pending[10]、profile[23:16]\\
+0x724 & DESC\_ERROR & RO & detail[3:0]、valid[8]；记录最近一次 descriptor 配置错误\\
+\bottomrule
+\end{longtable}
+
+\subsection{START、清除与中断语义}
+
+START 只有在 BUSY=0、FATAL=0、MODEL\_VALID=1、PROGRAM\_VALID=1、PROGRAM\_COMPATIBLE=1、
+active count 非零且输入/输出地址非零并 8-byte 对齐时才能接受。
+接受 START 时必须原子快照所有 job 配置和 active bank/count/generation/program ID，清旧
+DONE/ERROR/ERROR\_STATUS/IRQ pending，计数器清零并进入输入 DMA。执行期间 staging 的写入不得改变该快照。
+被拒绝的 START 返回 SLVERR，不得修改 active job。
+
+STATUS\_CLEAR 仅在 BUSY=0 时有效，清 DONE、ERROR 和错误上下文；它不清 IRQ pending。
+IRQ pending 只能通过 IRQ\_STATUS.PENDING 的 W1C、硬复位或成功接受新 START 清除。
+completion 与软件清除同周期时 completion 优先。IRQ disable 不影响 pending 和轮询模式。
+
+SOFT\_ABORT 停止发出新的 descriptor/engine/AXI command，进入 DRAIN；它不是组合复位，也不得丢弃已接受的
+AXI response。DRAIN 完成后以 ERROR\_ABORTED 结束并产生一次 pending。若 DRAIN\_LIMIT 到期，则置 FATAL，
+禁止新 START，直到外部硬复位。
+
+\section{模型常量镜像与 128-bit 算子描述符}
+
+\subsection{模型镜像文件}
+
+v1.1 区分两类 artifact：Weight/Parameter/LUT 是 job 间复用的模型常量，FPGA 可由 bitstream
+初始化；Descriptor 是 CPU 通过配置口提交的运行时命令。构建流程必须由一个共同 manifest 给出 SHA-256、
+descriptor/parameter ABI、模型 ID、descriptor count 和数值 profile，并至少生成：
+
+\begin{Verbatim}[fontsize=\small,frame=single,rulecolor=\color{GrayLine}]
+model_manifest.json
+model_meta_pkg.sv
+descriptor_program.bin / descriptor_program.h
+weights_bank0_32b.mem ... weights_bank3_32b.mem
+params_bank0_128b.mem  ... params_bank3_128b.mem
+sigmoid_lut_8b.mem
+\end{Verbatim}
+
+\code{model_meta_pkg.sv} 至少包含 \code{MODEL_ID}、\code{MODEL_PROFILE}、输入/输出元素数和各模型 SRAM 使用上限。
+RTL elaboration 时必须检查 weight bytes $\le8192$、parameter records $\le2048$；运行期 COMMIT 检查
+descriptor count 为 1--96。硬件不在每次 START 时重算完整 CRC；MODEL\_VALID 表示模型常量和元数据已一致生成。
+文本 \code{descriptors.mem} 可作为 CPU/BFM command fixture，但不得代表生产 DUT 的 descriptor ROM 初始化流程。
+
+\subsection{CPU 可编程 Descriptor Store}
+
+Descriptor Store 含两个 $96\times128$ bit bank。CPU 只访问 inactive staging bank；每条命令维护
+16-bit byte-valid，正确累积四次 32-bit 写及 WSTRB。COMMIT 仅在 idle、非 abort/fatal、count 为 1--96、
+所需 byte 全有效、expected model/profile 相容且末条设置 last 时成功；同一沿原子切换 active bank/count/
+generation/program ID。任何失败均保留旧 active 程序。Sequencer 同步读 START 快照指定的 bank，读延迟固定 1 cycle，
+地址为 7 bit，合法范围 0 到快照 count$-1$。v1.1 不支持跳转、自修改或循环指令；循环由单条 descriptor 内部 AGU 完成。
+
+当前 \code{descriptor_store} generic RTL 用于功能闭环和接口验证。Vivado OOC 虽可综合，但字段级 WSTRB、单拍整 bank
+CLEAR 和组合式 COMMIT 检查使两组 descriptor array 未自动推断为 BRAM，层次约 17.9k cells；这只说明当前编码不适合
+映射 FPGA BRAM，不能据此要求 ASIC 必须采用 SRAM。架构冻结的是两组 $96\times128$ bit 数据、逐 byte valid、
+active/staging 并行访问和原子 COMMIT 语义，而不是物理介质。ASIC 前端应抽象 \code{descriptor_bank_mem}，提供
+generic/standard-cell Register File、compiled RF 和 SRAM macro backend。鉴于数据与 valid 合计约 3.375 KiB、访问带宽低，
+第一轮以精确深度 Register File 为基线，并在目标工艺库上比较面积、时序、动态/漏电功耗和 DFT 后再冻结实现。
+只有选用同步读 macro 时，才需要把 COMMIT 改成 ISSUE/CHECK 多拍流水、以 epoch/scrub 实现 CLEAR，并接入
+MBIST/repair；Register File backend 可保持较直接的访问语义并纳入 scan/ATPG。所有 backend 必须保持同一外部 ABI。
+
+每条 descriptor 由四个 little-endian 32-bit word 组成。CPU 地址按 W0、W1、W2、W3 递增，
+SystemVerilog packed raw 中 W0 位于最低有效位。若 command fixture 使用文本格式，每行按
+\code{W3_W2_W1_W0} 保存；testbench 必须把它转换为 AXI-Lite 写事务，而不是层次化写 DUT memory。
+
+\subsection{精确位域}
+
+\begin{table}[htbp]
+\centering
+\caption{128-bit op descriptor ABI}
+\label{tab:descriptor-abi}
+\small
+\begin{tabularx}{\textwidth}{C{12mm} L{42mm} L{36mm} Y}
+\toprule
+Word & Bits & 字段 & 定义\\
+\midrule
+W0 & [4:0] & opcode & 表\ref{tab:opcode}\\
+W0 & [6:5] & engine & 0=CTRL，1=NFU，2=CIM，3=非法\\
+W0 & [7] & last & 本 descriptor 完成后启动最终 logit DMA\\
+W0 & [8] & phase\_barrier & 完成后执行完整 drain/visibility Barrier\\
+W0 & [9] & swap\_on\_done & Barrier 成功后交换 ACT\_SRC/ACT\_DST 物理角色\\
+W0 & [10] & has\_shortcut & RESADD 时额外读取当前 ACT\_SRC\\
+W0 & [11] & fuse\_bias & 使用 parameter post\_add\\
+W0 & [12] & fuse\_bn & 按输出通道使用 affine 参数\\
+W0 & [13] & fuse\_ssn & 按输出通道和 5 个频率子带使用 affine 参数\\
+W0 & [14] & fuse\_relu & shared post-op 执行 ReLU\\
+W0 & [15] & fuse\_silu & shared post-op 执行 SiLU；与 ReLU 互斥\\
+W0 & [17:16] & dilation\_log2 & 0/1/2/3 对应 dilation 1/2/4/8\\
+W0 & [19:18] & pad\_mode & 0=VALID，1=SAME\_ZERO，2/3 非法\\
+W0 & [20] & stride\_h\_2 & 0=stride 1，1=stride 2\\
+W0 & [21] & stride\_w\_2 & 0=stride 1，1=stride 2；当前模型固定 0\\
+W0 & [23:22] & kernel\_h\_code & 0/1/2 对应 1/3/5，3 非法\\
+W0 & [25:24] & kernel\_w\_code & 0/1/2 对应 1/3/5，3 非法\\
+W0 & [31:26] & reserved & 必须为 0\\
+\midrule
+W1 & [5:0] & cin & 1--32\\
+W1 & [11:6] & cout & 1--32\\
+W1 & [17:12] & hin & 1--40\\
+W1 & [23:18] & hout & 1--40\\
+W1 & [30:24] & width & 1--101\\
+W1 & [31] & reserved & 必须为 0\\
+\midrule
+W2 & [12:0] & src\_base & 片内 bank 内 word offset，0--8191\\
+W2 & [25:13] & dst\_base & 片内 bank 内 word offset，0--8191\\
+W2 & [27:26] & src\_sel & 表\ref{tab:buffer-select}\\
+W2 & [29:28] & dst\_sel & 表\ref{tab:buffer-select}\\
+W2 & [31:30] & aux\_sel & RESADD 的广播输入；其他算子必须为 0\\
+\midrule
+W3 & [12:0] & weight\_base & Weight SRAM byte offset，0--8191\\
+W3 & [23:13] & param\_base & Parameter record index，0--2047\\
+W3 & [31:24] & reserved & 必须为 0；旧 v1.0 raw 的新增高位自然为 0\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Opcode 与合法 engine}
+\label{tab:opcode}
+\small
+\begin{tabularx}{\textwidth}{C{14mm} L{32mm} C{30mm} Y}
+\toprule
+编码 & 名称 & 合法 engine & 语义\\
+\midrule
+0x00 & NOP & CTRL & 仅调试；不能设置 last/swap/融合标志\\
+0x01 & CONV2D & NFU 或 CIM & dense $K_h\times K_w\times C_{in}$ 卷积；Header 使用该 opcode\\
+0x02 & PWCONV & NFU 或 CIM & $1\times1$ 通道混合；输入/输出空间形状相同\\
+0x03 & DWCONV & NFU & depthwise 卷积；要求 cin=cout\\
+0x04 & AVGPOOL\_H & NFU & 沿 H 求平均，要求 hout=1、cout=cin\\
+0x05 & GAP\_W & NFU & 沿 W 求平均，要求 hin=hout=1、cout=cin\\
+0x06 & RESADD & NFU & f2 aux + broadcast f1 + optional shortcut，逐元素 ReLU/饱和\\
+0x07 & FC & NFU 或 CIM & $C_{in}\rightarrow C_{out}$，空间大小为 1\\
+0x08 & COPY & NFU & 逐元素复制，可经过 shift/activation；用于调试或模型兼容\\
+0x09--0x1F & reserved & 无 & 解码为非法 descriptor\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{逻辑 Buffer selector}
+\label{tab:buffer-select}
+\begin{tabularx}{\textwidth}{C{18mm} L{35mm} Y}
+\toprule
+编码 & 名称 & 物理含义\\
+\midrule
+0 & ACT\_SRC & 当前源特征图；由 role bit 映射到物理 A 或 B\\
+1 & ACT\_DST & 当前目标/aux；映射到另一块物理 B 或 A\\
+2 & F1\_P0 & 第一个 $C\times W$ 广播分支缓冲\\
+3 & F1\_P1 & 第二个 $C\times W$ 广播分支缓冲\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Descriptor 验证}
+
+Decoder 必须在任何 DMA、engine 或 SPAD side effect 前完成验证。以下任一条件产生 0x02
+BAD\_DESCRIPTOR：reserved 非零；enum 非法；opcode/engine 不匹配；shape 超范围；
+ReLU 与 SiLU 同时为 1；BN 与 SSN 同时为 1；kernel/stride/dilation 与 opcode 不匹配；
+buffer 容量越界；weight/parameter 范围越界；SAME/VALID 推导的输出 shape 与 hout 不一致；
+last 不位于 START 快照 count$-1$；或最后一条未设置 last。COMMIT 在程序发布前还必须对整个 staging 程序执行末条 last 结构检查。
+
+计算描述符的 \code{swap_on_done=1} 时必须同时设置 \code{phase_barrier=1}。
+RESADD 若 src/dst 同地址，目标 SPAD 必须使用 read-first 语义。任何非法 descriptor 都不得产生 engine command。
+
+\subsection{Parameter record}
+
+Parameter SRAM 逻辑上含 2,048 个 128-bit record（32 KiB）。四个连续 channel record 分布到四个 bank，
+可在一个周期并行读取；11-bit \code{index[10:0]} 的 \code{bank=index[1:0]}、\code{row=index[10:2]}，row 宽 9 bit。
+每个 record 的 ABI 如表\ref{tab:param-record}。
+
+\begin{table}[htbp]
+\centering
+\caption{128-bit parameter record}
+\label{tab:param-record}
+\small
+\begin{tabularx}{\textwidth}{C{12mm} L{32mm} L{35mm} Y}
+\toprule
+Word & Bits & 字段 & 语义\\
+\midrule
+P0 & [15:0] & post\_mult & signed 16-bit affine/shift multiplier\\
+P0 & [21:16] & post\_shift & 0--40；大于 40 非法\\
+P0 & [23:22] & post\_round & 0=ARSHIFT truncation，1=nearest ties away；2/3 非法\\
+P0 & [31:24] & reserved & 0\\
+P1 & [23:0] & post\_add & signed 24-bit bias/BN addend，Q12\\
+P1 & [31:24] & reserved & 0\\
+P2 & [15:0] & cim\_pre\_mult & A24 到 A8 bridge 的 signed multiplier\\
+P2 & [21:16] & cim\_pre\_shift & 0--39\\
+P2 & [23:22] & cim\_pre\_round & 与 post\_round 同编码\\
+P2 & [31:24] & reserved & 0\\
+P3 & [31:0] & reserved & v1.1 为 0，留给 per-channel clamp/LUT profile\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+BN 参数索引为 \code{param_base + out_channel}；SSN 参数索引为
+\code{param_base + out_channel*5 + group_index}。AVGPOOL/GAP 使用 param\_base 指向一个可广播 record，
+其中 post\_mult 为 Q16 reciprocal、post\_shift=16。CIM pre-quant 只读取 param\_base 对应 record 的
+pre 字段，该 descriptor 的所有输出 channel 必须使用同一 pre scale。
+
+\section{片上存储与数据布局}
+
+\subsection{存储实例}
+
+\begin{table}[htbp]
+\centering
+\caption{规范性片上存储组织}
+\label{tab:onchip-memory}
+\small
+\begin{tabularx}{\textwidth}{L{32mm} L{37mm} L{34mm} Y}
+\toprule
+存储 & 物理组织 & 逻辑容量 & 端口/语义\\
+\midrule
+Activation A & 4 bank $\times8192\times24$ & 32,768 A24 & 每 bank 1R+1W，registered read，read-first\\
+Activation B & 4 bank $\times8192\times24$ & 32,768 A24 & 与 A 相同\\
+F1 P0 & 4 bank $\times512\times24$ & 2,048 A24 & 覆盖 $20\times101=2020$\\
+F1 P1 & 4 bank $\times512\times24$ & 2,048 A24 & 与 P0 相同\\
+Weight SRAM & 4 bank $\times512\times32$ & 8 KiB & 每周期聚合读取 16 个 INT8 weight\\
+Parameter SRAM & 4 bank $\times512\times128$ & 2,048 records / 32 KiB & 11-bit index、9-bit row；每周期读取四个 channel record\\
+Descriptor Store & 2 bank $\times96\times128$ & active/staging，共 3 KiB & CPU staging/atomic COMMIT；Sequencer 同步读，1-cycle latency\\
+Sigmoid LUT & 4 copies $\times256\times8$ & 4 lookup/cycle & LUT 内容为 $\sigma(x)\times256$\\
+CIM PSUM RF & $2\times16\times40$ & 32 ACC40 & 两个 output lane、16 position tile\\
+NFU ACC RF & $4\times40$ per cluster role & output group & output-stationary\\
+Tap/Window RF & 4 channel $\times25\times24$ & 100 taps & 最大 $5\times5$；dilation path 另有 17-column index\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Activation A/B 与 P0/P1 的 RAM 内容不复位；任何读取前必须由当前 job 的合法 producer 完整覆盖。
+Weight、Parameter 和 LUT 在当前 FPGA 构建中可由 bitstream 初始化，运行期只读；Descriptor 由 CPU 运行时写 staging 并 COMMIT，
+仅显式 boot compatibility 配置可使用初始化文件。CIM Macro 的内部权重阵列由
+CIM page loader 从 Weight SRAM 编程，不视为独立模型真源。
+
+\subsection{Activation bank mapping}
+
+所有张量的逻辑顺序为 WHC，即 W 最外层、H 次之、C 最内层。设
+$C_4=\lceil C/4\rceil$，则 A/B 的映射为：
+
+\begin{align}
+bank &= c\bmod4,\\
+addr &= base + ((w\cdot H+h)\cdot C_4)+\lfloor c/4\rfloor.
+\end{align}
+
+P0/P1 的 H 固定为 1：
+
+\begin{equation}
+addr = base + w\cdot C_4+\lfloor c/4\rfloor.
+\end{equation}
+
+中间层 channel 均为 4 的整数倍。初始输入 $C=1$ 只写 bank0；Header 的 AGU 不得读取 bank1--3 作为真实 channel。
+每条 descriptor 在 decode 时必须计算最大地址并检查 A/B 小于 8192、P0/P1 小于 512。
+
+\subsection{SPAD 端口和所有权}
+
+每个 bank 的读延迟固定为 1 cycle。若同周期同地址发生读写，读数据必须是写入前的旧值；推荐显式实例化
+Xilinx simple dual-port BRAM 的 READ\_FIRST 模式，并在 unit test 中验证推导后的仿真和综合模型一致。
+
+v1.1 一次只执行一条 op，Dispatcher 为其授予唯一 owner。owner 在 engine command accept 后获得指定 SPAD
+读写端口，在该 op 的最后一次 post-op write commit 后释放。DMA 只在 INPUT\_DMA 或 OUTPUT\_DMA 状态拥有端口；
+NFU/CIM 执行期 DMA 不得访问 SPAD。两个 owner 同周期写同一 bank 是协议错误和 assertion failure。
+
+\subsection{Weight/Parameter banking}
+
+Weight SRAM 使用 linear byte address。映射分三步：\code{word=byte_addr>>2}；
+\code{bank=word[1:0]}；\code{row=word>>2}。四个 bank 同 row 组成 128-bit/16-byte 读取。
+CIM/PW/FC 权重基址必须 16-byte 对齐，尾部由生成器补 0；DW 权重允许 4-byte 对齐。
+
+Parameter record 的 \code{bank=index[1:0]}、\code{row=index[10:2]}。每组四个相邻输出 channel 参数必须连续存放，
+使 shared post-op 每周期获得四条 parameter record。
+
+\section{外部张量格式与 AXI4 DMA}
+
+\subsection{外存张量 ABI}
+
+每个 signed A24 元素放在一个 32-bit little-endian container 中：bits[23:0] 为二进制补码数据，bits[31:24]
+必须复制 bit23。硬件只使用低 24 bit，但验证环境必须检查软件镜像满足 sign-extension 约定。
+
+输入固定为 $1\times40\times101=4040$ 个元素，即 16,160 byte；顺序为 WHC。
+输出固定为 12 个 logit，即 48 byte；顺序为 class 0 到 class 11。INPUT\_ADDR 和 OUTPUT\_ADDR 必须
+8-byte 对齐，两个区间不得重叠。
+
+\subsection{AXI4 功能子集}
+
+DMA master 的规范行为为：
+
+\begin{itemize}
+  \item address 64 bit、data 64 bit、ID width 1 且固定 ID=0；
+  \item 只发 full-width 8-byte transfer：AxSIZE=3、AxBURST=INCR；
+  \item 每个 burst 1--16 beat，AxLEN=beats-1；
+  \item 最多一个 read 或 write transaction outstanding；v1.1 不同时保持 read 和 write outstanding；
+  \item burst 不得跨 4 KiB 边界；DMA 必须在边界前拆分；
+  \item AW 与 W 独立握手；W data/strb/last 在反压时保持；
+  \item 输入读只有在最后一个合法 R beat 被 SPAD loader 接收后结束；
+  \item 输出写只有在最后一个 burst 的 OKAY B response 握手后结束；
+  \item RRESP/BRESP 的 SLVERR/DECERR 分别映射为 AXI\_READ/AXI\_WRITE error；
+  \item RID/BID、RLAST、beat count 或 WLAST 不一致映射为 AXI\_PROTOCOL error。
+\end{itemize}
+
+输入 loader 每个 64-bit beat 解包两个 32-bit container，并按 WHC 到 banked SPAD 地址映射写入。
+输出 writer 每拍从两个 bank/地址读取两个 logit，重新 sign-extend 为两个 32-bit container，WSTRB 固定 8'hFF。
+
+\subsection{DMA 微架构要求}
+
+DMA 必须拆成以下四个可独立 unit-test 的模块：
+\begin{itemize}
+  \item \code{axi64_read_master} 与 \code{axi64_write_master}；
+  \item \code{input_unpack_spad_writer} 与 \code{output_pack_spad_reader}。
+\end{itemize}
+读数据至少配置 2-entry skid buffer，
+以吸收 R channel 与 SPAD writer 的一拍反压；写路径至少配置 2-entry W FIFO，使 AW/W 可独立推进。
+
+地址发生器只能使用注册加法器推进 current address 和 remaining bytes。burst 长度取
+\code{min(16, remaining_beats, beats_to_4k_boundary)}。不得用组合除法器计算边界。
+
+\section{Sequencer、Dispatcher 与 Barrier}
+
+\subsection{控制状态机}
+
+\begin{center}
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \node[ctrl,text width=18mm] (idle) at (0,3) {IDLE};
+  \node[block,text width=21mm] (in) at (2.8,3) {INPUT DMA};
+  \node[ctrl,text width=18mm] (fetch) at (5.8,3) {FETCH};
+  \node[ctrl,text width=20mm] (decode) at (8.8,3) {DECODE};
+  \node[ctrl,text width=20mm] (dispatch) at (12.0,3) {DISPATCH};
+  \node[compute,text width=18mm] (run) at (15.1,3) {RUN};
+  \node[ctrl,text width=19mm] (bar) at (18.1,3) {BARRIER};
+  \node[block,text width=21mm] (out) at (21.3,3) {OUTPUT DMA};
+  \node[ctrl,text width=21mm,font=\footnotesize] (done) at (24.4,3) {COMPLETE};
+  \node[risk,text width=18mm] (drain) at (15.1,0) {DRAIN};
+  \node[risk,text width=18mm] (error) at (18.1,0) {ERROR};
+  \node[risk,text width=18mm] (fatal) at (21.3,0) {FATAL};
+
+  \draw[arrow] (idle) -- (in);
+  \draw[arrow] (in) -- (fetch);
+  \draw[arrow] (fetch) -- (decode);
+  \draw[arrow] (decode) -- (dispatch);
+  \draw[arrow] (dispatch) -- (run);
+  \draw[arrow] (run) -- (bar);
+  \draw[arrow] (bar.south) -- (18.1,1.8) -- (5.8,1.8) -- (fetch.south);
+  \draw[arrow] (bar) -- (out);
+  \draw[arrow] (out) -- (done);
+  \draw[arrow] (done.north) -- (24.4,4.6) -- (0,4.6) -- (idle.north);
+  \draw[arrow,draw=Red] (run.south) -- (drain.north);
+  \draw[arrow,draw=Red] (drain) -- (error);
+  \draw[arrow,draw=Red] (drain) -- (fatal);
+\end{tikzpicture}}
+\captionof{figure}{Job Sequencer 规范性状态关系；REQUEST/WAIT 子状态在各模块内部实现。}
+\label{fig:sequencer-spec}
+\end{center}
+
+状态行为如下：
+
+\begin{itemize}
+  \item IDLE：接受 START 快照；
+  \item INPUT DMA：装载完整输入并等待最后一个 R beat commit；
+  \item FETCH：用 START 快照的 active bank 和 PC 向 Descriptor Store 提交请求；DECODE 在下一拍锁存并验证；
+  \item DISPATCH：根据 engine 字段只拉高一个 command valid，并在握手后授予资源；
+  \item RUN：等待 engine result、shared post-op 和 commit tracker；
+  \item BARRIER：根据描述符和全局资源状态建立可见性，必要时执行 role swap；
+  \item 非 last 时 PC+1 回 FETCH；last 时进入 OUTPUT DMA；
+  \item COMPLETE：产生一个成功 completion pulse，CSR 转为 sticky status；
+  \item 任一错误或 SOFT\_ABORT 进入 DRAIN；可安全排空则 ERROR，否则 DRAIN\_LIMIT 后 FATAL。
+\end{itemize}
+
+\subsection{唯一分发规则}
+
+CTRL descriptor 不得启动计算 engine；NFU descriptor 只能在
+\code{nfu_cmd_valid && nfu_cmd_ready} 握手；CIM 同理。对每条合法计算 descriptor，必须满足：
+
+\begin{equation}
+accepted\_nfu\_launch\ \oplus\ accepted\_cim\_launch = 1.
+\end{equation}
+
+command payload 至少包括 128-bit descriptor、descriptor index、job ID 和逻辑 A/B role bit。
+engine response 至少包括 descriptor index、job ID、status 和 cycle count。tag 不匹配是协议错误。
+
+\subsection{Barrier 的精确定义}
+
+Barrier 是 Sequencer 的资源和内存可见性条件，不是神经网络算子。\code{barrier_ok} 必须至少等于：
+
+\begin{Verbatim}[fontsize=\small,frame=single,rulecolor=\color{GrayLine}]
+engine_idle
+&& postop_pipeline_empty
+&& result_fifo_empty
+&& commit_pending == 0
+&& spad_pending_write == 0
+&& dma_outstanding == 0
+\end{Verbatim}
+
+RUN 的 engine response 只能说明 engine 不再产生新 result；descriptor retire 必须等待最后一笔 post-op/SPAD
+写 commit。若 \code{phase_barrier=1}，Sequencer 还要等待上述所有全局条件。Barrier 只等待当前及过去阶段，
+禁止等待尚未启动的未来 descriptor，因此资源等待图保持单向，不形成环。
+
+\code{swap_on_done} 只在 barrier\_ok 的时钟沿之后翻转 logical role bit。翻转前 ACT\_SRC/ACT\_DST 的
+所有访问必须结束；翻转只改变逻辑映射，不搬移 RAM 内容。
+
+\subsection{单条 op 完成条件}
+
+一条 op 的 architectural completion 定义为：预期输出元素计数全部产生；全部 result packet 被 post-op 接受；
+最后一个 post-op packet 已成功写入目标 SPAD；没有 engine/post-op/SPAD 错误；commit tracker 计数回到 0。
+禁止把“最后一个乘法输入已接受”或“engine last 已发出”直接当作 op 完成。
+
+\section{数值格式与 shared post-op}
+
+\subsection{基础类型与溢出规则}
+
+\begin{table}[htbp]
+\centering
+\caption{数据类型冻结}
+\label{tab:numeric-types}
+\begin{tabularx}{\textwidth}{L{35mm} L{35mm} Y}
+\toprule
+数据 & 类型 & 规则\\
+\midrule
+Activation SPAD & signed 24-bit Q12 & 可见张量统一格式；范围 $[-2^{23},2^{23}-1]$\\
+Weight & signed INT8 & 二进制补码，范围 $[-128,127]$\\
+NFU product & signed 32-bit & signed A24 $\times$ signed W8，完整保留\\
+NFU/CIM shared acc & signed 40-bit & 运算期间不得饱和或截断\\
+CIM input & signed INT8 & 由 precision bridge 从 A24 对称量化\\
+CIM native result & 2 lane $\times$ signed 24-bit & 只在 acc\_valid 时采样，立即符号扩展到 ACC40\\
+Residual sum & signed 26-bit minimum & 三个 A24 相加后再 ReLU/饱和\\
+BN/SSN product & signed 56-bit minimum & ACC40 $\times$ signed multiplier16\\
+External tensor word & signed 24 in 32 bit & 高 8 bit 为符号扩展\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+所有 SystemVerilog 运算必须显式声明 signed 并在拼接后显式 \code{$signed} cast。禁止依赖无尺寸常量、隐式 unsigned
+提升或截断。ACC40 溢出视为设计错误；生成器必须证明合法 KWS descriptor 的最坏界小于 $2^{39}$。
+只有写入 A/B/P buffer 或最终 logit 时执行 signed 24-bit saturation。
+
+\subsection{Shift 与 rounding}
+
+定义 \code{shift_round(x,s,mode)}：
+
+\begin{itemize}
+  \item $s=0$ 时返回 x；
+  \item mode=0：二进制补码算术右移 \code{x >>> s}，与 Python signed \code{>>} 一致；
+  \item mode=1：round-to-nearest、exact half away from zero；
+  \item 任何 shift 大于对应字段合法上限或 mode=2/3 都是 descriptor/parameter error。
+\end{itemize}
+
+现有 KWS integer reference 的 BN、PW、pool 和 FC 基线使用 mode=0。v0.1 的 INT24 到 INT8 量化器使用 mode=1；
+该单元可复用，但不能静默替换 KWS v1.1 的 mode=0 参数语义。
+
+\subsection{A24 到 CIM A8 precision bridge}
+
+对每个输入 activation $a$：
+
+\begin{align}
+t &= a\times pre\_mult,\\
+q &= shift\_round(t,pre\_shift,pre\_round),\\
+xin8 &= \operatorname{sat}_{s8}(q).
+\end{align}
+
+v1.1 使用对称 signed A8，zero point 固定为 0。pre 参数来自 descriptor param\_base 的 record。
+使用 CIM 的层必须由模型生成器标记为 A8-signed-off；未签核层的 descriptor engine 必须为 NFU。
+precision bridge 饱和不是 job error，但必须计入 \code{CIM_PRE_SAT_COUNT} 内部 coverage/debug counter。
+
+\subsection{Shared post-op 顺序}
+
+shared post-op 具有四个 element lane，CIM packet 使用其中两个，NFU packet最多使用四个。规范顺序为：
+
+\begin{enumerate}
+  \item 接收 signed ACC40 或符号扩展的 vector/reduction result；
+  \item 若需要 scale/BN/SSN/pool/普通 output shift，令
+  \[
+    n=shift\_round(acc\times post\_mult,post\_shift,post\_round).
+  \]
+  \item 若 fuse\_bias、fuse\_bn 或 fuse\_ssn：$a=n+post\_add$，否则 $a=n$；
+  \item 若 fuse\_silu：
+  \code{lut_addr=clamp((a >>> 16)+128,0,255)}，
+  \code{a=(a*sigmoid_lut[lut_addr]) >>> 8}；
+  \item 若 fuse\_relu：$a=\max(a,0)$；
+  \item 饱和到 signed 24-bit，并按 metadata 写入目标 buffer/bank/address。
+\end{enumerate}
+
+BN 与 SSN 的区别只在 parameter index；两者共享算术 datapath。ReLU 与 SiLU 禁止同时使能。
+RESADD 的 ACC40 输入已是三路和，通常设置 post\_mult=1、shift=0、post\_add=0，只执行 ReLU 和 A24 saturation。
+
+\subsection{Post-op 微架构时序}
+
+基线实现采用 8-stage elastic pipeline，包含 split-DSP ACC40$\times$16 multiply、shift/add、LUT、SiLU multiply、
+activation 和 saturation/write metadata。无反压时，从 input handshake 到 SPAD write request 的 latency 固定为 8 cycle，
+吞吐为 1 个最多四 lane 的 packet/cycle。
+
+输出配置 2-entry skid FIFO。若输出 FIFO 满，所有 pipeline stage 使用统一 clock enable 冻结，data、valid、lane mask、
+parameter index、destination address、descriptor index 和 last 必须同步保持。关闭某个运算的 descriptor 仍经过等长 bypass
+寄存级，禁止按模式产生不一致 metadata latency。
+
+\section{Digital NFU 规格}
+
+\subsection{物理组织}
+
+Digital NFU 默认实例化 4 个 cluster，每个 cluster 4 个 signed MAC lane，共 16 个 multiplier。
+每个 lane 计算 signed A24 $\times$ signed W8，cluster 内有可配置 adder tree；跨 cluster 的 segmented reduction
+可按 mode 形成四个 output accumulator。NFU 还包含 4-lane Vector ALU、Reduction ALU、tap/window staging、
+ACC40 RF 和 result packetizer。
+
+NFU 不直接执行 BN、SSN 或 SiLU；它只产生 ACC40/vector result 和 parameter metadata，后处理统一交给 shared post-op。
+
+\subsection{NFU mode}
+
+\begin{table}[htbp]
+\centering
+\caption{NFU 内部 mode 与 lane 解释}
+\label{tab:nfu-mode}
+\small
+\begin{tabularx}{\textwidth}{L{29mm} L{43mm} L{33mm} Y}
+\toprule
+Mode & Cluster/lane 映射 & 每计算周期 & 适用 opcode\\
+\midrule
+DOT4 & 4 cluster 对应 4 个 output channel；每 cluster 的 4 lane 处理 4 个 K 项 & 16 MAC，4 个 ACC40 output-stationary & CONV2D、PWCONV、FC fallback\\
+DW\_TAP4 & cluster 对应同一 channel group 的 4 个 tap；lane 对应 4 个 channel & 最多 4 tap$\times$4 channel & DWCONV\\
+VECTOR4 & 仅 Vector ALU 的 4 lane active；每 lane 一个 channel & 4 路逐元素加/最大/复制 & RESADD、COPY\\
+REDUCE4 & 四 lane 为四个 channel 的独立 running accumulator & 4 channel/cycle & AVGPOOL\_H、GAP\_W\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{DOT4 数据流}
+
+对于一个空间坐标和四个输出 channel，ACC40 在开始时清零；每周期从 SPAD staging 取得四个 input channel，
+并从 Weight SRAM 聚合读取 16 个 weight。四个 input 分别广播到四个 cluster，每个 cluster 的四个 lane 计算一个
+输出 channel 的四个 K product。cluster adder tree 加入对应 ACC40。执行 $\lceil K/4\rceil$ 周期，尾 K 由 lane mask
+置零；完成后一次发出四 lane result packet。
+
+CONV2D 的 $K=C_{in}K_hK_w$；AGU 按 kernel row、kernel column、input channel 顺序 gather。
+PWCONV/FC 的 $K=C_{in}$。ACC40 必须跨全部 K 保持，不允许每四项写回 SPAD。
+
+\subsection{DW 与 tap/window}
+
+DWCONV 每次处理四个 channel。AGU 先生成最多 25 个 tap 的地址；padding tap 直接写 0，不访问 SPAD。
+tap staging 至少保存 4 channel$\times$25 A24。DW\_TAP4 每周期处理最多四个 tap，跨 cluster 按 channel 归约，
+因此 $3$ tap 需要 1 个 compute cycle、$25$ tap 需要 7 个 compute cycle，不含 prefetch 和 post-op。
+
+时间方向 dilation 只允许 1/2/4/8。对于 $1\times3$，tap index 为中心位置 $-d,0,+d$；
+硬件应使用四组固定 mux 选择，不实现通用乘法索引。最大 dilation 8 对应 17-column history。
+
+\subsection{Pooling 与 residual}
+
+AVGPOOL\_H 的循环顺序为 $w\rightarrow channel\_group\rightarrow h$，四个 ACC40 分别累加四个 channel；
+最后乘 Q16 reciprocal。GAP\_W 同理沿 W 归约。
+
+RESADD 的每个输出为：
+
+\begin{equation}
+y[c,h,w] = \operatorname{ReLU}(f2[c,h,w] + f1[c,0,w] + s[c,h,w]),
+\end{equation}
+
+其中 $s$ 只在 has\_shortcut=1 时读取，否则为 0。f2 来自 descriptor src\_sel，f1 来自 aux\_sel，
+shortcut 固定为当前逻辑 ACT\_SRC。dst 允许与 f2 同物理地址；必须先完成 read capture，再执行 read-first 原位写回。
+
+\subsection{AGU 规则}
+
+所有层开始时预计算 $C_4$、row increment、plane increment、kernel origin 和输出元素总数。
+运行中地址只能由寄存器加法和小型比较器更新；禁止在主数据路径使用可变整数乘法或除法。
+
+SAME\_ZERO 的每维 padding 为 $d(k-1)/2$，仅允许奇数 kernel。输出 shape 必须满足：
+
+\begin{equation}
+O=\left\lfloor\frac{I+2P-d(k-1)-1}{S}\right\rfloor+1.
+\end{equation}
+
+每个 result packet 的 element count 和地址由独立 commit tracker 检查。最后一个输出必须且只能携带一次 last。
+
+\section{CIM Linear Engine 与真实 Macro adapter}
+
+\subsection{Macro 发布点}
+
+v1.1 只支持数据手册发布点：$N=16$、$M=2$、$R=18$、ACC\_W=24、ICP\_N=8。
+\code{xin} 为 128 bit，包含 16 个 signed INT8 activation；\code{acc_out} 为 48 bit，包含两个 signed 24-bit result。
+非此配置不得仅靠修改 parameter 宣称支持。
+
+\subsection{Adapter 端口与固定设置}
+
+\begin{table}[htbp]
+\centering
+\caption{CIM adapter 对真实 Macro 的规范使用}
+\small
+\begin{tabularx}{\textwidth}{L{42mm} L{32mm} Y}
+\toprule
+Macro 信号 & v1.1 驱动/采样 & 要求\\
+\midrule
+\code{cim_en} & 单周期 request pulse & 仅在 compute\_ready 允许时发起 fresh row\\
+\code{cim_row_addr[4:0]} & row 0--17 & 由 page/OC pair/K tile 推导\\
+\code{xin[127:0]} & 16 个 A8 & 每个 result opportunity 前满足 setup/hold\\
+\code{wsignd_cfg} & 常量 1 & active compute window 内保持\\
+\code{reuse_count_cfg} & 0--15 & 位置 tile 最多 16，active window 内保持\\
+\code{acc_valid/acc_out} & 结果采样 & 只在 acc\_valid=1 时消费\\
+\code{compute_ready} & 调度条件 & 不能仅靠固定 latency 发下一 row\\
+\code{global_rw_en/mode} & weight programming & v1.1 只做 global write，不做 readback\\
+\code{global_row_addr[7:0]} & 0--143 & \code{icp*18+row}，禁止 bit slicing 假设\\
+\code{global_wdata[31:0]} & 两 OC $\times$两 weight & 按数据手册 byte packing\\
+\code{global_bwen[3:0]} & 4'b0000 & 四个 byte 全写\\
+\code{global_done} & write completion & 每个 accepted beat 均计数\\
+\code{ERR_VALID/CODE} & Macro error & 转换为 NPU CIM/MACRO error\\
+\code{SD,SLP,RT,WT,TM} & 全部 0 & 除非未来物理集成规格显式更新\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+v1.1 禁止 compute 与 global programming 重叠。page loader 只在 compute idle 时工作，因此避免 target ICP conflict；
+每个 global beat 必须由 global\_done 计为完成。不得用 global\_ready 代替逐 beat completion，
+不得用 global\_done 限定 global read data。
+
+Adapter 的编程请求采用 single-outstanding：仅当没有未完成 write 时，将 \code{global_rw_en} 拉高一拍；
+该上升沿视为 request accept，此后等待对应的 \code{global_done}，再发下一 beat。因此无需把
+\code{global_ready} 解释为 beat ready，也不会混淆 request 数与 completion 数。
+
+\subsection{Weight row 映射与分页}
+
+对 CONV2D/PWCONV/FC，定义：
+
+\begin{align}
+K &= C_{in}K_hK_w,\\
+K_{tile} &= \lceil K/16\rceil,\\
+OC_{pair} &= \lceil C_{out}/2\rceil,\\
+pairs\_per\_page &= \left\lfloor18/K_{tile}\right\rfloor.
+\end{align}
+
+一个 page 内：
+
+\begin{equation}
+row = local\_oc\_pair\cdot K_{tile}+k\_tile.
+\end{equation}
+
+若 $K_{tile}\cdot OC_{pair}>18$，按 output-channel pair 分页；每页编程后处理全部空间位置，再装下一页。
+对 row、icp 和 oc lane，Weight SRAM 线性矩阵 $W[oc][k]$ 映射为：
+
+\begin{align}
+k_0 &= 16k\_tile+2icp,\\
+k_1 &= k_0+1.
+\end{align}
+
+\code{global_wdata} 依次打包 oc0/k0、oc0/k1、oc1/k0、oc1/k1；越过 K 或 Cout 的项补 0。
+每个 Macro row 需要 8 个 global write beat。
+
+\subsection{Compute schedule}
+
+CIM position tile 固定最大 16。对每个 page、output pair 和 position tile：
+
+\begin{enumerate}
+  \item 清零 $2\times P_{tile}$ 个 ACC40 PSUM register；
+  \item 对每个 K tile，等待 compute\_ready，驱动 row、首个 xin 和
+  \code{reuse_count=P_tile-1}；
+  \item 后续位置每周期提供相应 xin；只按 acc\_valid 捕获两个 acc24，并符号扩展加到对应 ACC40；
+  \item 验证每个 K tile 恰好收到 $P_{tile}$ 个 result；少/多 result 均为 protocol error；
+  \item 最后一个 K tile 后，将两个 output channel 的 ACC40 以最多两 lane packet 送 shared post-op；
+  \item 所有 position commit 后处理下一 output pair/page。
+\end{enumerate}
+
+Macro 直接采样到首个 acc\_valid 的 fresh latency 规范为 3 cycle；从同域 adapter launch register 观察为 4 cycle。
+RTL 控制不得仅依赖该常数，必须以 compute\_ready/acc\_valid 为功能判据；latency 只用于 assertion 和性能模型。
+
+\newpage
+\subsection{Behavior model 替换边界}
+
+仿真配置必须二选一：\code{CIM_IMPL=BEHAVIOR} 或 \code{CIM_IMPL=REAL_WRAPPER}。
+二者必须暴露相同的 adapter 上层 command/result/error 契约。behavior model 必须实现 N16/M2/R18 的
+weight programming、row/reuse、signed A8 DOT、\code{acc_valid} 与结果时序。禁止继续使用 v0.1 的
+“一个地址无关 DOT + 固定 delay”模型作为真实 Macro 的签收替代。
+
+\section{BCResNet-1 描述符程序}
+
+\subsection{规范性序列}
+
+模型生成器必须生成如下逻辑程序。Barrier 和 swap 通过 descriptor flag 执行，不额外占 descriptor：
+
+\begin{longtable}{L{29mm} C{18mm} L{50mm} L{55mm}}
+\caption{BCResNet-1 descriptor 模板}\label{tab:model-program}\\
+\toprule
+网络阶段 & 条数 & Descriptor sequence & Buffer/phase 规则\\
+\midrule
+\endfirsthead
+\toprule
+网络阶段 & 条数 & Descriptor sequence & Buffer/phase 规则\\
+\midrule
+\endhead
+Header & 1 & CONV2D + BN + ReLU & ACT\_SRC $\rightarrow$ ACT\_DST；barrier+swap\\
+每个 Transition block & 6 & PW+BN+ReLU；DW3x1+SSN；AVGPOOL\_H；DW1x3+BN+SiLU；PW；RESADD+ReLU & transition PW 后 barrier+swap；DW 写 aux；最后 RESADD 无 shortcut，barrier+swap\\
+每个 Normal block & 5 & DW3x1+SSN；AVGPOOL\_H；DW1x3+BN+SiLU；PW；RESADD+ReLU & DW 写 ACT\_DST aux；RESADD 加 ACT\_SRC shortcut，barrier+swap\\
+Classifier DW & 1 & DW5x5 + output shift & ACT\_SRC $\rightarrow$ ACT\_DST；barrier+swap\\
+Classifier PW & 1 & PW + BN + ReLU & ACT\_SRC $\rightarrow$ ACT\_DST；barrier+swap\\
+Global pool & 1 & GAP\_W & ACT\_SRC $\rightarrow$ F1\_P0\\
+FC & 1 & FC + bias + output shift & F1\_P0 $\rightarrow$ ACT\_DST；last+barrier+swap\\
+\midrule
+合计 & 69 & $1+4\times6+8\times5+4$ & 低于 96-entry 上限\\
+\bottomrule
+\end{longtable}
+
+\subsection{BCResBlock 无死锁时序}
+
+每个 block 严格执行：F2/Aux 完成 $\rightarrow$ phase Barrier $\rightarrow$ Pool/F1 完成
+$\rightarrow$ phase Barrier $\rightarrow$ RESADD 原位写回 $\rightarrow$ Barrier+swap。
+本规格不保留旧 stream fork 的循环反压结构。Pool/F1 在 F2 已完全写入后从 SPAD 读取，Residual 在 F1 已完全提交后开始。
+
+Normal block 的 RESADD 读取 ACT\_DST 中 aux、P buffer 中广播 f1 和 ACT\_SRC 中 shortcut，写回 ACT\_DST；
+Transition block 不读 shortcut。由于同一 op 内只有 NFU owner，且读数据在写回前寄存，不形成 FIFO/ready 环。
+
+\subsection{模型编译器静态检查}
+
+\code{gen_npu_image.py} 必须直接从与 integer reference 相同的 QAT checkpoint 生成权重、参数和描述符，
+并检查：shape 公式、所有 buffer 地址、channel group、CIM row/page 数、parameter/weight 范围、descriptor count、
+A8 signoff、reserved bits、last 位置、F1 容量和逻辑 A/B role。任何检查失败必须终止构建，不得产生部分镜像。
+
+生成器还必须输出逐 descriptor golden manifest：输入/输出 tensor hash、engine、输出元素数、理论 MAC、参数范围和
+最坏 ACC40 bound。该 manifest 是 DV reference model 的独立输入，不由 DUT trace 生成。
+
+\section{错误、超时、性能与可综合性}
+
+\subsection{错误码}
+
+\begin{table}[htbp]
+\centering
+\caption{v1.1 architectural error code}
+\small
+\begin{tabularx}{\textwidth}{C{14mm} L{39mm} Y}
+\toprule
+Code & 名称 & 含义\\
+\midrule
+0x00 & NONE & 无错误\\
+0x01 & BAD\_JOB\_CFG & START 地址、MODEL\_VALID 或任务状态非法\\
+0x02 & BAD\_DESCRIPTOR & 128-bit descriptor/parameter/shape 非法\\
+0x03 & AXI\_READ & 输入 DMA RRESP 错误\\
+0x04 & AXI\_WRITE & 输出 DMA BRESP 错误\\
+0x05 & AXI\_PROTOCOL & ID、RLAST/WLAST、beat count 或握手协议不一致\\
+0x06 & SPAD\_BOUNDS & 运行时地址超过 decode 已签核范围\\
+0x07 & DISPATCH & opcode/engine 或 double launch 错误\\
+0x08 & NFU & NFU element/result count 或内部执行错误\\
+0x09 & CIM & CIM adapter row/result count/precision bridge 错误\\
+0x0A & MACRO & Macro ERR\_VALID/ERR\_CODE 非零\\
+0x0B & POSTOP & parameter、pipeline metadata 或 commit count 错误\\
+0x0C & WATCHDOG & WATCHDOG\_LIMIT 到期，进入安全 DRAIN\\
+0x0D & DRAIN\_TIMEOUT & 无法排空；置 FATAL，要求硬复位\\
+0x0E & ABORTED & 软件 SOFT\_ABORT 后安全结束\\
+0x0F & INTERNAL & 默认状态、计数不变量或不可恢复内部错误\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+首个决定性错误获胜并冻结 ERROR\_STATUS/ERROR\_ADDR；后续 drain 错误只有在升级为 FATAL 时覆盖 detail，
+不得覆盖原始 code。AXI protocol error 优先于同拍 RRESP/BRESP endpoint error。
+
+\subsection{DRAIN 和恢复}
+
+进入 DRAIN 后禁止新 descriptor fetch/dispatch，并停止产生新的 AXI address。控制器保持 R/B channel 与内部 response
+为可接收状态，以消费已经接受的事务；随后等待 engine、post-op、result/commit queue 全部为空，且 AXI outstanding=0。
+达到条件后产生一次错误 completion，可在 STATUS\_CLEAR 后提交新 job。
+
+若 DRAIN\_LIMIT 到期，置 FATAL 和 IRQ pending。FATAL 时禁止 START，只有外部 \code{rst_ni} 可以恢复。
+不得用 SOFT\_ABORT 清 FATAL，不得在旧 response 仍可能返回时启动新 job。
+
+\subsection{计数器定义}
+
+\code{TOTAL_CYCLES} 从 START accept 后第一拍计数，到 completion pulse 所在拍停止。\code{OP_CYCLES} 从 descriptor decode accept
+到 op commit。DMA/NFU/CIM/POSTOP counter 在对应 owner/activity 为真时每周期加一。\code{STALL_CYCLES} 每个 job 周期最多加一，
+条件是任一规范性 valid 被 ready 反压；多处同时 stall 不重复计数。32-bit counter 饱和，不回卷。
+
+\subsection{综合门限}
+
+\begin{table}[htbp]
+\centering
+\caption{实现签收门限}
+\begin{tabularx}{\textwidth}{L{35mm} C{31mm} Y}
+\toprule
+项目 & 门限/目标 & 说明\\
+\midrule
+NPU Core LUT & $\le25,000$ & 超限先减少通用 router/tap MUX，不先减少 DSP\\
+FF & $\le30,000$ & 避免用 FF 实现大窗口\\
+BRAM36 equivalent & 55--65 & W8A24 profile，必须报告实际 primitive mapping\\
+DSP48E1 & 24--32 & 16 MAC + split post-op multiply\\
+Timing & WNS $\ge+0.5$ ns @100 MHz & TNS=0；Macro Liberty/FPGA wrapper 分别签核\\
+Core latency & $\le1.2$ Mcycle & 无 AXI error，使用签核 memory latency profile\\
+End-to-end NPU job & $\le2.5$ Mcycle & 与复位默认 watchdog 一致\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+BRAM/DSP 推荐显式实例化或使用经过 synthesis report 证明的 inference template。异步 ROM 到 DSP 前必须寄存；地址运行期只用
+预计算 increment；所有动态字段在 descriptor decode 后锁存。CIM adapter 到 Macro 的长输出必须按数据手册负载限制插入寄存/缓冲，
+不能直接高扇出到全局逻辑。
+
+\section{RTL 分解、模块契约与实现规则}
+
+\subsection{规范性 RTL 层次}
+
+v1.1 应按表\ref{tab:rtl-partition} 分解。文件名是交付约定；若综合工具要求 wrapper，可增加文件，
+但不得合并掉模块间的 ready/valid、error 或 commit 观察点。
+
+\begin{longtable}{L{45mm} L{42mm} L{66mm}}
+\caption{RTL 文件与职责分界}\label{tab:rtl-partition}\\
+\toprule
+建议文件 & 模块 & 唯一职责\\
+\midrule
+\endfirsthead
+\toprule
+建议文件 & 模块 & 唯一职责\\
+\midrule
+\endhead
+\path{rtl/top/kws_npu_top.sv} & \code{kws_npu_top} & 顶层端口、静态互连、复位同步；不包含算子状态机\\
+\path{rtl/pkg/kws_npu_pkg.sv} & package & ABI enum、宽度、packet typedef、饱和/shift 纯函数\\
+\path{rtl/v1/csr/npu_axil_adapter.sv} & \code{npu_axil_adapter} & AXI-Lite AW/W/AR 协议适配、WSTRB 与 SLVERR；输出协议无关 cfg req/rsp\\
+\path{rtl/v1/csr/npu_cfg_core.sv} & \code{npu_cfg_core} & 4 KiB 地址路由、job/status CSR、START 合法性和 IRQ sticky 状态\\
+\path{rtl/v1/csr/descriptor_cfg_regs.sv} & \code{descriptor_cfg_regs} & staging window、program metadata、CLEAR/COMMIT 与 active status\\
+\path{rtl/control/job_sequencer.sv} & \code{job_sequencer} & job FSM、PC、Barrier、abort/drain、completion\\
+\path{rtl/control/desc_fetch_decode.sv} & \code{desc_fetch_decode} & 同步 ROM fetch、字段展开、静态/动态合法性检查\\
+\path{rtl/control/op_dispatcher.sv} & \code{op_dispatcher} & NFU/CIM 唯一 launch、owner 与 tag 检查\\
+\path{rtl/v1/mem/descriptor_store.sv} & \code{descriptor_store} & $2\times96\times128$ bit active/staging、byte-valid、原子 COMMIT 与同步执行读口\\
+\path{rtl/mem/model_sram_subsys.sv} & \code{model_sram_subsys} & Weight、Parameter、LUT bank 及确定性读延迟\\
+\path{rtl/mem/activation_spad.sv} & \code{activation_spad} & A/B/P0/P1 bank、role decode、bounds/collision check\\
+\path{rtl/dma/npu_dma.sv} & \code{npu_dma} & AXI4 读写子集、4 KiB 拆分、错误响应与 outstanding\\
+\path{rtl/dma/input_loader.sv} & \code{input_loader} & 32-bit container 解包、WHC 到 SPAD 写入\\
+\path{rtl/dma/output_writer.sv} & \code{output_writer} & logit 读取、sign extension、64-bit beat 打包\\
+\path{rtl/nfu/nfu_core.sv} & \code{nfu_core} & 四 cluster 数据通路、mode 控制与 result packet\\
+\path{rtl/nfu/nfu_agu.sv} & \code{nfu_agu} & loop nest、padding、tap/window 与 lane mask\\
+\path{rtl/nfu/vector_reduce_alu.sv} & \code{vector_reduce_alu} & VECTOR4、REDUCE4、DW tap 加法与比较\\
+\path{rtl/cim/cim_linear_engine.sv} & \code{cim_linear_engine} & page/row/position schedule、ACC40 PSUM、result packet\\
+\path{rtl/cim/cim_macro_adapter.sv} & \code{cim_macro_adapter} & 真实 Macro 端口、编程计数、compute ready/valid 协议\\
+\path{rtl/cim/cim_macro_model.sv} & \code{cim_macro_model} & 仿真替身；仅 test configuration 可选择\\
+\path{rtl/postop/shared_postop.sv} & \code{shared_postop} & affine、round/shift、LUT/SiLU、ReLU、A24 saturation\\
+\path{rtl/postop/spad_commit.sv} & \code{spad_commit} & 写仲裁、commit 计数、last-write retirement\\
+\path{rtl/control/error_perf_irq.sv} & \code{error_perf_irq} & 首错冻结、计数器、watchdog、completion 到 sticky CSR\\
+\bottomrule
+\end{longtable}
+
+\subsection{内部 packet 与握手}
+
+模块间不得传递未锁存的 CSR shadow 字段。START accept 后形成 \code{job_cfg_t}，直到 completion 保持不变。
+Descriptor decode accept 后形成 \code{op_cmd_t}，至少包含表\ref{tab:internal-packets} 的字段；所有宽度在
+\code{kws_npu_pkg.sv} 中只有一个定义源。
+
+\begin{table}[htbp]
+\centering
+\caption{内部 packet 最小字段}
+\label{tab:internal-packets}
+\small
+\begin{tabularx}{\textwidth}{L{29mm} L{56mm} Y}
+\toprule
+Packet & 必须字段 & 生产者/消费者及约束\\
+\midrule
+\code{job_cfg_t} & job\_id16、input/output address64、watchdog32、drain32、desc bank1/count7、generation32、program ID32 & cfg core $\rightarrow$ Sequencer/DMA；仅 START accept 更新\\
+\code{op_cmd_t} & job\_id16、op\_tag7、raw descriptor128、展开 shape/base/flags、role bit & Decoder $\rightarrow$ Dispatcher/engine；valid stall 时全部稳定\\
+\code{eng_result_t} & job\_id16、op\_tag7、lane\_valid4、lane data $4\times40$、dst index、parameter index、last\_elem & NFU/CIM $\rightarrow$ post-op；每 lane 对应一个 architectural output\\
+\code{post_result_t} & job\_id16、op\_tag7、lane\_valid4、A24 $4\times24$、四个 bank/address、last\_elem & post-op $\rightarrow$ commit；地址元数据与数据同级流水\\
+\code{engine_rsp_t} & job\_id16、op\_tag7、status8、produced count24、cycle count32 & engine $\rightarrow$ Sequencer；不得早于最后 result handshake\\
+\code{commit_rsp_t} & job\_id16、op\_tag7、committed count24、status8 & commit $\rightarrow$ Sequencer；只在最后 SPAD write 成功后发出\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\code{op_tag} 等于 descriptor index。v1.1 不允许同一 op 多次在途，因此 tag 不回绕；任何 response 的 job/tag
+与 active context 不同都产生 INTERNAL/DISPATCH error。\code{last_elem} 只标识该 op 的最后一个元素 packet，
+不能单独导致 retirement；其输出计数、engine response、commit response 三者必须一致。
+
+\subsection{SPAD request/response 契约}
+
+每个 owner 使用解码后的物理 memory ID、bank、13-bit row。读 request 在握手后的下一拍返回 data/valid；
+消费者必须能够反压 response，故 RAM 输出后至少有一个 holding register。写只在
+\code{wr_valid && wr_ready} 的上升沿发生并同时产生 commit event。
+
+同一物理 bank 每拍最多一个读和一个写。合法 read/write 同地址返回旧值；两个写 request、未知 owner、
+无 active op 的写 request均为 assertion failure。所有 padding 元素由 AGU 直接产生常数 0，不得访问负地址或
+已越界 SPAD。lane mask 为 0 的 lane 不读 RAM、不读参数、不更新 ACC、也不产生 commit。
+
+\subsection{复位、X 传播和默认分支}
+
+所有控制寄存器、valid、FIFO pointer/count、FSM、tag、owner 与错误状态必须显式复位。大 RAM 数据不复位；
+仿真中应保留 X，以便发现 producer-before-consumer 缺陷。case 语句必须有非法/default 分支，非法状态在一拍内
+锁存 INTERNAL error 并进入 DRAIN，不得静默跳回 IDLE。综合 RTL 禁止使用 \code{casex}；对外协议控制禁止依赖
+初始化为 0 的 FPGA 寄存器。
+
+\subsection{组合路径与流水约束}
+
+AXI ready 不得组合穿过 DMA 再到 SPAD RAM；Macro \code{acc_valid} 不得组合控制 AXI 或 CSR；post-op 的
+ready 不得跨过两个以上模块形成全局组合反压。每个跨模块 ready/valid 边界至少允许插入 skid/elastic register，
+插入后不得改变 architectural 顺序。CIM/NFU result 合流处不需要动态公平仲裁，因为 Dispatcher 只授予一个 owner；
+若两个 valid 同时为 1，视为设计错误，不按优先级吞掉其中之一。
+
+\newpage
+\section{逐周期控制与算子执行契约}
+
+\subsection{Sequencer 参考伪代码}
+
+以下流程是控制行为的规范性伪代码，不要求使用同名 FSM state：
+
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,rulecolor=\color{GrayLine}]
+on PROGRAM_COMMIT_accept:
+  validate(staging_count, byte_valid, final_last, model_id, profile);
+  atomically_flip_active_bank(); generation = generation + 1;
+
+on START_accept:
+  snapshot(job_cfg, active_bank, active_count, generation, program_id);
+  pc=0; role=0; clear_status_and_counters();
+  issue_input_dma(); wait input_dma_commit;
+
+while pc < job.desc_count:
+  raw = descriptor_store[job.desc_bank][pc];
+  cmd = decode_and_validate(raw, role);
+  if invalid: raise_first_error(BAD_DESCRIPTOR); goto DRAIN;
+  launch exactly one of CTRL/NFU/CIM; wait engine_rsp;
+  wait commit_rsp and count == expected_output_count(cmd);
+  if cmd.phase_barrier: wait barrier_ok;
+  if cmd.swap_on_done: role = !role;
+  if cmd.last: assert pc == job.desc_count-1; break;
+  pc = pc + 1;
+
+issue_output_dma(active_logit_buffer); wait final_OKAY_B;
+raise_success_completion_once(); goto IDLE;
+\end{Verbatim}
+
+任何 error 或 accepted SOFT\_ABORT 可在上述 wait 点抢占到 DRAIN，但已经握手的 response 必须继续接收。
+watchdog 在 START accept 后每个非 IDLE 周期计数，等于 limit 时触发；若 limit=0 则关闭。
+
+\subsection{Shape、输出计数与循环顺序}
+
+对二维卷积，令 $D_h=2^{dilation\_log2}$、$S_h=1+stride\_h\_2$，W 方向同理。
+VALID 时 $P_h=P_w=0$；SAME\_ZERO 时 padding 由生成器给定对称语义，RTL 使用：
+
+\begin{align}
+H_{calc} &= \left\lfloor\frac{H_{in}+2P_h-D_h(K_h-1)-1}{S_h}\right\rfloor+1,\\
+W_{calc} &= \left\lfloor\frac{W_{in}+2P_w-D_w(K_w-1)-1}{S_w}\right\rfloor+1.
+\end{align}
+
+当前 ABI 未单独编码非对称 padding。因此 SAME\_ZERO 只允许生成器证明使用
+$P=\lfloor D(K-1)/2\rfloor$ 可以得到 descriptor 中的 Hout/width；否则模型构建失败。
+输出元素计数分为三类：
+\begin{itemize}
+  \item CONV/PW/DW/COPY/RESADD：$W\,H_{out}\,C_{out}$；
+  \item AVGPOOL\_H：$W\,C_{out}$；GAP\_W 和 FC：$C_{out}$；
+  \item NOP：0。
+\end{itemize}
+
+除明确说明外，architectural commit 顺序固定为 $w\rightarrow h\rightarrow c$，其中 $c$ 最快、每次最多四个 channel。
+NFU/DMA/CIM 可在内部重排读取，但 result/post-op/commit 必须恢复该顺序，使 trace、reference model 和 bank collision
+行为确定。尾 channel 的 \code{lane_valid} 由 $C\bmod4$ 生成。
+
+\subsection{NFU 启动与完成}
+
+NFU command accept 后一拍进入 SETUP，清 ACC/loop counter 并预取第一组 operand。无 padding、RAM stall 或
+result backpressure 时，DOT4/DW\_TAP4 每拍接受一个 K/tap group；VECTOR4 每拍产生一个四-lane result；
+REDUCE4 在一个 reduction domain 的最后输入后产生结果。所有 ACC 清零必须由 group-start 控制，不得靠读取旧 RF。
+
+NFU 在最后一个 \code{eng_result_t} 被 post-op 接受后才能发送 \code{engine_rsp_t}。若 post-op 被反压，
+ACC 和 loop/last metadata 保持不变；不得提前开始下一个 output group。produced count 只在 result handshake 按
+popcount(lane\_valid) 增加。
+
+\subsection{CIM 启动与完成}
+
+CIM engine command accept 后先判断所需 page 是否已经装入 Macro。v1.1 保留一个已驻留 page ID 寄存器；
+相同 page 可跳过编程，其他情况必须等待 Macro compute idle，执行完整 page write，
+收到期望数量的 \code{global_done} 后才更新 resident ID。任何 abort/error 都使 resident ID invalid，下一任务重装。
+
+compute 阶段只有 \code{compute_ready} 为 1 才可启动一个 row；启动后 \code{xin/cim_row_addr/cim_en}
+遵循 Macro 数据手册。每个 \code{acc_valid} 恰好消费一个预登记的 position/lane metadata；结果顺序或数量不一致即
+CIM error。最后 K tile 的最后 position 已被 shared post-op 接受后才发送 engine response。
+
+\subsection{Shared post-op 与 commit 原子性}
+
+post-op 是单输入 elastic pipeline。入口只接受当前 owner 的 packet；参数读地址与 packet tag/目标地址一起流水。
+对四 lane 分别执行数值章节定义的 bit-exact 运算。若一条 packet 覆盖多个 bank，则所有有效 lane 必须在同一拍 commit；
+若任一目标 bank 不 ready，整条 packet 保持且不允许部分写入。这样 commit count 与 packet 不会分裂。
+
+\code{commit_rsp_t} 只有在三个条件均满足时发送：观察到 last\_elem packet 的原子写 handshake；累计 committed count
+等于预期值；该 tag 的 post-op/result FIFO 为空。若 last 早到、晚到或计数不同，先报 POSTOP/INTERNAL error，
+不允许错误地进入 Barrier。
+
+\newpage
+\section{UVM 验证架构}
+
+\subsection{组件树与 object 边界}
+
+验证环境采用一个 active AXI-Lite master agent、一个 active AXI4 memory-slave agent、一个 passive Macro agent，
+以及 bind 到 DUT 内部观察点的 passive architectural event agent。只有 \code{uvm_component} 后代出现在组件树中：
+
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,rulecolor=\color{GrayLine}]
+kws_npu_test (uvm_test)
+`-- env (kws_npu_env)
+    |-- axil_agent
+    |   |-- sequencer
+    |   |-- driver
+    |   `-- monitor
+    |-- axi_mem_agent
+    |   |-- sequencer
+    |   |-- slave_driver
+    |   `-- monitor
+    |-- macro_agent
+    |   |-- macro_driver_or_model
+    |   `-- monitor
+    |-- arch_event_agent
+    |   `-- monitor
+    |-- start_collector
+    |-- reference_model
+    |-- scoreboard
+    |-- protocol_checker
+    `-- coverage_collector
+\end{Verbatim}
+
+下列内容是 \code{uvm_object}，不得错误地作为 component child：AXI/CSR/Macro transaction、job request、
+descriptor transaction、sequence/sequence item、environment/agent config、register model、reference memory snapshot、
+golden tensor、prediction record 和 coverage sample object。object 通过 TLM analysis port/FIFO 传递。
+
+\subsection{Testbench interface 与 agent 职责}
+
+\begin{longtable}{L{42mm} L{40mm} L{75mm}}
+\caption{验证接口与职责}\label{tab:dv-agents}\\
+\toprule
+接口/组件 & active/passive & 规范职责\\
+\midrule
+\endfirsthead
+\toprule
+接口/组件 & active/passive & 规范职责\\
+\midrule
+\endhead
+\code{axil_if}/agent & active & 产生 AW/W 任意乱序、WSTRB、读写 backpressure；monitor 仅从 pin handshake 重建 transaction\\
+\code{axi_mem_if}/agent & active slave & byte-addressed reference memory、可配置 AR/AW/W/R/B delay、4 KiB/beat 检查、RRESP/BRESP/last fault injection\\
+\code{cim_macro_if}/agent & passive+reactive & 按数据手册驱动 ready/valid/done；支持正确模型、stall、延迟抖动、计数/ERR 注入\\
+\code{arch_event_if}/agent & passive bind & 采样 desc accept、engine launch/result、post-op、SPAD commit、Barrier、completion；不得驱动 DUT\\
+\code{start_collector} & component & 从 CSR monitor 的成功 START 和先前配置写构造不可变 job request\\
+\code{protocol_checker} & component & AXI4/Lite、Macro 和内部 ready/valid 的时序检查；不计算神经网络结果\\
+\code{reference_model} & component & 从独立模型镜像和 input memory snapshot 计算 descriptor/最终 golden\\
+\code{scoreboard} & component & 比较 expected 与 actual 外存、CSR、IRQ、错误上下文及可选逐 op tensor hash\\
+\bottomrule
+\end{longtable}
+
+driver 不得调用 DUT 内部 task 绕过 pin；monitor 不得从 driver transaction 复制“观察结果”。AXI memory 在 START
+accept 时提供 input 区间的深拷贝快照给 reference model，之后 driver 的 response delay 和数据返回与该快照独立。
+
+\subsection{独立 bit-exact reference model}
+
+reference model 必须读取由模型生成器输出的 manifest/descriptor/weight/parameter/LUT，而不是读取 DUT RAM、DUT trace
+或 RTL package 中的计算函数。其整数实现至少有两个层次：
+
+\begin{enumerate}
+  \item architectural model：按 descriptor 直接执行完整算子，生成每条 op 的 A24 tensor 和最终 12 logit；
+  \item optional micro-checker：按 NFU 四 lane/CIM Ktile/page 划分重算 ACC40 和 packet count，用于定位结构错误。
+\end{enumerate}
+
+architectural model 是数值 oracle；micro-checker 和 trace 只是定位工具。比较为逐 bit 精确，不允许绝对/相对误差。
+模型必须显式实现 signed extension、Python 风格 arithmetic right shift、ties-away rounding、每个规定的 saturation 点、
+LUT address clamp、padding、lane mask 与 accumulator 宽度检查。若 reference 自身计算超出 ACC40，测试必须 fail 并标记
+模型镜像错误，而不是与 DUT 一起 wrap。
+
+\subsection{Scoreboard 匹配规则}
+
+Scoreboard 以 job\_id 和接受顺序关联一次 job。成功任务必须同时满足：
+
+\begin{itemize}
+  \item exactly one successful START、69 个 descriptor accept、69 个 engine/CTRL retire；
+  \item 每条 descriptor 的 engine 选择、output count、commit count、barrier/swap 与 manifest 一致；
+  \item 输出地址的 48 byte 与 12 个 golden A24 container bit-exact；输出区间之外 byte 未被修改；
+  \item DONE=1、ERROR=0、FATAL=0，最后 B handshake 之前 DONE/IRQ 均不得出现；
+  \item pending 置位一次，IRQ level 遵循 enable；JOB\_ID 和性能 counter 语义正确。
+\end{itemize}
+
+错误任务不要求未完成输出区保持原值，除非错误发生在任何 output AW 前；但必须检查首错 code/state/index/address、
+无新 command、DRAIN 后 outstanding=0、恰好一次 error pending。Scoreboard 超时应大于 DUT watchdog 与 drain limit 之和，
+避免 testbench 抢先结束掩盖 DUT 错误路径。
+
+\section{验证计划、断言与覆盖率}
+
+\subsection{分层测试矩阵}
+
+\begin{longtable}{L{31mm} L{51mm} L{77mm}}
+\caption{最低测试集合}\label{tab:test-matrix}\\
+\toprule
+层次 & Test group & 必须覆盖的内容\\
+\midrule
+\endfirsthead
+\toprule
+层次 & Test group & 必须覆盖的内容\\
+\midrule
+\endhead
+Package/unit & numeric functions & A24/W8 极值、ACC40 边界、shift 0/1/39/40、负数截断、ties-away、A8 clamp、A24 saturation\\
+CSR unit & AXI-Lite register & AW-first/W-first/same-cycle、WSTRB、RO/illegal/unaligned、busy rewrite、START/CLEAR/completion 同拍优先级、IRQ mask/W1C\\
+DMA unit & read/write master & 1/2/15/16/17 beat、4 KiB 边界、AR/R/AW/W/B 任意 stall、RLAST/WLAST/ID/RESP fault、abort drain\\
+Memory unit & bank/role & WHC 映射、C=1、尾 channel、每个 bank 边界、read-first、role swap、P0/P1 容量\\
+Decode unit & descriptor legality & 每个 opcode/engine、全部 reserved/enum、shape/padding、range、last/swap/barrier、fuse 互斥的正反例\\
+NFU unit & four modes & DOT4 K 尾 1/2/3、DW 1/3/5 tap+dilation、VECTOR4 residual、REDUCE4 avg/GAP、padding 与随机反压\\
+Post-op unit & fused arithmetic & bias/BN/SSN、五 subband、ReLU/SiLU、LUT 端点、四 lane 原子 commit、参数/结果对齐\\
+CIM unit & adapter/engine & 8 writes/row、row/page 边界、resident hit/miss、Ktile 尾补零、position 1/16、ready/valid stall、global/acc/ERR fault\\
+Integration & one-op programs & 每个 opcode 的 NFU 合法路径、CONV/PW/FC 的 CIM 路径，逐 op golden tensor exact compare\\
+Integration & block programs & Transition block 6 条、Normal block 5 条；Barrier/swap、shortcut/no-shortcut、强随机 backpressure\\
+System & full KWS & 69 descriptors、零/impulse/ramp/极值/至少 20 个真实 feature vector、最终 12 logits 与类别\\
+Robustness & error/abort & 每个 architectural error、各 FSM state soft abort、watchdog、drain timeout/FATAL、硬复位恢复\\
+Performance & no-stall profile & per-op/engine/total cycles、CIM page hit、NFU utilization、1.2M/2.5M 门限\\
+\bottomrule
+\end{longtable}
+
+随机回归至少运行 1,000 个可复现 seed；其中 AXI/Macro stall probability 在 0、低、中、高四个 bin 分布。
+所有测试记录 seed、MODEL\_ID、RTL git revision、simulator 和 reference model revision。发现 mismatch 时自动保存首个不同
+descriptor、tensor index、expected/actual、最近 256 条 architectural event，不保存海量波形作为唯一证据。
+
+\subsection{SystemVerilog Assertion 清单}
+
+以下 property 必须 bind 到对应接口；名称可以改变，语义不得省略：
+
+\small
+\begin{longtable}{L{51mm} L{107mm}}
+\caption{最低 SVA 集合}\label{tab:sva-list}\\
+\toprule
+Property & 断言语义\\
+\midrule
+\endfirsthead
+\toprule
+Property & 断言语义\\
+\midrule
+\endhead
+\code{p_valid_stable_until_ready} & 每个内部/AXI/Macro source 在 valid 且未 ready 时保持 valid 和 payload\\
+\code{p_axil_single_response} & 每次组合后的 AW/W 仅一个 B；每次 AR 仅一个 R；无 pending 时不响应\\
+\code{p_axi_single_outstanding} & outstanding 为 0/1；read 和 write 不同时非零；ID 恒 0；burst 不跨 4 KiB\\
+\code{p_axi_last_count} & RLAST/WLAST 只在预测最后 beat，beat 数等于 AxLEN+1\\
+\code{p_one_engine_launch} & 每条计算 op 的 NFU/CIM launch one-hot；CTRL 不 launch；busy owner 不接受第二条\\
+\code{p_tag_conservation} & command、result、engine response、commit response 的 job/tag 等于 active context\\
+\code{p_result_count_bound} & produced/committed 单调且不超过 expected；last\_elem 对应达到 expected 的 packet\\
+\code{p_spad_single_writer} & 每 bank 每拍至多一个 writer；无 owner 不写；地址在已解码边界内\\
+\code{p_swap_after_barrier} & role bit 只在 barrier\_ok 且 swap descriptor retire 后变化，一次只翻转一位\\
+\code{p_done_after_final_b} & successful DONE/pending implies final output B OKAY handshake 已发生\\
+\code{p_completion_once} & 一次 START 到下一 START 之间 completion pulse 最多一次；成功和错误互斥\\
+\code{p_no_issue_in_drain} & DRAIN/ERROR/FATAL 不发新 descriptor、engine command 或 AXI address\\
+\code{p_macro_program_count} & 每 row 恰好 8 次 global write accept/对应 done；未完成编程不得 compute\\
+\code{p_macro_acc_metadata} & 每个 acc\_valid 有且只有一个 pending position metadata；不得溢出 PSUM index\\
+\code{p_postop_atomic_commit} & 四 lane packet 未全 ready 时任何 lane 都不写；握手时所有 lane\_valid 对应 commit\\
+\code{p_fatal_requires_reset} & FATAL 置位后保持且 START 不接受，直到 rst\_ni 被拉低\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+对合法 job，在假定 AXI/Macro response 最终返回和下游最终 ready 的前提下，应增加 bounded liveness：START 最终到
+completion，accepted op 最终到 commit response，DRAIN 最终到 ERROR 或 FATAL。形式验证的 bound 由缩小参数配置计算，
+仿真配置则由 watchdog 保证。
+
+\subsection{功能覆盖率}
+
+必须定义以下 coverpoint/cross：
+
+\begin{itemize}
+  \item opcode、engine、kernel、dilation、stride、padding、Cin/Cout 尾数、lane\_valid pattern；
+  \item fuse bias/BN/SSN/ReLU/SiLU，且 cross opcode $\times$ engine $\times$ fuse profile；
+  \item NFU mode $\times$ K/tap/reduction 尾长 $\times$ result backpressure；
+  \item CIM page hit/miss、row 0/17、Ktile、position tile 1/16、global/compute stall；
+  \item AXI burst 1/2--15/16 beat、4 KiB split、每 channel stall、R/B error 与 controller state；
+  \item Barrier 有/无、swap、shortcut、last；Barrier wait reason 的 engine/post-op/commit/outstanding 各 bin；
+  \item saturation low/in-range/high、A8 clamp low/high、LUT address 0/127/128/255、rounding carry；
+  \item error code $\times$ controller state、abort state、drain success/timeout、IRQ enable/polling/W1C race。
+\end{itemize}
+
+非法 cross 使用 \code{ignore_bins}，不得用宽泛 illegal bins 隐藏 DUT 可达问题。签收要求：规范功能 coverage 100\%，
+FSM state/transition 100\%，assertion 0 failure，line/branch/toggle 均不低于 95\%。不可达代码 waiver 必须逐条说明并由
+设计与验证共同批准；X/Z toggle 不计为有效覆盖。
+
+\subsection{回归等级与退出条件}
+
+截至 ABI v1.1 本阶段基线，共 33 个 self-checking testbench 全部通过。除单元级 bank flip、stale snapshot 和
+失败原子性外，顶层双 bank E2E 仅通过公共 AXI-Lite 完成：程序 A 运行时写入 inactive 程序 B，BUSY COMMIT
+返回 SLVERR 且 active bank/generation/program ID 不变；A 完成后 idle COMMIT 翻 bank并递增 generation，第二次
+START 的数值结果来自程序 B。完整回归还包括 Normal 五 descriptor、abort/fault/DRAIN/recovery 和模型镜像逐字节检查。
+
+\begin{table}[htbp]
+\centering
+\caption{回归与签收}
+\small
+\begin{tabularx}{\textwidth}{L{30mm} L{47mm} Y}
+\toprule
+等级 & 运行内容 & 退出条件\\
+\midrule
+Per-commit & lint、package/CSR/DMA smoke、单 NFU/CIM op & 0 error/0 assertion，<15 min\\
+Nightly & 全部 unit/integration、100 random seed、一个 full model vector & bit-exact，coverage trend 不下降\\
+Weekly & 1,000 seed、20+ full vectors、全部 fault injection、formal apps & 全部通过；合并 coverage 达标\\
+Release & gate-level/SDF smoke、真实 Macro wrapper、综合时序/资源、软件寄存器 test & 表\ref{tab:signoff-checklist} 全部签字\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+不得以“分类 top-1 相同”替代 logit bit-exact；不得以 UVM test timeout 代替 watchdog/DRAIN 检查；不得在 regression
+中关闭 assertion 以获得通过。真实 Macro RTL/netlist unavailable 时，CIM adapter release 只能标注 conditional signoff。
+
+\section{实现路线、交付物与签收清单}
+
+\subsection{建议开发顺序}
+
+\begin{enumerate}
+  \item 冻结 package、CSR、descriptor ABI、manifest schema 和 independent Python reference；先用生成的小 descriptor 程序验证。
+  \item 完成 AXI-Lite、AXI4 DMA、A/B/P SPAD 与 bank mapping；不接计算单元，做 input loopback/output exact compare。
+  \item 完成 shared post-op 和 NFU 四种 mode；逐算子、逐 block 与 reference 对齐。
+  \item 完成 CIM Macro adapter、行为模型和 page/row/position schedule；同一个 PW/FC 分别跑 NFU/CIM 交叉比对。
+  \item 接入 Sequencer/Dispatcher/Barrier/错误恢复，运行 69-descriptor full KWS。
+  \item 替换真实 Macro wrapper，完成综合、STA、资源/延迟 profile 和 FPGA 板级中断测试。
+\end{enumerate}
+
+每一步都必须先通过该层 unit/integration test，再接入下一层；不要直接从 v0.1 单 DOT 控制器扩展成一个巨型 FSM。
+
+\subsection{必须交付的非 RTL 文件}
+
+\begin{itemize}
+  \item \code{tools/gen_npu_image.py}：checkpoint 到 descriptor/weight/parameter/LUT/manifest 的唯一生成器；
+  \item \code{model/model_manifest.json} 与全部 .mem；包含 SHA-256、容量、理论 MAC、逐 op tensor hash；
+  \item \code{dv/ref/kws_npu_ref.py}：独立 bit-exact architectural model；
+  \item \code{dv/uvm/}：agent、collector、reference model wrapper、scoreboard、coverage、tests；
+  \item \code{formal/}：关键安全性和缩小配置 liveness property；
+  \item \code{sw/include/kws_npu_regs.h}：从 CSR 单一源生成的 offset/bit mask；
+  \item \code{scripts/run_regression.py}：固定 seed、artifact、coverage merge 与失败复现命令；
+  \item 综合 utilization、timing、BRAM inference mode、性能 counter 与 release signoff report。
+\end{itemize}
+
+\subsection{RTL/DV 接口冻结检查点}
+
+在开始大规模 RTL 前，设计与验证至少共同 review：descriptor 四个 word 的 byte/bit 顺序；signed shift/round；
+SPAD registered read/read-first；CIM \code{global_done}/\code{compute_ready}/\code{acc_valid} 语义；
+engine response 与 SPAD commit 的先后；AXI final B 与 DONE 的先后；错误优先级与 drain。任何一项改变都需要
+提升 spec minor version、重生成 model image，并使旧 manifest 因 version 不匹配而 fail fast。
+
+\begin{longtable}{C{12mm} L{58mm} L{86mm}}
+\caption{Release 签收清单}\label{tab:signoff-checklist}\\
+\toprule
+编号 & 检查项 & 客观通过标准\\
+\midrule
+\endfirsthead
+\toprule
+编号 & 检查项 & 客观通过标准\\
+\midrule
+\endhead
+S01 & RTL lint/elaboration & 0 error；关键 warning 0；所有 memory 文件存在且深度匹配\\
+S02 & ABI & CSR/descriptor/parameter SV、C header、Python schema 同源生成并通过 round-trip test\\
+S03 & Numeric & 全部 unit 极值与 20+ full vectors bit-exact，ACC40 proof 无溢出\\
+S04 & Protocol & AXI VIP/自研 checker、Macro checker、全部 ready/valid SVA 0 failure\\
+S05 & Error recovery & 0x01--0x0F 可达项全部注入；首错、DRAIN、FATAL/硬复位符合规格\\
+S06 & Coverage & functional/FSM 100\%；line/branch/toggle $\ge95\%$；waiver 已审批\\
+S07 & Performance & core $\le1.2$ Mcycle；job $\le2.5$ Mcycle；counter 与 testbench 差不超过定义边界\\
+S08 & Synthesis & WNS $\ge+0.5$ ns @100 MHz、TNS=0，资源在表中门限内或有批准偏差\\
+S09 & Macro & 真实 wrapper 端口/时序 review；behavior model 与 Macro 对相同小矩阵结果/计数一致\\
+S10 & Software smoke & 配置地址/IRQ/start/poll/clear 正反路径；重复 START 与未对齐地址得到 SLVERR\\
+S11 & Reproducibility & 干净 checkout 一条命令可生成 image、编译、运行 smoke 并得到相同 hash\\
+S12 & Documentation & 本规格、manifest、known limitations、综合/回归报告版本一致\\
+\bottomrule
+\end{longtable}
+
+\section{SystemVerilog ABI 与顶层接口示例}
+
+以下代码用于消除 packed struct 方向歧义。它是接口模板；实现可以添加 derived 字段，但不得改变 raw ABI：
+
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,rulecolor=\color{GrayLine}]
+typedef logic signed [23:0] act24_t;
+typedef logic signed [39:0] acc40_t;
+
+typedef struct packed {
+  logic [31:0] w3;  // raw[127:96]
+  logic [31:0] w2;  // raw[ 95:64]
+  logic [31:0] w1;  // raw[ 63:32]
+  logic [31:0] w0;  // raw[ 31: 0]
+} npu_desc_raw_t;
+
+function automatic logic signed [23:0] sat24(input logic signed [55:0] x);
+  if (x >  56'sh00000000007fffff) return 24'sh7fffff;
+  if (x < -56'sh0000000000800000) return 24'sh800000;
+  return x[23:0];
+endfunction
+\end{Verbatim}
+
+Descriptor 解码建议使用常量 bit slice 加编译期 assertion，而不要依赖编译器对嵌套 bit-field struct 的排列。
+对 signed 运算，operand 在乘加前显式 \code{$signed}；右移使用 \code{>>>}，并把位宽扩展到规范中间宽度后再移位。
+
+\newpage
+\subsection{顶层精确端口模板}
+
+以下是 \code{kws_npu_top} 的规范性 pin 名称和方向。参数在 v1.1 必须取默认值，并以 elaboration assertion
+拒绝其他值。实现可以把两组端口接到 SystemVerilog interface，但 synthesis top 的展开 pin 必须一致。
+
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,rulecolor=\color{GrayLine}]
+module kws_npu_top #(
+  parameter int AXIL_ADDR_W = 12,
+  parameter int AXI_ADDR_W  = 64,
+  parameter int AXI_DATA_W  = 64,
+  parameter int AXI_ID_W    = 1
+) (
+  input  logic        clk_i,
+  input  logic        rst_ni,
+
+  input  logic [11:0] s_axil_awaddr,
+  input  logic [2:0]  s_axil_awprot,
+  input  logic        s_axil_awvalid,
+  output logic        s_axil_awready,
+  input  logic [31:0] s_axil_wdata,
+  input  logic [3:0]  s_axil_wstrb,
+  input  logic        s_axil_wvalid,
+  output logic        s_axil_wready,
+  output logic [1:0]  s_axil_bresp,
+  output logic        s_axil_bvalid,
+  input  logic        s_axil_bready,
+  input  logic [11:0] s_axil_araddr,
+  input  logic [2:0]  s_axil_arprot,
+  input  logic        s_axil_arvalid,
+  output logic        s_axil_arready,
+  output logic [31:0] s_axil_rdata,
+  output logic [1:0]  s_axil_rresp,
+  output logic        s_axil_rvalid,
+  input  logic        s_axil_rready,
+
+  output logic        irq_o,
+\end{Verbatim}
+
+\newpage
+AXI4 master 端口续接在同一 module header 中：
+
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,rulecolor=\color{GrayLine}]
+  output logic [0:0]  m_axi_arid,
+  output logic [63:0] m_axi_araddr,
+  output logic [7:0]  m_axi_arlen,
+  output logic [2:0]  m_axi_arsize,
+  output logic [1:0]  m_axi_arburst,
+  output logic        m_axi_arlock,
+  output logic [3:0]  m_axi_arcache,
+  output logic [2:0]  m_axi_arprot,
+  output logic [3:0]  m_axi_arqos,
+  output logic        m_axi_arvalid,
+  input  logic        m_axi_arready,
+  input  logic [0:0]  m_axi_rid,
+  input  logic [63:0] m_axi_rdata,
+  input  logic [1:0]  m_axi_rresp,
+  input  logic        m_axi_rlast,
+  input  logic        m_axi_rvalid,
+  output logic        m_axi_rready,
+
+  output logic [0:0]  m_axi_awid,
+  output logic [63:0] m_axi_awaddr,
+  output logic [7:0]  m_axi_awlen,
+  output logic [2:0]  m_axi_awsize,
+  output logic [1:0]  m_axi_awburst,
+  output logic        m_axi_awlock,
+  output logic [3:0]  m_axi_awcache,
+  output logic [2:0]  m_axi_awprot,
+  output logic [3:0]  m_axi_awqos,
+  output logic        m_axi_awvalid,
+  input  logic        m_axi_awready,
+  output logic [63:0] m_axi_wdata,
+  output logic [7:0]  m_axi_wstrb,
+  output logic        m_axi_wlast,
+  output logic        m_axi_wvalid,
+  input  logic        m_axi_wready,
+  input  logic [0:0]  m_axi_bid,
+  input  logic [1:0]  m_axi_bresp,
+  input  logic        m_axi_bvalid,
+  output logic        m_axi_bready
+);
+\end{Verbatim}
+
+v1.1 不定义 AXI USER/REGION 信号；若目标 interconnect 强制要求，由 SoC wrapper 补常量，不进入 NPU core ABI。
+所有 AXI output 在复位期间为 0；输入 pin 不得被 X 当作握手成功。AXI-Lite 的 PROT 仅采样用于协议完整性，
+不实现 privilege/security policy。
+
+\newpage
+\section{v1.1 已知限制与后续版本边界}
+
+v1.1 允许 CPU 运行时上传并原子提交 descriptor 程序，但 Weight/Parameter/LUT 仍是构建期模型常量，且不是通用图编译 NPU：不能创建 job queue，
+不能并行 NFU/CIM 两条 descriptor，不能在计算时编程 Macro，不使用 Macro global read，不支持稀疏、动态 shape、
+非对称量化、INT4/FP、跨时钟域或 cache coherence。AXI master 只有 ID0 和一个 outstanding，吞吐不是最终上限。
+
+这些限制是当前 RTL 收敛点。后续若增加运行时模型常量 loader、双 engine overlap、多 outstanding 或 dynamic program flow，
+必须重新定义内存所有权、Barrier、错误排空、安全验证和软件 ABI，不能仅增加一个 enable bit。
+
+\section*{结论}
+\addcontentsline{toc}{section}{结论}
+
+本规格把方案 A 固化为一条可验证的闭环：AXI-Lite 把 descriptor 写入 staging 并原子 COMMIT，START 快照
+active bank/count/generation/program ID 与任务配置；DMA 装载固定 A24 输入后，片内 descriptor 逐条且唯一分发给
+NFU 或 macro-CIM，shared post-op 统一数值语义，SPAD commit 与 Barrier 建立阶段可见性，
+最后 12 个 logit 经 AXI4 成功写回后产生一次中断。RTL 的“完成”以 commit 和最终 B response 为界，DV 的“正确”
+以独立模型逐 bit 比较、协议断言和覆盖率签收为界。按本文模块与测试顺序，可直接并行启动 RTL、reference model、UVM
+和 formal 设计。
+
+\end{document}

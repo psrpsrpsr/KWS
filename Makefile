@@ -2,14 +2,15 @@ PYTHON ?= python
 SIM ?= auto
 RTL_LINT ?= auto
 XSIM_BIN ?=
+V1_IMPL ?= fpga
 XSIM_OPTION = $(if $(strip $(XSIM_BIN)),--xsim-bin "$(XSIM_BIN)",)
 
 .DEFAULT_GOAL := help
 
-.PHONY: help structure vectors compare lint compile unit smoke regress check clean
+.PHONY: help structure vectors compare lint compile unit smoke regress check v1-image v1-image-check v1-compile v1-unit v1-profile-check v1-synth-check v1-fpga-synth-check v1-asic-synth-check v1-spad-synth-check clean
 
 help:
-	@$(PYTHON) -c "print('Single-Macro NPU targets:\n  structure  validate scaffold, filelist, timebase, and vector integrity\n  vectors    verify checked-in smoke vectors are reproducible\n  compare    compare the checked-in golden trace\n  lint       run structural and available external RTL lint\n  compile    compile and elaborate RTL tests without running them\n  unit       run quantization and Macro DOT boundary tests\n  smoke      run host and descriptor-to-interrupt smoke tests\n  regress    run all available checks; SIM=auto|xsim|iverilog|verilator|vcs|none\n  check      alias for regress\n  clean      remove generated build output\n\nOptional XSIM override: XSIM_BIN=<Vivado>/bin')"
+	@$(PYTHON) -c "print('Single-Macro NPU targets:\n  structure  validate scaffold, filelist, timebase, and vector integrity\n  vectors    verify checked-in smoke vectors are reproducible\n  compare    compare the checked-in golden trace\n  lint       run structural and available external RTL lint\n  compile    compile and elaborate v0.1 RTL tests\n  unit       run v0.1 quantization and Macro DOT tests\n  smoke      run v0.1 descriptor-to-interrupt smoke tests\n  regress    run all available v0.1 checks\n  v1-image   regenerate the frozen Normal-block model image\n  v1-image-check verify the checked-in image byte-for-byte\n  v1-compile compile/elaborate the KWS-NPU ABI v1.1 RTL\n  v1-unit    run all KWS-NPU ABI v1.1 tests\n  v1-profile-check verify FPGA/ASIC RTL profile policy\n  v1-synth-check synthesize v1.1 with V1_IMPL=fpga|asic\n  v1-fpga-synth-check synthesize the FPGA profile\n  v1-asic-synth-check synthesize the ASIC-safe profile\n  v1-spad-synth-check enforce the activation-SPAD BRAM mapping\n  check      alias for regress\n  clean      remove generated build output\n\nProfile selection: V1_IMPL=fpga|asic (default: fpga)\nOptional XSIM override: XSIM_BIN=<Vivado>/bin')"
 
 structure:
 	$(PYTHON) scripts/check_structure.py
@@ -36,6 +37,33 @@ regress:
 	$(PYTHON) scripts/run_regression.py --suite all --sim $(SIM) $(XSIM_OPTION)
 
 check: regress
+
+v1-image:
+	$(PYTHON) tools/gen_npu_image.py --spec model/v1/specs/normal_block_e2e.json --out model/v1/generated/normal_block_e2e
+
+v1-image-check:
+	$(PYTHON) tools/gen_npu_image.py --spec model/v1/specs/normal_block_e2e.json --out model/v1/generated/normal_block_e2e --check
+
+v1-compile:
+	$(PYTHON) scripts/run_v1_regression.py --compile-only $(XSIM_OPTION)
+
+v1-unit:
+	$(PYTHON) scripts/run_v1_regression.py $(XSIM_OPTION)
+
+v1-profile-check:
+	$(PYTHON) scripts/check_v1_impl_profiles.py $(XSIM_OPTION)
+
+v1-synth-check:
+	vivado -mode batch -nolog -nojournal -notrace -source scripts/check_v1_synth.tcl -tclargs $(V1_IMPL)
+
+v1-fpga-synth-check:
+	$(MAKE) v1-synth-check V1_IMPL=fpga
+
+v1-asic-synth-check:
+	$(MAKE) v1-synth-check V1_IMPL=asic
+
+v1-spad-synth-check:
+	vivado -mode batch -nolog -nojournal -notrace -source scripts/check_v1_spad_synth.tcl
 
 clean:
 	$(PYTHON) -c "import shutil; shutil.rmtree('build', ignore_errors=True)"

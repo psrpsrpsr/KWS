@@ -3,11 +3,13 @@ build/
 out/
 logs/
 coverage/
+tmp/
 *.log
 *.vcd
 *.fst
 *.wlf
 *.vvp
+*.wdb
 *.jou
 *.pb
 
@@ -37,6 +39,19 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# LaTeX intermediate output (keep .tex and reviewed .pdf artifacts)
+*.aux
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.xdv
+
+# Local research/legacy references are not part of the current N64/M8 release
+paper/
+/architecture.md
+/cim_macro_ip_datasheet.zh.pdf
 
 # Keep checked-in golden data, ignore generated actual results
 vectors/actual/

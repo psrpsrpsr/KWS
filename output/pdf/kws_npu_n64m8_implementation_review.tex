@@ -1,0 +1,539 @@
+% !TEX program = xelatex
+\documentclass[UTF8,11pt,fontset=windows]{ctexart}
+
+\usepackage[a4paper,margin=19mm,headheight=15pt]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{fancyvrb}
+\usepackage{float}
+
+\definecolor{Navy}{HTML}{173B57}
+\definecolor{Teal}{HTML}{0F7C82}
+\definecolor{BlueLight}{HTML}{E8F1F5}
+\definecolor{Green}{HTML}{26734D}
+\definecolor{GreenLight}{HTML}{E8F5EC}
+\definecolor{Orange}{HTML}{C77800}
+\definecolor{OrangeLight}{HTML}{FFF2D6}
+\definecolor{Red}{HTML}{A63B32}
+\definecolor{RedLight}{HTML}{FBEAE8}
+\definecolor{GrayText}{HTML}{475467}
+\definecolor{GrayLine}{HTML}{CBD5DF}
+\definecolor{GrayLight}{HTML}{F4F6F8}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  urlcolor=Teal,
+  pdftitle={KWS-NPU N64/M8 Implementation Review},
+  pdfauthor={Codex},
+  pdfsubject={Implemented RTL, verification evidence, ASIC boundary and roadmap}
+}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.32em}
+\setlength{\emergencystretch}{2em}
+\setlist[itemize]{leftmargin=1.8em,itemsep=0.2em,topsep=0.3em}
+\setlist[enumerate]{leftmargin=2.0em,itemsep=0.2em,topsep=0.3em}
+\renewcommand{\arraystretch}{1.20}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\done}{\textcolor{Green}{\textbf{已完成}}}
+\newcommand{\partdone}{\textcolor{Orange}{\textbf{部分完成}}}
+\newcommand{\todo}{\textcolor{Red}{\textbf{待完成}}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{GrayText}KWS-NPU N64/M8 Implementation Review}
+\fancyhead[R]{\small\color{GrayText}RTL baseline for ASIC development}
+\fancyfoot[C]{\small\color{GrayText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\ctexset{
+  section={format=\Large\bfseries\color{Navy}},
+  subsection={format=\large\bfseries\color{Teal}},
+  subsubsection={format=\normalsize\bfseries\color{Navy}}
+}
+
+\tikzset{
+  ctrl/.style={draw=Green,thick,rounded corners=2pt,fill=GreenLight,
+               align=center,minimum height=10mm,text width=27mm,font=\small},
+  mem/.style={draw=Teal,thick,rounded corners=2pt,fill=BlueLight,
+              align=center,minimum height=10mm,text width=27mm,font=\small},
+  compute/.style={draw=Orange,thick,rounded corners=2pt,fill=OrangeLight,
+                  align=center,minimum height=10mm,text width=27mm,font=\small},
+  post/.style={draw=Navy,thick,rounded corners=2pt,fill=GrayLight,
+               align=center,minimum height=10mm,text width=27mm,font=\small},
+  risk/.style={draw=Red,thick,rounded corners=2pt,fill=RedLight,
+               align=center,minimum height=10mm,text width=27mm,font=\small},
+  arrow/.style={-{Latex[length=2.1mm]},thick,draw=Navy},
+  dataarrow/.style={-{Latex[length=2.1mm]},thick,draw=Teal},
+  ctrlarrow/.style={-{Latex[length=2.1mm]},thick,dashed,draw=Green}
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \pagecolor{Navy}\color{white}
+  \vspace*{19mm}
+  {\fontsize{29}{35}\selectfont\bfseries KWS-NPU\par}
+  \vspace{4mm}
+  {\fontsize{22}{28}\selectfont N64/M8 架构实现审查报告\par}
+  \vspace{10mm}
+  {\fontsize{14}{21}\selectfont FAST\_A8 Header Line Buffer、K64 Replay、\par
+   M8 两拍提交与受控 ASIC Macro 边界\par}
+  \vspace{15mm}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \draw[white!35,very thick] (0,0) -- (15.4,0);
+    \node[anchor=west,text=white!88,font=\large] at (0,-0.68)
+      {内容：已实现 RTL、验证证据、已知限制与后续 tapeout 路线};
+  \end{tikzpicture}
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    报告版本： & 1.0-review\\
+    设计基线： & Descriptor-driven hybrid Macro-CIM + NFU\\
+    数字接口目标： & N=64，M=8，R=18，ACC=24 bit\\
+    精度范围： & FAST\_A8；EXACT\_A24 延后\\
+    目标： & 可流片 ASIC NPU Core；FPGA 仅用于早期验证\\
+    日期： & 2026-09-01
+  \end{tabular}\par
+  \vspace{13mm}
+  {\small 本报告是现有 v1.1 RTL/DV 规格的 CIM 微架构实现附录。若二者对
+  Macro 尺寸、CIM 数据流或验证数量的描述不一致，以本报告和当前 RTL 为准。}
+\end{titlepage}
+\pagecolor{white}\color{black}
+
+\pagenumbering{roman}
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+
+\section{审查结论}
+
+本轮批准方案已经形成一条可运行、可回归、可综合的 RTL 功能基线：Macro-CIM 从
+N16/M2 升级为 \code{N64/M8/R18/ACC24}，只保留 FAST\_A8；Header 5$\times$5
+采用 6 列滑窗 Line Buffer，将唯一输入像素从 Activation SPAD 读取并量化一次；
+每个 16-position tile 的 K64 向量在 1 KiB replay cache 中保留，供第二个 M8
+输出组复用。Macro 的 8 路结果在 CIM engine 内累加后，拆成两个 4-lane packet，
+因此 shared post-op、Activation SPAD、NFU 和 DMA 的外部 ABI 均不需要扩宽。
+
+当前签收结果为：
+
+\begin{itemize}
+  \item \done：39/39 self-checking RTL regression 全部通过；
+  \item \done：Header-CIM 生产尺寸 $101\times40\times1 \rightarrow
+        101\times20\times16$，32,320 个输出逐元素 bit-exact；
+  \item \done：FPGA/ASIC implementation profile 检查通过，ASIC profile 禁止文件初始化；
+  \item \done：Header Line Buffer 与通用 K64 Gather 独立 OOC 综合通过；
+  \item \partdone：数字顶层可通过受控 Macro black box 综合；结果用于结构检查，不是 ASIC PPA 签核；
+  \item \todo：真实 N64/M8 Macro、完整 69 条 descriptor、QAT 准确率、STA/DFT/物理后端尚未签核。
+\end{itemize}
+
+\noindent\colorbox{OrangeLight}{\parbox{0.96\linewidth}{
+\textbf{重要边界：}当前已完成的是 N64/M8 的行为模型、数字 adapter、真实 wrapper pin contract
+以及 black-box 综合边界。仓库内没有一颗已签核的 N64/M8 analog/CIM hard macro，
+因此不能把“RTL 行为模型通过”表述为“真实 Macro 已完成”。}}
+
+\section{冻结设计决策}
+
+\begin{table}[H]
+\centering
+\caption{本轮冻结的 CIM 实现基线}
+\begin{tabularx}{\linewidth}{L{36mm} L{40mm} Y}
+\toprule
+项目 & 冻结值 & 架构含义\\
+\midrule
+Macro 维度 & N64/M8/R18/ACC24 & 每次对 64 个 signed A8 输入、8 个输出通道执行 512 个 INT8 MAC\\
+精度 & FAST\_A8 only & A24 先按 pre-mult/shift/round 饱和到 A8；EXACT\_A24 不在本阶段\\
+Engine K 理论上限 & $\lceil K/64\rceil\le18$ & 仅为 Macro 行深上限；系统还受 Cin/Cout$\le32$ 与 8 KiB compact weight 容量限制\\
+空间快路径 & Header 5$\times$5 & Cin1、SAME、stride-H2/W1、dilation1、Hin$\le40$、Win$\le101$\\
+空间回退 & Generic K64 Gather & 静态 predicate 不匹配时选择；不是自动改走 NFU\\
+激活复用 & 6 列 Line Buffer + 16$\times$K64 replay & 前者消除窗口重叠读取，后者消除 M8 组间重复读取\\
+结果提交 & M8 $\rightarrow$ 2$\times$4 lane & 保持 eng\_result/shared post-op/4-bank SPAD ABI\\
+Macro 数量 & 当前 1 颗 & 多 Macro 允许，但 OC/K shard 尚未实现\\
+Feature map & A/B/F1 SPAD & Macro 保存权重行，不保存完整 feature map\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+N64/M8 并不意味着 Macro 可以装下更大的 feature map。完整中间张量仍存放在 A/B/F1
+Activation SPAD；N=64 只表示单个 reduction tile 的输入宽度，M=8 表示并行输出数。
+当前 A/B 每组容量为
+\[
+4\times8192\times24\;\mathrm{bit}=96\;\mathrm{KiB}.
+\]
+Header 输出 $101\times20\times16=32,320$ 个 A24，使用 96,960 B，能够装入一组
+96 KiB SPAD，但只剩 1,344 B 余量。未来更大 feature map 必须依靠 SPAD 扩容、
+tile/spill 或 producer-consumer streaming fusion；扩大 N/M 不能解决该容量问题。
+
+\section{整体架构}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}[node distance=7mm and 7mm,
+  every node/.append style={text width=23mm}]
+  \node[ctrl] (cfg) {AXI-Lite\\Config\\Descriptor};
+  \node[ctrl,right=of cfg] (seq) {Sequencer\\Decode/Dispatch};
+  \node[mem,below=13mm of cfg] (spad) {A/B/F1\\Activation SPAD};
+  \node[compute,right=of spad] (front) {Header Line Buffer\\or Generic Gather};
+  \node[mem,right=of front] (replay) {16$\times$K64\\Replay Cache};
+  \node[compute,right=of replay] (macro) {Macro-CIM\\N64/M8/R18};
+  \node[compute,below=13mm of front] (nfu) {Digital NFU};
+  \node[post,below=13mm of replay] (pack) {CIM ACC40\\M8 Packetizer};
+  \node[post,below=13mm of macro] (mux) {Result Mux\\4 lanes};
+  \node[post,right=of mux] (postop) {Shared Post-op\\4 lanes};
+  \node[ctrl,below=13mm of spad] (dma) {AXI4 DMA\\DONE/IRQ};
+
+  \draw[ctrlarrow] (cfg) -- (seq);
+  \draw[ctrlarrow] (seq.south) -- (front.north);
+  \draw[ctrlarrow] (seq.east) -- ++(4mm,0) -| (macro.north);
+  \draw[ctrlarrow,preaction={draw=white,line width=3.5pt}]
+    (seq.east) -- ++(4mm,0) |- (nfu.east);
+  \draw[dataarrow] (spad) -- (front);
+  \draw[dataarrow] (front) -- (replay);
+  \draw[dataarrow] (replay) -- (macro);
+  \draw[dataarrow] (macro.south) -- ++(0,-6mm) -| (pack.north);
+  \draw[dataarrow] (pack) -- (mux);
+  \draw[dataarrow] (nfu.south) -- ++(0,-4mm) -| (mux.south);
+  \draw[dataarrow] (mux) -- (postop);
+  \draw[dataarrow] (postop.south) -- ++(0,-7mm) -|
+    ([xshift=-5mm]spad.west) -- (spad.west);
+  \draw[dataarrow] ([xshift=-2mm]dma.north) -- ([xshift=-2mm]spad.south);
+  \draw[dataarrow] ([xshift=2mm]spad.south) -- ([xshift=2mm]dma.north);
+\end{tikzpicture}
+}
+\caption{当前 NPU 数据路径。CIM 私有路径完成 M8 累加与拆包；NFU 和 CIM 再经公共 4-lane result mux/post-op。}
+\end{figure}
+
+NPU 仍遵循既定任务流程：CPU 通过 AXI-Lite 写 inactive descriptor bank，COMMIT
+原子发布，START 时快照任务配置；Sequencer 顺序读取 descriptor 并唯一分发给 NFU 或
+Macro-CIM；结果统一经过 shared post-op 写入 Activation SPAD；最后由 AXI4 DMA 写回，
+收到最终 B response 后才置 DONE/IRQ。CPU 和 SoC 不在本 RTL 内，但 slave/master 边界已保留。
+
+\section{Macro-CIM N64/M8 子系统}
+
+\subsection{计算与容量}
+
+单次 result opportunity 的工作量为
+\[
+64\times8=512\quad\text{INT8 MAC}.
+\]
+每颗 Macro 的行为权重阵列容量为
+\[
+18\times64\times8=9,216\;\text{byte}=9\;\text{KiB}.
+\]
+权重编程接口按两个 K byte 为一个 ICP：ICP\_N=32，每个 beat 写入
+$8\times2=16$ byte，地址范围 0 到 575：
+\[
+\text{global address}=\text{ICP}\times18+\text{row}.
+\]
+
+N64 signed dot 的内部 reduction 使用显式定宽累加。测试已覆盖
+$64\times(-128\times-128)=1,048,576$，证明不会在 21-bit 边界溢出。
+Macro 输出的 8$\times$ACC24 在 adapter 中符号扩展为 8$\times$ACC40，供数字 PSUM 累加。
+
+\subsection{K/OC tail 与 compact weight image}
+
+当前真实 Macro pin contract 没有 lane mask。K tail 和 OC tail 由数字前端将无效 activation
+和 weight byte 补零完成；行为模型与 unit test 已覆盖 37/64 K tail。Weight SRAM 继续保存
+compact \code{W[oc][k]}，\code{cim_weight_line_fetch} 聚合一个 M8$\times$K64 tile 后编程
+Macro，避免把所有小 Cin 层强制补齐到 512-byte native tile。
+
+\subsection{三种实现绑定}
+
+\begin{table}[H]
+\centering
+\caption{Macro 绑定模式}
+\begin{tabularx}{\linewidth}{C{17mm} L{40mm} Y}
+\toprule
+值 & 绑定 & 用途\\
+\midrule
+0 & \code{cim_macro_model} & cycle-aware RTL 仿真、自检、数值验证\\
+1 & physical wrapper contract & 用于接入后续交付的真实 \code{cim_macro_top} RTL/netlist/liberty\\
+2 & \code{cim_macro_blackbox} & 数字顶层 OOC 综合，防止误综合行为模型\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+数字顶层 OOC 脚本强制模式 2。生产流片构建必须切换为模式 1，并同时提供 Macro 的
+功能/时序/物理/DFT 视图；模式 2 只验证数字边界，不提供 Macro 面积、功耗或内部时序。
+
+\section{Header FAST\_A8 滑窗前端}
+
+\subsection{为什么同时需要 Line Buffer 与 Replay}
+
+Line Buffer 复用的是相邻输出窗口之间重叠的空间像素；Replay cache 复用的是同一个
+position tile 在不同 output-channel group 之间的 K64 向量。两者解决不同层级的重复：
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=5.5mm,
+  every node/.append style={text width=23.5mm}]
+  \node[mem] (spad) {A24 SPAD\\WHC/H-fast};
+  \node[compute,right=of spad] (quant) {Scalar FAST\_A8\\1 multiplier};
+  \node[mem,right=of quant] (lb) {6-column\\A8 Ring Buffer};
+  \node[compute,right=of lb] (win) {5$\times$5 Window\\+ K64 zero tail};
+  \node[mem,below=12mm of win] (tile) {16$\times$512 bit\\Replay Cache};
+  \node[compute,left=of tile] (m0) {M8 group 0};
+  \node[compute,right=of tile] (m1) {M8 group 1};
+  \draw[dataarrow] (spad) -- (quant);
+  \draw[dataarrow] (quant) -- (lb);
+  \draw[dataarrow] (lb) -- (win);
+  \draw[dataarrow] (win) -- (tile);
+  \draw[dataarrow] (tile) -- (m0);
+  \draw[dataarrow] (tile) -- (m1);
+\end{tikzpicture}
+\caption{Header 激活复用层次。量化发生在列填充时，不随窗口重复。}
+\end{figure}
+
+6 个 slot 中 5 个保存活动窗口列，1 个是 replacement slot；当前没有预取状态机。每个 slot
+只带 valid 和 W tag，descriptor/quantization 信息作为整组 cache 的全局 key。整列填完后才
+置 valid；flush 或全局 key 变化使 cache 失效；padding 直接清零对应 K64 byte/mask，不读 SPAD。
+
+\begin{samepage}
+\subsection{静态选择与错误语义}
+
+快路径只有在以下条件全部满足时被选择：
+
+\begin{Verbatim}[fontsize=\footnotesize,frame=single]
+ENG_CIM + OP_CONV2D + FAST_A8
+Cin=1, Kh=Kw=5, dilation=1
+stride_h=2, stride_w=1, PAD_SAME_ZERO
+0 < Hin <= 40, Hout=ceil(Hin/2)
+0 < Win <= 101, Kbase=0, Kvalid=25
+\end{Verbatim}
+\end{samepage}
+
+predicate 在请求产生副作用之前判断；不匹配时选择 generic K64 gather。请求一旦由快路径
+接受，后续 SPAD bounds、lane mask、量化参数或 cache fault 都必须上报 CIM error，禁止
+运行中偷偷切换到 fallback，否则可能重复消费或产生不一致的饱和统计。
+
+\subsection{生产 Header 实测计数}
+
+\begin{table}[H]
+\centering
+\caption{W101 Header-CIM E2E 的关键计数}
+\begin{tabularx}{\linewidth}{L{48mm} C{27mm} Y}
+\toprule
+事件 & 实测 & 含义\\
+\midrule
+输入 DMA 元素 & 4,040 & $101\times40\times1$ 唯一输入\\
+物理 SPAD Header 读取 & 4,040 & 每个真实输入像素只读取一次\\
+逻辑 5$\times$5 窗口 & 2,020 & $101\times20$ 输出位置\\
+Macro programming beat & 64 & 2 M8 group$\times$32 ICP\\
+Macro compute command & 254 & 127 position tile$\times$2 M8 group\\
+最终 A24 输出 & 32,320 & $101\times20\times16$，逐元素 bit-exact\\
+A8 saturation & 0 & 本 fixture 输入在 signed A8 可表达范围\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{调度、PSUM 与 4-lane 提交}
+
+Header 快路径采用以下嵌套次序：
+\[
+\text{page}\rightarrow\text{position tile}\rightarrow
+\text{M8 output group}\rightarrow\text{K64 tile}.
+\]
+这里的 page 是 OC/M8-group resident page：每页最多驻留
+$\lfloor18/\lceil K/64\rceil\rfloor$ 个 M8 group，不是 K paging；若 K tile 数大于 18，engine
+直接报错。每页预先装入可驻留的 weight rows。每个 position tile 的第一个 M8 group 从 Line Buffer
+产生并缓存 16 个 K64；第二个 M8 group 直接 replay。K tile 的 ACC24 在
+\code{psum[16][8]} 中扩展并累加为 ACC40。
+
+Macro 完成一个位置后，packetizer 的 half=0 提交 OC[0:3]，half=1 提交 OC[4:7]。
+Cout tail 不产生空 packet；只有最后 position、最后 M8 group、最后非空 half 才置
+\code{last_elem}。这一设计避免把 4-bank Activation SPAD 改为 8 bank，也避免同时侵入 NFU、
+post-op、DMA 和地址映射。
+
+Barrier 的语义保持不变：正常路径等待 engine response、shared post-op、SPAD commit、Macro
+tail、DMA/AXI 等全部达到 quiescent，才允许 role swap 或下一 descriptor。abort/error 不在
+Barrier 内处理，而是进入独立的 \code{CTRL_DRAIN}，等待 \code{drain_ok} 后恢复。Line Buffer、
+replay cache 和 adapter 均响应 flush，防止旧数据跨 descriptor 泄漏。
+
+\section{已实现 RTL 与验证}
+
+\begin{longtable}{@{}L{48mm} L{27mm} L{80mm}@{}}
+\caption{本轮主要实现项}\label{tab:impl}\\
+\toprule
+模块/文件 & 状态 & 实现内容\\
+\midrule
+\endfirsthead
+\toprule
+模块/文件 & 状态 & 实现内容\\
+\midrule
+\endhead
+\code{kws_npu_pkg.sv} & \done & 冻结 CIM\_N/M/R/ACC、512-bit XIN、128-bit program 常量与 ABI assertion\\
+\code{cim_macro_model.sv} & \done & 8$\times$18$\times$64 behavior weight array、signed N64 dot、3-cycle result pipe\\
+\code{cim_macro_adapter.sv} & \done & 32 ICP programming、16-position XIN buffer、8$\times$ACC40 result FIFO\\
+\code{cim_macro_real_}\newline\code{wrapper.sv} & \done & N64/M8 physical pin contract；真实 IP 尚待交付\\
+\code{cim_macro_top_}\newline\code{blackbox.sv} & \done & 独立 black-box profile，避免综合行为模型\\
+\code{cim_precision_bridge.sv} & \done & 通用 64-lane A24 到 A8 FAST bridge 与饱和统计\\
+\code{cim_spad_line_fetch.sv} & \done & pointwise K64，最多 16 次四-bank SPAD transaction\\
+\code{cim_spatial_line_}\newline\code{fetch.sv} & \done & generic K64 spatial gather 与 padding/stride/dilation fallback\\
+\code{cim_header_fast_a8_}\newline\code{line_buffer.sv} & \done & 6 列 A8 cache、scalar quantizer、K64 window、error/flush/backpressure\\
+\code{cim_weight_line_}\newline\code{fetch.sv} & \done & compact SRAM 到 M8$\times$K64 tile，跨 16-byte row 与 tail\\
+\code{cim_linear_engine.sv} & \done & R18 resident-page scheduling、position-tile outer scheduling、1 KiB replay、8-lane PSUM、4-lane packetizer\\
+\code{kws_npu_top.sv} & \done & 快/慢前端静态选择、SPAD arbitration、三种 Macro binding\\
+unit/integration TB & \done & K64/M8 接口、tail、错误、反压、Header bit-exact 与 schedule count\\
+\end{longtable}
+
+完整回归运行 \code{python scripts/run_v1_regression.py}，结果为 39/39 PASS。覆盖范围包括：
+
+\begin{itemize}
+  \item AXI-Lite、双 bank descriptor、COMMIT/START snapshot、DMA 和 abort recovery；
+  \item NFU primitive、spatial、Normal/Transition BCResBlock；
+  \item N64/M8 Macro、adapter、K64 activation/weight/spatial frontend；
+  \item Header Line Buffer 的 padding、cache reuse、unsupported、fault、flush 和 zero-saturation fixture；
+  \item shared post-op、SPAD atomic commit、Barrier/role swap；
+  \item Header NFU E2E、Header CIM E2E、Header+Transition、Normal 和 Transition 顶层 E2E。
+\end{itemize}
+
+在新增受控 black-box binding 后，又定向复跑以下 3 项，结果为 3/3 PASS：
+\begin{itemize}
+  \item \code{cim_interface_tb}；
+  \item \code{kws_npu_top_header_w101_cim_e2e_tb}；
+  \item \code{kws_npu_top_smoke_tb}。
+\end{itemize}
+P9 将补充 CI 日志、源码 revision 和随机 seed 的持久归档，形成可审计的签核证据。
+
+\section{综合与 ASIC 边界}
+
+\subsection{已完成的综合检查}
+
+\begin{table}[htbp]
+\centering
+\caption{当前综合证据与解释边界}
+\begin{tabularx}{\linewidth}{L{48mm} L{32mm} Y}
+\toprule
+检查 & 结果 & 解释\\
+\midrule
+Header Line Buffer OOC & PASS & 0 error/0 critical warning；约 4,659 LUT、2,473 register、1 DSP、0 BRAM\\
+Generic spatial gather OOC & PASS & 0 error/0 critical warning；功能参考实现\\
+FPGA/ASIC profile & PASS & ASIC 非空 INIT\_FILE 与非法 profile 被强制拒绝\\
+数字顶层 OOC & PASS（stub） & 0 error；1 条未解析 Macro black box 的预期 critical warning；利用率不含真实 Macro\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+这些是“可综合性与边界正确性”证据，不是目标 ASIC 工艺的 signoff。特别是 FPGA 将
+240-byte 多读口 Line Buffer 实现为寄存器和 LUT mux；ASIC 需要在目标 standard-cell/SRAM
+库上重新评估面积、频率、动态功耗、漏电、拥塞、scan 和可测试性。
+
+\subsection{流片前必须补齐的 Macro 交付}
+
+真实 N64/M8 Macro 至少需要：逻辑/仿真 model、综合网表或 black-box stub、Liberty timing/power、
+LEF/GDS、PG/电源状态说明、test mode/scan/MBIST 接口、program/read protocol、PVT corner、
+reuse 时序、输出 latency 与 error pin 语义。数字 wrapper 的 pin contract 已建立，但尚未用上述
+交付进行 STA 或 gate-level simulation。
+
+\section{已知限制与风险}
+
+\begin{enumerate}
+  \item \textbf{FAST\_A8 精度边界。} 当前不会执行 A24 的三切片精确重构。只有经过 QAT/校准并完成
+        饱和统计与准确率签核的层，才应设置为 CIM。
+  \item \textbf{Macro 利用率。} Header K=25 的 N 利用率约 39\%；Cin32 为 50\%，Cin16 为 25\%。
+        真实 Macro 应提供 input/output mask 或 wordline/precharge gating，避免无效 lane 动态功耗。
+  \item \textbf{Line Buffer 多读口成本。} 功能版一次组合读取 25 tap，FPGA mux 较大。需要评估
+        banked SRAM + 5-cycle window build 或寄存器滑窗重排。
+  \item \textbf{Compact weight gather 成本。} M8$\times$K64 从 128-bit SRAM 聚合会产生宽 staging
+        和 mux。后续可增加 macro-native tiled image profile，保留 compact profile 作为容量优先模式。
+  \item \textbf{单 Macro。} 目前没有第二颗 Macro、OC shard、K shard 或跨 Macro reduction。
+  \item \textbf{K envelope。} $K\le1152$ 只是 Macro/engine 行深的理论上限。当前 decoder 仍限制
+        Cin/Cout$\le32$，且每条 descriptor 的 compact weight 必须落入 8 KiB Weight SRAM；实际
+        可达 K/Cout 组合更小。更大的 reduction 需要 ABI/存储扩展、K-shard 或回退 NFU。
+  \item \textbf{Feature map 余量。} Header 输出在单组 96 KiB SPAD 中只剩 1,344 B；更大网络层需要
+        tile/spill/streaming 方案。
+  \item \textbf{ABI v1.1 stride-W。} frontend 地址数学可支持 stride-W2，但 descriptor 只有一个 width
+        字段，decoder 尚未放开。必须先冻结 Win/Wout 编码。
+  \item \textbf{Header 饱和 DV。} 当前 Header fixture 只断言 saturation count 为零；正/负饱和端点和
+        scalar counter clear 尚未直接覆盖。通用 64-lane precision bridge 已覆盖这些情况，但不能替代
+        Header scalar quantizer 的定向测试。
+  \item \textbf{镜像兼容。} ABI 名称仍为 v1.1，但 N16/M2 到 N64/M8 已改变 programming image 和
+        调度约束。生成器 manifest 必须增加 microarchitecture revision，并在加载旧镜像前硬性拒绝
+        不兼容版本。
+\end{enumerate}
+
+\section{后续实施计划}
+
+\begin{longtable}{@{}C{12mm} L{40mm} L{69mm} L{31mm}@{}}
+\caption{从当前功能基线到 ASIC signoff 的路线}\label{tab:roadmap}\\
+\toprule
+阶段 & 任务 & 完成判据 & 当前状态\\
+\midrule
+\endfirsthead
+\toprule
+阶段 & 任务 & 完成判据 & 当前状态\\
+\midrule
+\endhead
+P0 & N64/M8 RTL 功能闭环 & Macro/adapter/frontend/packetizer + Header bit-exact + full regression & \done\\
+P1 & Line Buffer/weight gather PPA 重构 & 目标工艺下三种方案面积/时序/功耗对比；选择并回归 & \todo\\
+P2 & 真实 N64/M8 Macro 联调 & pin/protocol/latency 对齐；GLS、STA、error/reuse/program tests 通过 & \todo\\
+P3 & KWS 生产编译器 & QAT 导出 weight/param/LUT；生成完整 descriptor image；校验 microarchitecture revision & \todo\\
+P4 & 完整 69 descriptor E2E & 所有中间 tensor 与最终 12 logits bit-exact；无越界/死锁 & \todo\\
+P5 & QAT 精度签核 & FAST\_A8 saturation/层级误差/整网准确率满足冻结阈值 & \todo\\
+P6 & Transition blocks 2/4/8 & stride2、Cout12/16/20、dilation2/4/8 全部顶层闭环 & \partdone\\
+P7 & Classifier 与 ABI v1.2 & classifier one-ops；冻结 Win/Wout/stride-W2 编码与兼容检查 & \todo\\
+P8 & 多 Macro 可行性 & P=1 cycle/PPA 基线；OC/K shard 带宽收益大于面积功耗代价 & \todo\\
+P9 & Verification closure & Header 饱和端点、random/coverage/formal、fault/abort、CDC/RDC、GLS 与日志归档达标 & \todo\\
+P10 & ASIC backend & 综合、DFT、STA、UPF、PnR、IR/EM、DRC/LVS 全部签核 & \todo\\
+\end{longtable}
+
+建议最近三个迭代按以下顺序执行：
+
+\begin{enumerate}
+  \item 建立 cycle counter 和带宽观测，输出 Header 快/慢路径、PW/FC、不同 K/Cout 的周期模型；
+  \item 用目标 ASIC library 比较现有多读口 Line Buffer、banked SRAM 分拍构建和纯 tile replay；
+  \item 在冻结真实 Macro latency/protocol 后接入 vendor model，随后再决定是否实例化第二颗 Macro。
+\end{enumerate}
+
+\section{审查者签核清单}
+
+本次可批准为“下一阶段 RTL 功能基线”的条件：
+
+\begin{itemize}
+  \item[$\square$] 接受 N64/M8/R18/ACC24、FAST\_A8 only 和单 Macro 当前实现；
+  \item[$\square$] 接受 Header 专用 Line Buffer，其他 spatial descriptor 使用 generic gather；
+  \item[$\square$] 接受公共结果路径继续保持 4 lane，M8 在 CIM 内拆两拍；
+  \item[$\square$] 接受 FPGA OOC 数字只用于结构检查，不作为 ASIC PPA 承诺；
+  \item[$\square$] 接受真实 Macro、QAT/69 descriptor、PPA/DFT/backend 为后续强制签核门。
+\end{itemize}
+
+\clearpage
+\appendix
+\section{关键文件与复现命令}
+
+\begin{Verbatim}[fontsize=\footnotesize,frame=single]
+rtl/v1/pkg/kws_npu_pkg.sv
+rtl/v1/cim/cim_macro_model.sv
+rtl/v1/cim/cim_macro_adapter.sv
+rtl/v1/cim/cim_macro_real_wrapper.sv
+rtl/v1/cim/cim_macro_top_blackbox.sv
+rtl/v1/cim/cim_header_fast_a8_line_buffer.sv
+rtl/v1/cim/cim_spatial_line_fetch.sv
+rtl/v1/cim/cim_weight_line_fetch.sv
+rtl/v1/cim/cim_linear_engine.sv
+rtl/v1/top/kws_npu_top.sv
+
+python scripts/run_v1_regression.py
+python scripts/check_v1_impl_profiles.py
+vivado -mode batch -source `
+  scripts/check_v1_cim_header_fast_a8_line_buffer_synth.tcl
+vivado -mode batch -source scripts/check_v1_cim_spatial_synth.tcl
+vivado -mode batch -source scripts/check_v1_synth.tcl -tclargs asic
+\end{Verbatim}
+
+\end{document}
