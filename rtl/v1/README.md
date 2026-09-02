@@ -1,6 +1,6 @@
-# KWS-NPU v1.1 RTL 状态
+# KWS-NPU v1.2 RTL 状态
 
-本目录按 `kws_npu_rtl_dv_spec_v1_0.pdf`（文件名为兼容旧链接保留，正文版本已升为 v1.1）的方案 A 搭建。顶层数据链为：
+本目录的当前 RTL 由 legacy `kws_npu_rtl_dv_spec_v1_0.pdf` 方案 A 演进而来，并在保持既有字段位置不变的前提下把 descriptor ABI 升到 v1.2。v1.2 使用原保留的 padding code 2 表达 Classifier 所需的纵向 VALID、横向 SAME。生产方向的 W8A8 数值、Image ABI 2、packed A8 SPAD/DMA 和 N64/M8 direct-A8 CIM 目标已另行冻结在 `output/pdf/kws_npu_rtl_dv_spec_v2_0.pdf`；这些目标尚未等同于当前 A24 RTL 已实现。当前顶层数据链为：
 
 `AXI-Lite adapter/cfg core -> inactive descriptor staging + atomic COMMIT -> START snapshot -> job_sequencer/decode -> NFU 或 Macro-CIM -> shared post-op -> activation SPAD -> AXI4 DMA -> completion/IRQ`
 
@@ -8,13 +8,13 @@
 
 - 12-bit/4 KiB AXI-Lite 配置口分为协议 adapter 与协议无关 cfg core；支持 CSR、sticky DONE/ERROR/IRQ 和严格错误响应。
 - 单 outstanding、64-bit AXI4 DMA，支持 burst 和 4 KiB 边界拆分。
-- 固定 4,040-element KWS 输入和 12-element 输出 frontend，以及 abort 后 read discard / write zero-strobe padding。`input_loader` 默认接收生产 `W101×H40×C1` 的外部 WHC 顺序，并按 `bank=c mod 4`、`row=(w*H+h)×ceil(C/4)+floor(c/4)` 写入 activation SPAD；W/H/C elaboration 参数覆盖仅供直接注入中间 tensor 的局部 fixture 使用。
+- 生产默认 4,040-element KWS 输入和固定 12-element 输出 frontend，以及 abort 后 read discard / write zero-strobe padding。`input_loader` 默认接收 `W101×H40×C1` 的外部 WHC 顺序，并按 `bank=c mod 4`、`row=(w*H+h)×ceil(C/4)+floor(c/4)` 写入 activation SPAD；输入 DMA byte count 由 elaboration 的 W/H/C 乘积推导，使生产宽度中间 tensor 可经同一公开 AXI 接口做 standalone fixture，量产默认仍为 4,040 元素。
 - 2×96×128 descriptor store：CPU 只写 inactive staging bank，按 byte-valid 检查后原子 COMMIT；active bank/count/generation/program ID 在 START 时一并快照，Sequencer 后续只读取该快照。
 - 严格 descriptor 校验、model ID/profile/末条 `last` 校验与唯一 engine dispatch。
 - A/B/P activation SPAD、逻辑 role swap、owner-checked 单端口路由。
 - 片上 Weight/Parameter/LUT SRAM 及 owner-checked read router；Parameter SRAM 已扩为 4×512×128 bit（2,048 records/32 KiB），使用 11-bit index、9-bit row。
 - NFU：COPY、RESADD、AVGPOOL_H、GAP_W、PW/FC/1×1 CONV signed DOT fallback。
-- NFU spatial path：DWCONV 与非 1×1 CONV2D；`Kh,Kw∈{1,3,5}` 的 9 种组合、VALID/SAME_ZERO、stride-H 1/2、dilation 1/2/4/8、channel tail 与 padding-zero gather。
+- NFU spatial path：DWCONV 与非 1×1 CONV2D；`Kh,Kw∈{1,3,5}` 的 9 种组合、VALID/SAME_ZERO/VALID_H_SAME_W、stride-H 1/2、dilation 1/2/4/8、channel tail 与 padding-zero gather。非对称 padding code 2 只允许 NFU CONV2D/DWCONV，CIM、非 spatial 算子和 code 3 均由 decoder 拒绝。
 - F1_P0/P1 可作为 `H=1` 的 C×W 张量供 DW1×3、PW/1×1 CONV 和 COPY 读取并写回；decoder、AGU、tap window 与执行单元统一拒绝非法 F1 高度。
 - Spatial 权重布局：dense 为 `W[oc][tap*Cin+ic]`；DW 为 tap-major `W[tap][channel]`。Dense/DW 基址分别要求 16-byte/4-byte 对齐。
 - AVGPOOL_H/GAP_W 的 reciprocal/scale 参数按规范广播同一 `param_base`。
@@ -28,9 +28,12 @@
 - 顶层双 bank program swap E2E：程序 A 运行时 CPU 可 CLEAR/写入 inactive bank 的程序 B；BUSY COMMIT 返回 SLVERR 且 active metadata 不变；A 完成后 idle COMMIT 原子翻 bank/generation，再次 START 的数值结果确实来自 B。
 - 顶层生产尺寸 Header O-01 one-op E2E：通过公开 AXI-Lite staging/COMMIT/START 下发一条 descriptor，仅 DMA `W101×H40×C1=4,040` 个原始输入，NFU 执行 `CONV5×5/SAME/stride-H2+BN+ReLU`，生成 `W101×H20×C16=32,320` 个 A24。验证一次 dispatch/NFU/post-op/commit、一次 Barrier/role swap、最终 physical B 全 tensor 逐元素 bit-exact、固定 12-word output DMA、IRQ/CSR 和零错误。
 - 顶层生产尺寸 Header-CIM E2E：同一 5×5/SAME/stride-H2、400-byte 权重和 32,320-element golden 改由 `ENG_CIM` 执行；验证 1 个 K64 tile、2 个 M8 output group、64 次 Macro program、254 次 compute command、2,020 个逻辑窗口、4,040 次物理 SPAD 输入读取、M8 两拍排空、ACC40/shared post-op/commit、Barrier/swap、完整 tensor bit-exact 和零 A8 saturation。该 fixture 输入范围为 `[-63,63]` 且 `cim_pre_mult=1`，证明的是 A8 可精确表示层，不等同于真实 QAT 层准确率签核。
-- 顶层 Header→Transition block0 W101 七 descriptor NFU-only E2E：同一个 runtime program 先生成 32,320-element Header feature map，再执行六算子 Transition，得到 `W101×H20×C8=16,160` 个 A24；全程只有一次 4,040-element 原始输入 DMA，中间 feature map 驻留 A/B SPAD、不 spill 外存。验证 7 次 dispatch/NFU/post-op/commit、0 次 CIM、5 次 Barrier、3 次 role swap、最终 physical B 全 tensor 逐元素 bit-exact、固定 12-word output DMA 与 IRQ/CSR。该结果只完成 T-07 的 block0 生产宽度部分，不代表 blocks 2/4/8 或 T-08 Hybrid 签核。
+- 顶层 Header→Transition block0 W101 七 descriptor NFU-only E2E：同一个 runtime program 先生成 32,320-element Header feature map，再执行六算子 Transition，得到 `W101×H20×C8=16,160` 个 A24；全程只有一次 4,040-element 原始输入 DMA，中间 feature map 驻留 A/B SPAD、不 spill 外存。验证 7 次 dispatch/NFU/post-op/commit、0 次 CIM、5 次 Barrier、3 次 role swap、最终 physical B 全 tensor 逐元素 bit-exact、固定 12-word output DMA 与 IRQ/CSR。它覆盖 T-07 的 block0；blocks 2/4/8 由下面三份 standalone 生产尺寸测试覆盖，T-08 Hybrid 仍未签核。
 - 顶层 Normal BCResBlock 五 descriptor E2E：生成器从单一 JSON spec 产出 descriptor CPU command image 与 Weight/Parameter/LUT `.mem`；testbench 经公开 AXI-Lite 写入五条 staging descriptor、metadata、COMMIT，再发 START。Weight/Parameter/LUT 在 time zero 通过 `$readmemh` 装载；随后完成固定输入 DMA -> descriptor fetch/decode -> 五次真实 NFU launch -> parameter fetch/shared post-op/SPAD commit -> descriptor 0/3/4 Barrier -> descriptor 4 role swap -> 输出 DMA/B response -> completion/IRQ，并逐项比对 12 个 DMA 输出和最终 Physical-B 中全部 144 个元素。
 - 顶层 Transition T-05 六 descriptor NFU-only E2E：公开 AXI-Lite 写入并原子发布 `PW+BN+ReLU -> DW3x1+SSN -> AVGPOOL_H -> DW1x3+BN+SiLU -> PW -> RESADD(no-shortcut)+ReLU`；验证 6 次 NFU/0 次 CIM launch、descriptor 0/1/4/5 四次 Barrier、descriptor 0/5 两次 role swap、全部 1,920 个最终元素、SiLU 多 LUT 地址、随机 DMA 反压、IRQ/CSR 和零错误。该 standalone fixture 用 `W12,Cin16,Cout8,H20` 直接注入中间 tensor，并以剩余 200 个 poison 元素检查 d0 不越界；生产宽度 W101 由上述 Header→Transition block0 链覆盖，W12 仍作为独立六算子与越界回归保留。
+- 顶层生产宽度 Transition blocks 2/4/8 E2E：三份真实 QAT image 分别覆盖 `8→12,H20→10,stride2,dilation2`、`12→16,H10→5,stride2,dilation4`、`16→20,H5→5,stride1,dilation8`；CPU 经 AXI-Lite 发布六条 descriptor，中间 tensor 经按 W/H/C elaboration 的公开 AXI DMA 注入。除固定 12-word DMA 外，还从最终 logical ACT_SRC 按 bank/row 读回并逐元素比较全部 `12,120/8,080/10,100` 个 A24，因此覆盖全部空间位置、输出通道和 tail bank；block8 同时覆盖 F1 每 bank `505/512` 行的最紧容量边界。
+- 顶层 Classifier 四 descriptor E2E：真实 QAT 参数执行 `DW5×5/VALID_H_SAME_W+shift -> PW20→32+BN+ReLU -> GAP_W -> FC32→12+bias`，从 10,100 个 A24 输入经公开 AXI DMA、四次 NFU dispatch/retire、三次 role swap、输出 DMA 到 IRQ 全链路通过，12 logits 与冻结 golden bit-exact。
+- 完整 69-op NFU 公共顶层 E2E：CPU BFM 经 AXI-Lite 写入 `69×4` 个 descriptor word、提交 model/program/profile 后 START；AXI 仅输入原始 `101×40×1=4,040` 个 A24，Header 1 + 四个 Transition 24 + 八个 Normal 40 + Classifier 4 连续执行，中间 feature map 全部驻留 A/B/F1 SPAD。动态检查 69 次顺序 dispatch/NFU launch/engine response/commit、0 次 CIM、44 次 Barrier、20 次 swap、仅 index68 的 LAST、最终 physical A 的 12 logits、48-byte 输出 DMA/B response、一次 completion/IRQ 和零错误。冻结任务实测 TB `8,300,106` cycles、CSR `TOTAL_CYCLES=8,300,105`；Weight 使用 `6,864/8,192 B`、Parameter 使用 `1,621/2,048 records`、最大 ACT 每 bank `8,080/8,192`、最大 F1 每 bank `505/512`。
 - NFU 空间链路 golden：Header 5×5/SAME/stride-H=2/Cin=1/Cout-tail -> quiescent A/B role boundary -> dilation DW 3×1+SSN，逐 WHC 元素比对并覆盖扩容后的最终 parameter record 2047。
 - NFU Normal BCResBlock 核心级 golden：`DW3×1 -> AVGPOOL_H -> DW1×3(F1_P0→P1) -> PW(F1_P1→P0) -> RESADD`，覆盖 Cout tail、扩容后的 SSN record 2047、三输入原位 RESADD、随机回压和算子边界排空；testbench 模拟 shared post-op commit 与最终 quiescent role swap，sequencer barrier 由独立控制测试覆盖。
 
@@ -48,9 +51,11 @@
   loader 或所选 macro 的生产装载路径提供内容。Descriptor 的直接数组是合法的
   standard-cell 综合基线，只有目标工艺 PPA/DFT 不满足或决定采用 compiled RF/SRAM 时
   才需要增加 backend wrapper，并非 ASIC profile 强制替换。
+- ASIC v1.2 顶层把原始输入契约硬性固定为 `W101×H40×C1`；只有 FPGA/仿真 fixture
+  可以通过 elaboration 参数注入其它 W/H/C 的中间张量，避免同一 ASIC ABI 身份产生不同 DMA 输入长度。
 - `CIM_MACRO_IMPLEMENTATION_P` 明确区分三种 Macro 绑定：`0` 为 cycle-aware 行为模型，`1` 为真实 `cim_macro_top` wrapper，`2` 为综合 black box。默认仿真使用 0；OOC 综合脚本强制使用 2，避免把行为权重阵列误综合为数字逻辑；真实 Macro 构建使用 1 并加入交付的 RTL/netlist/liberty 视图，顶层 pin ABI 不变。
 - `model/v1/model_meta_pkg.sv` 当前仍是生产构建的安全 placeholder，默认 `MODEL_IMAGE_VALID=0`。Header、Header→Transition、Normal 与 Transition generated-image E2E 通过顶层 elaboration 参数绑定各自 fixture metadata 与 Weight/Parameter/LUT `.mem`；不会意外让默认开发 bitstream 接受 START。
-- 当前生成器支持冻结的 `header_w101`、`header_w101_cim`、`header_transition_w101` 七算子链、五算子 `normal` 与六算子 `transition_t05` 五种 program kind，并包含严格 ABI/range/alignment、拓扑/Barrier/role-swap 校验和整数 golden。`descriptors.mem` 是供 CPU/BFM 写配置口的命令镜像，不是 DUT descriptor ROM 初始化文件；生成器还不是通用 Classifier one-op 或 QAT checkpoint 到完整 69-description 生产镜像的导出器。
+- 当前生成器兼容原 v1.1 五种 kind，并新增 v1.2 `transition_w101`、`classifier_w101`、`kws_nfu69`；支持真实显式 INT8 权重、逐 record 参数、GAP/FC/COPY golden、14 文件 v1.2 image 和严格 69 条索引/拓扑/容量检查。`final_tensor.mem` 让公共顶层 TB 逐元素检查完整输出张量，而不只检查固定的 12 个 DMA 输出。`tools/export_kws_qat_specs.py` 直接读取冻结 QAT checkpoint 并校验源 hash，导出真实 QAT spec；`descriptors.mem` 始终是供 CPU/BFM 写配置口的命令镜像，不是 DUT descriptor ROM 初始化文件。
 
 ## 验证命令
 
@@ -60,6 +65,13 @@ python tools/gen_npu_image.py --spec model/v1/specs/header_w101_cim_e2e.json --o
 python tools/gen_npu_image.py --spec model/v1/specs/header_transition_block0_w101_e2e.json --out model/v1/generated/header_transition_block0_w101_e2e --check
 python tools/gen_npu_image.py --spec model/v1/specs/normal_block_e2e.json --out model/v1/generated/normal_block_e2e --check
 python tools/gen_npu_image.py --spec model/v1/specs/transition_block0_t05_e2e.json --out model/v1/generated/transition_block0_t05_e2e --check
+python tools/export_kws_qat_specs.py --checkpoint E:\vivado_pj\KWS\KWS_serial\model\qat_1205_true_quant_8bit.pth --source-root E:\vivado_pj\KWS\KWS_serial --output-dir model/v1/specs --check
+python tools/gen_npu_image.py --spec model/v1/specs/classifier_w101_e2e.json --out model/v1/generated/classifier_w101_e2e --check
+python tools/gen_npu_image.py --spec model/v1/specs/transition_block2_w101_e2e.json --out model/v1/generated/transition_block2_w101_e2e --check
+python tools/gen_npu_image.py --spec model/v1/specs/transition_block4_w101_e2e.json --out model/v1/generated/transition_block4_w101_e2e --check
+python tools/gen_npu_image.py --spec model/v1/specs/transition_block8_w101_e2e.json --out model/v1/generated/transition_block8_w101_e2e --check
+python tools/gen_npu_image.py --spec model/v1/specs/kws_nfu69.json --out model/v1/generated/kws_nfu69 --check
+python scripts/run_v1_regression.py --test kws_npu_top_kws_nfu69_e2e_tb
 python scripts/run_v1_regression.py --compile-only
 python scripts/run_v1_regression.py
 python scripts/check_v1_impl_profiles.py
@@ -76,7 +88,7 @@ vivado -mode batch -source scripts/check_v1_cim_header_fast_a8_line_buffer_synth
 `make v1-synth-check V1_IMPL=fpga|asic` 是同一综合入口；`make v1-profile-check`
 会运行 FPGA 文件初始化正向测试，以及 ASIC 非空初始化/非法 profile 的预期失败测试。
 
-当前基础回归 39/39 self-checking testbench PASS；每个测试会重新编译、展开并仿真完整
+当前默认回归包含 44 个 self-checking testbench，其中完整 69-op NFU 公共顶层 E2E 是约 125 秒的长测试；Classifier、blocks 2/4/8 与 full-KWS 均已分别 PASS。每个测试会重新编译、展开并仿真完整
 `rtl/v1/files.f`，以避免单测仅通过局部 stub 而掩盖顶层接口漂移。
 
 Vivado 2021.1 的完整顶层 OOC 真综合为 0 error、0 critical warning、0 latch。
@@ -92,16 +104,16 @@ Vivado 2021.1 的完整顶层 OOC 真综合为 0 error、0 critical warning、0 
 
 - 当前 6 列 Header Line Buffer 和 16×K64 replay cache 已功能/E2E/OOC 综合闭环，但尚未做目标 ASIC 工艺的 PPA/STA/DFT 签核。FPGA OOC 将 240-byte 多读口列缓存实现为寄存器/LUT（约 4,659 LUT、2,473 register、1 DSP）；该数值只暴露多读口 mux 成本，不能作为 ASIC 面积。下一阶段需比较“寄存器列缓存、banked SRAM+顺序 window build、Activation Tile Replay fallback”三种实现。
 - 通用 K64 spatial gather 仍为逐元素功能参考路径；只有批准的 Header profile 使用滑窗。若要让其他 dense spatial 层走 CIM，必须先为其冻结 line-buffer 容量、端口、dilation/stride profile 与 PPA 上限。
-- spatial frontend 单元支持 stride-W2 地址数学，但 descriptor ABI v1.1 只有一个 `width` 字段且 decoder 仍将 CONV2D/DWCONV 限制为 stride-W1；Header 所需 stride-H2 已完整顶层闭环。若整网需要 stride-W2，须先冻结输入/输出宽度编码语义再放开 decoder。
+- spatial frontend 单元支持 stride-W2 地址数学，但当前 descriptor ABI v1.2 仍只有一个 `width` 字段且 decoder 仍将 CONV2D/DWCONV 限制为 stride-W1；Header 所需 stride-H2 已完整顶层闭环。若整网需要 stride-W2，须先冻结输入/输出宽度编码语义再放开 decoder。
 - 当前 CIM CONV2D 仍使用 A24→A8 fast bridge；本次 Header fixture 因输入本来处于 INT8 范围而零饱和、数值精确。此前讨论的通用 A24 exact-three-slice 模式尚未进入 descriptor ABI/RTL。
 - 最终吞吐版 8-stage post-op pipeline。
 - 当前 Normal fixture 生成器会构造零 reserved bit 并校验 round/shift；未来 QAT 生产导出器也必须执行同等检查，因为当前 post-op 不会单独上报参数格式错误。
-- 模型导出/量化脚本、69 条真实 descriptor 和端到端 BCResNet golden compare。
+- 完整 69 条 NFU baseline 已从冻结 QAT checkpoint 生成，并通过独立 exporter reference、image generator reference、byte-for-byte gate 和公共顶层 RTL E2E；下一步仍需逐 descriptor tensor/hash 首错定位、真实 KWS 多向量准确率签核与 Hybrid CIM/NFU 整图闭环。
 - N64/M8/R18 真实 Macro 尚未交付；当前完成的是行为模型、adapter、真实 wrapper pin contract 和受控 black-box 综合边界。仍需真实 Macro 的时序/netlist/liberty/LEF 联调、STA、面积功耗、DFT/MBIST 与物理收敛。
 - 当前只实例化一颗 Macro；cluster 接口按 N64/M8 数据宽度整理完成，但第二颗 Macro 的 OC-shard/K-shard、结果 join/reduction 和带宽收益尚未实现。应先用 cycle/PPA 数据证明第二颗实例的收益。
-- ABI 名称仍为 v1.1，但 N16/M2→N64/M8 已改变 Macro programming image 和 resident-page 调度约束；生产生成器 manifest 必须增加 microarchitecture revision，并在装载旧镜像前拒绝不兼容版本。
+- Descriptor ABI 已升为 v1.2 以加入非对称 padding；N16/M2→N64/M8 仍属于独立的 Macro microarchitecture revision，生产装载器后续必须同时校验 ABI 与 Macro revision。
 - Header Line Buffer fixture 当前只证明 saturation count 为零；Header scalar quantizer 的正/负饱和端点与 counter clear 仍需定向 DV。通用 64-lane precision bridge 已覆盖对应边界，但不能替代 Header 专用路径的覆盖。
-- 当前 generic `descriptor_store` 是可综合的直接数组基线；Vivado OOC 未推断 BRAM，但该 FPGA 结果不能决定 ASIC 物理介质。ASIC 综合可以直接将其实现为 standard-cell 寄存器阵列/译码/MUX。v1.1 冻结两组 96×128-bit 数据、逐 byte valid、active/staging 并行访问和原子 COMMIT 语义；先在目标工艺评估当前实现的面积、时序、动态/漏电功耗与 scan 代价。只有结果不满足或明确采用 compiled RF/SRAM macro 时，才抽象 `descriptor_bank_mem` 并适配同步读、CLEAR/COMMIT、MBIST/repair。
+- 当前 generic `descriptor_store` 是可综合的直接数组基线；Vivado OOC 未推断 BRAM，但该 FPGA 结果不能决定 ASIC 物理介质。ASIC 综合可以直接将其实现为 standard-cell 寄存器阵列/译码/MUX。当前 v1.2 保持两组 96×128-bit 数据、逐 byte valid、active/staging 并行访问和原子 COMMIT 语义；先在目标工艺评估当前实现的面积、时序、动态/漏电功耗与 scan 代价。只有结果不满足或明确采用 compiled RF/SRAM macro 时，才抽象 `descriptor_bank_mem` 并适配同步读、CLEAR/COMMIT、MBIST/repair。
 - NFU 当前 DOT fallback 为每周期 4 个输出通道 × 1 个 K scalar，功能正确但不是最终吞吐配置。
 - NFU spatial 当前是位精确参考路径：四路 MAC、单 tap staging，dense `oc*K` 地址仍含运行期乘法；下一阶段替换为 DOT4/DW_TAP4（16 MAC/cycle）、宽 tap RF 与增量地址生成。
-- 生产 W101 Header one-op 和 Header→Transition block0 七 descriptor 已完成“CPU staging/COMMIT/START + 模型常量镜像”的运行时顶层闭环；T-07 仍需 blocks 2/4/8 的 stride2、Cout 12/16/20 与 dilation2/4/8，此外仍需 Hybrid Transition 和 69 条真实 descriptor 的整网比对。
+- 生产 W101 Header、Transition blocks 0/2/4/8、Classifier 四算子和完整 69-op NFU 已完成公共顶层闭环；仍需 Hybrid Transition 与 Hybrid Full-KWS、逐层 trace compare 和 CIM 层级准确率签核。

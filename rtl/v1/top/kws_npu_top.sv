@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 `include "rtl/v1/include/kws_npu_impl.svh"
 
-// KWS-NPU v1.1 integration top.
+// KWS-NPU v1.2 integration top.
 //
 // The CPU/SoC boundary is deliberately limited to AXI-Lite configuration,
 // one AXI4 master and an interrupt.  Descriptors are runtime-programmable
@@ -24,7 +24,8 @@ module kws_npu_top #(
 
   // The production DMA input is the original KWS feature image in WHC order.
   // Integration fixtures may override this layout to inject an intermediate
-  // tensor, but the element product must remain the fixed ABI input count.
+  // tensor.  The DMA byte count is derived from the elaborated W/H/C product;
+  // the production defaults remain the fixed 4,040-element ABI input.
   parameter int unsigned INPUT_WIDTH_P    = 101,
   parameter int unsigned INPUT_HEIGHT_P   = 40,
   parameter int unsigned INPUT_CHANNELS_P = 1,
@@ -128,6 +129,9 @@ module kws_npu_top #(
 
   localparam int unsigned EFFECTIVE_DESC_COUNT =
       (DESC_COUNT_P == 0) ? 1 : DESC_COUNT_P;
+  localparam int unsigned INPUT_ELEMENTS_CFG =
+      INPUT_WIDTH_P * INPUT_HEIGHT_P * INPUT_CHANNELS_P;
+  localparam int unsigned INPUT_BYTE_COUNT_CFG = INPUT_ELEMENTS_CFG * 4;
   localparam logic BOOT_PROGRAM_VALID = MODEL_IMAGE_VALID_P &&
                                                (DESC_COUNT_P != 0) &&
                                                (DESC_INIT_FILE_P != "");
@@ -164,9 +168,15 @@ module kws_npu_top #(
       $fatal(1,
              "kws_npu_top: ASIC implementation forbids INIT_FILE parameters");
     end
+    if ((IMPLEMENTATION_P == `KWS_NPU_IMPL_ASIC) &&
+        ((INPUT_WIDTH_P != 101) || (INPUT_HEIGHT_P != 40) ||
+         (INPUT_CHANNELS_P != 1))) begin
+      $fatal(1,
+             "kws_npu_top: ASIC v1.2 input profile is fixed at W101/H40/C1");
+    end
     if ((AXIL_ADDR_W != 12) || (AXI_ADDR_W != 64) ||
         (AXI_DATA_W != 64) || (AXI_ID_W != 1)) begin
-      $fatal(1, "kws_npu_top: v1.1 interface widths are fixed at 12/64/64/1");
+      $fatal(1, "kws_npu_top: v1.2 interface widths are fixed at 12/64/64/1");
     end
     if (DESC_COUNT_P > DESC_DEPTH) begin
       $fatal(1, "kws_npu_top: model descriptor count exceeds ROM depth");
@@ -915,7 +925,9 @@ module kws_npu_top #(
     .active_generation_i                (active_program_generation)
   );
 
-  job_sequencer u_sequencer (
+  job_sequencer #(
+    .INPUT_BYTE_COUNT (INPUT_BYTE_COUNT_CFG)
+  ) u_sequencer (
     .clk_i                    (clk_i),
     .rst_ni                   (core_rst_ni),
     .start_pulse_i            (start_pulse),

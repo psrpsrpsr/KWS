@@ -341,6 +341,31 @@ module nfu_tap_window_tb;
           "5x5 dense K index mismatch");
     release_normal();
 
+    // Classifier DW5x5 uses VALID height and SAME width.  The first tap at
+    // W=0 is horizontal padding even though H=0 is a real input row.
+    command = make_cmd(OP_DWCONV, 20, 20, 5, 1, 101, 5, 5, 0,
+                       PAD_VALID_H_SAME_W, 1'b0, 1'b0, 100);
+    issue_request(command, 0, 0, 0, 0);
+    expect_normal();
+    check((input_h == 0) && (input_w == -2),
+          "VALID-H/SAME-W origin mismatch");
+    check((lane_valid == 4'b1111) && (padding_zero == 4'b1111) &&
+          (spad_read_mask == 4'b0000),
+          "VALID-H/SAME-W left padding was not suppressed");
+    release_normal();
+
+    // The center-width tap reaches the first real pixel.  Five channel groups
+    // encode C=20, and the DW tap-major K index begins at 2*20.
+    issue_request(command, 0, 0, 0, 2);
+    expect_normal();
+    check((input_h == 0) && (input_w == 0) &&
+          (src_addr[0] == 13'd100),
+          "VALID-H/SAME-W first real pixel address mismatch");
+    check((weight_byte_index[0] == 13'd40) &&
+          (weight_byte_index[3] == 13'd43),
+          "VALID-H/SAME-W DW weight index mismatch");
+    release_normal();
+
     // Generic 3x3 is legal in the descriptor ABI.  Tap 8 is (2,2), and
     // input channel group 1 begins at flattened K index 8*6+4.
     command = make_cmd(OP_CONV2D, 6, 8, 5, 5, 5, 3, 3, 0,
@@ -443,6 +468,21 @@ module nfu_tap_window_tb;
     // Illegal DW geometry: depthwise requires Cin=Cout.
     command = make_cmd(OP_DWCONV, 4, 5, 5, 5, 5, 3, 1, 0,
                        PAD_SAME_ZERO, 1'b0, 1'b0, 0);
+    issue_request(command, 0, 0, 0, 0);
+    expect_error(NPU_ERR_NFU, DETAIL_GEOMETRY);
+    release_error();
+
+    // The asymmetric code is legal only on the NFU spatial route, and code 3
+    // remains reserved in ABI v1.2.
+    command = make_cmd(OP_DWCONV, 4, 4, 5, 1, 5, 5, 5, 0,
+                       PAD_VALID_H_SAME_W, 1'b0, 1'b0, 0);
+    command.desc.engine = ENG_CIM;
+    issue_request(command, 0, 0, 0, 0);
+    expect_error(NPU_ERR_NFU, DETAIL_GEOMETRY);
+    release_error();
+
+    command.desc.engine = ENG_NFU;
+    command.desc.pad_mode = PAD_ILLEGAL3;
     issue_request(command, 0, 0, 0, 0);
     expect_error(NPU_ERR_NFU, DETAIL_GEOMETRY);
     release_error();

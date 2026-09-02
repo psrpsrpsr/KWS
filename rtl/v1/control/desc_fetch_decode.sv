@@ -168,7 +168,8 @@ module desc_fetch_decode (
     effective_w_c = dilation_w_c * (kernel_w_safe_c - 1) + 1;
     pad_h_c       = (decoded_c.pad_mode == PAD_SAME_ZERO) ?
                     (dilation_h_c * (kernel_h_safe_c - 1)) >> 1 : 0;
-    pad_w_c       = (decoded_c.pad_mode == PAD_SAME_ZERO) ?
+    pad_w_c       = ((decoded_c.pad_mode == PAD_SAME_ZERO) ||
+                     (decoded_c.pad_mode == PAD_VALID_H_SAME_W)) ?
                     (dilation_w_c * (kernel_w_safe_c - 1)) >> 1 : 0;
     calc_h_c      = 0;
     calc_w_c      = 0;
@@ -373,7 +374,14 @@ module desc_fetch_decode (
     end else if (!opcode_is_known(w0_c[4:0]) ||
                  (w0_c[6:5] == ENG_ILLEGAL) ||
                  !opcode_engine_legal(w0_c[4:0], w0_c[6:5]) ||
-                 (w0_c[19:18] > PAD_SAME_ZERO) ||
+                 (w0_c[19:18] > PAD_VALID_H_SAME_W) ||
+                 // ABI v1.2's asymmetric pad is implemented only by the NFU
+                 // spatial CONV/DW frontend.  Keep CIM and non-spatial users
+                 // from silently interpreting code 2 as VALID.
+                 ((w0_c[19:18] == PAD_VALID_H_SAME_W) &&
+                  ((w0_c[6:5] != ENG_NFU) ||
+                   ((w0_c[4:0] != OP_CONV2D) &&
+                    (w0_c[4:0] != OP_DWCONV)))) ||
                  (w0_c[23:22] == 2'd3) || (w0_c[25:24] == 2'd3)) begin
       descriptor_detail_c = DETAIL_ENUM_ENGINE;
     end else if ((decoded_c.fuse_relu && decoded_c.fuse_silu) ||

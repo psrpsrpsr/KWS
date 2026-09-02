@@ -4,7 +4,8 @@ module nfu_spatial_engine_tb;
 
   import kws_npu_pkg::*;
 
-  localparam integer MAX_PACKETS = 256;
+  // The production Classifier DW5x5 emits 101*ceil(20/4)=505 packets.
+  localparam integer MAX_PACKETS = 512;
 
   logic clk;
   logic rst_n;
@@ -362,7 +363,8 @@ module nfu_spatial_engine_tb;
       dilation = 1 << dilation_log2;
       pad_h = (pad_mode == PAD_SAME_ZERO) ?
               ((dilation * (kernel_h - 1)) >> 1) : 0;
-      pad_w = (pad_mode == PAD_SAME_ZERO) ?
+      pad_w = ((pad_mode == PAD_SAME_ZERO) ||
+               (pad_mode == PAD_VALID_H_SAME_W)) ?
               ((dilation * (kernel_w - 1)) >> 1) : 0;
 
       op_cmd = '0;
@@ -637,6 +639,21 @@ module nfu_spatial_engine_tb;
     repeat (5) @(posedge clk);
     rst_n = 1'b1;
     repeat (2) @(posedge clk);
+
+    // Production-size Classifier frontend: DW5x5 over C20,H5,W101 reduces
+    // height to one while preserving width through horizontal zero padding.
+    prepare_case(OP_DWCONV, 5, 5, 0, PAD_VALID_H_SAME_W, 1'b0,
+                 20, 20, 5, 1, 101, 13'h000, 13'h1000,
+                 13'h000, 9'd0, 1'b0);
+    run_prepared_case("Classifier DW5x5 VALID-H/SAME-W C20 H5xW101");
+
+    // Even with otherwise legal geometry, code 2 must never enter the CIM
+    // route; code 3 remains reserved.
+    op_cmd.desc.engine = ENG_CIM;
+    run_bad_command("VALID-H/SAME-W rejected on CIM route");
+    op_cmd.desc.engine = ENG_NFU;
+    op_cmd.desc.pad_mode = PAD_ILLEGAL3;
+    run_bad_command("reserved padding code rejected");
 
     prepare_case(OP_DWCONV, 3, 1, 1, PAD_SAME_ZERO, 1'b0,
                  5, 5, 6, 6, 2, 13'h010, 13'h500, 13'h020, 9'd10, 1'b0);

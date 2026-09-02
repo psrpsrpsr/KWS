@@ -154,7 +154,8 @@ module nfu_tap_window (
                    cmd_i.desc.dilation_log2) + 1;
     pad_h = (cmd_i.desc.pad_mode == PAD_SAME_ZERO) ?
             ((effective_h - 1) >> 1) : 0;
-    pad_w = (cmd_i.desc.pad_mode == PAD_SAME_ZERO) ?
+    pad_w = ((cmd_i.desc.pad_mode == PAD_SAME_ZERO) ||
+             (cmd_i.desc.pad_mode == PAD_VALID_H_SAME_W)) ?
             ((effective_w - 1) >> 1) : 0;
 
     numerator_h = int'(cmd_i.desc.hin) + (pad_h << 1) - effective_h;
@@ -259,8 +260,9 @@ module nfu_tap_window (
 
     geometry_invalid_c = !opcode_supported_c ||
                          !kernel_shape_supported_c ||
-                         ((cmd_i.desc.pad_mode != PAD_VALID) &&
-                          (cmd_i.desc.pad_mode != PAD_SAME_ZERO)) ||
+                         !(cmd_i.desc.pad_mode inside {
+                             PAD_VALID, PAD_SAME_ZERO,
+                             PAD_VALID_H_SAME_W}) ||
                          (cmd_i.desc.cin == 0) ||
                          (cmd_i.desc.cin > 32) ||
                          (cmd_i.desc.cout == 0) ||

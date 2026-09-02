@@ -413,6 +413,37 @@ module desc_decode_dispatch_tb;
     issue_descriptor(raw, 7'd0, 7'd1, 1'b0);
     expect_decoder_op(OP_DWCONV, ENG_NFU, 40, 1'b0, 0);
 
+    // ABI v1.2 code 2 is the Classifier DW5x5 profile: H is VALID
+    // (5 -> 1), while W is symmetrically zero padded (101 -> 101).
+    raw = make_desc(OP_DWCONV, ENG_NFU, 1'b1, 20, 20, 5, 1, 101);
+    raw.w0[19:18] = PAD_VALID_H_SAME_W;
+    raw.w0[23:22] = 2'd2; // kernel_h = 5
+    raw.w0[25:24] = 2'd2; // kernel_w = 5
+    issue_descriptor(raw, 7'd0, 7'd1, 1'b0);
+    while (!dec_op_valid) @(negedge clk);
+    check(dec_op.desc.pad_mode == PAD_VALID_H_SAME_W,
+          "asymmetric padding code was not preserved");
+    expect_decoder_op(OP_DWCONV, ENG_NFU, 2020, 1'b0, 0);
+
+    // Code 2 belongs only to the NFU spatial frontend.  A CIM spatial
+    // descriptor and a non-spatial NFU descriptor must both fail at decode.
+    raw = make_desc(OP_CONV2D, ENG_CIM, 1'b1, 4, 4, 5, 1, 101);
+    raw.w0[19:18] = PAD_VALID_H_SAME_W;
+    raw.w0[23:22] = 2'd2;
+    raw.w0[25:24] = 2'd2;
+    issue_descriptor(raw, 7'd0, 7'd1, 1'b0);
+    expect_decoder_error(DETAIL_ENUM_ENGINE);
+
+    raw = make_desc(OP_PWCONV, ENG_NFU, 1'b1, 4, 4, 1, 1, 5);
+    raw.w0[19:18] = PAD_VALID_H_SAME_W;
+    issue_descriptor(raw, 7'd0, 7'd1, 1'b0);
+    expect_decoder_error(DETAIL_ENUM_ENGINE);
+
+    raw = make_desc(OP_DWCONV, ENG_NFU, 1'b1, 4, 4, 1, 1, 5);
+    raw.w0[19:18] = PAD_ILLEGAL3;
+    issue_descriptor(raw, 7'd0, 7'd1, 1'b0);
+    expect_decoder_error(DETAIL_ENUM_ENGINE);
+
     // Normal BCResBlock F1 sources are legal only at H=1.  Cover both the
     // scalar PW path and a dilated temporal DW path.
     raw = make_desc(OP_PWCONV, ENG_NFU, 1'b1, 4, 8, 1, 1, 5);

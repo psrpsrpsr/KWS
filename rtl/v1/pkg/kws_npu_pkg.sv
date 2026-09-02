@@ -2,7 +2,7 @@
 
 package kws_npu_pkg;
 
-  localparam logic [31:0] NPU_VERSION = 32'h0101_0000;
+  localparam logic [31:0] NPU_VERSION = 32'h0102_0000;
 
   localparam int unsigned DESC_DEPTH          = 96;
   localparam int unsigned DESC_INDEX_W        = 7;
@@ -70,10 +70,12 @@ package kws_npu_pkg;
   } npu_buffer_e;
 
   typedef enum logic [1:0] {
-    PAD_VALID     = 2'd0,
-    PAD_SAME_ZERO = 2'd1,
-    PAD_ILLEGAL2  = 2'd2,
-    PAD_ILLEGAL3  = 2'd3
+    PAD_VALID          = 2'd0,
+    PAD_SAME_ZERO      = 2'd1,
+    // Classifier DW5x5 keeps H valid (5 -> 1) while zero-padding W
+    // symmetrically (101 -> 101).  ABI v1.2 assigns code 2 to this profile.
+    PAD_VALID_H_SAME_W = 2'd2,
+    PAD_ILLEGAL3       = 2'd3
   } npu_pad_e;
 
   typedef enum logic [1:0] {

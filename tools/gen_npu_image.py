@@ -33,7 +33,9 @@ PARAM_RECORDS = ACT_BANKS * PARAM_BANK_DEPTH
 PARAM_INDEX_BITS = 11
 LUT_DEPTH = 256
 OUTPUT_ELEMENTS = 12
-NPU_ABI_VERSION = "1.1"
+INPUT_ELEMENTS = 4040
+NPU_ABI_VERSION = "1.2"
+LEGACY_NPU_ABI_VERSION = "1.1"
 
 OPCODES = {
     "NOP": 0x00,
@@ -54,11 +56,19 @@ BUFFER_DEPTHS = {
     "F1_P0": F1_BANK_DEPTH,
     "F1_P1": F1_BANK_DEPTH,
 }
-PADS = {"VALID": 0, "SAME_ZERO": 1}
+PADS = {
+    "VALID": 0,
+    "SAME_ZERO": 1,
+    # Classifier DW5x5 uses PyTorch padding=(0, 2): no padding along H and
+    # SAME-zero padding along W. Descriptor bits [19:18] already reserve two
+    # bits, so ABI 1.2 consumes the previously illegal code 2 without moving
+    # any other field.
+    "VALID_H_SAME_W": 2,
+}
 ROUNDS = {"ARSHIFT": 0, "TIES_AWAY": 1}
 KERNEL_CODES = {1: 0, 3: 1, 5: 2}
 
-EXPECTED_OUTPUT_NAMES = {
+LEGACY_OUTPUT_NAMES = {
     "descriptors.mem",
     "weight_bank0.mem",
     "weight_bank1.mem",
@@ -71,6 +81,15 @@ EXPECTED_OUTPUT_NAMES = {
     "lut.mem",
     "manifest.json",
 }
+V12_OUTPUT_NAMES = LEGACY_OUTPUT_NAMES | {
+    "input.mem", "dma_output.mem", "final_tensor.mem"
+}
+# Public constant for clients creating ABI-1.2 output directories. Legacy
+# specs intentionally retain their historical file set so committed v1.1
+# fixtures continue to pass byte-for-byte --check.
+EXPECTED_OUTPUT_NAMES = V12_OUTPUT_NAMES
+
+V12_PROGRAM_KINDS = {"transition_w101", "classifier_w101", "kws_nfu69"}
 
 
 class ImageError(ValueError):
@@ -176,9 +195,16 @@ def convolution_output_size(
     dilation: int,
     stride: int,
     pad: str,
+    axis: str = "h",
 ) -> int:
     effective = dilation * (kernel - 1) + 1
-    padding = (effective - 1) // 2 if pad == "SAME_ZERO" else 0
+    require(axis in ("h", "w"), "convolution axis must be h or w")
+    padding = (
+        (effective - 1) // 2
+        if (pad == "SAME_ZERO" or
+           (pad == "VALID_H_SAME_W" and axis == "w"))
+        else 0
+    )
     numerator = input_size + 2 * padding - effective
     return 0 if numerator < 0 else numerator // stride + 1
 
@@ -223,7 +249,13 @@ class Descriptor:
     raw: str
 
 
-def decode_descriptor(item: Any, index: int, count: int) -> Descriptor:
+def decode_descriptor(
+    item: Any,
+    index: int,
+    count: int,
+    *,
+    require_expected_raw: bool = True,
+) -> Descriptor:
     obj = mapping(item, f"descriptors[{index}]")
     where = f"descriptors[{index}]"
     name = obj.get("name")
@@ -294,6 +326,11 @@ def decode_descriptor(item: Any, index: int, count: int) -> Descriptor:
         "COPY": {"NFU"},
     }
     require(engine in legal_engines[opcode], f"{where}: illegal {opcode}/{engine} pairing")
+    if pad == "VALID_H_SAME_W":
+        require(
+            engine == "NFU" and opcode in ("CONV2D", "DWCONV"),
+            f"{where}: VALID_H_SAME_W is NFU CONV2D/DWCONV-only",
+        )
     require(not (fuse_relu and fuse_silu), f"{where}: ReLU and SiLU are mutually exclusive")
     require(not (fuse_bn and fuse_ssn), f"{where}: BN and SSN are mutually exclusive")
     require(not swap_on_done or phase_barrier, f"{where}: swap requires phase barrier")
@@ -307,8 +344,10 @@ def decode_descriptor(item: Any, index: int, count: int) -> Descriptor:
 
     dilation = 1 << dilation_log2
     if opcode in ("CONV2D", "DWCONV"):
-        calc_h = convolution_output_size(hin, kernel_h, dilation, stride_h, pad)
-        calc_w = convolution_output_size(width, kernel_w, dilation, stride_w, pad)
+        calc_h = convolution_output_size(
+            hin, kernel_h, dilation, stride_h, pad, "h")
+        calc_w = convolution_output_size(
+            width, kernel_w, dilation, stride_w, pad, "w")
         require(calc_h == hout and calc_w == width, f"{where}: convolution geometry mismatch")
         require(stride_w == 1, f"{where}: v1 requires stride-W=1")
         if opcode == "DWCONV":
@@ -324,13 +363,42 @@ def decode_descriptor(item: Any, index: int, count: int) -> Descriptor:
         require((kernel_h, kernel_w, dilation_log2, stride_h, stride_w, pad) == (1, 1, 0, 1, 1, "VALID"), f"{where}: RESADD geometry is not canonical")
         require(hin == hout and cin == cout, f"{where}: RESADD shape mismatch")
         require(src in ("ACT_SRC", "ACT_DST"), f"{where}: RESADD source must be ACT")
+    elif opcode == "GAP_W":
+        require(
+            (kernel_h, kernel_w, dilation_log2, stride_h, stride_w, pad)
+            == (1, 1, 0, 1, 1, "VALID"),
+            f"{where}: GAP_W geometry is not canonical",
+        )
+        require(hin == 1 and hout == 1 and cin == cout,
+                f"{where}: GAP_W requires H=1 and Cin=Cout")
+    elif opcode == "FC":
+        require(
+            (kernel_h, kernel_w, dilation_log2, stride_h, stride_w, pad)
+            == (1, 1, 0, 1, 1, "VALID"),
+            f"{where}: FC geometry is not canonical",
+        )
+        require(hin == 1 and hout == 1 and width == 1,
+                f"{where}: FC requires a 1x1 source tensor")
+    elif opcode == "COPY":
+        require(
+            (kernel_h, kernel_w, dilation_log2, stride_h, stride_w, pad)
+            == (1, 1, 0, 1, 1, "VALID"),
+            f"{where}: COPY geometry is not canonical",
+        )
+        require(hin == hout and cin == cout,
+                f"{where}: COPY shape mismatch")
     else:
         fail(f"{where}: generator golden path does not support {opcode}")
 
     cin_groups = (cin + 3) // 4
     cout_groups = (cout + 3) // 4
     src_positions = width if src.startswith("F1_") else width * hin
-    dst_positions = width if dst.startswith("F1_") or opcode == "AVGPOOL_H" else width * hout
+    if opcode in ("GAP_W", "FC"):
+        dst_positions = 1
+    elif dst.startswith("F1_") or opcode == "AVGPOOL_H":
+        dst_positions = width
+    else:
+        dst_positions = width * hout
     require(src_base + src_positions * cin_groups <= BUFFER_DEPTHS[src], f"{where}: source buffer overflow")
     require(dst_base + dst_positions * cout_groups <= BUFFER_DEPTHS[dst], f"{where}: destination buffer overflow")
     if opcode == "RESADD":
@@ -385,8 +453,11 @@ def decode_descriptor(item: Any, index: int, count: int) -> Descriptor:
     w2 = src_base | (dst_base << 13) | (src_code << 26) | (dst_code << 28) | (aux_code << 30)
     w3 = weight_base | (param_base << 13)
     raw = f"{w3:08x}{w2:08x}{w1:08x}{w0:08x}"
-    expected_raw = normalize_raw(obj.get("expected_raw"), f"{where}.expected_raw")
-    require(raw == expected_raw, f"{where}: encoded raw {raw} != frozen {expected_raw}")
+    if require_expected_raw or ("expected_raw" in obj):
+        expected_raw = normalize_raw(
+            obj.get("expected_raw"), f"{where}.expected_raw")
+        require(raw == expected_raw,
+                f"{where}: encoded raw {raw} != frozen {expected_raw}")
 
     return Descriptor(
         index=index,
@@ -428,15 +499,402 @@ def decode_descriptor(item: Any, index: int, count: int) -> Descriptor:
     )
 
 
+TRANSITION_PROFILES: dict[int, tuple[int, int, int, int, int, int]] = {
+    # block: Cin, Cout, Hin, Hout, stride-H, temporal dilation-log2
+    0: (16, 8, 20, 20, 1, 0),
+    2: (8, 12, 20, 10, 2, 1),
+    4: (12, 16, 10, 5, 2, 2),
+    8: (16, 20, 5, 5, 1, 3),
+}
+NORMAL_PROFILES: dict[int, tuple[int, int, int]] = {
+    # block: channels, height, temporal dilation-log2
+    1: (8, 20, 0),
+    3: (12, 10, 1),
+    5: (16, 5, 2),
+    6: (16, 5, 2),
+    7: (16, 5, 2),
+    9: (20, 5, 3),
+    10: (20, 5, 3),
+    11: (20, 5, 3),
+}
+
+
+def fuse_profile(desc: Descriptor) -> tuple[bool, bool, bool, bool, bool]:
+    return (
+        desc.fuse_bias,
+        desc.fuse_bn,
+        desc.fuse_ssn,
+        desc.fuse_relu,
+        desc.fuse_silu,
+    )
+
+
+def require_program_value(
+    program: dict[str, Any], key: str, expected: int, where: str
+) -> None:
+    require(
+        integer(program.get(key), f"program.{key}") == expected,
+        f"{where}: program.{key} must be {expected}",
+    )
+
+
+def validate_header_descriptor(desc: Descriptor, where: str) -> None:
+    require(desc.opcode == "CONV2D" and desc.engine == "NFU",
+            f"{where}: Header must be NFU CONV2D")
+    require(desc.phase_barrier and desc.swap_on_done and not desc.has_shortcut,
+            f"{where}: Header must use barrier+swap without shortcut")
+    require(fuse_profile(desc) == (False, True, False, True, False),
+            f"{where}: Header must fuse BN+ReLU only")
+    require(
+        (desc.kernel_h, desc.kernel_w, desc.dilation_log2,
+         desc.pad, desc.stride_h, desc.stride_w)
+        == (5, 5, 0, "SAME_ZERO", 2, 1),
+        f"{where}: Header geometry mismatch",
+    )
+    require(
+        (desc.cin, desc.cout, desc.hin, desc.hout, desc.width)
+        == (1, 16, 40, 20, 101),
+        f"{where}: Header shape mismatch",
+    )
+    require((desc.src, desc.dst, desc.aux) ==
+            ("ACT_SRC", "ACT_DST", "ACT_SRC"),
+            f"{where}: Header routing mismatch")
+    require(desc.src_base == 0 and desc.dst_base == 0,
+            f"{where}: Header activation bases must be zero")
+
+
+def validate_transition_block(
+    descriptors: list[Descriptor],
+    block_index: int,
+    where: str,
+    expected_names: list[str] | None = None,
+) -> None:
+    require(block_index in TRANSITION_PROFILES,
+            f"{where}: unsupported Transition block {block_index}")
+    require(len(descriptors) == 6,
+            f"{where}: Transition requires six descriptors")
+    cin, cout, hin, hout, stride_h, temporal_dlog = \
+        TRANSITION_PROFILES[block_index]
+    d0, d1, d2, d3, d4, d5 = descriptors
+    require(
+        [d.opcode for d in descriptors]
+        == ["PWCONV", "DWCONV", "AVGPOOL_H", "DWCONV", "PWCONV", "RESADD"],
+        f"{where}: Transition opcode sequence mismatch",
+    )
+    require(all(d.engine == "NFU" for d in descriptors),
+            f"{where}: NFU baseline contains a non-NFU descriptor")
+    require([d.phase_barrier for d in descriptors]
+            == [True, True, False, False, True, True],
+            f"{where}: Transition barrier sequence mismatch")
+    require([d.swap_on_done for d in descriptors]
+            == [True, False, False, False, False, True],
+            f"{where}: Transition role-swap sequence mismatch")
+    if expected_names is not None:
+        require([d.name for d in descriptors] == expected_names,
+                f"{where}: descriptor names/index mapping changed")
+
+    require(
+        (d0.kernel_h, d0.kernel_w, d0.dilation_log2, d0.pad,
+         d0.stride_h, d0.stride_w) == (1, 1, 0, "VALID", 1, 1) and
+        (d0.cin, d0.cout, d0.hin, d0.hout, d0.width)
+        == (cin, cout, hin, hin, 101) and
+        (d0.src, d0.dst, d0.aux) == ("ACT_SRC", "ACT_DST", "ACT_SRC") and
+        fuse_profile(d0) == (False, True, False, True, False),
+        f"{where}: d0 must be production PW+BN+ReLU",
+    )
+    require(
+        (d1.kernel_h, d1.kernel_w, d1.dilation_log2, d1.pad,
+         d1.stride_h, d1.stride_w) ==
+        (3, 1, 0, "SAME_ZERO", stride_h, 1) and
+        (d1.cin, d1.cout, d1.hin, d1.hout, d1.width)
+        == (cout, cout, hin, hout, 101) and
+        (d1.src, d1.dst, d1.aux) == ("ACT_SRC", "ACT_DST", "ACT_SRC") and
+        fuse_profile(d1) == (False, False, True, False, False),
+        f"{where}: d1 must own stride-H and fuse SSN",
+    )
+    require(
+        (d2.kernel_h, d2.kernel_w, d2.dilation_log2, d2.pad,
+         d2.stride_h, d2.stride_w) == (1, 1, 0, "VALID", 1, 1) and
+        (d2.cin, d2.cout, d2.hin, d2.hout, d2.width)
+        == (cout, cout, hout, 1, 101) and
+        (d2.src, d2.dst, d2.aux) == ("ACT_DST", "F1_P0", "ACT_SRC") and
+        fuse_profile(d2) == (False, False, False, False, False),
+        f"{where}: d2 AVGPOOL_H routing/shape mismatch",
+    )
+    require(
+        (d3.kernel_h, d3.kernel_w, d3.dilation_log2, d3.pad,
+         d3.stride_h, d3.stride_w) ==
+        (1, 3, temporal_dlog, "SAME_ZERO", 1, 1) and
+        (d3.cin, d3.cout, d3.hin, d3.hout, d3.width)
+        == (cout, cout, 1, 1, 101) and
+        (d3.src, d3.dst, d3.aux) == ("F1_P0", "F1_P1", "ACT_SRC") and
+        fuse_profile(d3) == (False, True, False, False, True),
+        f"{where}: d3 temporal DW+BN+SiLU mismatch",
+    )
+    require(
+        (d4.kernel_h, d4.kernel_w, d4.dilation_log2, d4.pad,
+         d4.stride_h, d4.stride_w) == (1, 1, 0, "VALID", 1, 1) and
+        (d4.cin, d4.cout, d4.hin, d4.hout, d4.width)
+        == (cout, cout, 1, 1, 101) and
+        (d4.src, d4.dst, d4.aux) == ("F1_P1", "F1_P0", "ACT_SRC") and
+        fuse_profile(d4) == (False, False, False, False, False),
+        f"{where}: d4 pointwise routing/shape mismatch",
+    )
+    require(
+        (d5.kernel_h, d5.kernel_w, d5.dilation_log2, d5.pad,
+         d5.stride_h, d5.stride_w) == (1, 1, 0, "VALID", 1, 1) and
+        (d5.cin, d5.cout, d5.hin, d5.hout, d5.width)
+        == (cout, cout, hout, hout, 101) and
+        (d5.src, d5.dst, d5.aux) == ("ACT_DST", "ACT_DST", "F1_P0") and
+        not d5.has_shortcut and
+        fuse_profile(d5) == (False, False, False, True, False),
+        f"{where}: d5 no-shortcut RESADD+ReLU mismatch",
+    )
+    require(all(d.src_base == 0 and d.dst_base == 0 for d in descriptors),
+            f"{where}: activation bases must be zero")
+
+
+def validate_normal_block(
+    descriptors: list[Descriptor],
+    block_index: int,
+    where: str,
+    expected_names: list[str] | None = None,
+) -> None:
+    require(block_index in NORMAL_PROFILES,
+            f"{where}: unsupported Normal block {block_index}")
+    require(len(descriptors) == 5,
+            f"{where}: Normal block requires five descriptors")
+    channels, height, temporal_dlog = NORMAL_PROFILES[block_index]
+    d0, d1, d2, d3, d4 = descriptors
+    require([d.opcode for d in descriptors]
+            == ["DWCONV", "AVGPOOL_H", "DWCONV", "PWCONV", "RESADD"],
+            f"{where}: Normal opcode sequence mismatch")
+    require(all(d.engine == "NFU" for d in descriptors),
+            f"{where}: NFU baseline contains a non-NFU descriptor")
+    require([d.phase_barrier for d in descriptors]
+            == [True, False, False, True, True],
+            f"{where}: Normal barrier sequence mismatch")
+    require([d.swap_on_done for d in descriptors]
+            == [False, False, False, False, True],
+            f"{where}: Normal role-swap sequence mismatch")
+    if expected_names is not None:
+        require([d.name for d in descriptors] == expected_names,
+                f"{where}: descriptor names/index mapping changed")
+
+    require(
+        (d0.kernel_h, d0.kernel_w, d0.dilation_log2, d0.pad,
+         d0.stride_h, d0.stride_w) == (3, 1, 0, "SAME_ZERO", 1, 1) and
+        (d0.cin, d0.cout, d0.hin, d0.hout, d0.width)
+        == (channels, channels, height, height, 101) and
+        (d0.src, d0.dst, d0.aux) == ("ACT_SRC", "ACT_DST", "ACT_SRC") and
+        fuse_profile(d0) == (False, False, True, False, False),
+        f"{where}: d0 DW3x1+SSN mismatch",
+    )
+    require(
+        (d1.cin, d1.cout, d1.hin, d1.hout, d1.width)
+        == (channels, channels, height, 1, 101) and
+        (d1.src, d1.dst, d1.aux) == ("ACT_DST", "F1_P0", "ACT_SRC") and
+        fuse_profile(d1) == (False, False, False, False, False),
+        f"{where}: d1 AVGPOOL_H mismatch",
+    )
+    require(
+        (d2.kernel_h, d2.kernel_w, d2.dilation_log2, d2.pad,
+         d2.stride_h, d2.stride_w) ==
+        (1, 3, temporal_dlog, "SAME_ZERO", 1, 1) and
+        (d2.cin, d2.cout, d2.hin, d2.hout, d2.width)
+        == (channels, channels, 1, 1, 101) and
+        (d2.src, d2.dst, d2.aux) == ("F1_P0", "F1_P1", "ACT_SRC") and
+        fuse_profile(d2) == (False, True, False, False, True),
+        f"{where}: d2 temporal DW+BN+SiLU mismatch",
+    )
+    require(
+        (d3.cin, d3.cout, d3.hin, d3.hout, d3.width)
+        == (channels, channels, 1, 1, 101) and
+        (d3.src, d3.dst, d3.aux) == ("F1_P1", "F1_P0", "ACT_SRC") and
+        fuse_profile(d3) == (False, False, False, False, False),
+        f"{where}: d3 pointwise mismatch",
+    )
+    require(
+        (d4.cin, d4.cout, d4.hin, d4.hout, d4.width)
+        == (channels, channels, height, height, 101) and
+        (d4.src, d4.dst, d4.aux) == ("ACT_DST", "ACT_DST", "F1_P0") and
+        d4.has_shortcut and
+        fuse_profile(d4) == (False, False, False, True, False),
+        f"{where}: d4 shortcut RESADD+ReLU mismatch",
+    )
+    require(all(d.src_base == 0 and d.dst_base == 0 for d in descriptors),
+            f"{where}: activation bases must be zero")
+
+
+def validate_classifier_descriptors(
+    descriptors: list[Descriptor], where: str, check_names: bool
+) -> None:
+    require(len(descriptors) == 4,
+            f"{where}: Classifier requires four descriptors")
+    d0, d1, d2, d3 = descriptors
+    require([d.opcode for d in descriptors]
+            == ["DWCONV", "PWCONV", "GAP_W", "FC"],
+            f"{where}: Classifier opcode sequence mismatch")
+    require(all(d.engine == "NFU" for d in descriptors),
+            f"{where}: NFU Classifier contains a non-NFU descriptor")
+    require([d.phase_barrier for d in descriptors]
+            == [True, True, False, True],
+            f"{where}: Classifier barrier sequence mismatch")
+    require([d.swap_on_done for d in descriptors]
+            == [True, True, False, True],
+            f"{where}: Classifier role-swap sequence mismatch")
+    if check_names:
+        require(
+            [d.name for d in descriptors]
+            == ["classifier_dw5x5_shift", "classifier_pw_bn_relu",
+                "classifier_gap_w", "classifier_fc_bias"],
+            f"{where}: descriptor names/index mapping changed",
+        )
+    require(
+        (d0.kernel_h, d0.kernel_w, d0.dilation_log2, d0.pad,
+         d0.stride_h, d0.stride_w) ==
+        (5, 5, 0, "VALID_H_SAME_W", 1, 1) and
+        (d0.cin, d0.cout, d0.hin, d0.hout, d0.width)
+        == (20, 20, 5, 1, 101) and
+        (d0.src, d0.dst, d0.aux) == ("ACT_SRC", "ACT_DST", "ACT_SRC") and
+        fuse_profile(d0) == (False, False, False, False, False),
+        f"{where}: d0 asymmetric-pad DW5x5+shift mismatch",
+    )
+    require(
+        (d1.kernel_h, d1.kernel_w, d1.dilation_log2, d1.pad,
+         d1.stride_h, d1.stride_w) == (1, 1, 0, "VALID", 1, 1) and
+        (d1.cin, d1.cout, d1.hin, d1.hout, d1.width)
+        == (20, 32, 1, 1, 101) and
+        (d1.src, d1.dst, d1.aux) == ("ACT_SRC", "ACT_DST", "ACT_SRC") and
+        fuse_profile(d1) == (False, True, False, True, False),
+        f"{where}: d1 PW20x32+BN+ReLU mismatch",
+    )
+    require(
+        (d2.kernel_h, d2.kernel_w, d2.dilation_log2, d2.pad,
+         d2.stride_h, d2.stride_w) == (1, 1, 0, "VALID", 1, 1) and
+        (d2.cin, d2.cout, d2.hin, d2.hout, d2.width)
+        == (32, 32, 1, 1, 101) and
+        (d2.src, d2.dst, d2.aux) == ("ACT_SRC", "F1_P0", "ACT_SRC") and
+        fuse_profile(d2) == (False, False, False, False, False),
+        f"{where}: d2 GAP_W mismatch",
+    )
+    require(
+        (d3.kernel_h, d3.kernel_w, d3.dilation_log2, d3.pad,
+         d3.stride_h, d3.stride_w) == (1, 1, 0, "VALID", 1, 1) and
+        (d3.cin, d3.cout, d3.hin, d3.hout, d3.width)
+        == (32, 12, 1, 1, 1) and
+        (d3.src, d3.dst, d3.aux) == ("F1_P0", "ACT_DST", "ACT_SRC") and
+        fuse_profile(d3) == (True, False, False, False, False),
+        f"{where}: d3 FC32x12+bias mismatch",
+    )
+    require(all(d.src_base == 0 and d.dst_base == 0 for d in descriptors),
+            f"{where}: activation bases must be zero")
+    require([d.expected_output_count for d in descriptors]
+            == [2020, 3232, 32, 12],
+            f"{where}: output-count sequence mismatch")
+
+
+def validate_kws_nfu69(
+    descriptors: list[Descriptor], program: dict[str, Any]
+) -> None:
+    require(len(descriptors) == 69,
+            "kws_nfu69 requires exactly 69 descriptors")
+    require(len({d.name for d in descriptors}) == 69,
+            "kws_nfu69 descriptor names must be unique")
+    require(all(d.engine == "NFU" for d in descriptors),
+            "kws_nfu69 must be an all-NFU baseline")
+    require(descriptors[0].name == "header_conv5x5_bn_relu",
+            "kws_nfu69 descriptor 0 name changed")
+    validate_header_descriptor(descriptors[0], "kws_nfu69[0]")
+
+    starts = {0: 1, 1: 7, 2: 12, 3: 18, 4: 23, 5: 29,
+              6: 34, 7: 39, 8: 44, 9: 50, 10: 55, 11: 60}
+    for block_index in range(12):
+        start = starts[block_index]
+        if block_index in TRANSITION_PROFILES:
+            suffixes = ["transition_pw_bn_relu", "transition_dw_h_ssn",
+                        "transition_avgpool_h", "transition_dw_w_bn_silu",
+                        "transition_pw_f1", "transition_resadd_relu"]
+            names = [f"b{block_index}_{suffix}" for suffix in suffixes]
+            validate_transition_block(
+                descriptors[start:start + 6], block_index,
+                f"kws_nfu69 block{block_index}", names)
+        else:
+            suffixes = ["normal_dw_h_ssn", "normal_avgpool_h",
+                        "normal_dw_w_bn_silu", "normal_pw_f1",
+                        "normal_resadd_relu"]
+            names = [f"b{block_index}_{suffix}" for suffix in suffixes]
+            validate_normal_block(
+                descriptors[start:start + 5], block_index,
+                f"kws_nfu69 block{block_index}", names)
+
+    validate_classifier_descriptors(
+        descriptors[65:69], "kws_nfu69 classifier", True)
+    require_program_value(program, "descriptor_count", 69, "kws_nfu69")
+    require_program_value(program, "dma_input_elements", INPUT_ELEMENTS,
+                          "kws_nfu69")
+    require_program_value(program, "final_output_elements", OUTPUT_ELEMENTS,
+                          "kws_nfu69")
+    require_program_value(program, "largest_spad_rows", 8080, "kws_nfu69")
+    require_program_value(program, "weight_bytes_used", 6864, "kws_nfu69")
+    require_program_value(program, "parameter_records_used", 1621,
+                          "kws_nfu69")
+    require(
+        max(d.weight_base + d.weight_count for d in descriptors) == 6864,
+        "kws_nfu69 descriptor weight allocation must end at byte 6864",
+    )
+    require(
+        max(d.param_base + d.param_count for d in descriptors) == 1621,
+        "kws_nfu69 descriptor parameter allocation must end at record 1621",
+    )
+    unsigned_range(integer(program.get("program_id"), "program.program_id"),
+                   32, "program.program_id")
+    checkpoint_sha = program.get("checkpoint_sha256")
+    require(isinstance(checkpoint_sha, str) and len(checkpoint_sha) == 64,
+            "kws_nfu69 program.checkpoint_sha256 must be 64 hex digits")
+    try:
+        int(checkpoint_sha, 16)
+    except ValueError as exc:
+        raise ImageError(
+            "kws_nfu69 program.checkpoint_sha256 must be hexadecimal") from exc
+
+
 def validate_frozen_program(spec: dict[str, Any], descriptors: list[Descriptor]) -> str:
     raw_program = spec.get("program", {"kind": "normal"})
     program = mapping(raw_program, "program")
     kind = program.get("kind", "normal")
     require(
         kind in ("normal", "header_w101", "header_w101_cim",
-                 "header_transition_w101", "transition_t05"),
+                 "header_transition_w101", "transition_t05",
+                 "transition_w101", "classifier_w101", "kws_nfu69"),
         "program.kind: unsupported program template",
     )
+
+    if kind == "transition_w101":
+        block_index = integer(program.get("block_index"),
+                              "program.block_index")
+        require(block_index in (2, 4, 8),
+                "transition_w101 block_index must be 2, 4 or 8")
+        validate_transition_block(
+            descriptors, block_index, f"transition_w101 block{block_index}")
+        return kind
+
+    if kind == "classifier_w101":
+        validate_classifier_descriptors(
+            descriptors, "classifier_w101", True)
+        require_program_value(program, "dma_input_elements", 10100,
+                              "classifier_w101")
+        require_program_value(program, "input_spad_rows", 2525,
+                              "classifier_w101")
+        require_program_value(program, "classifier_output_elements", 12,
+                              "classifier_w101")
+        require_program_value(program, "largest_spad_rows", 2525,
+                              "classifier_w101")
+        return kind
+
+    if kind == "kws_nfu69":
+        validate_kws_nfu69(descriptors, program)
+        return kind
 
     if kind == "normal":
         require(len(descriptors) == 5, "normal block image requires exactly five descriptors")
@@ -745,6 +1203,16 @@ def build_weights(spec: dict[str, Any], descriptors: list[Descriptor]) -> tuple[
                         value = ((oc * oc_mul + tap * tap_mul + ic * ic_mul + offset) % modulus) - subtract
                         address = base + oc * taps * cin + tap * cin + ic
                         write_once(storage, written, address, value, name)
+        elif layout == "explicit_bytes":
+            values = [
+                integer(value, f"weight_images[{seg_index}].values[{index}]")
+                for index, value in enumerate(
+                    sequence(seg.get("values"),
+                             f"weight_images[{seg_index}].values"))
+            ]
+            require(values, f"weight_images[{seg_index}]: empty explicit image")
+            for offset, value in enumerate(values):
+                write_once(storage, written, base + offset, value, name)
         else:
             fail(f"weight_images[{seg_index}].layout: unsupported layout {layout!r}")
 
@@ -790,10 +1258,42 @@ def build_params(spec: dict[str, Any], descriptors: list[Descriptor]) -> tuple[l
         name = seg.get("name")
         require(isinstance(name, str) and name, f"parameter_images[{seg_index}].name: expected string")
         base = integer(seg.get("base"), f"parameter_images[{seg_index}].base")
-        count = integer(seg.get("count"), f"parameter_images[{seg_index}].count")
-        require(count > 0, f"parameter_images[{seg_index}].count: expected positive value")
-        raw = encode_param(mapping(seg.get("record"), f"parameter_images[{seg_index}].record"), f"parameter_images[{seg_index}].record")
-        for offset in range(count):
+        has_record = "record" in seg
+        has_records = "records" in seg
+        require(has_record != has_records,
+                f"parameter_images[{seg_index}]: specify exactly one of record or records")
+        if has_records:
+            raw_records = sequence(
+                seg.get("records"), f"parameter_images[{seg_index}].records")
+            require(raw_records,
+                    f"parameter_images[{seg_index}].records: expected non-empty array")
+            encoded_records = [
+                encode_param(
+                    mapping(record,
+                            f"parameter_images[{seg_index}].records[{offset}]"),
+                    f"parameter_images[{seg_index}].records[{offset}]",
+                )
+                for offset, record in enumerate(raw_records)
+            ]
+            if "count" in seg:
+                require(
+                    integer(seg.get("count"),
+                            f"parameter_images[{seg_index}].count")
+                    == len(encoded_records),
+                    f"parameter_images[{seg_index}].count disagrees with records",
+                )
+        else:
+            count = integer(seg.get("count"),
+                            f"parameter_images[{seg_index}].count")
+            require(count > 0,
+                    f"parameter_images[{seg_index}].count: expected positive value")
+            encoded = encode_param(
+                mapping(seg.get("record"),
+                        f"parameter_images[{seg_index}].record"),
+                f"parameter_images[{seg_index}].record",
+            )
+            encoded_records = [encoded] * count
+        for offset, raw in enumerate(encoded_records):
             index = base + offset
             require(0 <= index < PARAM_RECORDS, f"{name}: parameter record {index} out of range")
             if written[index] is not None:
@@ -817,7 +1317,7 @@ def build_lut(spec: dict[str, Any]) -> list[int]:
     if kind == "constant":
         value = unsigned_range(integer(obj.get("value"), "lut.value"), 8, "lut.value")
         return [value] * LUT_DEPTH
-    if kind == "values":
+    if kind in ("values", "explicit"):
         values = [unsigned_range(integer(value, "lut.values"), 8, "lut.values") for value in sequence(obj.get("values"), "lut.values")]
         require(len(values) == LUT_DEPTH, "lut.values must contain exactly 256 entries")
         return values
@@ -891,7 +1391,7 @@ class Tensor:
 
 
 def parameter_index(desc: Descriptor, h: int, channel: int) -> int:
-    if desc.opcode == "AVGPOOL_H":
+    if desc.opcode in ("AVGPOOL_H", "GAP_W"):
         return desc.param_base
     if desc.fuse_ssn:
         group = min((h * 5) // desc.hout, 4)
@@ -958,12 +1458,25 @@ def execute_program(
         require(desc.src in buffers, f"{desc.name}: source buffer {desc.src} has no tensor")
         source = buffers[desc.src]
         tensor_shape_matches(source, desc)
-        output = Tensor.zeros(desc.width, desc.hout, desc.cout)
+        # GAP_W collapses W and FC consumes/produces a true 1x1 tensor.  The
+        # descriptor width still describes GAP's input traversal, so using it
+        # as the destination width would make the following FC shape invalid.
+        output = (
+            Tensor.zeros(1, 1, desc.cout)
+            if desc.opcode in ("GAP_W", "FC")
+            else Tensor.zeros(desc.width, desc.hout, desc.cout)
+        )
 
         if desc.opcode == "CONV2D":
             dilation = 1 << desc.dilation_log2
-            pad_h = (dilation * (desc.kernel_h - 1)) // 2 if desc.pad == "SAME_ZERO" else 0
-            pad_w = (dilation * (desc.kernel_w - 1)) // 2 if desc.pad == "SAME_ZERO" else 0
+            pad_h = (
+                (dilation * (desc.kernel_h - 1)) // 2
+                if desc.pad == "SAME_ZERO" else 0
+            )
+            pad_w = (
+                (dilation * (desc.kernel_w - 1)) // 2
+                if desc.pad in ("SAME_ZERO", "VALID_H_SAME_W") else 0
+            )
             taps = desc.kernel_h * desc.kernel_w
             for w in range(desc.width):
                 for h in range(desc.hout):
@@ -981,8 +1494,14 @@ def execute_program(
                         output.set(w, h, oc, apply_postop(sat40(acc), desc, h, oc, params, lut))
         elif desc.opcode == "DWCONV":
             dilation = 1 << desc.dilation_log2
-            pad_h = (dilation * (desc.kernel_h - 1)) // 2 if desc.pad == "SAME_ZERO" else 0
-            pad_w = (dilation * (desc.kernel_w - 1)) // 2 if desc.pad == "SAME_ZERO" else 0
+            pad_h = (
+                (dilation * (desc.kernel_h - 1)) // 2
+                if desc.pad == "SAME_ZERO" else 0
+            )
+            pad_w = (
+                (dilation * (desc.kernel_w - 1)) // 2
+                if desc.pad in ("SAME_ZERO", "VALID_H_SAME_W") else 0
+            )
             for w in range(desc.width):
                 for h in range(desc.hout):
                     for c in range(desc.cout):
@@ -1010,6 +1529,35 @@ def execute_program(
                             weight = sign8(weights[desc.weight_base + oc * desc.cin + ic])
                             acc += source.get(w, h, ic) * weight
                         output.set(w, h, oc, apply_postop(sat40(acc), desc, h, oc, params, lut))
+        elif desc.opcode == "GAP_W":
+            for c in range(desc.cout):
+                acc = sum(source.get(w, 0, c) for w in range(desc.width))
+                output.set(
+                    0, 0, c,
+                    apply_postop(sat40(acc), desc, 0, c, params, lut),
+                )
+        elif desc.opcode == "FC":
+            for oc in range(desc.cout):
+                acc = 0
+                for ic in range(desc.cin):
+                    weight = sign8(
+                        weights[desc.weight_base + oc * desc.cin + ic])
+                    acc += source.get(0, 0, ic) * weight
+                output.set(
+                    0, 0, oc,
+                    apply_postop(sat40(acc), desc, 0, oc, params, lut),
+                )
+        elif desc.opcode == "COPY":
+            for w in range(desc.width):
+                for h in range(desc.hout):
+                    for c in range(desc.cout):
+                        output.set(
+                            w, h, c,
+                            apply_postop(
+                                source.get(w, h, c), desc, h, c,
+                                params, lut,
+                            ),
+                        )
         elif desc.opcode == "RESADD":
             require(desc.aux in buffers, f"{desc.name}: auxiliary buffer {desc.aux} has no tensor")
             auxiliary = buffers[desc.aux]
@@ -1095,10 +1643,22 @@ def build_image(spec: dict[str, Any], spec_bytes: bytes) -> dict[str, bytes]:
     require(isinstance(name, str) and name, "model.name: expected non-empty string")
     model_id = unsigned_range(integer(model.get("id"), "model.id"), 32, "model.id")
     profile = unsigned_range(integer(model.get("profile"), "model.profile"), 8, "model.profile")
+    program_hint = mapping(spec.get("program", {"kind": "normal"}),
+                           "program")
+    kind_hint = program_hint.get("kind", "normal")
+    is_v12 = kind_hint in V12_PROGRAM_KINDS
     raw_descriptors = sequence(spec.get("descriptors"), "descriptors")
     require(1 <= len(raw_descriptors) <= DESC_DEPTH, f"descriptor count must be 1..{DESC_DEPTH}")
-    descriptors = [decode_descriptor(item, index, len(raw_descriptors)) for index, item in enumerate(raw_descriptors)]
+    descriptors = [
+        decode_descriptor(
+            item, index, len(raw_descriptors),
+            require_expected_raw=not is_v12,
+        )
+        for index, item in enumerate(raw_descriptors)
+    ]
     program_kind = validate_frozen_program(spec, descriptors)
+    require(is_v12 == (program_kind in V12_PROGRAM_KINDS),
+            "internal error: program-kind ABI classification changed")
 
     weight_banks, linear_weights = build_weights(spec, descriptors)
     param_banks, linear_params = build_params(spec, descriptors)
@@ -1111,13 +1671,25 @@ def build_image(spec: dict[str, Any], spec_bytes: bytes) -> dict[str, bytes]:
         **{f"param_bank{bank}.mem": text_lines(param_banks[bank], 32) for bank in range(ACT_BANKS)},
         "lut.mem": text_lines(lut, 2),
     }
+    if is_v12:
+        # input.mem mirrors the external DMA contract: one sign-extended
+        # 32-bit word per A24 value. dma_output.mem is the architectural A24
+        # golden expected after the output writer's sign extension, while
+        # final_tensor.mem preserves the complete logical ACT_SRC result.
+        contents["input.mem"] = text_lines(
+            (twos(value, 32) for value in golden["input_tensor"]), 8)
+        contents["dma_output.mem"] = text_lines(
+            (twos(value, 24) for value in golden["dma_output"]), 6)
+        contents["final_tensor.mem"] = text_lines(
+            (twos(value, 24) for value in golden["final_tensor"]), 6)
     artifact_meta = {
         filename: {"bytes": len(data), "sha256": sha256(data)}
         for filename, data in sorted(contents.items())
     }
     manifest = {
         "schema_version": 1,
-        "npu_abi_version": NPU_ABI_VERSION,
+        "npu_abi_version": (
+            NPU_ABI_VERSION if is_v12 else LEGACY_NPU_ABI_VERSION),
         "generator": "tools/gen_npu_image.py",
         "spec_sha256": sha256(spec_bytes),
         "model": {
@@ -1160,16 +1732,20 @@ def build_image(spec: dict[str, Any], spec_bytes: bytes) -> dict[str, bytes]:
         "artifacts": artifact_meta,
     }
     contents["manifest.json"] = (json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    require(set(contents) == EXPECTED_OUTPUT_NAMES, "internal error: output filename set changed")
+    expected_names = V12_OUTPUT_NAMES if is_v12 else LEGACY_OUTPUT_NAMES
+    require(set(contents) == expected_names,
+            "internal error: output filename set changed")
     return contents
 
 
 def check_output(out_dir: Path, expected: dict[str, bytes]) -> None:
     require(out_dir.is_dir(), f"check failed: output directory does not exist: {out_dir}")
+    expected_names = set(expected)
     actual_entries = {path.name for path in out_dir.iterdir()}
-    require(actual_entries == EXPECTED_OUTPUT_NAMES, f"check failed: file set differs; expected={sorted(EXPECTED_OUTPUT_NAMES)}, actual={sorted(actual_entries)}")
+    require(actual_entries == expected_names,
+            f"check failed: file set differs; expected={sorted(expected_names)}, actual={sorted(actual_entries)}")
     failures: list[str] = []
-    for name in sorted(EXPECTED_OUTPUT_NAMES):
+    for name in sorted(expected_names):
         path = out_dir / name
         if not path.is_file():
             failures.append(f"{name}: not a regular file")
@@ -1193,7 +1769,7 @@ def generate_output(out_dir: Path, contents: dict[str, bytes]) -> None:
     if out_dir.exists():
         require(out_dir.is_dir() and not out_dir.is_symlink(), f"refusing to replace non-directory output {out_dir}")
         entries = {path.name for path in out_dir.iterdir()}
-        unexpected = entries - EXPECTED_OUTPUT_NAMES
+        unexpected = entries - V12_OUTPUT_NAMES
         require(not unexpected, f"refusing to remove unexpected output entries: {sorted(unexpected)}")
 
     # Create the staging directory ourselves so it inherits the workspace ACL.

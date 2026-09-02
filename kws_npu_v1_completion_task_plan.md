@@ -1,7 +1,7 @@
 # KWS-NPU v1 完整设计任务计划
 
-更新时间：2026-08-28
-当前基线：生产 `W101×H40×C1` WHC input loader、NFU/CIM 双路径 Header O-01 one-op、Header→Transition block0 W101 七算子链、Normal BCResBlock 五算子、缩宽 Transition T-05 六算子与运行中 staging/空闲双 bank program swap 均已通过公共 AXI-Lite 顶层 E2E；RTL 参数主导的 FPGA/ASIC profile 已完成，KWS-NPU v1.1 基础回归 38/38 self-checking tests PASS。
+更新时间：2026-09-02
+当前基线：生产 Header、Transition blocks 0/2/4/8、Normal BCResBlock、Classifier 四算子、完整 69-op NFU 与双 bank program swap 均已有公共 AXI-Lite/AXI 顶层 E2E；ABI v1.2 已增加 `VALID_H_SAME_W`。冻结 QAT checkpoint 导出的整图静态占用为 descriptor `69/96`、Weight `6864/8192 B`、Parameter `1621/2048 records`。默认回归共 44 个 self-checking testbench；69-op E2E 已动态证明 69 次 launch/retire、44 Barrier、20 swap 和最终 12 logits，实测 CSR `8,300,105` cycles。
 
 状态标记：`[x]` 已完成；`[>]` 下一阶段；`[ ]` 未开始；`[!]` 需要先审查/决策。
 
@@ -30,7 +30,7 @@
 | BASE-07 | [x] | Shared post-op、BN/SSN/ReLU/SiLU、原子 commit | post-op unit、Normal E2E |
 | BASE-08 | [x] | Normal 五算子 CPU staging/COMMIT/START 顶层闭环 | 5 launch、3 Barrier、1 swap、144 SPAD 元素和 12 DMA 输出匹配 |
 | BASE-09 | [x] | Normal fixture 镜像生成器及 byte-for-byte `--check` | descriptor/weight/param/LUT/manifest SHA-256 |
-| BASE-10 | [x] | 当前基础回归 | 38/38 self-checking tests PASS；含双 bank BUSY staging/idle COMMIT、NFU/CIM Header O-01、W101 Header→Transition block0 与 Transition T-05 数值 E2E |
+| BASE-10 | [x] | 当前默认回归 | 44/44 self-checking tests PASS；含双 bank swap、NFU/CIM Header、四种 Transition、Classifier、完整 69-op NFU 与 abort/recovery E2E |
 | BASE-11 | [x] | 生产输入 tensor 布局 | 默认 `W101×H40×C1` 外部 WHC 顺序映射为 `bank=c mod 4`、`row=(w×H+h)×ceil(C/4)+floor(c/4)`；完整 4,040 元素 unit/top 验证通过 |
 | BASE-12 | [x] | Header 与首个生产宽度 block 链 | Header 32,320-element one-op 及 Header→Transition block0 16,160-element 七 descriptor 全 tensor bit-exact；中间 feature map 不 spill |
 | BASE-13 | [x] | CIM 5×5 spatial frontend 与 Header gate | tap-major/ic-fast K16、SAME padding 读抑制、stride-H2、K=25 两 tile、8 OC pair、完整 32,320 元素 bit-exact；A8-exact-range fixture 零 saturation |
@@ -39,7 +39,7 @@
 
 | 决策 ID | 状态 | 问题 | 推荐方案 | 通过后输出 |
 |---|---|---|---|---|
-| DEC-01 | [!] | 哪个 QAT checkpoint、模型配置和 integer inference 是唯一真源 | 冻结 `.pth`、模型源码、预处理版本、量化 profile 和 SHA-256 | `model_source.lock.json` |
+| DEC-01 | [>] | 哪个 QAT checkpoint、模型配置和 integer inference 是唯一真源 | `.pth`、模型源码、量化 profile 和 SHA-256 已由 `model_source.lock.json` 冻结；真实向量数据集及预处理版本仍待冻结 | `model_source.lock.json` + vector source lock |
 | DEC-02 | [x] | Parameter SRAM 512 records 无法容纳整网 | **已批准**扩为 2048×128-bit records；`param_base` 从 9 bit 扩到 11 bit；四 bank 深度从 128 行扩到 512 行 | ABI minor version、资源评估、迁移测试 |
 | DEC-03 | [!] | 哪些 PW/FC 可以走 CIM | 先完成全 NFU bit-exact baseline；只有逐层 A8 scale、saturation 和准确率签核后的层才改为 CIM | engine mapping 表、A8 signoff 表 |
 | DEC-04 | [!] | Manifest/RTL/Python 版本如何防止错配 | 增加显式 descriptor ABI version、parameter ABI version、model ID/profile/count 和 artifact hash；不匹配时 fail-fast | versioned manifest/schema |
@@ -67,12 +67,12 @@ sha256 = 94dd8853ee2777a854955bff11407e1b689513378853e457df0ae6a80f5cbff2
 | 资源 | 工作负载需求 | 当前/批准容量 | 结论/动作 |
 |---|---:|---:|---|
 | Descriptor | 完整 KWS 为 69 条；也允许 CPU 下发其它合法算子序列 | 96 | 可容纳；改为 CPU 运行时编程、COMMIT 后由 Sequencer 只读执行 |
-| Weight | 原始 INT8 权重约 6,804 B，另有对齐 padding | 8,192 B | 预计可容纳；必须用真实 allocator 给出最终 end address |
+| Weight | 原始 INT8 权重 6,804 B，另有对齐 padding | 8,192 B | 真实 allocator 已证明 high-water 为 6,864 B，可容纳 |
 | Activation A/B | 最大每 bank 8,080 个 A24 | 每 bank 8,192 | 可容纳但仅余 112 行；地址公式必须静态证明 |
 | F1 P0/P1 | 最大每 bank `ceil(20/4)×101=505` | 每 bank 512 | 可容纳但仅余 7 行；禁止隐式 padding 越界 |
-| Parameter | 12 blocks 的 `ΣCout=184`；仅 SSN 即 `5×184=920` records；按当前规则整网约 1,621 records | 已实现 2,048 records | 4×512×128 bit、11-bit index/9-bit row；仍需真实 69-op allocator 证明最终使用量 |
+| Parameter | 12 blocks 的 `ΣCout=184`；仅 SSN 即 `5×184=920` records；整网 1,621 records | 已实现 2,048 records | 真实 69-op allocator 已证明使用 1,621/2,048 records；4×512×128 bit、11-bit index/9-bit row |
 
-DEC-02 已按 v1.1 实现：四 bank 保持“一拍四 channel record”接口不变，每 bank 深度为 512 行，总计 2,048 records/32 KiB；`param_base/index[10:0]`、`row[8:0]`，descriptor W3 的 parameter 字段为 `[23:13]`。旧 Normal descriptor 的新增高两位为 0，raw 编码向后兼容；RTL、decoder/router、generator、manifest 和定向边界测试已同步升级。相对旧版增加 192 Kibit 逻辑 SRAM；最终面积、功耗、macro 数量和 MBIST 代价仍必须由目标工艺的 SRAM compiler 报告。运行期逐层从外存重载参数会扩大控制面和死锁面，不建议作为 v1 首选；推荐在 job 开始前一次装载完整约 42.5 KiB 的模型只读区。
+DEC-02 最初按 v1.1 实现并保留在当前 v1.2：四 bank 保持“一拍四 channel record”接口不变，每 bank 深度为 512 行，总计 2,048 records/32 KiB；`param_base/index[10:0]`、`row[8:0]`，descriptor W3 的 parameter 字段为 `[23:13]`。旧 Normal descriptor 的新增高两位为 0，raw 编码向后兼容；RTL、decoder/router、generator、manifest 和定向边界测试已同步升级。相对旧版增加 192 Kibit 逻辑 SRAM；最终面积、功耗、macro 数量和 MBIST 代价仍必须由目标工艺的 SRAM compiler 报告。运行期逐层从外存重载参数会扩大控制面和死锁面，不建议作为 v1 首选；推荐在 job 开始前一次装载完整约 42.5 KiB 的模型只读区。
 
 ## 3.2 ASIC 片上数据存储规划
 
@@ -89,7 +89,7 @@ DEC-02 已按 v1.1 实现：四 bank 保持“一拍四 channel record”接口�
 | SiLU LUT | 4 × 256 × 8 bit | 1 KiB | 四 lane 并行查表 |
 | 合计 | 不含 tap/PSUM/小 FIFO | 约 248 KiB | 物理容量可能因 SRAM compiler 只支持 32-bit 等宽度而增大 |
 
-Feature map 不按“每层各存一份”的方式累积。输入由 AXI DMA 写入 A；每个算子读逻辑 SRC、写逻辑 DST；Barrier 后仅翻转 A/B role bit，不复制整张 tensor。Normal residual 时 A 保留 shortcut，B 保存 aux 并 read-old 原位写回；Transition 不读 shortcut。最大中间 tensor 是 Header 输出 `16×20×101=32,320` 个 A24，分到四 bank 后每 bank 8,080 行，低于 8,192。Header→Transition block0 W101 E2E 已实证只 DMA 4,040 个原始输入，中间 32,320 元素留在 A/B SPAD；完整 69-op 整网不 spill 仍需 production allocator 与 full-model E2E 最终证明。
+Feature map 不按“每层各存一份”的方式累积。输入由 AXI DMA 写入 A；每个算子读逻辑 SRC、写逻辑 DST；Barrier 后仅翻转 A/B role bit，不复制整张 tensor。Normal residual 时 A 保留 shortcut，B 保存 aux 并 read-old 原位写回；Transition 不读 shortcut。最大中间 tensor 是 Header 输出 `16×20×101=32,320` 个 A24，分到四 bank 后每 bank 8,080 行，低于 8,192。完整 69-op 公共顶层 E2E 已实证只 DMA 4,040 个原始输入，所有中间层驻留 A/B/F1 SPAD、不 spill 外存。
 
 ASIC 中不能依赖 `$readmemh` 或 bitstream 初始化。Weight/Parameter/LUT 的上电加载路径仍由 DEC-09 冻结，硬件应在长度、ABI、CRC/hash 检查通过后才置 `MODEL_IMAGE_VALID=1`。Descriptor 不随模型固化：CPU 每次需要新任务时，经配置 slave 写入命令、原子 COMMIT，再发 START；相同已提交程序可用于连续多个 job。若未来模型的 feature map 超过 A/B/P 容量，v1 编译器应拒绝该模型；tiling/spill 是后续架构能力，不能静默覆盖 SRAM。
 
@@ -113,7 +113,7 @@ AXI-Lite adapter ─ cfg req/rsp ─ cfg core/router ─┬─ job/status CSR
 5. `START` 仅在 `MODEL_IMAGE_VALID=1` 且 active program valid/compatible 时接受，并原子快照 active bank/count/generation/program ID；后续执行不观察实时 staging metadata。
 6. 当前 ABI 不映射 active bank；保留/未映射地址返回 AXI-Lite `SLVERR`。BUSY 时的 COMMIT 也返回错误，不能静默丢弃或在完成同拍自动切换。
 
-已冻结并实现 4 KiB、12-bit byte-addressed 配置 aperture：`0x000～0x068` 为现有 CSR，`0x100～0x6FF` 为 staging 窗口（96×16 B），第 `i` 条 W0/W1/W2/W3 位于 `0x100+i×16+{0,4,8,12}`；`0x700 PROGRAM_CONTROL`（bit0 CLEAR、bit1 COMMIT）、`0x704 STAGING_COUNT`、`0x708 PROGRAM_ID`、`0x70C EXPECT_MODEL`、`0x710 PROGRAM_PROFILE`、`0x714 ACTIVE_INFO`、`0x718 ACTIVE_GEN`、`0x71C ACTIVE_ID`、`0x720 STAGING_STATUS`、`0x724 DESC_ERROR`。其余地址当前返回错误；`0x800～0xDFF` active 只读调试窗口尚未实现，不属于 v1.1 ABI。
+已冻结并实现 4 KiB、12-bit byte-addressed 配置 aperture：`0x000～0x068` 为现有 CSR，`0x100～0x6FF` 为 staging 窗口（96×16 B），第 `i` 条 W0/W1/W2/W3 位于 `0x100+i×16+{0,4,8,12}`；`0x700 PROGRAM_CONTROL`（bit0 CLEAR、bit1 COMMIT）、`0x704 STAGING_COUNT`、`0x708 PROGRAM_ID`、`0x70C EXPECT_MODEL`、`0x710 PROGRAM_PROFILE`、`0x714 ACTIVE_INFO`、`0x718 ACTIVE_GEN`、`0x71C ACTIVE_ID`、`0x720 STAGING_STATUS`、`0x724 DESC_ERROR`。其余地址当前返回错误；`0x800～0xDFF` active 只读调试窗口尚未实现，不属于当前 v1.2 ABI。
 
 生产编译器仍负责生成 69 条 descriptor 的 128-bit raw 值与 manifest，但交付形式改为 CPU 可写的 binary/word stream 或 C array；`$readmemh` 只保留为局部 RTL 单元测试 fixture，不再代表 ASIC 的生产启动流程。
 
@@ -121,7 +121,7 @@ AXI-Lite adapter ─ cfg req/rsp ─ cfg core/router ─┬─ job/status CSR
 
 | 里程碑 | 目标 | 主要交付物 | 客观退出条件 | 前置依赖 |
 |---|---|---|---|---|
-| M0 | 当前稳定基线 | Header O-01、Header→Transition block0 W101、Normal 5-op、Transition T-05 缩宽 6-op、双 bank swap E2E、36-test regression | 已完成 | 无 |
+| M0 | 当前稳定基线 | Header、Transition 0/2/4/8、Normal、Classifier 4-op、69-op NFU、双 bank swap E2E、44-test regression | 已完成 | 无 |
 | M1 | 架构/ABI 冻结 | DEC-01～12、参数扩容、可编程 Descriptor、独立 reference 骨架 | 所有 P0 决策有 review 记录；旧 Normal 回归不退化 | M0 |
 | M2 | Transition block 闭环 | 四种真实 Transition 配置的 6-op image/E2E | NFU fallback 版全部 bit-exact；正式 Hybrid fixture 至少一个 PW 走 CIM | M1 |
 | M3 | 单算子与 CIM 路径闭合 | Header 已闭环；继续完成 Classifier 与 PW/FC CIM 顶层测试 | 每个生产 opcode/engine/fuse profile 至少一个顶层正例 | M1，可与 M2 并行 |
@@ -139,22 +139,22 @@ AXI-Lite adapter ─ cfg req/rsp ─ cfg core/router ─┬─ job/status CSR
 
 | ID | 状态 | 负责人建议 | 任务 | 交付物与验收标准 | 依赖 |
 |---|---|---|---|---|---|
-| A-01 | [>] | Model/DV | 冻结 QAT 和 integer reference 唯一真源 | 记录路径、git revision、checkpoint hash、输入 WHC 格式、量化 profile；任何变化提升 model version | DEC-01 |
-| A-02 | [>] | RTL/Model/DV | 统计真实 69-op weight/param/address 使用量 | dry-run workload manifest；不能仅使用手算估计 | A-01 |
+| A-01 | [>] | Model/DV | 冻结 QAT 和 integer reference 唯一真源 | checkpoint、模型/SSN源码、integer reference 与 SHA 已由 source lock 冻结；仍需冻结真实 feature-vector 数据集及其预处理版本 | DEC-01 |
+| A-02 | [x] | RTL/Model/DV | 统计真实 69-op weight/param/address 使用量 | 真实 checkpoint exporter/manifest 已证明 descriptor 69/96、Weight 6864/8192 B、Parameter 1621/2048 records、ACT 8080/8192 和 F1 505/512 rows/bank | A-01 |
 | A-03 | [x] | RTL | 扩展 Parameter SRAM 到 2,048 records | 已更新 `param_base/index[10:0]`、row[8:0]、四 bank 512-row、W3[23:13]；旧 Normal raw 高位为 0 仍兼容 | DEC-02 |
 | A-04 | [>] | DV | 参数扩容验证 | 511/512/2047/非法 2048、四 bank/SSN 跨界和 read latency 的定向测试已完成；仍需随机 record compare 与目标综合资源复核 | A-03 |
 | A-05 | [>] | ASIC/RTL | 参数扩容 SRAM/PPA 可行性 | 先给出 bit/macro 组织；PDK 冻结后报告 SRAM compiler 的面积、功耗、时序和 MBIST 代价 | A-03/DEC-08/DEC-10 |
 | A-06 | [>] | Model/RTL/DV | 冻结 descriptor/parameter/manifest ABI version | SV、Python、manifest round-trip；旧/新 version 错配必须 fail-fast | DEC-04 |
-| A-07 | [>] | DV | 建立与生成器代码独立的 bit-exact reference | Header/combined TB 已用独立 SV 方程逐元素覆盖 padding、BN/SSN、LUT、sat；仍需 ACC40、Classifier 和 full-model reference | A-06 |
+| A-07 | [>] | DV | 建立与生成器代码独立的 bit-exact reference | Header/combined TB 的独立 SV 方程与 QAT exporter 的 full-model integer reference 已覆盖 Classifier、全部 Transition 和 69-op baseline；仍需 full RTL 逐层 trace、ACC40 bound 与多向量签核 | A-06 |
 | A-08 | [>] | Model | 冻结 engine partition policy | 输出每个 production op 的 NFU/CIM/fallback 条件；无 A8 signoff 默认 NFU | DEC-03 |
 | A-09 | [ ] | DV/RTL | 冻结性能 counter 记账语义 | START/最后 B/completion 边界、各 owner/stall 定义与 TB shadow counter 一致 | 无 |
 | A-10 | [x] | Architecture/RTL | 冻结配置 slave 边界与 CSR/Descriptor 地址图 | 已实现协议无关 cfg core、12-bit AXI-Lite adapter、直接 staging window 和 v1.1 register map；APB wrapper 留待 SoC 选择 | DEC-11/DEC-12 |
 | A-11 | [x] | RTL | Descriptor ROM 重构为 CPU 可编程双 bank Store | 已实现 2×96×128-bit active/staging、32-bit byte-strobe、独立 Sequencer 同步读、valid/count/commit/generation、START bank/count/generation/program ID 快照；生产路径不依赖 `INIT_FILE` | A-10/DEC-12 |
-| A-12 | [>] | DV | Descriptor 配置、原子提交与保护验证 | 单/双 descriptor、0/97 count、乱序/缺 byte、last/model ID、bank flip/stale snapshot、总线错误、BUSY staging/COMMIT 拒绝及 Header/combined/Normal/Transition/COPY/abort/双 bank runtime E2E 已覆盖；仍需完整 69/96 count、复位中断与连续程序压力回归 | A-11 |
+| A-12 | [>] | DV | Descriptor 配置、原子提交与保护验证 | 单/双/69 descriptor、0/97 count、乱序/缺 byte、last/model ID、bank flip/stale snapshot、总线错误、BUSY staging/COMMIT 拒绝及 Header/combined/Normal/Transition/Full-KWS/COPY/abort/双 bank runtime E2E 已覆盖；仍需合法 96-count、复位中断与连续程序压力回归 | A-11 |
 | A-13 | [>] | ASIC/RTL/DV | Descriptor Store 目标工艺实现评估 | 当前直接数组作为合法 standard-cell 基线，先报告面积、时序、动态/漏电与 scan 成本；仅当 PPA/DFT 不满足或选定 compiled RF/SRAM 时再抽象 backend，并适配同步读、byte-WE、CLEAR/COMMIT 和 MBIST/repair | A-11/DEC-10 |
 | A-14 | [x] | Build/RTL/DV | 受控 FPGA/ASIC implementation profile | 集中宏冻结 FPGA=0/ASIC=1，顶层 `IMPLEMENTATION_P` 逐级传播并以 constant generate 隔离 `$readmemh`；ASIC 非空 INIT_FILE/非法 profile 硬失败；6/6 profile 测试及两种 Vivado OOC 均通过 | A-10/A-11 |
 
-M1 Gate：参数容量问题解决；CPU 可通过配置 slave 原子提交 Descriptor 程序；ABI 和 reference 通过 review；36 项基线、Header/combined/Normal/Transition T-05 E2E 与双 bank swap E2E 保持全绿。
+M1 Gate：参数容量问题解决；CPU 可通过配置 slave 原子提交 Descriptor 程序；ABI 和 reference 通过 review；44 项默认回归（含完整 69-op NFU）保持全绿。
 
 ## 5.2 M2：Transition BCResBlock 六算子顶层 E2E
 
@@ -173,13 +173,13 @@ Transition 的 stride-H=2 由 d1 DW3×1 承担，不应放在 d0 PW；生成器�
 
 | ID | 状态 | 负责人建议 | 任务 | 交付物与验收标准 | 依赖 |
 |---|---|---|---|---|---|
-| T-01 | [>] | Model | 把 generator 从冻结 Normal 程序重构为 versioned program schema | 已支持冻结 Header one-op、Header→Transition、Normal、Transition 四种 kind；仍需通用 Classifier one-op、production 69-op schema 和 frozen expected raw 扩展 | A-06 |
+| T-01 | [x] | Model | 把 generator 重构为 versioned program schema | 兼容旧 v1.1 kind；新增 v1.2 Transition、Classifier、69-op schema、显式权重/逐 record 参数、GAP/FC/COPY golden 与 frozen raw 检查 | A-06 |
 | T-02 | [x] | Model/DV | 生成 Transition block 0 fixture | 已完成 `16→8,H20→20,stride1,dilation1` 的 W12 standalone 与 W101 Header-chain 两种非平凡 fixture、严格拓扑检查和 generated-image `--check` | T-01 |
-| T-03 | [ ] | Model/DV | 生成下采样 Transition fixtures | block 2/4：d0 保持 Hin，d1 stride2 得到 Hout；分别覆盖 dilation2/4 | T-01 |
-| T-04 | [ ] | Model/DV | 生成最大 dilation Transition fixture | block 8：`16→20,H5,dilation8`；覆盖最大 tap 距离和 channel 扩展 | T-01 |
+| T-03 | [x] | Model/DV | 生成下采样 Transition fixtures | blocks 2/4 真实 QAT、W101、stride2、dilation2/4 image 与公共顶层 E2E 已分别对 12,120/8,080 个最终元素 bit-exact PASS | T-01 |
+| T-04 | [x] | Model/DV | 生成最大 dilation Transition fixture | block8 真实 QAT、`16→20,H5,dilation8`，覆盖 F1 `505/512` 行及 Cout tail bank，10,100 个最终元素公共顶层 E2E PASS | T-01 |
 | T-05 | [x] | RTL/DV | NFU-only 6-op 顶层 E2E | W12 fixture 已经 CPU BFM 写六条 Descriptor、COMMIT/START；6 launch/retire/commit、0 CIM、四次 Barrier、两次 swap、随机 DMA 反压、1,920 元素 bit-exact 与 IRQ/CSR 全部通过 | T-02/A-12 |
 | T-06 | [>] | DV | 验证 no-shortcut 和物理 buffer 角色 | W12 已验证 d5 `has_shortcut=0`、physical A 全 1,920 元素及 200 个 DMA tail poison；W101 combined 已验证 no-shortcut、3 次 swap 后 physical B 全 16,160 元素，仍需旧 shortcut 区域的独立 poison 定向测试 | T-05 |
-| T-07 | [>] | DV | 四种真实 Transition shape 参数化回归 | block0 W101 已由 Header-chain 全 tensor bit-exact；仍需 blocks 2/4/8 的 stride2、Cout 12/16/20 与 dilation2/4/8 | T-03～T-06 |
+| T-07 | [x] | DV | 四种真实 Transition shape 参数化回归 | block0 由 Header-chain 全张量覆盖；blocks 2/4/8 经 production-width AXI DMA fixture 覆盖 stride2、Cout12/16/20、dilation2/4/8，并从最终 logical ACT_SRC 逐元素检查完整张量，四种均 PASS | T-03～T-06 |
 | T-08 | [ ] | RTL/Model/DV | Hybrid Transition E2E | A8 签核后至少 d0 或 d4 真实走 `ENG_CIM`；其余走 NFU；CIM page/program/result/post-op 全链路通过 | C-05、T-07 |
 | T-09 | [ ] | DV | Transition 随机反压/abort/restart | AXI、CIM、post-op stall；各 phase abort 后 drain；后续任务无需全局复位即可成功 | T-05/T-08 |
 
@@ -190,10 +190,10 @@ M2 Gate：不能只跑一个 toy shape。四个真实 Transition 配置都必须
 | ID | 状态 | 负责人建议 | 任务 | 交付物与验收标准 | 依赖 |
 |---|---|---|---|---|---|
 | O-01 | [x] | RTL/DV | Header `CONV5×5+BN+ReLU` 顶层 one-op | `W101×H40×C1→W101×H20×C16`；NFU 与 CIM A8-exact-range 两份 fixture 均 32,320 元素逐项 bit-exact；padding、stride-H2、Barrier/swap、固定 output DMA、IRQ/CSR 全部通过 | A-07 |
-| O-02 | [ ] | RTL/DV | Classifier `DW5×5+shift` 顶层 one-op | `20×5×101→20×1×101`，25 taps 和 output shift 正确 | A-07 |
-| O-03 | [ ] | RTL/DV | Classifier PW 顶层 one-op | `20→32,H1,W101`，NFU 路径 bit-exact | A-07 |
-| O-04 | [ ] | RTL/DV | GAP_W 顶层 one-op | `32×1×101→32`，reciprocal、负数、round/saturation 正确 | A-07 |
-| O-05 | [ ] | RTL/DV | FC 顶层 one-op | `32→12`，bias/output shift、12 logits 地址和 tail 正确 | A-07 |
+| O-02 | [x] | RTL/DV | Classifier `DW5×5+shift` 顶层路径 | 四算子公共顶层 E2E 覆盖 `20×5×101→20×1×101`、25 taps、非对称 padding 和 shift | A-07 |
+| O-03 | [x] | RTL/DV | Classifier PW 顶层路径 | 同一四算子 E2E 覆盖 `20→32,H1,W101`、BN+ReLU 与真实逐通道参数 | A-07 |
+| O-04 | [x] | RTL/DV | GAP_W 顶层路径 | 同一四算子 E2E 覆盖 `32×1×101→32` 与 reciprocal 649/shift16 | A-07 |
+| O-05 | [x] | RTL/DV | FC 顶层路径 | 同一四算子 E2E 覆盖 `32→12`、bias/shift6、12 logits DMA 与 IRQ | A-07 |
 | C-01 | [ ] | CIM/DV | PW 的 NFU/CIM 对照 | 对 A8 可精确表示的输入逐 bit 相同；一般输入分别与各自 reference profile 相同 | A-07/A-08 |
 | C-02 | [ ] | CIM/DV | FC 的 NFU/CIM 对照 | K/OC tail、position=1、page resident hit/miss、random stall 全覆盖 | A-07/A-08 |
 | C-03 | [ ] | CIM/DV | Macro page/row/position 系统验证 | 8 writes/row、row0/17、page切换、position1/16、global/compute/acc/ERR 时序 | 当前 CIM RTL |
@@ -208,17 +208,17 @@ M3 Gate：69-op 中出现的每个 opcode、engine 和 fuse profile，都至少�
 
 | ID | 状态 | 负责人建议 | 任务 | 交付物与验收标准 | 依赖 |
 |---|---|---|---|---|---|
-| G-01 | [ ] | Model | 直接读取冻结 QAT checkpoint | 不以手工 JSON 权重 dump 为生产真源；参数名/shape 不匹配立即失败 | A-01 |
-| G-02 | [ ] | Model | 模型图 lowering 为 69 条逻辑 descriptor | Header1、4×Transition6、8×Normal5、Classifier4；顺序和 shape 与模型一致 | G-01 |
-| G-03 | [ ] | Model | Activation A/B/P 地址与 role allocator | 逐 op 给出 src/dst/aux/base、Barrier/swap；证明 A/B<8192、P<512、producer-before-consumer | G-02 |
-| G-04 | [ ] | Model | Weight allocator/packer | dense 16-byte、DW 4-byte 对齐；区间不重叠；最终 end≤8192 | G-01/G-02 |
-| G-05 | [ ] | Model | Parameter allocator/packer | SSN/BN/bias/pool/pre-quant；共享仅在完整记录数组相同且安全时允许；end≤2048 | A-03/G-01/G-02 |
+| G-01 | [x] | Model | 直接读取冻结 QAT checkpoint | exporter 读取 `.pth`，冻结 checkpoint、`bcresnet.py`、`subspectralnorm.py` 和 integer reference SHA；参数名、shape、hash 不匹配立即失败 | A-01 |
+| G-02 | [x] | Model | 模型图 lowering 为 69 条逻辑 descriptor | 已生成 Header1、4×Transition6、8×Normal5、Classifier4，严格验证索引、唯一名称、shape、barrier/swap | G-01 |
+| G-03 | [x] | Model | Activation A/B/P 地址与 role allocator | 全图 base=0 配合 role swap；已证明最大 A/B 8080<8192、F1 505<512、producer-before-consumer | G-02 |
+| G-04 | [x] | Model | Weight allocator/packer | checkpoint 权重重排为 dense output-major/DW tap-major；对齐、不重叠，最终 6864≤8192 | G-01/G-02 |
+| G-05 | [x] | Model | Parameter allocator/packer | BN16、SSN、pool、requant、GAP、FC bias 共 1621≤2048 records | A-03/G-01/G-02 |
 | G-06 | [ ] | Model | Engine partition 和 CIM page planner | 每 op engine、page、K tile、OC pair、resident reuse 明确；无 A8 signoff 不得输出 CIM | A-08/C-05 |
-| G-07 | [ ] | Model/DV | 独立 integer full-model reference | 从生成后的 descriptor/weight/param/LUT 执行，不读取 DUT，不调用 generator 算术代码 | A-07/G-02～G-06 |
-| G-08 | [ ] | Model | 逐 descriptor manifest | raw、ABI、shape、engine、output/commit count、tensor hash、MAC、地址/参数范围、ACC40 bound | G-07 |
+| G-07 | [x] | Model/DV | 独立 integer full-model reference | exporter 独立执行整数模型并冻结 expected；image generator 再从 descriptor/weight/param/LUT 独立复算，两者一致 | A-07/G-02～G-06 |
+| G-08 | [>] | Model | 逐 descriptor manifest | 已含 raw、ABI、output count、地址/参数范围与完整中间 tensor；仍需补 MAC、逐层 hash、ACC40 bound 的紧凑签核字段 | G-07 |
 | G-09 | [ ] | Model/SW/RTL | 生成 production metadata 与 CPU command image | Descriptor binary/C array、运行时 `DESC_COUNT`、ABI、model ID/profile、Weight/Param/LUT image 路径与 manifest 单源生成；不再把 count 固化为 elaboration 参数 | G-08/A-10 |
-| G-10 | [ ] | Build | 原子生成和 reproducibility | 干净 checkout 一条命令生成；两次输出逐字节相同；任何失败不留下部分 image | G-01～G-09 |
-| G-11 | [ ] | DV | 生成器负例/round-trip tests | 地址、容量、alignment、last、reserved、A8、ACC40、未知字段、ABI mismatch 全部 fail-fast | G-10 |
+| G-10 | [x] | Build | 原子生成和 reproducibility | 五份真实 QAT spec/image 均已重复生成并通过 byte-for-byte `--check`；原子 staging/replace 保持 | G-01～G-09 |
+| G-11 | [>] | DV | 生成器负例/round-trip tests | 已有 10 个 v1.2/容量/engine/pad/拓扑负例与旧五 image 兼容检查；仍需 A8/ACC40/未知字段全矩阵 | G-10 |
 
 M4 Gate：不能以“成功产生 69 行 descriptors.mem”作为完成。只有 CPU 可下发的 descriptor command image、模型常量 image、独立 reference、逐 op manifest、metadata 和所有静态证明同时生成，才算生产编译器完成。
 
@@ -226,9 +226,9 @@ M4 Gate：不能以“成功产生 69 行 descriptors.mem”作为完成。只�
 
 | ID | 状态 | 负责人建议 | 任务 | 交付物与验收标准 | 依赖 |
 |---|---|---|---|---|---|
-| F-01 | [ ] | DV | 69-op NFU-fallback 首次顶层 E2E | CPU BFM 通过真实配置 slave 写 69×4 words、COMMIT、START；恰好 69 accept/retire；每 op count/Barrier/swap 与 manifest 一致 | M2/M3/M4 |
+| F-01 | [x] | DV | 69-op NFU-fallback 首次顶层 E2E | CPU BFM 经真实 AXI-Lite 写 69×4 words、COMMIT、START；69 dispatch/NFU/response/commit、0 CIM、44 Barrier、20 swap、仅 index68 LAST 全部通过 | M2/M3/M4 |
 | F-02 | [ ] | DV | 逐 descriptor tensor/hash compare | mismatch 报首个 descriptor、WHC index、expected/actual 和最近 256 个 architectural events | F-01 |
-| F-03 | [ ] | DV | 最终输出和任务语义 | 12 个 A24 logits/48 byte bit-exact；guard byte 不变；final B 之前不得 DONE/IRQ | F-01 |
+| F-03 | [x] | DV | 最终输出和任务语义 | 最终 physical A 中 12 个 A24 logits 与独立 golden bit-exact；48-byte/6-beat DMA 地址、长度、WSTRB、B response、completion/IRQ 顺序和零错误全部通过 | F-01 |
 | F-04 | [ ] | DV | 69-op Hybrid CIM/NFU E2E | engine mapping、CIM page hit/miss、pre-saturation、NFU/CIM cycle 与 manifest 一致 | C-05/F-01 |
 | F-05 | [ ] | DV/Model | 确定性合成输入集合 | zero、impulse、ramp、全正/全负/交替极值全部逐 op、逐 logit bit-exact | F-01/F-04 |
 | F-06 | [ ] | DV/Model | 真实 KWS feature vectors | 至少 20 个真实 feature vector；所有 12 logits bit-exact，同时检查 top-1 类别 | F-01/F-04 |
@@ -256,7 +256,7 @@ M5 Gate：不得只检查 top-1 类别，也不得只检查最后 12 logits。Re
 
 | ID | 状态 | 负责人建议 | 任务 | 交付物与验收标准 | 依赖 |
 |---|---|---|---|---|---|
-| P-01 | [ ] | Perf/DV | No-stall 69-op baseline profile | 每 op/engine/DMA/post-op/stall 周期 CSV；counter 与 shadow model 一致 | M5/A-09 |
+| P-01 | [>] | Perf/DV | No-stall 69-op baseline profile | 已记录整图 TB 8,300,106 / CSR 8,300,105 cycles；仍需每 op/engine/DMA/post-op/stall CSV 与 shadow model 对账 | M5/A-09 |
 | P-02 | [ ] | Architecture | 建立 cycle/bank-conflict model | 用同一 manifest 预测 K/tap/tile/page、bank conflict 和理论下界 | P-01 |
 | P-03 | [ ] | RTL | NFU 性能化 | 从功能优先 4-MAC/单 tap 路径升级或 formally waive：DOT4/DW_TAP4，总目标 16 MAC/cycle | P-01/P-02 |
 | P-04 | [ ] | RTL | Tap RF 和增量 AGU | 消除运行期 dense `oc*K` 乘法和重复 SPAD 读；保持 padding/tail bit-exact | P-02/P-03 |
@@ -314,25 +314,26 @@ FPGA 可以保留为可选原型，用于提前验证 AXI/IRQ/真实 feature vec
 - [x] 1. 批准 Parameter SRAM 扩到 2,048×128-bit records。
 - [x] 2. 已冻结当前 FPGA 配置 slave/Descriptor ABI：协议无关 cfg core + 12-bit AXI-Lite adapter + 4 KiB 直接地址窗口 + active/staging 双 bank。
 - [x] 3. 已实现 CPU 可编程 Descriptor Store、原子 bank COMMIT，以及 START 对 bank/count/generation/program ID 的快照；基础 self-checking DV 已接入。
-- [x] 4. 已完成 Parameter SRAM/ABI 扩容到 4×512×128 bit，并保持旧 Normal raw 兼容；当前 36/36 基础回归 PASS，后续每次 release 重跑留档。
+- [x] 4. 已完成 Parameter SRAM/ABI 扩容到 4×512×128 bit，并保持旧 Normal raw 兼容；当前默认 44/44 回归 PASS，后续每次 release 重跑留档。
 - [x] 5. 已实现 RTL 参数主导的 FPGA/ASIC profile；ASIC 非空文件初始化会硬失败，两种 profile 均完成 OOC 综合检查。
 - [ ] 6. 冻结 ASIC 的 Weight/Parameter/LUT 启动加载方案及 SRAM 端口/read-old/MBIST 合同。
-- [ ] 7. 冻结 QAT checkpoint、integer inference、模型配置和 20+ feature vectors 的唯一真源。
-- [ ] 8. 先做真实工作负载 dry-run manifest，得到精确 parameter/weight/address 使用量。
-- [>] 9. generator 已支持冻结 Header one-op、Header→Transition、Normal/Transition schema 和 CPU command image；仍需通用 Classifier one-op 与 production 69-op schema。
+- [x] 7. 冻结 QAT checkpoint、`bcresnet.py`、`subspectralnorm.py`、integer inference、模型配置和 SHA-256 唯一真源。
+- [ ] 7a. 冻结 20+ 真实 feature vectors、原始数据集/预处理版本、授权和可复现 hash。
+- [x] 8. 真实 69-op workload manifest 已得到精确 descriptor/parameter/weight/ACT/F1 使用量。
+- [x] 9. generator 已支持冻结 Header、Header→Transition、Normal/Transition、Classifier 与 production 69-op NFU schema及 CPU/BFM descriptor command image。
 - [x] 10. 已通过配置 slave 跑通 W12 standalone Transition，以及只输入 4,040 个原始元素、无中间 spill 的 Header→Transition block0 W101 七 descriptor E2E。
-- [>] 11. block0 W101 已完成；继续参数化跑通 blocks 2/4 的 stride2 与 block 8 的 dilation8。
-- [>] 12. Header one-op 已完成；继续补齐 Classifier DW/PW/GAP/FC 顶层 one-op E2E。
+- [x] 11. block0/2/4/8 W101 均已跑通；blocks 2/4/8 的完整最终张量分别 12,120/8,080/10,100 个元素逐项通过。
+- [x] 12. Classifier DW/PW/GAP/FC 四算子公共顶层 E2E 已跑通，12 logits bit-exact。
 - [ ] 13. 完成 PW/FC 的 CIM 顶层闭环和 A8 层级签核，再跑 Hybrid Transition。
-- [ ] 14. 开发 QAT→69-op production compiler 和独立 full-model reference。
-- [ ] 15. 先跑 69-op NFU fallback bit-exact，再跑 69-op Hybrid，最后进入随机/性能/ASIC 前后端签收。
+- [>] 14. QAT→69-op NFU exporter、双重 integer reference、可复现 image 与公共顶层整图 E2E 已完成；仍需 production binary/C array metadata 封装和逐 descriptor trace compare。
+- [>] 15. 69-op NFU fallback 已对单一确定性输入完成公共顶层执行和最终 12 logits bit-exact；逐 descriptor RTL trace 与多向量尚未签核。下一步跑 Hybrid、真实多向量，再进入随机/性能/ASIC 前后端签收。
 
 # 7. 后续评审仍需确认的问题
 
-1. 当前 FPGA top 已冻结为 AXI-Lite；若 ASIC SoC 最终选择 APB，仅新增 wrapper 并复用协议无关 cfg core，不改变 v1.1 Descriptor/CSR 语义。
+1. 当前 FPGA top 已冻结为 AXI-Lite；若 ASIC SoC 最终选择 APB，仅新增 wrapper 并复用协议无关 cfg core，不改变 v1.2 Descriptor/CSR 语义。
 2. Active/staging 双 bank、原子 COMMIT 和 START bank/count/generation/program ID 快照已批准并实现；后续评审只需决定是否增加 active-bank 只读调试窗口。
 3. Weight/Parameter/LUT 采用配置 slave 写入、独立 load port，还是由 NPU AXI master 从外存搬入？
-4. QAT `.pth`、模型源码和 integer inference 的准确路径、版本、hash 是什么？
+4. 20+ 真实 feature vectors 应来自哪个数据集/切分；其原始音频授权、特征预处理版本、存放位置和 hash 如何冻结？
 5. 哪些层已有 A8/QAT signoff，可以进入 CIM；若尚未签核，是否接受先以全 NFU 完成功能闭环？
 6. 模型准确率允许相对冻结 baseline 下降多少；CIM pre-quant saturation 的允许门限是多少？
 7. 是否把 `core≤1.2 Mcycle`、`job≤2.5 Mcycle` 作为硬门限；ASIC 的目标频率、面积和功耗预算分别是多少？

@@ -98,15 +98,15 @@
   \end{tikzpicture}
   \vfill
   \begin{tabular}{@{}ll@{}}
-    报告版本： & 1.0-review\\
+    报告版本： & 1.1-review\\
     设计基线： & Descriptor-driven hybrid Macro-CIM + NFU\\
     数字接口目标： & N=64，M=8，R=18，ACC=24 bit\\
     精度范围： & FAST\_A8；EXACT\_A24 延后\\
     目标： & 可流片 ASIC NPU Core；FPGA 仅用于早期验证\\
-    日期： & 2026-09-01
+    日期： & 2026-09-02
   \end{tabular}\par
   \vspace{13mm}
-  {\small 本报告是现有 v1.1 RTL/DV 规格的 CIM 微架构实现附录。若二者对
+  {\small 本报告是历史 v1.1 RTL/DV 规格的 CIM 微架构实现附录，当前 descriptor ABI 已升为 v1.2。若二者对
   Macro 尺寸、CIM 数据流或验证数量的描述不一致，以本报告和当前 RTL 为准。}
 \end{titlepage}
 \pagecolor{white}\color{black}
@@ -132,13 +132,15 @@ N16/M2 升级为 \code{N64/M8/R18/ACC24}，只保留 FAST\_A8；Header 5$\times$
 当前签收结果为：
 
 \begin{itemize}
-  \item \done：39/39 self-checking RTL regression 全部通过；
+  \item \done：44/44 self-checking RTL regression 全部通过；
   \item \done：Header-CIM 生产尺寸 $101\times40\times1 \rightarrow
         101\times20\times16$，32,320 个输出逐元素 bit-exact；
   \item \done：FPGA/ASIC implementation profile 检查通过，ASIC profile 禁止文件初始化；
   \item \done：Header Line Buffer 与通用 K64 Gather 独立 OOC 综合通过；
+  \item \done：完整 69-op NFU 公共顶层 E2E 对单一确定性输入通过，69 次 dispatch/retire、44 Barrier、20 swap 与最终 12 logits 全部匹配；
+  \item \done：Classifier 四算子和 Transition blocks 2/4/8 生产尺寸顶层 E2E 通过；
   \item \partdone：数字顶层可通过受控 Macro black box 综合；结果用于结构检查，不是 ASIC PPA 签核；
-  \item \todo：真实 N64/M8 Macro、完整 69 条 descriptor、QAT 准确率、STA/DFT/物理后端尚未签核。
+  \item \todo：真实 N64/M8 Macro、Hybrid 69-op、逐 descriptor trace、QAT 准确率、STA/DFT/物理后端尚未签核。
 \end{itemize}
 
 \noindent\colorbox{OrangeLight}{\parbox{0.96\linewidth}{
@@ -391,7 +393,7 @@ replay cache 和 adapter 均响应 flush，防止旧数据跨 descriptor 泄漏�
 unit/integration TB & \done & K64/M8 接口、tail、错误、反压、Header bit-exact 与 schedule count\\
 \end{longtable}
 
-完整回归运行 \code{python scripts/run_v1_regression.py}，结果为 39/39 PASS。覆盖范围包括：
+完整回归运行 \code{python scripts/run_v1_regression.py}，结果为 44/44 PASS。覆盖范围包括：
 
 \begin{itemize}
   \item AXI-Lite、双 bank descriptor、COMMIT/START snapshot、DMA 和 abort recovery；
@@ -399,8 +401,13 @@ unit/integration TB & \done & K64/M8 接口、tail、错误、反压、Header bi
   \item N64/M8 Macro、adapter、K64 activation/weight/spatial frontend；
   \item Header Line Buffer 的 padding、cache reuse、unsupported、fault、flush 和 zero-saturation fixture；
   \item shared post-op、SPAD atomic commit、Barrier/role swap；
-  \item Header NFU E2E、Header CIM E2E、Header+Transition、Normal 和 Transition 顶层 E2E。
+  \item Header NFU/CIM、Header+Transition、Normal、四种 Transition 和 Classifier 顶层 E2E；
+  \item 完整 69-op NFU 公共顶层 E2E：单一确定性输入的 4,040 个原始元素只 DMA 一次，中间张量不 spill，最终 12 logits bit-exact。
 \end{itemize}
+
+69-op 冻结任务实测为 testbench 8,300,106 cycles、CSR \code{TOTAL_CYCLES}=8,300,105；
+20M testbench guard 与 900 s host timeout 分别提供约 2.4 倍和 7 倍余量。当前结果是功能优先
+串行 NFU 基线，不满足后续拟定的 2.5M-cycle 性能目标。
 
 在新增受控 black-box binding 后，又定向复跑以下 3 项，结果为 3/3 PASS：
 \begin{itemize}
@@ -457,14 +464,14 @@ reuse 时序、输出 latency 与 error pin 语义。数字 wrapper 的 pin cont
         可达 K/Cout 组合更小。更大的 reduction 需要 ABI/存储扩展、K-shard 或回退 NFU。
   \item \textbf{Feature map 余量。} Header 输出在单组 96 KiB SPAD 中只剩 1,344 B；更大网络层需要
         tile/spill/streaming 方案。
-  \item \textbf{ABI v1.1 stride-W。} frontend 地址数学可支持 stride-W2，但 descriptor 只有一个 width
+  \item \textbf{ABI v1.2 stride-W。} frontend 地址数学可支持 stride-W2，但 descriptor 只有一个 width
         字段，decoder 尚未放开。必须先冻结 Win/Wout 编码。
   \item \textbf{Header 饱和 DV。} 当前 Header fixture 只断言 saturation count 为零；正/负饱和端点和
         scalar counter clear 尚未直接覆盖。通用 64-lane precision bridge 已覆盖这些情况，但不能替代
         Header scalar quantizer 的定向测试。
-  \item \textbf{镜像兼容。} ABI 名称仍为 v1.1，但 N16/M2 到 N64/M8 已改变 programming image 和
-        调度约束。生成器 manifest 必须增加 microarchitecture revision，并在加载旧镜像前硬性拒绝
-        不兼容版本。
+  \item \textbf{镜像兼容。} Descriptor ABI 已升为 v1.2 以编码 Classifier 的非对称 padding；
+        N16/M2 到 N64/M8 仍改变了 programming image 和调度约束。生产 loader 必须同时校验
+        descriptor ABI 与 Macro microarchitecture revision，并拒绝不兼容镜像。
 \end{enumerate}
 
 \section{后续实施计划}
@@ -482,11 +489,11 @@ reuse 时序、输出 latency 与 error pin 语义。数字 wrapper 的 pin cont
 P0 & N64/M8 RTL 功能闭环 & Macro/adapter/frontend/packetizer + Header bit-exact + full regression & \done\\
 P1 & Line Buffer/weight gather PPA 重构 & 目标工艺下三种方案面积/时序/功耗对比；选择并回归 & \todo\\
 P2 & 真实 N64/M8 Macro 联调 & pin/protocol/latency 对齐；GLS、STA、error/reuse/program tests 通过 & \todo\\
-P3 & KWS 生产编译器 & QAT 导出 weight/param/LUT；生成完整 descriptor image；校验 microarchitecture revision & \todo\\
-P4 & 完整 69 descriptor E2E & 所有中间 tensor 与最终 12 logits bit-exact；无越界/死锁 & \todo\\
+P3 & KWS 生产编译器 & QAT 导出 weight/param/LUT；生成完整 descriptor image；补 binary/C array 和 microarchitecture revision & \partdone\\
+P4 & 完整 69 descriptor E2E & 公共顶层最终 logits/控制事件已通过；补逐 descriptor tensor/hash 首错定位 & \partdone\\
 P5 & QAT 精度签核 & FAST\_A8 saturation/层级误差/整网准确率满足冻结阈值 & \todo\\
-P6 & Transition blocks 2/4/8 & stride2、Cout12/16/20、dilation2/4/8 全部顶层闭环 & \partdone\\
-P7 & Classifier 与 ABI v1.2 & classifier one-ops；冻结 Win/Wout/stride-W2 编码与兼容检查 & \todo\\
+P6 & Transition blocks 2/4/8 & stride2、Cout12/16/20、dilation2/4/8 全部顶层闭环 & \done\\
+P7 & Classifier 与 ABI v1.2 & Classifier 四算子和非对称 padding 已闭环；stride-W2 ABI 仍待冻结 & \partdone\\
 P8 & 多 Macro 可行性 & P=1 cycle/PPA 基线；OC/K shard 带宽收益大于面积功耗代价 & \todo\\
 P9 & Verification closure & Header 饱和端点、random/coverage/formal、fault/abort、CDC/RDC、GLS 与日志归档达标 & \todo\\
 P10 & ASIC backend & 综合、DFT、STA、UPF、PnR、IR/EM、DRC/LVS 全部签核 & \todo\\

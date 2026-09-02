@@ -133,6 +133,20 @@ def check_policy_source() -> list[str]:
         if parameter not in guard:
             errors.append(f"top ASIC guard omits {parameter}")
 
+    shape_marker = "kws_npu_top: ASIC v1.2 input profile is fixed at W101/H40/C1"
+    shape_guard_end = top.find(shape_marker)
+    shape_guard_start = top.rfind(
+        "IMPLEMENTATION_P == `KWS_NPU_IMPL_ASIC", 0, shape_guard_end
+    )
+    shape_guard = (
+        top[shape_guard_start:shape_guard_end]
+        if shape_guard_start >= 0 and shape_guard_end >= 0
+        else ""
+    )
+    for parameter in ("INPUT_WIDTH_P", "INPUT_HEIGHT_P", "INPUT_CHANNELS_P"):
+        if parameter not in shape_guard:
+            errors.append(f"top ASIC input-profile guard omits {parameter}")
+
     for source in RTL_SOURCES[1:]:
         text = source.read_text(encoding="utf-8")
         if "$readmemh" in text and "`KWS_NPU_IMPL_FPGA" not in text:

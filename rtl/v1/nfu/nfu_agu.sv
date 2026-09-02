@@ -125,7 +125,8 @@ module nfu_agu (
     cmd_pad_h_c = (cmd_i.desc.pad_mode == PAD_SAME_ZERO) ?
                   $signed({1'b0, (1 << cmd_i.desc.dilation_log2)}) *
                   $signed({1'b0, (cmd_i.desc.kernel_h - 1'b1)}) / 2 : 0;
-    cmd_pad_w_c = (cmd_i.desc.pad_mode == PAD_SAME_ZERO) ?
+    cmd_pad_w_c = ((cmd_i.desc.pad_mode == PAD_SAME_ZERO) ||
+                   (cmd_i.desc.pad_mode == PAD_VALID_H_SAME_W)) ?
                   $signed({1'b0, (1 << cmd_i.desc.dilation_log2)}) *
                   $signed({1'b0, (cmd_i.desc.kernel_w - 1'b1)}) / 2 : 0;
     cmd_origin_h_c = -cmd_pad_h_c;
@@ -164,7 +165,14 @@ module nfu_agu (
     expected_count = int'(cmd_q.desc.width) * int'(cmd_q.desc.hout) *
                      int'(cmd_q.desc.cout);
     command_invalid_c = !supported_opcode_c ||
-                        (cmd_q.desc.cin == 0) ||
+                         !(cmd_q.desc.pad_mode inside {
+                             PAD_VALID, PAD_SAME_ZERO,
+                             PAD_VALID_H_SAME_W}) ||
+                         ((cmd_q.desc.pad_mode == PAD_VALID_H_SAME_W) &&
+                          ((cmd_q.desc.engine != ENG_NFU) ||
+                           ((cmd_q.desc.opcode != OP_CONV2D) &&
+                            (cmd_q.desc.opcode != OP_DWCONV)))) ||
+                         (cmd_q.desc.cin == 0) ||
                         (cmd_q.desc.cin > 32) ||
                         (cmd_q.desc.cout == 0) ||
                         (cmd_q.desc.cout > 32) ||

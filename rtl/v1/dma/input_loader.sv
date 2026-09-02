@@ -3,8 +3,9 @@
 module input_loader #(
   // External input tensors use the architectural WHC order.  The production
   // KWS image is W=101, H=40, C=1; tests that intentionally inject an
-  // intermediate tensor may override these elaboration-time constants while
-  // retaining the fixed 4,040-element DMA contract.
+  // intermediate tensor may override these elaboration-time constants.  The
+  // frontend derives its transfer size from the elaborated W/H/C product; the
+  // production defaults retain the 4,040-element DMA contract.
   parameter int unsigned INPUT_WIDTH_P    = 101,
   parameter int unsigned INPUT_HEIGHT_P   = 40,
   parameter int unsigned INPUT_CHANNELS_P = 1
@@ -48,7 +49,11 @@ module input_loader #(
       (INPUT_CHANNELS_P == 0) ? 1 : INPUT_CHANNELS_P;
   localparam int unsigned CHANNEL_GROUPS =
       (INPUT_CHANNELS_SAFE + ACT_BANKS - 1) / ACT_BANKS;
-  localparam int unsigned INPUT_BEATS = INPUT_ELEMENTS / 2;
+  localparam int unsigned INPUT_ELEMENTS_CFG =
+      INPUT_WIDTH_P * INPUT_HEIGHT_P * INPUT_CHANNELS_P;
+  localparam int unsigned INPUT_BEATS = INPUT_ELEMENTS_CFG / 2;
+  localparam int unsigned INPUT_BEAT_INDEX_W =
+      (INPUT_BEATS <= 1) ? 1 : $clog2(INPUT_BEATS);
 
   localparam logic [7:0] DETAIL_SIGN_EXT_LO = 8'h01;
   localparam logic [7:0] DETAIL_SIGN_EXT_HI = 8'h02;
@@ -65,7 +70,7 @@ module input_loader #(
 
   loader_state_e state_q;
   logic [63:0] input_address_q;
-  logic [10:0] beat_index_q;
+  logic [INPUT_BEAT_INDEX_W-1:0] beat_index_q;
 
   logic [3:0]       wr_lane_valid_q;
   logic [3:0][12:0] wr_addr_q;
@@ -109,14 +114,10 @@ module input_loader #(
         (INPUT_CHANNELS_P == 0)) begin
       $fatal(1, "input_loader requires nonzero W/H/C parameters");
     end
-    if ((INPUT_CHANNELS_P * INPUT_HEIGHT_P * INPUT_WIDTH_P) !=
-        INPUT_ELEMENTS) begin
-      $fatal(1, "input_loader W/H/C parameters disagree with INPUT_ELEMENTS");
-    end
     if (CHANNEL_GROUPS * INPUT_WIDTH_P * INPUT_HEIGHT_P > ACT_BANK_DEPTH) begin
       $fatal(1, "input_loader tensor exceeds one activation-SPAD bank");
     end
-    if ((INPUT_ELEMENTS % 2) != 0) begin
+    if ((INPUT_ELEMENTS_CFG % 2) != 0) begin
       $fatal(1, "input_loader requires an even input element count");
     end
   end
@@ -186,7 +187,7 @@ module input_loader #(
     if (!rst_ni) begin
       state_q                  <= LOADER_IDLE;
       input_address_q          <= 64'b0;
-      beat_index_q             <= 11'b0;
+      beat_index_q             <= '0;
       wr_lane_valid_q          <= 4'b0;
       wr_addr_q                <= '0;
       wr_data_q                <= '0;
@@ -202,7 +203,7 @@ module input_loader #(
     end else if (flush_i) begin
       state_q                  <= LOADER_IDLE;
       input_address_q          <= 64'b0;
-      beat_index_q             <= 11'b0;
+      beat_index_q             <= '0;
       wr_lane_valid_q          <= 4'b0;
       wr_addr_q                <= '0;
       wr_data_q                <= '0;
@@ -227,7 +228,7 @@ module input_loader #(
         LOADER_IDLE: begin
           if (cfg_fire) begin
             input_address_q        <= input_address_i;
-            beat_index_q           <= 11'b0;
+            beat_index_q           <= '0;
             second_write_pending_q <= 1'b0;
             current_write_high_q   <= 1'b0;
             done_error_q           <= 1'b0;
@@ -249,7 +250,7 @@ module input_loader #(
                                               DETAIL_SIGN_EXT_LO :
                                               DETAIL_SIGN_EXT_HI;
               error_event_q.address       <= input_address_q +
-                  {{50{1'b0}}, beat_index_q, 3'b000} +
+                  ({{(64-INPUT_BEAT_INDEX_W){1'b0}}, beat_index_q} << 3) +
                   (low_sign_valid ? 64'd4 : 64'd0);
               state_q                     <= LOADER_FINISH;
             end else if (dma_read_last_i != expected_last) begin
@@ -261,7 +262,7 @@ module input_loader #(
               error_event_q.controller_state <= CTRL_INPUT_DMA;
               error_event_q.detail        <= DETAIL_STREAM_LAST;
               error_event_q.address       <= input_address_q +
-                  {{50{1'b0}}, beat_index_q, 3'b000};
+                  ({{(64-INPUT_BEAT_INDEX_W){1'b0}}, beat_index_q} << 3);
               state_q                     <= LOADER_FINISH;
             end else begin
               wr_lane_valid_q <= map_lane_valid;
@@ -293,7 +294,7 @@ module input_loader #(
             error_event_q.controller_state <= CTRL_INPUT_DMA;
             error_event_q.detail        <= DETAIL_SPAD_BOUNDS;
             error_event_q.address       <= input_address_q +
-                {{50{1'b0}}, beat_index_q, 3'b000} +
+                ({{(64-INPUT_BEAT_INDEX_W){1'b0}}, beat_index_q} << 3) +
                 (current_write_high_q ? 64'd4 : 64'd0);
             state_q                     <= LOADER_FINISH;
           end else if (spad_wr_commit_i) begin

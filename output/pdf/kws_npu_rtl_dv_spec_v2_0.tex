@@ -1,0 +1,914 @@
+% !TEX program = xelatex
+\documentclass[UTF8,11pt,fontset=windows]{ctexart}
+
+\usepackage[a4paper,margin=18mm,headheight=15pt]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs,longtable,tabularx,array,multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{fancyvrb}
+\usepackage{caption}
+
+\definecolor{Navy}{HTML}{153B5B}
+\definecolor{Teal}{HTML}{087E8B}
+\definecolor{Cyan}{HTML}{D9F0F2}
+\definecolor{Orange}{HTML}{F59E0B}
+\definecolor{OrangeLight}{HTML}{FEF3C7}
+\definecolor{Green}{HTML}{15803D}
+\definecolor{GreenLight}{HTML}{DCFCE7}
+\definecolor{Red}{HTML}{B42318}
+\definecolor{RedLight}{HTML}{FEE4E2}
+\definecolor{GrayText}{HTML}{475467}
+\definecolor{GrayLine}{HTML}{D0D5DD}
+\definecolor{GrayLight}{HTML}{F2F4F7}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  urlcolor=Teal,
+  citecolor=Teal,
+  pdftitle={KWS-NPU v2.0 W8A8 RTL and DV Specification},
+  pdfauthor={Codex},
+  pdfsubject={As-built A24 v1.2 baseline and W8A8 ABI-2 production target}
+}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.32em}
+\setlength{\emergencystretch}{2em}
+\setlist[itemize]{leftmargin=1.8em,itemsep=0.16em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=2.0em,itemsep=0.18em,topsep=0.28em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\hashpair}[2]{{\scriptsize\ttfamily #1}\newline{\scriptsize\ttfamily #2}}
+\newcommand{\must}{\textbf{必须}}
+\newcommand{\mustnot}{\textbf{禁止}}
+\newcommand{\should}{\textbf{应}}
+\newcommand{\done}{\textcolor{Green}{\textbf{已实现}}}
+\newcommand{\target}{\textcolor{Orange}{\textbf{目标契约}}}
+\newcommand{\pending}{\textcolor{Red}{\textbf{未实现}}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{GrayText}KWS-NPU v2.0-draft.1 RTL/DV Specification}
+\fancyhead[R]{\small\color{GrayText}W8A8 ABI 2 / N64-M8 CIM}
+\fancyfoot[C]{\small\color{GrayText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\ctexset{
+  section={format=\Large\bfseries\color{Navy}},
+  subsection={format=\large\bfseries\color{Teal}},
+  subsubsection={format=\normalsize\bfseries\color{Navy}}
+}
+
+\tikzset{
+  block/.style={draw=Navy,rounded corners=2pt,thick,fill=white,align=center,
+                minimum height=10mm,text width=27mm,font=\small},
+  mem/.style={draw=Teal,rounded corners=2pt,thick,fill=Cyan,align=center,
+              minimum height=10mm,text width=28mm,font=\small},
+  compute/.style={draw=Orange,rounded corners=2pt,thick,fill=OrangeLight,align=center,
+                  minimum height=11mm,text width=28mm,font=\small},
+  ctrl/.style={draw=Green,rounded corners=2pt,thick,fill=GreenLight,align=center,
+               minimum height=10mm,text width=28mm,font=\small},
+  arrow/.style={-{Latex[length=2.2mm]},thick,draw=Navy},
+  dataarrow/.style={-{Latex[length=2.2mm]},thick,draw=Teal},
+  ctrlarrow/.style={-{Latex[length=2.2mm]},thick,dashed,draw=Green}
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \pagecolor{Navy}\color{white}
+  \vspace*{17mm}
+  {\fontsize{29}{35}\selectfont\bfseries KWS-NPU v2.0-draft.1\par}
+  \vspace{4mm}
+  {\fontsize{21}{27}\selectfont W8A8 RTL 与验证规格书\par}
+  \vspace{9mm}
+  {\fontsize{14}{20}\selectfont 当前 A24 v1.2 实现基线\quad+\quad W8A8 ABI 2 生产目标\par}
+  \vspace{13mm}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \draw[white!35,very thick] (0,0) -- (15.5,0);
+    \node[anchor=west,text=white!88,font=\large] at (0,-0.65)
+      {Descriptor-driven Digital NFU + N64/M8 Macro-CIM};
+  \end{tikzpicture}
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    规格版本： & 2.0-draft.1\\
+    当前实现： & ABI v1.2，A24/W8/ACC40，69-op NFU baseline\\
+    目标数值： & \code{W8A8_SYM_RNE}，Image/Parameter ABI major 2\\
+    Macro 发布点： & N64/M8/R18/ACC24，512-bit XIN\\
+    实现目标： & 可流片 ASIC NPU Core；FPGA 仅用于早期验证\\
+    网络： & BCResNet-1，固定 $1\times40\times101$，12 类\\
+    文档日期： & 2026-09-02
+  \end{tabular}\par
+  \vspace{12mm}
+  {\small \textbf{状态声明：}绿色“已实现”只指当前仓库真实 RTL 和回归；橙色“目标契约”是下一代
+  W8A8 实现必须满足的规范，不能被解读为已经完成。旧
+  \code{kws_npu_rtl_dv_spec_v1_0.pdf} 保留为 A24 legacy reference。}
+\end{titlepage}
+\pagecolor{white}\color{black}
+
+\pagenumbering{roman}
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+
+\section{文档状态、范围与规范优先级}
+
+\subsection{双层基线}
+
+本规格同时记录两个不可混淆的层次：
+
+\begin{table}[htbp]
+\centering
+\caption{实现基线与生产目标}
+\small
+\begin{tabularx}{\textwidth}{L{31mm} L{38mm} Y L{24mm}}
+\toprule
+层次 & Profile & 适用范围 & 状态\\
+\midrule
+As-built legacy & \code{LEGACY_A24_Q12=0x01} & 当前 ABI v1.2 RTL：A24 可见激活、W8、ACC40、48-byte 输出 & \done\\
+Production target & \code{W8A8_SYM_RNE=0x02} & signed A8 可见激活、W8、ACC32、M32/RNE、16-byte padded 输出、direct-A8 CIM & \target\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+W8A8 改变了可见数据类型、地址单位、DMA packing、parameter 解释、舍入、SiLU、Residual、SSN 和
+CIM 输入语义，因此使用 \code{IMAGE_ABI_MAJOR=2}、\code{PARAM_ABI_MAJOR=2}。目标实现
+\mustnot 在 ABI v1.2/A24 名下静默重解释旧镜像；profile、ABI 或 hash 不匹配时必须在 COMMIT/模型发布前拒绝。
+
+控制面可以继承：AXI-Lite staging/active 双 bank、原子 COMMIT、START 快照、单 job、单 descriptor owner、
+Barrier/role swap、commit tracker、错误 DRAIN、watchdog、以及最终 AXI B response 早于 DONE/IRQ 的规则。
+
+\subsection{资料与证据优先级}
+
+发生冲突时按以下顺序处理：
+
+\begin{enumerate}
+  \item 本 v2.0 规格中标为“目标契约”的条款；
+  \item 冻结 W8A8 canonical integer reference、checkpoint、scale/hash 与模型 manifest；
+  \item 真实 N64/M8 Macro 的最终 datasheet、RTL/netlist、Liberty 和物理视图；
+  \item 当前仓库 RTL/回归，用于 as-built 行为，不自动定义 W8A8 数值语义；
+  \item legacy v1.0/v1.1 PDF，仅用于未被本规格重定义的控制协议背景。
+\end{enumerate}
+
+本轮更新使用的输入资料如下。SHA-256 用于确认审阅的确切版本。
+
+\begin{longtable}{L{54mm} L{92mm}}
+\caption{本轮规格输入及 SHA-256}\\
+\toprule
+资料 & SHA-256\\
+\midrule
+\endfirsthead
+\toprule
+资料 & SHA-256\\
+\midrule
+\endhead
+\path{docs/kws_npu_w8a8_optimization_recommendations.md} &
+\hashpair{ca14d7375332d98d6eb4d1365c423ef7}{18d7a9fe1b4ae843fd36a62e3f0027a8}\\
+\path{checkpoints/hw_qat_w8a8/integer_test_metrics.json} &
+\hashpair{fe86728dc82ddca75bf2f1b4eda71ccf}{df2c32b4ae3532354e621d25dff6f87d}\\
+\path{artifacts/bcresnet_w8a8_v1/summary.json} &
+\hashpair{87750ccefff69240b4ab4d5c22d5563c}{57c1d5802636fb9615979acca0f74bad}\\
+\bottomrule
+\end{longtable}
+
+\subsection{范围}
+
+本文覆盖 log-Mel 之后的 BCResNet-1 NPU Core：CSR、descriptor、模型 image、DMA、SPAD、NFU、Macro-CIM、
+shared post-op、错误/中断、reference、DV、性能和 ASIC 前端边界。CPU、SoC interconnect、音频采集和
+PCM-to-log-Mel 前端不在本阶段；可选固定点前端必须在网络 W8A8 RTL 签收后独立加入。
+
+\section{当前真实实现与验证证据}
+
+\subsection{As-built 配置}
+
+\begin{table}[htbp]
+\centering
+\caption{当前仓库真实实现，不代表 W8A8 已落地}
+\small
+\begin{tabularx}{\textwidth}{L{34mm} Y L{28mm}}
+\toprule
+项目 & 当前实现 & 状态\\
+\midrule
+Descriptor & ABI v1.2，双 bank $2\times96\times128$ bit，CPU AXI-Lite staging/COMMIT/START & \done\\
+可见激活 & signed A24，A/B 为 $4\times8192\times24$，P0/P1 为 $4\times512\times24$ & \done\\
+NFU & W8 权重、ACC40；功能优先路径为 4 个输出 lane、每周期 1 个 K scalar/单 tap & \done\\
+Macro-CIM & N64/M8/R18/ACC24；行为模型、真实 wrapper pin contract、black-box profile & \done\\
+CIM 前端 & Header FAST\_A8 line buffer + $16\times K64$ 单 replay（1 KiB），仍从 A24 bridge 到 A8 & \done\\
+模型容量 & Descriptor 69/96，Weight 6,864/8,192 B，Parameter 1,621/2,048 records & \done\\
+最大张量 & ACT 每 bank 8,080/8,192 entries；F1 每 bank 505/512 entries & \done\\
+真实 Macro/ASIC & N64/M8 hard macro、SRAM compiler、STA/DFT/P\&R 尚未交付/签核 & \pending\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{已经跑通的公共顶层流程}
+
+当前 full-KWS NFU baseline 由 CPU BFM 经 AXI-Lite 写入 $69\times4$ 个 descriptor word，提交
+model/program/profile 后 START；AXI4 只搬入一次 $101\times40\times1=4,040$ 个 A24 元素。
+Header 1 + 四个 Transition 24 + 八个 Normal 40 + Classifier 4 顺序执行，中间 feature map 驻留 A/B/F1 SPAD。
+
+\begin{table}[htbp]
+\centering
+\caption{当前 RTL 动态证据}
+\small
+\begin{tabularx}{\textwidth}{L{44mm} L{37mm} Y}
+\toprule
+检查 & 实测 & 边界\\
+\midrule
+默认回归 & 44/44 PASS & self-checking SV testbench；尚不是 UVM release closure\\
+Full69 dispatch/retire & 69/69，CIM=0 & 全 NFU；LAST 仅 index 68\\
+Barrier / role swap & 44 / 20 & 最终逻辑 ACT\_SRC 映射到 physical A\\
+最终输出 & 12 个 A24 logits bit-exact & 单一确定性输入；不是 20+ 向量签收\\
+周期 & TB 8,300,106；CSR 8,300,105 & 相差 1 cycle 来自采样边界；未达到 2.5M job 目标\\
+Watchdog & full69 TB 写 0 关闭 watchdog & 复位默认 2,500,000 小于实测周期，默认配置当前不能跑完整模型\\
+DMA/completion & 48 B、6 beats、B response 后 completion/IRQ & 当前 A24 外部 ABI\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{尚未完成的关键项}
+
+\begin{itemize}
+  \item W8A8 packed image、A8 SPAD/DMA、M32/RNE shared post-op 和 direct-A8 CIM 均未进入 RTL；
+  \item generated manifest 已有 69 个完整中间 tensor 和对应 hash/checksum/min/max，但当前 RTL TB 只比较最终 logits，
+        尚未在每条 descriptor boundary 接入这些数据做首错定位；
+  \item checked-in W8A8 golden 只有 8 个真实样本；RTL release 所需 20+ 向量未冻结；
+  \item 69-op Hybrid CIM/NFU、真实 Macro、性能化 DOT4/DW\_TAP4、UVM/formal/coverage 和 ASIC 后端未签收。
+\end{itemize}
+
+\section{W8A8 目标架构总览}
+
+\subsection{本版冻结的五项选择}
+
+\begin{table}[htbp]
+\centering
+\caption{从优化建议中冻结的首版实现选择}
+\small
+\begin{tabularx}{\textwidth}{L{42mm} L{50mm} Y}
+\toprule
+决策 & v2.0-draft.1 冻结值 & 原因\\
+\midrule
+Accumulator & 架构 ACC32；ACC24 仅作有逐层 proof 的构建 profile & 先保证可编程性和低风险 bit-exact\\
+Requant & signed M32、shift 0--63、signed INT64 numerator、RNE ties-to-even & 与冻结 integer reference 对齐\\
+输出 DMA & 固定物理 16 B：12 个 A8 logit + 4 B 零 & 保持两拍 full-width、WSTRB=FF\\
+SiLU 存储 & 3 KiB backing + $4\times256\times8$ active cache & 12 张表不同，同时支持四 lane 查询\\
+Parameter 定位 & raw descriptor 字段位置保持；param\_base 指 typed OP\_HEADER & 避免再次拆分手写 ABI\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+ASIC 模型常量最终使用 mask ROM 或 boot loader 尚未冻结；两者必须共享相同 image 校验、load-port、
+\code{MODEL_VALID} 原子发布与错误语义。
+
+\subsection{目标数据通路}
+
+\begin{center}
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \node[block,text width=22mm] (axil) at (0,5.3) {AXI-Lite\\Config};
+  \node[ctrl,text width=25mm] (desc) at (3.2,5.3) {Dual-bank\\Descriptor};
+  \node[ctrl,text width=25mm] (seq) at (6.5,5.3) {Sequencer\\Barrier};
+  \node[mem,text width=28mm] (const) at (10.1,5.3) {W8 / Typed Param\\12 LUT backing};
+
+  \node[block,text width=22mm] (axi) at (0,2.2) {AXI4 DMA64\\A8 packed};
+  \node[mem,text width=28mm] (spad) at (3.4,2.2) {Packed A8 SPAD\\A/B + P0/P1};
+  \node[compute,text width=25mm] (nfu) at (7.0,3.25) {A8$\times$W8 NFU\\ACC32};
+  \node[compute,text width=25mm] (gather) at (7.0,1.05) {K64 Gather\\2 KiB Replay};
+  \node[compute,text width=26mm] (cim) at (10.3,1.05) {Macro-CIM\\N64/M8/R18};
+  \node[compute,text width=28mm] (post) at (13.6,2.2) {W8A8 Post-op\\M32/RNE/LUT};
+
+  \draw[arrow] (axil) -- (desc);
+  \draw[arrow] (desc) -- (seq);
+  \draw[ctrlarrow] (seq) -- (nfu);
+  \draw[ctrlarrow] (seq) -- (cim);
+  \draw[ctrlarrow] (seq) -- (const);
+  \draw[dataarrow] (axi) -- (spad);
+  \draw[dataarrow] (spad) -- (nfu);
+  \draw[dataarrow] (spad) -- (gather);
+  \draw[dataarrow] (gather) -- (cim);
+  \draw[dataarrow] (nfu) -- (post);
+  \draw[dataarrow] (cim) -- (post);
+  \draw[dataarrow] (const) -- (nfu);
+  \draw[dataarrow] (const) -- (post);
+  \draw[dataarrow] (post.south) |- (spad.south);
+  \draw[dataarrow] (spad.west) -- (axi.east);
+\end{tikzpicture}}
+\captionof{figure}{W8A8 目标通路。控制骨架复用，数值、存储和 engine operand path 迁移到 A8。}
+\end{center}
+
+\subsection{固定任务流程}
+
+\begin{enumerate}
+  \item 模型 loader/ROM 校验 ABI、profile、section、容量和 hash，写入常量存储后原子置 \code{MODEL_VALID}；
+  \item CPU 写 inactive descriptor bank、count、model/program/profile，idle 时 COMMIT；
+  \item START 快照 active bank/count/generation/program ID 和 job 配置；
+  \item DMA64 用 505 个 read beat 搬入 4,040 个 packed A8 输入；
+  \item Sequencer 顺序执行 69 条 descriptor，每条只允许 NFU 或 CIM 之一接受；
+  \item engine 输出 ACC32 packet，经 shared post-op 唯一 RNE/饱和后原子 commit 到 A8 SPAD；
+  \item descriptor 68 完成并 quiescent 后，DMA 写两个 full-width beat：12 B logits + 4 B zero；
+  \item 成功 B response 握手后，才能设置 DONE 和 IRQ pending。
+\end{enumerate}
+
+\section{W8A8 数值契约}
+
+\subsection{基础类型与边界}
+
+\begin{table}[htbp]
+\centering
+\caption{\code{W8A8_SYM_RNE} 类型冻结}
+\small
+\begin{tabularx}{\textwidth}{L{39mm} L{43mm} Y}
+\toprule
+量 & 格式 & 规则\\
+\midrule
+可见输入/输出/激活 & signed INT8 & per-tensor scale；zero point=0\\
+权重 & signed INT8 & 合法 $[-127,127]$；-128 为坏镜像\\
+单乘积 & signed INT16 & 完整 signed A8$\times$W8\\
+架构 MAC accumulator & signed INT32 & 不允许中途饱和；溢出为构建/设计错误\\
+可选物理 accumulator & signed INT24 & 仅当当前 checkpoint 的逐层 bounds 证明安全\\
+Requant multiplier & signed INT32 & 支持负 multiplier\\
+Requant shift & unsigned 6 bit & 0--63\\
+Post numerator & signed INT64 & 首版精度优先；缩窄必须建立新 PPA profile\\
+Rounding & RNE ties-to-even & 每个可见输出恰好一次\\
+Saturation & signed INT8 clamp & 仅在架构 A8 boundary；temporal pre-LUT 也是 micro-boundary\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+当前 checkpoint 的卷积紧界最大绝对值为 3,462,109，放宽后的保守界为 3,510,877，需要 signed 23 bit。
+该事实支持当前 checkpoint 的 ACC24 实验，但不把 ACC24 变成未来任意模型的架构保证。
+
+\subsection{RNE ties-to-even 的唯一算法}
+
+对 signed numerator $n$ 和右移 $s$：若 $s=0$，结果为 $n$；否则令
+$a=|n|$、$q=\lfloor a/2^s\rfloor$、$r=a\bmod2^s$、$h=2^{s-1}$。
+当 $r>h$，或 $r=h$ 且 $q$ 为奇数时，$q=q+1$；最后恢复 $n$ 的符号。
+
+RTL、canonical reference、packed-image reference 和 UVM predictor \must 使用此定义。\mustnot 依赖负数
+\code{>>>} 的截断行为去近似 RNE；shift 0/1/40/60/63、正负 exact-half 和奇偶商必须有定向测试。
+
+\subsection{各算子顺序}
+
+普通 Conv/PW/DW/FC：
+\[
+  acc=bias_{s32}+\sum_i a_i^{s8}w_i^{s8},\qquad
+  y=\operatorname{sat}_{s8}\!\left(activation\left(\operatorname{RNE}\frac{accM}{2^S}\right)\right).
+\]
+Bias \must 在 requant 前加入 accumulator；普通 BN 已折叠到权重/bias/scale，不需要运行时 BN。
+
+SSN 与 preceding spatial DW 融合，按 channel 和 5 个 frequency group 选参数：
+\[
+  y=\operatorname{sat}_{s8}\!\left(\operatorname{RNE}\frac{accM_{c,g}+offset_{c,g}}{2^{S_{c,g}}}\right).
+\]
+Multiplier 为 signed M32，offset 首版为 signed 64 bit，只做一次最终 RNE。
+
+Residual 支持 transition 的 2 路和 normal 的 3 路：
+\[
+ S_c=\max_i S_i,\quad
+ n=\sum_i a_iM_i2^{S_c-S_i},\quad
+ y=\operatorname{sat}_{s8}\left(\operatorname{ReLU}\left(\operatorname{RNE}\frac{n}{2^{S_c}}\right)\right).
+\]
+\mustnot 将各分支先各自饱和到 A8 再相加。
+
+AVGPOOL/GAP 的 multiplier \must 编码完整比例
+$S_{in}/(divisor\,S_{out})$；固定 divisor 为 20、10、5、101，不能无条件只写 reciprocal。
+
+Temporal+SiLU descriptor：
+\[
+ pre=\operatorname{sat}_{s8}\!\left(\operatorname{RNE}\frac{accM}{2^S}\right),\quad
+ addr=\operatorname{unsigned}(pre+128),\quad y=LUT_{id}[addr].
+\]
+pre 是必须可观测的 micro-checkpoint，但不写 SPAD；LUT 输出直接是最终 A8 code，不再乘输入或 sigmoid 值。
+
+\subsection{构建期 bounds}
+
+生成器必须对每条 descriptor 和每个输出通道给出 accumulator/numerator 的 $[L,U]$、所需 signed bits、
+weight K/OC tail 和参数索引范围。超出 ACC32/INT64、weight=-128、shift>63 或 section 容量时必须拒绝生成，
+不得依赖 RTL wrap/saturation 掩盖错误。ACC24 build 还必须逐层证明
+$-2^{23}\le L\le U\le2^{23}-1$。
+
+\section{Packed A8 SPAD 与 DMA}
+
+\subsection{存储组织}
+
+\begin{table}[htbp]
+\centering
+\caption{A24 as-built 与 W8A8 target 逻辑容量}
+\small
+\begin{tabularx}{\textwidth}{L{28mm} L{42mm} L{42mm} Y}
+\toprule
+存储 & 当前 A24 & W8A8 target & 逻辑容量\\
+\midrule
+Activation A & $4\times8192\times24$ & $4\times2048\times32$ & 32,768 A8 / 32 KiB\\
+Activation B & $4\times8192\times24$ & $4\times2048\times32$ & 32,768 A8 / 32 KiB\\
+F1 P0 & $4\times512\times24$ & $4\times128\times32$ & 2,048 A8 / 2 KiB\\
+F1 P1 & $4\times512\times24$ & $4\times128\times32$ & 2,048 A8 / 2 KiB\\
+合计 & 204 KiB & 68 KiB & bit 容量减少 66.7\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+不能继续减小逻辑 depth：最大 A/B tensor 为 32,320 B，只剩 448 B；最大 P tensor 为 2,020 B，
+只剩 28 B。ASIC/FPGA 的实际 primitive 数必须由目标 memory compiler/综合报告确认。
+
+\subsection{WHC/C4 地址映射}
+
+外部 canonical tensor 是 NCHW；NPU 物理流必须由 driver/packer 显式转换成 W 最外、H 次之、C 最内的 WHC。
+对逻辑元素 $(w,h,c)$：
+\begin{align*}
+ bank &= c\bmod4,\\
+ u &= base + (wH+h)\left\lceil C/4\right\rceil+\left\lfloor c/4\right\rfloor,\\
+ row &= u\gg2,\qquad byte\_sel=u\mathbin{\&}3.
+\end{align*}
+
+Descriptor W2 的 \code{src_base/dst_base} 在 ABI 2 中以“每 bank 的逻辑 A8 entry”为单位；AGU 再分解
+row/byte。SPAD 必须支持 byte write、registered read、read-first、C tail mask、以及同周期 collision 的确定语义。
+Tap/Window RF 从当前 $4\times25\times24$ 降为 $4\times25\times8$。
+
+\subsection{AXI4 外部张量 ABI}
+
+输入为 4,040 个 signed byte，物理 WHC 顺序，64-bit RDATA 每拍 byte0 对应最低地址元素，共 505 beats。
+输出固定写 16 B：byte 0--11 为 class 0--11 的 A8 logits，byte 12--15 必须为 0；使用两个 full-width beat、
+\code{WSTRB=0xFF}。输入/输出地址必须 8-byte 对齐，INCR burst 不跨 4 KiB，最多一个 transaction outstanding。
+
+Manifest 必须同时保存 canonical logical tensor hash 和实际 DMA byte-stream hash。DMA DV 必须覆盖 505-beat 输入、
+4 KiB split、R/B error、随机 backpressure、abort/drain、输出零 padding 和越界 poison。
+
+\subsection{N64 operand bandwidth}
+
+四个 32-bit SPAD bank 每个 read opportunity 合计提供 16 B；当前 Macro 的 K64 XIN 为 64 B，因此即使完全对齐，
+也至少需要 4 次取数才能形成一个 512-bit XIN。未对齐 channel/tap tile 必须由相邻 row 拼接和 byte mask 处理。
+
+Target replay 采用两个 position-tile buffer：
+\[
+  2\times16\text{ positions}\times64\text{ B}=2\text{ KiB}.
+\]
+当前 Header 已实现的是单个 $16\times K64=1$ KiB cache；第二个 buffer 和预取/切换尚未实现。
+
+\section{Image、Descriptor 与 Parameter ABI 2}
+
+\subsection{Binary image header}
+
+生产 image 不等于当前逐 tensor \code{.mem}。首个 64-byte header 冻结如下，所有 multi-byte 字段 little-endian：
+
+\begin{longtable}{C{18mm} C{18mm} L{40mm} L{70mm}}
+\caption{Image ABI 2 固定 header}\\
+\toprule
+Offset & Bytes & 字段 & 定义\\
+\midrule
+\endfirsthead
+\toprule
+Offset & Bytes & 字段 & 定义\\
+\midrule
+\endhead
+0x00 & 8 & magic & ASCII \code{KWSNPU2} 加一个 0 byte\\
+0x08 & 2 & header\_bytes & 固定 64\\
+0x0A & 1 & image\_abi\_major & 固定 2\\
+0x0B & 1 & image\_abi\_minor & 本版 0\\
+0x0C & 1 & desc\_abi\_major & 固定 2\\
+0x0D & 1 & param\_abi\_major & 固定 2\\
+0x0E & 1 & numeric\_profile & \code{0x02=W8A8_SYM_RNE}\\
+0x0F & 1 & flags & bit0 ACC24\_PROVEN；其余 0\\
+0x10 & 4 & model\_id & 与 CSR EXPECT\_MODEL/MODEL\_ID 比较\\
+0x14 & 4 & program\_id & 与 descriptor command image 绑定\\
+0x18 & 2 & descriptor\_count & 生产 BCResNet 固定 69\\
+0x1A & 2 & section\_count & section table entry 数\\
+0x1C & 4 & total\_bytes & 完整 image 长度\\
+0x20 & 16 & manifest\_hash128 & SHA-256 低 128 bit；完整值保存在 JSON manifest\\
+0x30 & 4 & header\_crc32 & 对 0x00--0x2F 计算\\
+0x34 & 12 & reserved & 必须全 0\\
+\bottomrule
+\end{longtable}
+
+Header 后紧跟 32-byte section entry：\code{type_u16, flags_u16, offset_u32, length_u32,
+alignment_u32, sha256_prefix128}。最少包含 descriptor、四个 weight bank、四个 parameter bank、LUT backing、
+model metadata 和可选 trace-hash section。offset/length/alignment/overlap/hash 任一非法时不得置 MODEL\_VALID。
+
+Section type 冻结为：0x0001 descriptor；0x0010--0x0013 weight bank0--3；0x0020--0x0023
+parameter bank0--3；0x0030 LUT backing；0x0040 model metadata；0x0041 trace hash。alignment 必须是
+2 的幂且 offset 为其整数倍。\code{manifest_hash128} 和 \code{sha256_prefix128} 按 SHA-256 digest byte0--15
+的顺序存储，不按 32-bit word 反转。Header CRC 使用 CRC-32/ISO-HDLC：reflected polynomial
+0xEDB88320、init=0xFFFFFFFF、xorout=0xFFFFFFFF，计算时把 CRC 字段视为 0。
+
+\subsection{128-bit descriptor}
+
+Descriptor 仍为四个 little-endian W0/W1/W2/W3；CPU 地址按 W0、W1、W2、W3 递增，文本 fixture 为
+\code{W3_W2_W1_W0}。下列字段位置保持：
+
+\begin{longtable}{C{12mm} L{35mm} L{35mm} L{67mm}}
+\caption{ABI 2 descriptor 关键字段}\\
+\toprule
+Word & Bits & 字段 & v2 语义\\
+\midrule
+\endfirsthead
+\toprule
+Word & Bits & 字段 & v2 语义\\
+\midrule
+\endhead
+W0 & [4:0] & opcode & 0 NOP；1 CONV；2 PW；3 DW；4 AVGPOOL\_H；5 GAP\_W；6 RESADD；7 FC；8 COPY\\
+W0 & [6:5] & engine & 0 CTRL；1 NFU；2 CIM；3 非法\\
+W0 & [10:7] & control & last、barrier、swap、has\_shortcut，字段位置与 v1.2 相同\\
+W0 & [15:11] & fuse & bias、BN、SSN、ReLU、SiLU；W8A8 普通 BN 已折叠，fuse\_bn 必须 0\\
+W0 & [17:16] & dilation\_log2 & 1/2/4/8\\
+W0 & [19:18] & pad\_mode & 0 VALID；1 SAME\_ZERO；2 VALID\_H\_SAME\_W；3 非法\\
+W0 & [25:20] & stride/kernel & 与 v1.2 字段位置相同；当前生产图 stride-W 固定 1\\
+W0 & [31:26] & reserved & 0\\
+W1 & [31:0] & shape & cin/cout/hin/hout/width 与 v1.2 相同\\
+W2 & [25:0] & src/dst base & 13 bit 各一；单位改为每 bank 的逻辑 A8 entry\\
+W2 & [31:26] & selectors & src/dst/aux selector 与 v1.2 相同\\
+W3 & [12:0] & weight\_base & Weight image byte offset，0--8191\\
+W3 & [23:13] & param\_base & 指向 typed OP\_HEADER，0--2047\\
+W3 & [31:24] & reserved & 0；不在本版复用\\
+\bottomrule
+\end{longtable}
+
+\code{PROGRAM_PROFILE=0x02} 是 numeric profile 的任务级绑定；单个 descriptor 不得切换 numeric profile。
+Decoder 必须在任何 DMA/engine/SPAD side effect 前检查 enum、reserved、shape、capacity、typed record、LUT、weight、
+last/barrier/swap、engine/opcode 和 profile compatibility。
+
+\subsection{Typed 128-bit Parameter record}
+
+每条 record 的 [127:124] 为 \code{ptype}、[123:120] 为 \code{pversion=0}，其余为 type payload；
+未定义 bit 必须为 0。\code{param_base} 必须指向 OP\_HEADER，body 紧随其后。
+
+\begin{longtable}{C{17mm} L{35mm} L{104mm}}
+\caption{Parameter ABI 2 record type}\\
+\toprule
+ptype & 名称 & Payload\\
+\midrule
+\endfirsthead
+\toprule
+ptype & 名称 & Payload\\
+\midrule
+\endhead
+0x0 & OP\_HEADER & [7:0] op\_profile；[15:8] body\_count；[19:16] lut\_id；[21:20] branch\_count\_m1；[37:22] output\_channels；[53:38] group\_count；[119:54] 0\\
+0x1 & AFFINE\_OC & [31:0] bias\_s32；[63:32] multiplier\_s32；[69:64] shift\_u6；[72:70] flags；[119:73] 0\\
+0x2 & SSN\_CG & [31:0] multiplier\_s32；[95:32] offset\_s64；[101:96] shift\_u6；[104:102] flags；[119:105] 0\\
+0x3 & SCALE & [31:0] multiplier\_s32；[37:32] shift\_u6；[45:38] divisor\_u8；[47:46] branch\_id；[55:48] flags；[119:56] 0\\
+0x4 & LUT\_META & [11:0] lut\_base\_byte；[15:12] lut\_id；[31:16] lut\_bytes=256；[63:32] lut\_hash32；[119:64] 0\\
+0x5--0xF & reserved & 非法\\
+\bottomrule
+\end{longtable}
+
+Body 顺序由 opcode/profile 冻结：Conv/PW/DW/FC 为每 OC 一个 AFFINE\_OC；SSN 为每 $(C,G)$ 一个
+SSN\_CG；Pool 为一个 SCALE；Residual 为 2 或 3 个 SCALE；Temporal+SiLU 为 per-OC affine 后一个 LUT\_META。
+预计核心算术记录 1,469，加 69 个 header 和 LUT metadata 后仍低于 2,048；最终以 packer alignment proof 为准。
+
+\subsection{69 条程序和 81-to-69 lowering}
+
+\begin{table}[htbp]
+\centering
+\caption{生产 descriptor 索引映射}
+\small
+\begin{tabularx}{\textwidth}{L{25mm} L{47mm} Y}
+\toprule
+索引 & 模块 & 结构\\
+\midrule
+d00 & Header & 1 descriptor\\
+d01--d06 & stage0 transition & transition, spatial+SSN, pool, temporal+SiLU, PW, residual\\
+d07--d11 & stage0 normal & spatial+SSN, pool, temporal+SiLU, PW, residual\\
+d12--d17 / d18--d22 & stage1 & transition 6 + normal 5\\
+d23--d28 / d29--d43 & stage2 & transition 6 + three normal $3\times5$\\
+d44--d49 / d50--d64 & stage3 & transition 6 + three normal $3\times5$\\
+d65--d68 & Classifier & DW5x5, PW/project, GAP, FC/logits；d68 唯一 last\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Canonical graph 有 81 个节点；12 对唯一消费者的 \code{temporal -> SiLU} 融为 12 条 descriptor，得到 69 条。
+pre-LUT A8 是 micro-checkpoint，descriptor output hash 对应 post-LUT tensor。Compiler 必须输出完整 source map、
+barrier/swap/last 计数、每条 tensor hash 和 numeric bounds。
+
+\section{NFU 与 N64/M8 Macro-CIM}
+
+\subsection{Digital NFU target}
+
+目标 NFU 保留 4 cluster$\times$4 lane 组织，但乘法器必须是真正 signed 8$\times$8，product 为 INT16，
+architectural accumulator 为 INT32。DOT4、DW\_TAP4、VECTOR4、REDUCE4 应在 16 MAC/cycle 目标上实现；
+padding/tail lane 以 valid mask 归零，不得访问越界 SPAD/weight。
+
+当前 NFU 是 bit-exact 功能参考路径，不满足上述吞吐：4 个输出 lane 每周期仅处理一个 K scalar，spatial 为单 tap。
+W8A8 迁移必须先保持数值正确，再以同接口替换为 DOT4/DW\_TAP4、宽 Tap RF 和增量 AGU。
+
+\subsection{Macro 发布点和 direct-A8}
+
+唯一允许的 Macro 发布点为 N64/M8/R18/ACC24：
+
+\begin{itemize}
+  \item XIN 为 $64\times$A8 = 512 bit；每个 compute opportunity 产生 $8\times$ACC24；
+  \item \code{ICP_N=32}，一个 M8$\times$K64 weight row 为 512 B，需要 32 个 128-bit programming beat；
+  \item page 最多驻留 18 个 K64 row；page count 为 $\lceil\lceil K/64\rceil/18\rceil$；
+  \item Macro ACC24 输出符号扩展到架构 ACC32，跨 K tile/page 只在 ACC32 中累加；
+  \item K/OC tail 由 input/weight zero fill 与 result lane mask 完成；
+  \item 功能控制以 \code{compute_ready/acc_valid/global_done} 握手为准，不以固定 latency 作为完成条件。
+\end{itemize}
+
+W8A8 target 删除 \code{cim_pre_mult/cim_pre_shift/cim_pre_round} 和 A24-to-A8 precision bridge。
+NFU 与 CIM 必须读取完全相同的 A8 code，并对同一 op/parameter 逐 bit 一致。合法输入已是 A8，旧
+\code{CIM_PRE_SAT_COUNT} 应删除或重定义为接口/非法镜像错误计数。
+
+\subsection{Tile/cache 调度}
+
+调度顺序保持 page $\rightarrow$ position tile $\rightarrow$ M8 output group $\rightarrow$ K64 tile。
+先将至多 16 个位置的 K64 输入填入 1 KiB active replay，再跨 M8 group/page 复用；第二个 1 KiB buffer
+预取下一 tile。Buffer 切换必须在 consumer quiescent 时原子发生，flush/abort/descriptor change 使两边 valid 清零。
+
+Compiler 对每个 PW/FC/CONV 同时估算 NFU 和 CIM 的 programming、gather、tail、post-op 周期；只有收益为正且
+NFU/CIM KAT 已通过时才设置 \code{engine=CIM}。小 FC/logits 不保证适合 CIM。第二颗 Macro、OC/K shard 和
+跨 Macro reduction 在单 Macro profile/PPA 数据前不进入 v2.0 首版。
+
+\section{控制、CSR、Barrier 与错误}
+
+\subsection{可直接复用的控制合同}
+
+以下行为在 W8A8 中保持：32-bit/4-KiB AXI-Lite、64-bit AXI4、AW/W 解耦、WSTRB、最多一个 transaction
+outstanding、inactive staging、逐 byte valid、idle 原子 COMMIT、START 快照、one-engine launch、tag conservation、
+SPAD single writer、Barrier quiescence、DRAIN 和 final-B-before-DONE。
+
+\subsection{CSR 兼容与新增只读信息}
+
+现有 0x000--0x068 CSR 和 0x100--0x724 descriptor window 地址保持。当前 A24 RTL 的 VERSION 是
+\code{0x0102_0000}；W8A8 target build 的 VERSION 为 \code{0x0200_0000}。
+
+\begin{longtable}{C{17mm} L{44mm} C{16mm} L{76mm}}
+\caption{W8A8 新增/更新 CSR}\\
+\toprule
+Offset & 名称 & 访问 & 定义\\
+\midrule
+\endfirsthead
+\toprule
+Offset & 名称 & 访问 & 定义\\
+\midrule
+\endhead
+0x00 & VERSION & RO & target \code{0x0200_0000}；legacy as-built 仍为 \code{0x0102_0000}\\
+0x38 & MODEL\_INFO & RO & count[7:0]、NFU cluster/lane、numeric profile[23:16]\\
+0x6C & MODEL\_ABI\_INFO & RO & image/descriptor/parameter ABI major 和 numeric profile，各 8 bit\\
+0x70 & MODEL\_HASH\_LO & RO & active manifest hash 低 32 bit\\
+0x74 & MODEL\_HASH\_HI & RO & active manifest hash 次低 32 bit\\
+0x710 & PROGRAM\_PROFILE & RW & W8A8 program 固定 0x02；COMMIT 与 active model 比较\\
+\bottomrule
+\end{longtable}
+
+START 仅在 BUSY=0、FATAL=0、MODEL\_VALID=1、PROGRAM\_VALID=1、PROGRAM\_COMPATIBLE=1、
+地址 8-byte 对齐且 active count 合法时接受。接受沿清旧 completion/IRQ 并快照配置。被拒绝 START/COMMIT
+不得改变 active job/program。
+
+当前 full69 超过复位默认 2,500,000-cycle watchdog，bring-up 软件必须显式写入“实测上限+批准余量”，
+不得在生产配置中永久写 0 关闭。只有 W8A8 job 已证明不超过 2.5M 后，target build 才可把 2.5M 作为
+可直接运行完整模型的复位默认值。
+
+\subsection{Barrier 精确定义}
+
+Barrier 是 quiescence protocol，不是固定等待周期。只有以下全部成立才允许 role swap 或下一 descriptor：
+engine response 已返回；shared post-op 没有未提交 packet；SPAD write response 已提交；Macro tail/adapter FIFO 为空；
+DMA/AXI outstanding 为零；相关 cache/fetch 没有可能产生旧 descriptor response。Abort/error 不在 Barrier 内处理，
+而进入 DRAIN，等待已接受事务被消费或超时进入 FATAL。
+
+\subsection{ABI 2 新错误}
+
+在 legacy 0x01--0x0F 错误集合上新增：0x10 BAD\_IMAGE\_ABI、0x11 BAD\_IMAGE\_HASH、
+0x12 MODEL\_NOT\_VALID、0x13 NUMERIC\_RANGE、0x14 LUT\_RANGE。首错 sticky；错误后禁止新 issue，
+只 drain 已接受事务。任何 ABI/hash/section/typed-record 错误必须发生在计算 side effect 前。
+
+\section{Compiler、Reference 与模型镜像}
+
+\subsection{当前 W8A8 模型证据}
+
+官方测试 3,081 个样本：migrated FP32 97.760\%，frozen fake-W8A8 97.631\%，纯整数 W8A8
+97.468\%；integer 相对 fake 下降 0.162 percentage point，预测一致率 99.416\%。这些是 Python/reference
+证据，不是 RTL 签收。
+
+当前 canonical integer graph 为 81 nodes；raw constant payload 为 W8 6,804 B、arithmetic parameter 21,864 B、
+12 LUT 3,072 B。当前 A24 NPU image 的 packed Weight 6,864 B 含 alignment，两者不能混用。
+现有 290 个逐 tensor \code{.mem} 只是可审计导出，不是 banked NPU image。
+
+\subsection{三层独立证据链}
+
+\begin{enumerate}
+  \item \textbf{81-node canonical reference}：冻结算法、scale、M32/RNE 和所有 node tensor；
+  \item \textbf{69-descriptor packed-image reference}：只读取 image/header/descriptor/weight/param/LUT 和输入 byte stream，
+        不读取 canonical runtime object 或 DUT memory；
+  \item \textbf{RTL/UVM}：通过总线、retire、SPAD commit、trace/hash 和最终输出与 packed reference 比较。
+\end{enumerate}
+
+Canonical 与 packed reference 必须在 69 个 architectural boundary 和 12 个 pre-LUT micro-checkpoint 逐 bit 一致。
+Packed reference 不得与 RTL 共用运算函数，以免共同错误自洽。
+
+\subsection{生产 artifacts}
+
+\begin{Verbatim}[fontsize=\small,frame=single,rulecolor=\color{GrayLine}]
+model_image.bin
+model_manifest.json
+model_meta_pkg.sv
+descriptor_program.bin / descriptor_program.h
+descriptor_map.json
+weights_bank0..3.mem
+params_bank0..3.mem
+silu_lut_backing.mem
+input_packed_a8.bin
+trace_hashes.json
+sw/include/kws_npu_model.h
+\end{Verbatim}
+
+Manifest 必须记录 checkpoint/frozen-scale/canonical-graph/physical-layout hash、全部 ABI/profile、section、容量、
+69 source map、per-descriptor tensor hash、pre-LUT hash、accumulator/numerator bounds 和 cycle estimate。
+干净 checkout 重生成的每个 byte/hash 必须一致。
+
+\section{DV、断言与签收}
+
+\subsection{当前基线与目标门禁}
+
+当前 44 个 self-checking SV tests 是迁移回归底座。W8A8 release 不能只继承“44/44”，还必须加入：
+
+\begin{itemize}
+  \item RNE 正/负 exact-half、奇偶商、shift 0/1/40/60/63；
+  \item A8 -128/127、W8 -127/127 和非法 -128；ACC24/ACC32/INT64 bound；
+  \item signed M32、最大/最小 SSN offset、5 group 边界；
+  \item 2/3 路不同 scale residual、pool divisor 20/10/5/101；
+  \item 12 个 LUT profile 的全部 $12\times256$ 地址及 active-cache reload/stall；
+  \item packed SPAD row/byte/C=1/C tail/read-first/byte collision；
+  \item 505-beat input、16-byte padded output、4 KiB split、abort/drain；
+  \item N64 K/OC/page/position tail，ACC24 sign extension，NFU/CIM same-op KAT；
+  \item 69 retire、44 Barrier、20 swap、d68 unique last、81-to-69 source map；
+  \item legacy profile、错误 ABI/hash/section/reserved/type 的 fail-fast。
+\end{itemize}
+
+\subsection{Full-model 数据集}
+
+最低 release 集合：zero、impulse、ramp、全正/全负/交替极值，以及至少 20 个真实 feature vector。
+每个向量在每条 descriptor boundary 比较 tensor/hash，最终 12 logits 逐元素比较；不能只比较 top-1。
+全部 3,081 个官方样本由 canonical/packed reference 跑 final logits/prediction 和准确率，不要求全部跑门级 trace。
+
+M32 W8A8 基线为 97.468\%。任何 M16/M20/ACC24 等 PPA profile 相对该基线建议下降不超过 0.5 percentage point；
+fake 与同 profile integer 差值建议不超过 0.2 point。8-sample golden 只能作为 smoke，不能替代 release set。
+
+\subsection{关键 SVA/formal property}
+
+必须覆盖：ready/valid stable、one-engine launch、tag conservation、single SPAD writer、commit once、Barrier 后无旧响应、
+final B 先于 DONE、completion once、DRAIN liveness、typed parameter/LUT 范围、MAC/numerator 不溢出、每个可见输出
+恰好一次 RNE/一次 A8 saturation、pre-LUT 不写 SPAD、d68 unique last。签收目标为 functional/FSM 100\%，
+line/branch/toggle 不低于 95\%，assertion 0 failure；waiver 必须逐条审批。
+
+\section{性能、PPA 与 ASIC 边界}
+
+\begin{table}[htbp]
+\centering
+\caption{性能数字的正确解释}
+\small
+\begin{tabularx}{\textwidth}{L{47mm} L{34mm} Y}
+\toprule
+数字 & 类型 & 解释\\
+\midrule
+8,300,105 cycles & 当前 RTL 实测 & A24、NFU-only、功能优先 4-lane/scalar-K；当前 R-channel BFM 每 beat 间有 bubble，不能称 no-stall；不满足 job 2.5M\\
+约 170,815 cycles & compiler 理论内核下界 & 假设 16-lane W8A8，仅 MAC，不含 AGU/post-op/stall；不是签收\\
+core $\le1.2$ Mcycle & 目标 & W8A8 RTL 重新 profile 后签收\\
+job $\le2.5$ Mcycle & 目标 & 含 DMA/控制/最终 B response\\
+100 MHz & 前端目标 & 必须由目标 ASIC library/PDK 的 STA 重新确认\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+性能优化顺序必须由 per-op/engine/DMA/post-op/stall counter 和 shadow cycle model 驱动：先 DOT4/DW\_TAP4、
+Tap RF/增量 AGU、elastic post-op；再 parameter/LUT/CIM page prefetch；最后才评估 32 lane、第二颗 Macro、
+多 outstanding 或 engine overlap。每个优化单独 A/B bit-exact。
+
+ASIC profile 禁止 \code{$readmemh}。Weight/Parameter/LUT/Activation/Descriptor 的物理介质由 SRAM compiler、ROM、
+register-file 和 DFT 约束共同决定；真实 Macro 还需 Liberty/LEF/GDS、PVT、test/MBIST、program/read protocol、
+GLS、STA、IR/EM、DRC/LVS。当前 black-box OOC 只证明数字边界可综合，不是 tapeout signoff。
+
+\section{按最新进展调整后的实施路线}
+
+\begin{longtable}{C{14mm} L{40mm} L{68mm} L{30mm}}
+\caption{W8A8 主线里程碑}\\
+\toprule
+阶段 & 工作 & 客观退出条件 & 当前状态\\
+\midrule
+\endfirsthead
+\toprule
+阶段 & 工作 & 客观退出条件 & 当前状态\\
+\midrule
+\endhead
+W0 & 冻结 numeric/image/parameter ABI 2 & 本规格评审通过；SV/Python/C schema 常量一致；legacy image fail-fast & \target\\
+W1 & A24 迁移锚点与性能 profile & 现有 full69 69/69 boundary compare；首错含 WHC/event；三档 AXI stall、每 op CSV、CSR shadow 对账 & \pending\\
+W2 & 81-to-69 packer 与 packed reference & 生成完整 image/header/map/hash/bounds；8 个 W8A8 golden 全 boundary bit-exact；冻结 20+ 向量 & \pending\\
+W3 & Packed A8 SPAD 与 DMA & row/byte/poison/collision 通过；4,040 B/505-beat 输入和 16 B 输出 loopback E2E & \pending\\
+W4 & W8A8 shared post-op & M32/RNE、SSN、pool、2/3 residual、12 LUT 全部 unit/KAT bit-exact & \pending\\
+W5 & A8$\times$W8 NFU full69 & 69 descriptor、20+ 向量逐 boundary 与 packed reference 相等 & \pending\\
+W6 & N64/M8 direct-A8 CIM & 删除 bridge；4+ cycle K64 fill、2 KiB replay、PW/FC cross-KAT、Hybrid Transition/full69 & \pending\\
+W7 & 性能与 ASIC closure & 达到批准 cycle/PPA；真实 SRAM/Macro、STA/DFT/coverage/formal/backend 全签核 & \pending\\
+\bottomrule
+\end{longtable}
+
+\subsection{下一项应立即实施的内容}
+
+下一项不是继续扩展旧 A24 precision bridge 的 Hybrid 映射，而是完成 \textbf{W0--W2 的迁移基础}：
+先批准 ABI 2 的单一 schema；第一项代码任务把现有 A24 full69 的逐 descriptor trace 和真实性能 profile 接入，
+形成迁移防回归锚点；随后实现真正的 W8A8 banked image packer 和独立 packed-image reference。
+这会在修改大面积 RTL 前区分控制/调度错误与参数顺序、舍入、layout、LUT、lowering 错误。
+
+建议把下一 sprint 拆为：
+
+\begin{enumerate}
+  \item 建立一份 machine-readable schema，生成 SV package、Python pack/unpack 和 C header；
+  \item 复用现有 69 份中间 tensor/hash，在每次 A24 RTL commit、被后继 op 覆盖前比较正确 dst；首错报告
+        descriptor、WHC index、expected/actual 和最近 256 个 architectural events；
+  \item 冻结 counter 采样/重叠规则，运行理想 AXI、当前 BFM、随机 stall 三档 profile，输出每 op CSV 和 CSR shadow 对账；
+  \item 从冻结 checkpoint 导出 OP\_HEADER/typed records、四 weight/parameter bank、12 LUT backing 和 image header；
+  \item 实现 NCHW-to-WHC/C4 packed A8 输入、16-byte 输出和独立 69-descriptor packed reference；
+  \item 对现有 8 个真实 golden，在 69 boundary + 12 pre-LUT checkpoint 逐 bit 对齐，输出 capacity、bounds 和清晰首错；
+  \item 冻结 20+ vector 数据源、预处理版本、授权、路径和 hash，并持久化机器可读回归报告。
+\end{enumerate}
+
+W2 完成之前，不应同时修改 SPAD、DMA、NFU 和 post-op；否则数值错误难以区分来自 ABI、packer 还是 RTL。
+
+\section{RTL/DV 模块影响图}
+
+\begin{longtable}{L{46mm} L{30mm} L{82mm}}
+\caption{从当前 v1.2 到 W8A8 target 的模块变更}\\
+\toprule
+模块/文件组 & 复用程度 & 主要变更\\
+\midrule
+\endfirsthead
+\toprule
+模块/文件组 & 复用程度 & 主要变更\\
+\midrule
+\endhead
+pkg / ABI checks & 部分复用 & act8/acc32/profile/typed record/image constants；保留 descriptor control bit 位置\\
+AXI-Lite cfg / descriptor store & 高复用 & 新 VERSION/profile/ABI/hash RO CSR；兼容性 fail-fast\\
+job control / sequencer & 高复用 & 输入/输出长度与 W8A8 error；Barrier/role/commit 基本不变\\
+activation\_spad / router & 重写 datapath & 32-bit packed bank、byte enable、row/byte AGU、read-first/collision\\
+input/output DMA & 修改 & 8 A8/beat、505 read beats、16-byte padded write\\
+nfu\_agu / tap\_window & 修改 & logical-entry base、byte select、A8 Tap RF、tail/padding\\
+vector/reduce ALU / spatial engine & 修改 & signed 8x8、ACC32、最终 DOT4/DW\_TAP4\\
+shared\_postop & 重写 numeric core & M32/RNE、bias-before-scale、SSN64、residual align、pool ratio、direct LUT\\
+model SRAM subsystem & 修改 & typed parameter、3 KiB LUT backing + active cache、ASIC load contract\\
+CIM line fetch / linear engine & 修改 & 删除 precision bridge；4-cycle-or-more K64 assemble；2 KiB replay\\
+Macro model/wrapper/blackbox & 高复用 & N64/M8 pin ABI 保持；结果 sign-extend/ACC32 contract\\
+generator/exporter & 扩展为生产编译器 & Image ABI2、81-to-69、typed pack、hash/bounds/source map\\
+DV & 扩展 & 三层 reference、20+ vectors、per-desc trace、UVM/SVA/formal/coverage\\
+\bottomrule
+\end{longtable}
+
+\section{Release 签收清单}
+
+\begin{longtable}{C{12mm} L{49mm} L{92mm}}
+\caption{W8A8 release gate}\\
+\toprule
+ID & 检查项 & 客观标准\\
+\midrule
+\endfirsthead
+\toprule
+ID & 检查项 & 客观标准\\
+\midrule
+\endhead
+S01 & ABI/schema & SV/C/Python 同源；69$\times$16 B round-trip；旧 profile/image/hash 在 side effect 前拒绝\\
+S02 & Image & clean checkout byte-identical；所有 section/hash/alignment/capacity/model/scale 记录完整\\
+S03 & Numeric & canonical81 与 packed69 全 boundary bit-exact；RNE/SSN/residual/pool/LUT 极值通过\\
+S04 & RTL full model & 20+ feature vectors 在每条 descriptor 和最终 12 logits 逐 bit 一致\\
+S05 & Accuracy & 3,081-sample M32 baseline 维持 97.468\%；新 PPA profile 相对下降 $\le0.5$ point\\
+S06 & Protocol/recovery & AXI/Macro/ready-valid/Barrier/final-B/DRAIN 全断言 0 failure\\
+S07 & Coverage/formal & functional/FSM 100\%；line/branch/toggle $\ge95\%$；formal safety/liveness 通过或有批准 waiver\\
+S08 & Hybrid & 每个 CIM production op 有 NFU/CIM KAT；69-op Hybrid 与 NFU baseline 同 profile bit-exact\\
+S09 & Performance & core/job 达到批准门限；counter 与 shadow model 在定义采样边界内一致\\
+S10 & ASIC & 真实 Macro/SRAM/ROM-loader、STA/DFT/MBIST/CDC-RDC/GLS/P\&R/IR-EM/DRC-LVS 签核\\
+\bottomrule
+\end{longtable}
+
+\section{已知限制与开放实现选择}
+
+\begin{itemize}
+  \item v2.0 首版仍是单 job、单 descriptor owner、顺序执行；不含 job queue、NFU/CIM descriptor overlap、稀疏、INT4/FP、动态 shape；
+  \item stride-W2 地址数学可保留，但 descriptor 只有一个 width，生产 decoder 仍固定 stride-W1，放开前需新 shape ABI；
+  \item Mask ROM 与 boot loader 是 backend choice，但 MODEL\_VALID/image verification contract 已冻结；
+  \item ACC24、M16/M20+48-bit、LUT 聚类、residual scale tying、32 lane、第二颗 Macro 均是独立 PPA profile，不能静默改变 W8A8\_SYM\_RNE golden；
+  \item 当前真实 Macro 未交付；在此之前 CIM release 只能 conditional signoff；
+  \item PCM-to-log-Mel 固定点前端不在本规格，网络 W8A8 closure 之前不得混入同一 release gate。
+\end{itemize}
+
+\section*{结论}
+\addcontentsline{toc}{section}{结论}
+
+当前 A24 v1.2 已经证明 descriptor 驱动的公共顶层控制闭环：CPU 配置、原子程序发布、69-op NFU、
+片内 feature map、Barrier/role swap、DMA 和 final-B-before-IRQ 均可工作。最新 W8A8 模型表明生产方向应把
+可见数据、SPAD、DMA、NFU、post-op 和 CIM 全部迁移到统一 A8，而不是继续在 CIM 前二次量化。
+
+因此本版将控制资产保留，将数值/image/parameter ABI 提升为 major 2，并按真实 N64/M8 Macro 修正 K64 带宽和
+2 KiB replay。下一项工作明确为 W8A8 banked image packer + 独立 packed reference；它通过后，再依次修改
+packed SPAD/DMA、shared post-op、NFU 和 direct-A8 CIM。只有 20+ RTL vectors、3,081-sample accuracy、
+Hybrid、性能、真实 Macro/SRAM 和 ASIC 后端全部签收后，才能宣称可流片 NPU 完成。
+
+\end{document}

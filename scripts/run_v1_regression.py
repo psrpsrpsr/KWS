@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile and run the self-checking KWS-NPU ABI v1.1 RTL tests."""
+"""Compile and run the self-checking KWS-NPU ABI v1.2 RTL tests."""
 
 from __future__ import annotations
 
@@ -35,7 +35,46 @@ NORMAL_BLOCK_E2E_IMAGE = ROOT / "model/v1/generated/normal_block_e2e"
 TRANSITION_BLOCK_E2E_TEST = "kws_npu_top_transition_block_e2e_tb"
 TRANSITION_BLOCK_E2E_SPEC = ROOT / "model/v1/specs/transition_block0_t05_e2e.json"
 TRANSITION_BLOCK_E2E_IMAGE = ROOT / "model/v1/generated/transition_block0_t05_e2e"
+IMAGE_PROGRAM_E2E_TB = ROOT / "tb/v1/integration/kws_npu_top_image_program_e2e_tb.sv"
+CLASSIFIER_W101_E2E_TEST = "kws_npu_top_classifier_w101_e2e_tb"
+CLASSIFIER_W101_E2E_SPEC = ROOT / "model/v1/specs/classifier_w101_e2e.json"
+CLASSIFIER_W101_E2E_IMAGE = ROOT / "model/v1/generated/classifier_w101_e2e"
+TRANSITION_BLOCK2_W101_E2E_TEST = "kws_npu_top_transition_block2_w101_e2e_tb"
+TRANSITION_BLOCK2_W101_E2E_SPEC = (
+    ROOT / "model/v1/specs/transition_block2_w101_e2e.json"
+)
+TRANSITION_BLOCK2_W101_E2E_IMAGE = (
+    ROOT / "model/v1/generated/transition_block2_w101_e2e"
+)
+TRANSITION_BLOCK4_W101_E2E_TEST = "kws_npu_top_transition_block4_w101_e2e_tb"
+TRANSITION_BLOCK4_W101_E2E_SPEC = (
+    ROOT / "model/v1/specs/transition_block4_w101_e2e.json"
+)
+TRANSITION_BLOCK4_W101_E2E_IMAGE = (
+    ROOT / "model/v1/generated/transition_block4_w101_e2e"
+)
+TRANSITION_BLOCK8_W101_E2E_TEST = "kws_npu_top_transition_block8_w101_e2e_tb"
+TRANSITION_BLOCK8_W101_E2E_SPEC = (
+    ROOT / "model/v1/specs/transition_block8_w101_e2e.json"
+)
+TRANSITION_BLOCK8_W101_E2E_IMAGE = (
+    ROOT / "model/v1/generated/transition_block8_w101_e2e"
+)
+KWS_NFU69_SPEC = ROOT / "model/v1/specs/kws_nfu69.json"
+KWS_NFU69_IMAGE = ROOT / "model/v1/generated/kws_nfu69"
+KWS_NFU69_E2E_TEST = "kws_npu_top_kws_nfu69_e2e_tb"
 NPU_IMAGE_GENERATOR = ROOT / "tools/gen_npu_image.py"
+A24_DESCRIPTOR_TRACE_GENERATOR = ROOT / "tools/gen_a24_descriptor_trace.py"
+QAT_SPEC_EXPORTER = ROOT / "tools/export_kws_qat_specs.py"
+QAT_CHECKPOINT = Path(
+    os.environ.get(
+        "NPU_QAT_CHECKPOINT",
+        r"E:\vivado_pj\KWS\KWS_serial\model\qat_1205_true_quant_8bit.pth",
+    )
+)
+QAT_SOURCE_ROOT = Path(
+    os.environ.get("NPU_QAT_SOURCE_ROOT", r"E:\vivado_pj\KWS\KWS_serial")
+)
 
 GENERATED_IMAGE_TESTS = {
     HEADER_W101_E2E_TEST: (HEADER_W101_E2E_SPEC, HEADER_W101_E2E_IMAGE),
@@ -52,6 +91,23 @@ GENERATED_IMAGE_TESTS = {
         TRANSITION_BLOCK_E2E_SPEC,
         TRANSITION_BLOCK_E2E_IMAGE,
     ),
+    CLASSIFIER_W101_E2E_TEST: (
+        CLASSIFIER_W101_E2E_SPEC,
+        CLASSIFIER_W101_E2E_IMAGE,
+    ),
+    TRANSITION_BLOCK2_W101_E2E_TEST: (
+        TRANSITION_BLOCK2_W101_E2E_SPEC,
+        TRANSITION_BLOCK2_W101_E2E_IMAGE,
+    ),
+    TRANSITION_BLOCK4_W101_E2E_TEST: (
+        TRANSITION_BLOCK4_W101_E2E_SPEC,
+        TRANSITION_BLOCK4_W101_E2E_IMAGE,
+    ),
+    TRANSITION_BLOCK8_W101_E2E_TEST: (
+        TRANSITION_BLOCK8_W101_E2E_SPEC,
+        TRANSITION_BLOCK8_W101_E2E_IMAGE,
+    ),
+    KWS_NFU69_E2E_TEST: (KWS_NFU69_SPEC, KWS_NFU69_IMAGE),
 }
 
 TESTS = (
@@ -97,8 +153,41 @@ TESTS = (
     ("kws_npu_top_header_transition_w101_e2e_tb", ROOT / "tb/v1/integration/kws_npu_top_header_transition_w101_e2e_tb.sv", "PASS: kws_npu_top Header plus Transition block0 W101 end-to-end test"),
     ("kws_npu_top_normal_block_e2e_tb", ROOT / "tb/v1/integration/kws_npu_top_normal_block_e2e_tb.sv", "PASS: kws_npu_top five-descriptor Normal BCResBlock end-to-end test"),
     ("kws_npu_top_transition_block_e2e_tb", ROOT / "tb/v1/integration/kws_npu_top_transition_block_e2e_tb.sv", "PASS: kws_npu_top six-descriptor Transition BCResBlock end-to-end test"),
+    (
+        CLASSIFIER_W101_E2E_TEST,
+        IMAGE_PROGRAM_E2E_TB,
+        "PASS: image-driven public-top NFU program E2E",
+    ),
+    (
+        TRANSITION_BLOCK2_W101_E2E_TEST,
+        IMAGE_PROGRAM_E2E_TB,
+        "PASS: image-driven public-top NFU program E2E",
+    ),
+    (
+        TRANSITION_BLOCK4_W101_E2E_TEST,
+        IMAGE_PROGRAM_E2E_TB,
+        "PASS: image-driven public-top NFU program E2E",
+    ),
+    (
+        TRANSITION_BLOCK8_W101_E2E_TEST,
+        IMAGE_PROGRAM_E2E_TB,
+        "PASS: image-driven public-top NFU program E2E",
+    ),
+    (
+        KWS_NFU69_E2E_TEST,
+        IMAGE_PROGRAM_E2E_TB,
+        "PASS: image-driven public-top NFU program E2E",
+    ),
     ("kws_npu_top_abort_recovery_tb", ROOT / "tb/v1/integration/kws_npu_top_abort_recovery_tb.sv", "PASS: kws_npu_top INPUT/OUTPUT-DMA-abort, SPAD-fault DRAIN and COPY recovery test"),
 )
+
+LONG_SIMULATION_TIMEOUTS = {
+    CLASSIFIER_W101_E2E_TEST: 900,
+    TRANSITION_BLOCK2_W101_E2E_TEST: 900,
+    TRANSITION_BLOCK4_W101_E2E_TEST: 900,
+    TRANSITION_BLOCK8_W101_E2E_TEST: 900,
+    KWS_NFU69_E2E_TEST: 900,
+}
 
 
 def executable_in(directory: Path, stem: str) -> Path | None:
@@ -182,9 +271,41 @@ def main() -> int:
         test for test in TESTS if args.test is None or test[0] in args.test
     )
 
-    for image_test, (image_spec, image_dir) in GENERATED_IMAGE_TESTS.items():
-        if not any(test[0] == image_test for test in selected_tests):
-            continue
+    if args.test is None:
+        if QAT_CHECKPOINT.is_file() and QAT_SOURCE_ROOT.is_dir():
+            provenance_check = run(
+                [
+                    sys.executable,
+                    str(QAT_SPEC_EXPORTER),
+                    "--checkpoint",
+                    str(QAT_CHECKPOINT),
+                    "--source-root",
+                    str(QAT_SOURCE_ROOT),
+                    "--output-dir",
+                    str(ROOT / "model/v1/specs"),
+                    "--check",
+                ],
+                ROOT,
+                timeout=300,
+            )
+            if provenance_check.returncode != 0:
+                print("[FAIL] frozen QAT checkpoint/source provenance check")
+                if provenance_check.stdout:
+                    print(provenance_check.stdout)
+                return 1
+            print("[PASS] frozen QAT checkpoint/source provenance check")
+        else:
+            print(
+                "[SKIP] QAT provenance check: set NPU_QAT_CHECKPOINT and "
+                "NPU_QAT_SOURCE_ROOT to the frozen model assets"
+            )
+
+    image_checks = {
+        image_test: image_pair
+        for image_test, image_pair in GENERATED_IMAGE_TESTS.items()
+        if any(test[0] == image_test for test in selected_tests)
+    }
+    for image_test, (image_spec, image_dir) in image_checks.items():
         image_check = run(
             [
                 sys.executable,
@@ -196,6 +317,7 @@ def main() -> int:
                 "--check",
             ],
             ROOT,
+            timeout=900,
         )
         if image_check.returncode != 0:
             print(
@@ -238,6 +360,28 @@ def main() -> int:
                     )
                     failures.append(top)
                     continue
+                if top == KWS_NFU69_E2E_TEST:
+                    trace_result = run(
+                        [
+                            sys.executable,
+                            str(A24_DESCRIPTOR_TRACE_GENERATOR),
+                            "--manifest",
+                            str((work / "model_image" / "manifest.json").resolve()),
+                            "--out",
+                            str((work / "model_image").resolve()),
+                        ],
+                        ROOT,
+                        timeout=120,
+                    )
+                    if trace_result.returncode != 0:
+                        print(
+                            f"[FAIL] {top}: unable to stage legacy-A24 "
+                            "per-descriptor trace"
+                        )
+                        if trace_result.stdout:
+                            print(trace_result.stdout)
+                        failures.append(top)
+                        continue
             compile_result = run(
                 [
                     str(tools["xvlog"]),
@@ -292,6 +436,7 @@ def main() -> int:
                     "--nosignalhandlers",
                 ],
                 work,
+                timeout=LONG_SIMULATION_TIMEOUTS.get(top, 180),
             )
             simulator_error = re.search(
                 r"(?:^|\n)(?:Error:|Fatal:|FATAL_ERROR)",
@@ -304,7 +449,18 @@ def main() -> int:
                 and pass_marker in simulate_result.stdout
             )
             if passed:
-                print(f"[PASS] {top}")
+                detail = next(
+                    (
+                        line.strip()
+                        for line in simulate_result.stdout.splitlines()
+                        if pass_marker in line
+                    ),
+                    "",
+                )
+                if top in LONG_SIMULATION_TIMEOUTS and detail:
+                    print(f"[PASS] {top}: {detail}")
+                else:
+                    print(f"[PASS] {top}")
             else:
                 print(f"[FAIL] {top}: simulation/self-check")
                 print(simulate_result.stdout)
@@ -316,10 +472,10 @@ def main() -> int:
             remove_tree(build_root)
 
     if failures:
-        print(f"[FAIL] KWS-NPU ABI v1.1 regression: {len(failures)} test(s) failed")
+        print(f"[FAIL] KWS-NPU ABI v1.2 regression: {len(failures)} test(s) failed")
         return 1
     print(
-        f"[PASS] KWS-NPU ABI v1.1 regression: "
+        f"[PASS] KWS-NPU ABI v1.2 regression: "
         f"{len(selected_tests)} test(s)"
     )
     return 0

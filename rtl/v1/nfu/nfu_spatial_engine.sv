@@ -336,7 +336,8 @@ module nfu_spatial_engine (
                            command_dilation) + 1;
     command_pad_h = (op_cmd_i.desc.pad_mode == PAD_SAME_ZERO) ?
                     ((command_effective_h - 1) >> 1) : 0;
-    command_pad_w = (op_cmd_i.desc.pad_mode == PAD_SAME_ZERO) ?
+    command_pad_w = ((op_cmd_i.desc.pad_mode == PAD_SAME_ZERO) ||
+                     (op_cmd_i.desc.pad_mode == PAD_VALID_H_SAME_W)) ?
                     ((command_effective_w - 1) >> 1) : 0;
     command_calc_hout = (int'(op_cmd_i.desc.hin) +
                          (command_pad_h << 1) - command_effective_h);
@@ -367,7 +368,12 @@ module nfu_spatial_engine (
 
     command_shape_ok_c = command_supported_c &&
         (command_tap_count_c != 0) &&
-        (op_cmd_i.desc.pad_mode inside {PAD_VALID, PAD_SAME_ZERO}) &&
+        (op_cmd_i.desc.pad_mode inside {
+            PAD_VALID, PAD_SAME_ZERO, PAD_VALID_H_SAME_W}) &&
+        ((op_cmd_i.desc.pad_mode != PAD_VALID_H_SAME_W) ||
+         ((op_cmd_i.desc.engine == ENG_NFU) &&
+          ((op_cmd_i.desc.opcode == OP_CONV2D) ||
+           (op_cmd_i.desc.opcode == OP_DWCONV)))) &&
         // The frozen v1 ABI has one W field and the model keeps stride-W=1.
         !op_cmd_i.desc.stride_w_2 &&
         (op_cmd_i.desc.cin != 0) && (op_cmd_i.desc.cin <= 32) &&

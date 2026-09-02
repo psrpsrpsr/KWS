@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Boundary checks for the v1.1 parameter-image address contract."""
+"""Boundary checks for the ABI-1.2 parameter-image address contract."""
 
 from __future__ import annotations
 
@@ -13,7 +13,9 @@ class ParameterCapacityTest(unittest.TestCase):
         self.assertEqual(image.PARAM_BANK_DEPTH, 512)
         self.assertEqual(image.PARAM_RECORDS, 2048)
         self.assertEqual(image.PARAM_INDEX_BITS, 11)
-        self.assertEqual(image.NPU_ABI_VERSION, "1.1")
+        self.assertEqual(image.NPU_ABI_VERSION, "1.2")
+        self.assertEqual(image.LEGACY_NPU_ABI_VERSION, "1.1")
+        self.assertEqual(image.PADS["VALID_H_SAME_W"], 2)
 
     def test_index_encoding_boundaries(self) -> None:
         expected_rows = {511: 127, 512: 128, 2047: 511}
