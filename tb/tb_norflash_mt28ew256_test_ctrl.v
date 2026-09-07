@@ -6,7 +6,9 @@
 // The test intentionally proves the safety gates before performing destructive
 // operations in scratch sector 1 (word base 0x010000).
 // ============================================================================
-module tb_norflash_mt28ew256_test_ctrl;
+module tb_norflash_mt28ew256_test_ctrl #(
+    parameter [7:0] DUT_LAST_SCRATCH_SECTOR = 8'h08
+);
     localparam integer AXI_AW = 6;
     localparam integer FLASH_AW = 24;
     localparam integer CLK_PERIOD = 10;
@@ -22,6 +24,7 @@ module tb_norflash_mt28ew256_test_ctrl;
     localparam [5:0] R_VERSION= 6'h20;
     localparam [5:0] R_ID23   = 6'h24;
     localparam [5:0] R_SAFETY = 6'h28;
+    localparam [5:0] R_POLICY = 6'h2c;
 
     localparam [7:0] OP_RESET   = 8'd1;
     localparam [7:0] OP_AUTOSEL = 8'd2;
@@ -33,6 +36,13 @@ module tb_norflash_mt28ew256_test_ctrl;
 
     localparam [31:0] ARM_MAGIC = 32'h4d54_3238; // "MT28"
     localparam [FLASH_AW-1:0] SCRATCH_BASE = 24'h01_0000;
+    localparam [7:0] AFTER_SCRATCH_SECTOR = DUT_LAST_SCRATCH_SECTOR + 8'd1;
+    localparam [FLASH_AW-1:0] LAST_SCRATCH_BASE =
+        {DUT_LAST_SCRATCH_SECTOR, 16'h0000};
+    localparam [FLASH_AW-1:0] AFTER_SCRATCH_BASE =
+        {AFTER_SCRATCH_SECTOR, 16'h0000};
+    localparam [31:0] EXPECTED_POLICY =
+        {15'b0, 1'b1, DUT_LAST_SCRATCH_SECTOR, 8'h01};
 
     reg aclk;
     reg aresetn;
@@ -80,11 +90,14 @@ module tb_norflash_mt28ew256_test_ctrl;
     integer erases_before;
     integer aborts_before;
     integer dq5_before;
+    integer guard;
     reg [31:0] tmp;
     reg [31:0] status;
 
     norflash_mt28ew256_test_ctrl #(
-        .A_WIDTH(FLASH_AW)
+        .A_WIDTH(FLASH_AW),
+        .SCRATCH_SECTOR(8'h01),
+        .LAST_SCRATCH_SECTOR(DUT_LAST_SCRATCH_SECTOR)
     ) dut (
         .s_axi_aclk(aclk),
         .s_axi_aresetn(aresetn),
@@ -120,7 +133,9 @@ module tb_norflash_mt28ew256_test_ctrl;
 
     flash_model_mt28ew256_prog #(
         .A_WIDTH(FLASH_AW),
-        .MEM_WORDS(131072),
+        // Nine sectors are needed so upper-bound tests do not alias sector 8
+        // onto sector 0 through the model's modulo addressing.
+        .MEM_WORDS(589824),
         .SECTOR_WORDS(65536),
         .WB_PAGE_WORDS(512)
     ) flash (
@@ -169,6 +184,37 @@ module tb_norflash_mt28ew256_test_ctrl;
             if (bresp !== 2'b00) begin
                 errors = errors + 1;
                 $display("AXI write response FAIL addr=%h bresp=%b", addr, bresp);
+            end
+            bready = 1'b0;
+        end
+    endtask
+
+    task axil_write_strb;
+        input [AXI_AW-1:0] addr;
+        input [31:0] data;
+        input [3:0] strb;
+        begin
+            @(posedge aclk); #1;
+            awaddr = addr;
+            awvalid = 1'b1;
+            wdata = data;
+            wstrb = strb;
+            wvalid = 1'b1;
+            bready = 1'b1;
+            @(posedge aclk);
+            while (!(awready && wready))
+                @(posedge aclk);
+            #1;
+            awvalid = 1'b0;
+            wvalid = 1'b0;
+            @(posedge aclk);
+            while (!bvalid)
+                @(posedge aclk);
+            #2;
+            if (bresp !== 2'b00) begin
+                errors = errors + 1;
+                $display("AXI partial write response FAIL addr=%h bresp=%b",
+                         addr, bresp);
             end
             bready = 1'b0;
         end
@@ -376,6 +422,9 @@ module tb_norflash_mt28ew256_test_ctrl;
         $display("[1] identity and initial safety state");
         axil_read(R_VERSION, tmp);
         expect32("VERSION is MT28", tmp, 32'h4d54_3238);
+        axil_read(R_POLICY, tmp);
+        expect32("POLICY exposes the configured destructive range",
+                 tmp, EXPECTED_POLICY);
         axil_read(R_SAFETY, tmp);
         expect_true("power-up profile/cfi/armed all clear", tmp[2:0] === 3'b000);
 
@@ -388,6 +437,12 @@ module tb_norflash_mt28ew256_test_ctrl;
         program_word(SCRATCH_BASE + 24'h20, 16'h1234, status);
         expect_true("unprobed program reports err+bad_cmd", status[2] && status[7]);
         check_flash_word(SCRATCH_BASE + 24'h20, 16'hffff);
+
+        writes_before = flash.accepted_writes;
+        run_cmd(8'hff, status);
+        expect_true("unknown opcode reports err+bad_cmd", status[2] && status[7]);
+        expect_true("unknown opcode emits no flash writes",
+                    flash.accepted_writes == writes_before);
 
         $display("[3] full four-word AUTO SELECT profile");
         run_cmd(OP_AUTOSEL, status);
@@ -432,16 +487,128 @@ module tb_norflash_mt28ew256_test_ctrl;
         expect_true("unarmed erase never reaches flash", flash.completed_erases == erases_before);
 
         $display("[7] correct magic arms; sector-0 remains protected");
+        axil_write_strb(R_SAFETY, ARM_MAGIC, 4'h1);
+        axil_read(R_SAFETY, tmp);
+        expect_true("partial-strobe magic cannot arm", !tmp[2]);
         axil_write(R_SAFETY, ARM_MAGIC);
         axil_read(R_SAFETY, tmp);
         expect_true("correct magic arms after both probes", tmp[2:0] === 3'b111);
         axil_read(R_STATUS, tmp);
         expect_true("STATUS mirrors profile/cfi/armed", tmp[20:18] === 3'b111);
+
+        // A handshake with no byte lanes enabled is not a register write.
+        // Prove that even an ERASE payload cannot reach the flash this way.
+        writes_before = flash.accepted_writes;
+        axil_write_strb(R_CMD, {24'h0, OP_ERASE}, 4'h0);
+        repeat (20) @(posedge aclk);
+        expect_true("zero-strobe ERASE command emits no flash writes",
+                    flash.accepted_writes == writes_before);
+
+        axil_write(R_WDATA, 32'h0000_1111);
+        run_cmd(OP_RESET, status);
+        expect_true("RESET flushes staged payload data", status[5]);
+
+        set_flash_addr(SCRATCH_BASE + 24'h0100);
+        axil_write(R_WDATA, 32'h0000_1111);
+        axil_write(R_WDATA, 32'h0000_2222);
+        writes_before = flash.accepted_writes;
+        run_cmd(OP_PROG, status);
+        expect_true("word program rejects FIFO count other than one",
+                    status[2] && status[7] && status[5]);
+        expect_true("overfilled word program emits no flash writes",
+                    flash.accepted_writes == writes_before);
+
+        set_flash_addr(SCRATCH_BASE + 24'h0120);
+        axil_write(R_WCOUNT, 32'd1);
+        axil_write(R_WDATA, 32'h0000_3333);
+        axil_write(R_WDATA, 32'h0000_4444);
+        writes_before = flash.accepted_writes;
+        run_cmd(OP_WRBUF, status);
+        expect_true("WRBUF rejects FIFO count unequal to WCOUNT",
+                    status[2] && status[7] && status[5]);
+        expect_true("mismatched WRBUF emits no flash writes",
+                    flash.accepted_writes == writes_before);
+
+        // SAFETY must remain an emergency brake even while the sequencer is
+        // busy. Launch a real erase, disarm during status polling, then prove
+        // the array command can finish but authorization stays revoked.
+        set_flash_addr(SCRATCH_BASE);
+        axil_write(R_CMD, {24'h0, OP_ERASE});
+        guard = 0;
+        while (dut.cstate !== 3'd3 && guard < 500) begin
+            @(posedge aclk);
+            guard = guard + 1;
+        end
+        expect_true("erase reached in-flight polling state", dut.cstate === 3'd3);
+        axil_write(R_SAFETY, 32'h0000_0000);
+        axil_read(R_SAFETY, tmp);
+        expect_true("in-flight SAFETY write immediately disarms", !tmp[2]);
+        guard = 0;
+        tmp = 32'h0000_0000;
+        while (!tmp[1] && guard < 10000) begin
+            axil_read(R_STATUS, tmp);
+            guard = guard + 1;
+        end
+        expect_true("erase completes after asynchronous disarm", tmp[1] && !tmp[2]);
+        axil_write(R_SAFETY, ARM_MAGIC);
+        axil_read(R_SAFETY, tmp);
+        expect_true("explicit magic re-arms after command completion",
+                    tmp[2:0] === 3'b111);
+
         erases_before = flash.completed_erases;
         set_flash_addr(24'h00_0000);
         run_cmd(OP_ERASE, status);
         expect_true("armed erase of sector0 is rejected", status[2] && status[7]);
         expect_true("sector0 erase never reaches flash", flash.completed_erases == erases_before);
+
+        $display("[7b] configured upper boundary is usable; crossing is rejected");
+        set_flash_addr(LAST_SCRATCH_BASE);
+        run_cmd(OP_ERASE, status);
+        expect_true("last policy-sector erase succeeds", !status[2]);
+
+        set_flash_addr(LAST_SCRATCH_BASE + 24'hff_e0);
+        axil_write(R_WCOUNT, 32'd32);
+        for (k = 0; k < 32; k = k + 1)
+            axil_write(R_WDATA, {16'h0000, (16'h9000 + k)});
+        run_cmd(OP_WRBUF, status);
+        expect_true("last legal 32-word buffer in policy range succeeds", !status[2]);
+        for (k = 0; k < 32; k = k + 1)
+            check_flash_word(LAST_SCRATCH_BASE + 24'hff_e0 + k,
+                             16'h9000 + k);
+
+        writes_before = flash.accepted_writes;
+        set_flash_addr(LAST_SCRATCH_BASE + 24'hff_f0);
+        axil_write(R_WCOUNT, 32'd32);
+        for (k = 0; k < 32; k = k + 1)
+            axil_write(R_WDATA, {16'h0000, (16'ha000 + k)});
+        run_cmd(OP_WRBUF, status);
+        expect_true("WRBUF crossing policy upper bound is rejected",
+                    status[2] && status[7]);
+        expect_true("upper-bound crossing emits no flash writes",
+                    flash.accepted_writes == writes_before);
+
+        erases_before = flash.completed_erases;
+        set_flash_addr(AFTER_SCRATCH_BASE);
+        run_cmd(OP_ERASE, status);
+        expect_true("first sector above policy is rejected", status[2] && status[7]);
+        expect_true("above-policy erase never reaches flash",
+                    flash.completed_erases == erases_before);
+
+        writes_before = flash.accepted_writes;
+        program_word(AFTER_SCRATCH_BASE + 24'h20, 16'h1234, status);
+        expect_true("above-policy word program is rejected", status[2] && status[7]);
+        expect_true("above-policy word program emits no flash writes",
+                    flash.accepted_writes == writes_before);
+
+        writes_before = flash.accepted_writes;
+        set_flash_addr(AFTER_SCRATCH_BASE + 24'h200);
+        axil_write(R_WCOUNT, 32'd4);
+        for (k = 0; k < 4; k = k + 1)
+            axil_write(R_WDATA, {16'h0000, (16'hb000 + k)});
+        run_cmd(OP_WRBUF, status);
+        expect_true("above-policy WRBUF is rejected", status[2] && status[7]);
+        expect_true("above-policy WRBUF emits no flash writes",
+                    flash.accepted_writes == writes_before);
 
         $display("[8] erase scratch sector 1");
         set_flash_addr(SCRATCH_BASE);
@@ -474,6 +641,8 @@ module tb_norflash_mt28ew256_test_ctrl;
             axil_write(R_WDATA, {16'h0000, (16'h6000 + k)});
         run_cmd(OP_WRBUF, status);
         expect_true("aligned 32-word WRBUF succeeds", !status[2]);
+        expect_true("WRBUF status polling uses last programmed address",
+                    flash.last_poll_addr === (SCRATCH_BASE + 24'h21f));
         for (k = 0; k < 32; k = k + 1)
             check_flash_word(SCRATCH_BASE + 24'h200 + k, 16'h6000 + k);
 
@@ -551,6 +720,8 @@ module tb_norflash_mt28ew256_test_ctrl;
         $display("[16] MT28 AC timing assertions");
         expect_true("no tWP/tWPH/tWC/tDS/tAH/tASO/tOPH violation",
                     flash.timing_errors == 0);
+        expect_true("all embedded operations used the required polling address",
+                    flash.poll_address_errors == 0);
 
         $display("============================================================");
         $display("  checks=%0d errors=%0d : %0s", checks, errors,

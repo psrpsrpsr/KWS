@@ -46,6 +46,22 @@ vivado -mode batch -source synth_kws_top.tcl      :: 综合 + 资源/时序报�
 比特流与部署（2021.1）：`create_bd_2021.tcl` → `create_vitis_2021.tcl` → `run_board_test.tcl`
 （JTAG 全流程）/ `run_board_elf_only.tcl`（只换 elf）。
 
+## Micron MT28EW256 NOR Flash
+
+实体测试件固定为 **Micron `MT28EW256ABA1HJS-0SIT`**。专用实现使用 24-bit x16 word
+地址总线，并把首次 scratch 测试、正式音频烧录和 KWS 只读运行拆成三个独立工程：
+
+- `create_bd_2021_mt28.tcl` / `create_vitis_2021_mt28.tcl`：由环境变量
+  `MT28_MODE=test|provision` 选择“仅 sector 1”或“仅 sector 1–8”的硬件写保护范围；
+- `create_bd_2021_mt28_kws.tcl` / `create_vitis_2021_mt28_kws.tcl`：从 word
+  `0x010000` 起读取 30 条测试音频并送入现有 KWS 通路；
+- `doc/mt28ew256_board_provisioning_guide.md`：接线、安全门禁、构建、首次非破坏探测、
+  scratch 测试、正式烧录、回读和 KWS 端到端验证的唯一操作入口。
+
+旧 `norflash_writer.v` / `flash_prov_main.c` 不满足本器件的完整 ID/CFI、写范围和人工确认
+策略，只作历史参考，禁止使用其旧 bit/ELF 擦写 Micron 实物。仓库内预构建产物只代表构建
+验证；没有实体芯片串口/波形记录时，不得声称已经完成实物板测。
+
 ## 权重 → 硬件参数流水线
 
 `.pth`（`model/qat_1205_true_quant_8bit.pth`）→ `scripts/gen_all_coe_from_pth.py` 生成全部权重/BN

@@ -1,5 +1,11 @@
 # Plan: Read-Only Parallel-NOR Controller for KWS — path (a): Flash → DDR → existing AXI-DMA → model
 
+> **HISTORICAL / SUPERSEDED 2026-09-07.** This original plan assumes the
+> ambiguous TJ25/TJ28 target and old address layout. For Micron
+> `MT28EW256ABA1HJS-0SIT`, use `mt28ew256_board_provisioning_guide.md`,
+> `norflash_reader.v`, `create_bd_2021_mt28_kws.tcl`, and `kws_main_mt28.c`.
+> Do not combine the addresses or deployment steps below with the MT28 package.
+
 > Replace `memcpy(tx_buf, test_samples[i].audio, …)` with a flash-fetched fill of `tx_buf`, on the signed-off KWS system (xc7z020clg400-2, AC7020, 100MHz). Flash = TJ28FW02GA, async parallel NOR, x16, **read-only at runtime**.
 >
 > **Prime directive:** keep `kws_top`/preprocessor PL logic **byte-identical** so WNS +0.103ns sign-off (tag `stable_V6`) holds. Only ADD a flash read path. **LUT is binding (~47,861/53,200 ≈ 90%)** → new logic must be lean.

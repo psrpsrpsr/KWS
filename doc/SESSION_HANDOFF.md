@@ -1,53 +1,108 @@
-# Session handoff — NOR-flash (PPI) audio-source feature
+# Session handoff - KWS + Micron MT28EW256 board flow
 
-> Paste-ready context for bootstrapping a **new Claude/work session**. A fresh
-> session auto-loads the root `CLAUDE.md` and the auto-memory `MEMORY.md`; this
-> file adds the norflash-feature specifics and points at the authoritative docs.
-> Keep it current when the feature status changes.
+> 当前状态：Micron 专用源代码、仿真和构建入口已经补齐；实体 Flash 板测仍须由操作者
+> 按本文和 `mt28ew256_board_provisioning_guide.md` 完成。历史 TJ writer/bit/ELF 不得用于
+> `MT28EW256ABA1HJS-0SIT`。
 
----
+## 1. 仓库和基线
 
-我在做 KWS(BCResNet-1 关键词识别)FPGA 部署项目(Zynq-7020 / ALINX AC7020)。
-当前正在开发一个「外部并行 NOR-flash(PPI)音频源」特性:让 KWS 从一颗外部并行
-NOR flash(目标芯片 China-Flash **TJ28FW02GA**,2Gbit,x16,AMD/CFI 命令集)读取测试
-音频来跑推理,并配一个「一次性烧录」工程把音频灌进 flash。
+- 实际 Git 仓库：`E:\vivado_pj\KWS\KWS_serial`
+- 当前分支：`feature/audio_mic_input`
+- 本轮起点 HEAD：`03c2a06dbff31e06e4ccbb500aa91e01e0037ea0`
+- `E:\vivado_pj\KWS` 下的 Vivado 工程目录是可重建输出，不是源码仓库。
+- 工作树含用户已有的麦克风文档、产品说明和便携 demo 改动；不得清理或覆盖。
 
-## 仓库与分支
-真正的仓库是 `e:\vivado_pj\KWS\KWS_serial\`(git)。
-- 主开发线 = **`dual_engine_dev`**,其 tip = 标签 **`stable_V6`** = 已签收/已上板/已部署的
-  "不带 norflash" 版(WNS +0.103ns,**别动它**)。
-- 现在工作在 **`feature/norflash-ppi`** 分支(从 `stable_V6` 拉出,+13 个提交,**尚未合并**回主线)。
-  所有 norflash 工作都隔离在这条分支和独立工程目录里,**不能覆盖已部署版**
-  (`kws_bd_2021` 的 bit 是 6-15、`kws_bd_2021_norflash` 的 bit 是 6-28,必须保持不动)。
+KWS 基线仍是 Zynq-7020 (`xc7z020clg400-2`) 上的 BCResNet-1。完整 RTL、testbench、
+参数生成、裸机软件和说明分别位于 `src/`、`tb/`、`scripts/`、`vitis_app/`、`doc/`。
 
-## 先读这几个文件再动手(都在 `KWS_serial/doc/`)
-- `norflash_feature_status.md` — 特性总状态,开头有"已签收版 vs 开发中特性"对照表。
-- `plan_norflash_read.md` — 读控制器方案(路径 a:flash→FIFO→PS PIO→DDR→AXI-DMA→KWS)。
-- `plan_flash_provisioning.md` — 烧录工程方案(含 AS-BUILT 与构建结果)。
-- `norflash_datasheet_params.md` — 已逐条核实并锁定的 datasheet 参数(表→参数映射)。
-- `norflash_part_selection.md` — 选型(目标件 vs 市场等价测试件)。
+## 2. 当前 Flash 器件和不可混用边界
 
-根目录 `CLAUDE.md` 有工具链/RTL 规范/常用命令;记忆 `MEMORY.md` 有板级部署和一个重要
-环境坑(`env-vivado-ipi-batch`)。
+实体测试目标固定为 Micron **`MT28EW256ABA1HJS-0SIT`**：256 Mbit、x16 word 模式、
+24-bit word address、256 个 128 KiB sector。A24-A26 和器件 RFU 脚保持 NC；MT28
+专用工程不使用 RY/BY#。
 
-## 当前状态:读链 + 写链的 RTL/仿真/BD/bitstream/XSA/Vitis 全部已就绪
-- **读**:`src/norflash_reader.v`(仿真 6/6),已并入 `kws_bd_2021_norflash`(WNS +0.126),
-  PS 程序 `vitis_app/kws_main_norflash.c`(编译干净,含"flash 取数 vs 内嵌数组"双源等价校验)。
-- **写(烧录)**:`src/norflash_writer.v`(仿真 34/34),独立工程 `flash_prov_bd_2021`
-  已出 bit+XSA(WNS +3.274ns,842 LUT/49 IOB),PS 程序 `vitis_app/flash_prov_main.c`
-  (ID 门禁→擦扇区→32字 WRBUF 分块编程→回读校验,已编译)。
-- **关键布局约定**:样本 t 存放在 flash 字地址 `t*16384`(读、写两侧必须一致)。
+以下历史入口仅保留追溯，**禁止用于 MT28 实物擦写**：
 
-## 重要环境坑
-用 Vivado **2021.1 `-mode batch`** 跑 `create_bd_2021*.tcl`(BD 构建)时,`create_bd_design`
-会间歇性报 `couldn't read file <框架>.tcl: No error`(对存在的文件),这是 Windows 杀软锁
-Vivado 安装目录的 IPI Tcl 文件,**不是脚本 bug —— 直接重跑即可**(Defender 缓存干净判定后
-一般第 2-3 次就过;可用重试循环:命中 `couldn't read file .*No error` 就重跑)。永久解:把
-`E:/vivado2021.1` 加入杀软实时扫描排除项。Vivado **2019.2** 的 xsim/综合不受影响。
+- `src/norflash_writer.v`
+- `vitis_app/flash_prov_main.c`
+- `scripts/create_bd_2021_prov.tcl`
+- 旧 `flash_prov_bd_2021` bit/XSA/ELF
 
-## 还剩什么(硬件门槛)
-只剩**上板**:需要实体 flash + TSOP56 转接板 → 用烧录工程灌音频 → 用读工程跑 KWS 双源
-等价验证。选型见 `norflash_part_selection.md`。
+这些文件现在均有醒目 TJ-only 警告。权威替代入口是第 4 节列出的三套独立工程。
 
-> **给新 session 的指令**:先读上面的 doc 确认现状,然后等用户给下一步指令,**不要擅自改动
-> 已部署的主线 / 工程**。
+## 3. 安全模型和数据布局
+
+破坏性命令在 RTL 中同时要求：
+
+1. 四个 Auto Select word 精确匹配 `0089/227E/2222/2201`；
+2. 十个 CFI word 精确匹配 QRY、32 MiB、512-word buffer、单一 erase region 和
+   256 x 128 KiB 几何；
+3. 已退出 CFI、写入完整 32-bit arm magic `0x4D543238`；
+4. 操作的完整地址跨度落在 bitstream 固化的 POLICY 中；
+5. WRBUF 的 FIFO count 精确等于 WCOUNT，且不跨 512-word page；
+6. AXI byte strobes 完整覆盖相关寄存器。部分写、未知 opcode 和计数不一致均 fail closed。
+
+SAFETY 是运行中仍可写的 emergency brake：任意 busy 状态下写 SAFETY 都会立即 disarm；
+只有 IDLE/DONE 状态下的完整 magic 才能 arm。DQ1 abort、DQ5 error 或 watchdog 会复位
+器件并撤销 proof/arm。软件还要求完整、大小写敏感的 UART 确认短语并读回验证。
+
+音频按 x16 word 地址存放：
+
+- base `0x010000`
+- slot stride `16384` words
+- 每条有效音频 `16000` int16 words
+- 30 slots 占 `0x010000..0x087FFF`
+- provision 只允许 sector 1..8；sector 0 和 sector 9 以上硬件禁止写入
+
+## 4. 三套独立构建/运行入口
+
+所有 Tcl 从 `E:\vivado_pj\KWS\KWS_serial\scripts` 执行。
+
+| 用途 | Vivado 2021.1 | Vitis/XSCT 2021.1 | 硬件写范围 |
+|---|---|---|---|
+| 首次板测 | `MT28_MODE=test; create_bd_2021_mt28.tcl` | `MT28_MODE=test; create_vitis_2021_mt28.tcl` | sector 1 only |
+| 正式音频烧录 | `MT28_MODE=provision; create_bd_2021_mt28.tcl` | `MT28_MODE=provision; create_vitis_2021_mt28.tcl` | sector 1..8 |
+| KWS 从 Flash 读 | `create_bd_2021_mt28_kws.tcl` | `create_vitis_2021_mt28_kws.tcl` | 只读 |
+
+test 的确认短语是 `ERASE MT28 SECTOR 1`；provision 的确认短语是
+`PROVISION MT28 AUDIO SECTORS 1-8`。首次板测必须先完成非破坏 ID/CFI probe，再决定是否
+输入 scratch 短语；scratch 阶段会擦除整个 sector 1，最后再次擦空。
+
+## 5. 关键文件
+
+- `src/norflash_mt28ew256_test_ctrl.v`：test/provision 共用的安全擦写控制器
+- `tb/flash_model_mt28ew256_prog.v`、`tb/tb_norflash_mt28ew256_test_ctrl.v`：MT28 行为模型与自检
+- `src/norflash_reader.v`、`tb/tb_norflash_reader.v`：带 RST#/初始化门控和能力签名的只读路径
+- `vitis_app/mt28ew256_ctrl.h`：fail-closed 驱动、精确 probe、确认短语和读写 API
+- `vitis_app/mt28_test_main.c`：sector-1 板测
+- `vitis_app/mt28_audio_prov_main.c`：sector 1..8 音频烧录和全量读回
+- `vitis_app/kws_main_mt28.c`：Flash 布局/能力检查和 KWS 输入
+- `constraints/mt28ew256.xdc`：test/provision 双向 DQ 引脚
+- `constraints/mt28ew256_kws_read.xdc`：KWS input-only DQ 引脚
+- `doc/mt28ew256_board_provisioning_guide.md`：接线、构建、下载、串口和验收步骤
+- `doc/mt28ew256_vs_tj25fw02ga.md`：规格/命令/时序依据
+- `scripts/package_mt28_release.ps1`：构建新包、展开逐文件校验、再删除已知旧包
+
+## 6. 当前验证边界
+
+截至 2026-09-07，最新 RTL 回归：
+
+- MT28 test/provision controller：`184 checks / 0 errors`；包含精确 ID/CFI、POLICY 上下界、
+  部分 strobe、未知命令、FIFO 精确计数、busy 异步 disarm、WRBUF 末地址轮询、DQ1/DQ5、
+  watchdog 和 AC timing assertions。
+- MT28 KWS reader：`1279 checks / 0 errors`；包含 RST#/初始化、deferred START、24-bit
+  capability、burst/back-pressure/watchdog。
+- 控制器 OOC 综合通过；完整 test/provision/KWS bit/XSA/ELF 的最终结果和哈希以
+  `mt28ew256_build_verification_2026_09_07.md` 为准。
+
+这些结果证明源码级逻辑和工具构建，不证明实体器件、电源、接线、信号完整性或擦写寿命。
+实体上板必须依次保存：断电通断表、供电测量、非破坏 probe 串口、scratch 串口/ILA、
+provision 全量 readback、KWS Flash-vs-DDR 输入一致性和 30-sample 推理结果。
+
+## 7. 下一个会话的操作纪律
+
+1. 先读 `mt28ew256_board_provisioning_guide.md` 和本文件，不再沿用旧 TJ 状态结论。
+2. 任何 RTL/C/XDC/BD 修改后重跑相应仿真、实现和 Vitis app；不得混装旧 bit/XSA/ELF。
+3. package 脚本会用时间戳拒绝源码晚于产物的混合包，并对 ZIP 展开后逐文件 SHA-256 校验。
+4. 只有新包完整校验通过后，才可用 `-DeletePriorPackage` 删除指定的旧不完整压缩包。
+5. 没有实体板证据时，只能写“board-ready build”，不能写“已上板通过”。

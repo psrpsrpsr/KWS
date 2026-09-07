@@ -1,4 +1,11 @@
 /*
+ * HISTORICAL / SUPERSEDED -- DO NOT USE WITH MICRON MT28EW256 HARDWARE
+ * -------------------------------------------------------------------
+ * This application targets the legacy 27-bit NOR reader/provisioning
+ * experiment.  Its address model and companion build are incompatible with
+ * MT28EW256ABA1HJS-0SIT.  For Micron hardware use kws_main_mt28.c together
+ * with create_bd_2021_mt28_kws.tcl and create_vitis_2021_mt28_kws.tcl.
+ *
  * kws_main_norflash.c — KWS batch test on Zynq AC7020, NOR-FLASH audio source
  * ----------------------------------------------------------------------------
  * This is the M6 PS app for the IN-DEVELOPMENT `feature/norflash-ppi` build

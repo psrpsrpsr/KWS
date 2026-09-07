@@ -1,4 +1,9 @@
 # create_vitis_2021_norflash.tcl
+# LEGACY / TJ-ONLY - DO NOT USE WITH Micron MT28EW256ABA1HJS-0SIT.
+# For MT28 KWS read use create_vitis_2021_mt28_kws.tcl.
+if {[info exists ::env(MT28_MODE)]} {
+    error "Refusing legacy TJ Vitis read flow while MT28_MODE is set; use create_vitis_2021_mt28_kws.tcl"
+}
 # Vitis 2021.1 workspace + app for the IN-DEVELOPMENT norflash-read feature.
 # ISOLATED from the deployed app: separate workspace (kws_vitis_ws_norflash),
 # separate XSA (kws_bd_2021_norflash), separate source (kws_main_norflash.c).

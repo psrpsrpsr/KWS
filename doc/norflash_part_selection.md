@@ -1,5 +1,11 @@
 # NOR Flash Part Selection — test part for the PPI (parallel NOR) controller
 
+> **HISTORICAL / SUPERSEDED 2026-09-07.** The actual board-test device is now
+> fixed as Micron `MT28EW256ABA1HJS-0SIT`; it must not be treated as a generic
+> drop-in TJ clone. Do not use the legacy writer/bit/ELF selected below. The
+> current part-specific wiring, probe, scratch, provisioning and KWS procedure
+> is `mt28ew256_board_provisioning_guide.md`.
+
 **Goal:** buy a mature, in-stock parallel NOR flash with the SAME async/AMD command-set interface as the final custom part (China Flash **TJ28FW02GA**, 2Gb), to validate our read/write controller RTL before the custom part is in hand.
 
 ## Verdict

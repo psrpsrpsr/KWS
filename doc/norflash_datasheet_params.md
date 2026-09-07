@@ -1,5 +1,11 @@
 # TJ28FW02GA datasheet → locked RTL/PS parameters (verified 2026-06-29)
 
+> **HISTORICAL / TJ-ONLY - SUPERSEDED 2026-09-07.** These locked values apply
+> only to the ambiguous TJ25/TJ28 source PDF and its legacy controller. They
+> are not authority for Micron `MT28EW256ABA1HJS-0SIT` and its write steps must
+> not be used on that device. See `mt28ew256_board_provisioning_guide.md` and
+> `mt28ew256_vs_tj25fw02ga.md` for the current MT28 flow.
+
 Every datasheet-dependent value in `norflash_writer.v`, `flash_model_tj28fw02ga_prog.v`,
 and `flash_prov_main.c` was verified one-by-one against `doc/TJ28FW02GA_V1.0.pdf`
 (China-Flash TJ28FW02GA, 2Gbit x16 parallel NOR, AMD/CFI command set). Source

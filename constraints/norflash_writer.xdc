@@ -1,8 +1,12 @@
 # ============================================================================
+# LEGACY / TJ-ONLY - NEVER APPLY TO Micron MT28EW256ABA1HJS-0SIT.
+# This file drives A[26:0] and exports RY/BY#; on MT28 those extra address pins
+# are RFU. Use constraints/mt28ew256.xdc for MT28 test/provisioning.
+#
 # norflash_writer.xdc -- pin + timing constraints for the PROGRAM/ERASE
 # parallel-NOR (PPI) bus, for the standalone provisioning bitstream.
 #
-# SHARES THE EXACT SAME PHYSICAL PINOUT as the read-only controller
+# Shares the legacy TJ adapter pinout with the legacy read-only controller
 # (constraints/norflash.xdc) so ONE board adapter serves both bitstreams. The
 # only differences vs. the read side:
 #   * flash_dq[15:0] is BIDIRECTIONAL here (IOBUF in the wrapper: dq_i/dq_o/dq_t)

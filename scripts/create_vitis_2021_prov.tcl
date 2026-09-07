@@ -1,4 +1,9 @@
 # create_vitis_2021_prov.tcl
+# LEGACY / TJ-ONLY - DO NOT USE WITH Micron MT28EW256ABA1HJS-0SIT.
+# For MT28 run create_vitis_2021_mt28.tcl with MT28_MODE=test|provision.
+if {[info exists ::env(MT28_MODE)]} {
+    error "Refusing legacy TJ Vitis flow while MT28_MODE is set; use create_vitis_2021_mt28.tcl"
+}
 # Vitis 2021.1 workspace + app for the one-shot NOR-flash PROVISIONING bitstream.
 # ISOLATED: own workspace (kws_vitis_ws_prov), own XSA (flash_prov_bd_2021), own
 # source (flash_prov_main.c). Deployed/read workspaces are never touched.

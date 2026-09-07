@@ -57,7 +57,11 @@ module norflash_mt28ew256_test_ctrl #(
     // then forced ineffective, so an unconnected input can never end a poll.
     parameter integer RYBY_PRESENT = 0,
     parameter integer LIMIT_TO_SCRATCH = 1,
-    parameter [7:0] SCRATCH_SECTOR = 8'h01
+    parameter [7:0] SCRATCH_SECTOR = 8'h01,
+    // Inclusive upper bound.  Keep the default equal to SCRATCH_SECTOR so a
+    // bare controller instance remains a one-sector destructive-test block.
+    // The dedicated audio-provisioning wrapper explicitly overrides this to 8.
+    parameter [7:0] LAST_SCRATCH_SECTOR = SCRATCH_SECTOR
 )(
     input  wire                              s_axi_aclk,
     input  wire                              s_axi_aresetn,
@@ -179,17 +183,46 @@ module norflash_mt28ew256_test_ctrl #(
 
     wire destructive_op = (op_r==OP_ERASE) || (op_r==OP_PROG) ||
                           (op_r==OP_WRBUF);
+    wire op_valid = (op_r==OP_RESET) || (op_r==OP_AUTOSEL) ||
+                    (op_r==OP_CFI) || (op_r==OP_ERASE) ||
+                    (op_r==OP_PROG) || (op_r==OP_WRBUF) ||
+                    (op_r==OP_READ);
     wire profile_gate_bad = destructive_op &&
                             !(profile_ok && cfi_ok && armed && !cfi_active);
+    // Destructive accesses are constrained to an inclusive, whole-sector
+    // window.  Check the complete affected span rather than only its starting
+    // sector: this also catches a WRBUF whose address addition overflows A_WIDTH
+    // or whose final word falls above LAST_SCRATCH_SECTOR.
+    wire [A_WIDTH:0] scratch_first_ext =
+        {1'b0, SCRATCH_SECTOR, 16'h0000};
+    wire [A_WIDTH:0] scratch_last_ext =
+        {1'b0, LAST_SCRATCH_SECTOR, 16'hffff};
+    wire [A_WIDTH:0] wrbuf_span_ext =
+        (wcount == 10'd0) ? {(A_WIDTH+1){1'b0}} :
+        {{(A_WIDTH-9){1'b0}}, wcount} - {{A_WIDTH{1'b0}}, 1'b1};
+    wire [A_WIDTH:0] wrbuf_last_ext = {1'b0, addr_reg} + wrbuf_span_ext;
+    // MT28 toggle/status polling for buffered programming must use the last
+    // address loaded into the buffer (datasheet polling algorithm), not SA.
+    wire [A_WIDTH-1:0] poll_addr = (op_r == OP_WRBUF) ?
+                                    wrbuf_last_ext[A_WIDTH-1:0] : addr_reg;
+    wire [A_WIDTH:0] destructive_last_ext =
+        (op_r == OP_ERASE) ?
+            {1'b0, addr_reg[A_WIDTH-1:16], 16'hffff} :
+        (op_r == OP_WRBUF) ? wrbuf_last_ext : {1'b0, addr_reg};
+    wire scratch_policy_bad = (LAST_SCRATCH_SECTOR < SCRATCH_SECTOR);
     wire scratch_bad = destructive_op && (LIMIT_TO_SCRATCH != 0) &&
-                       (addr_reg[A_WIDTH-1:16] != SCRATCH_SECTOR);
+                       (scratch_policy_bad ||
+                        ({1'b0, addr_reg} < scratch_first_ext) ||
+                        (destructive_last_ext > scratch_last_ext));
+    wire wb_addr_overflow = (op_r == OP_WRBUF) && wrbuf_last_ext[A_WIDTH];
     // Table 7 notes 8/9, pp.25-26: in x16 mode the buffer has at most 512
     // words, and A[MAX:9] must not change.  The local FIFO may be smaller.
     wire wb_page_cross = ({1'b0,addr_reg[8:0]} + wcount) > 10'd512;
-    wire cmd_reject = profile_gate_bad || scratch_bad ||
+    wire cmd_reject = !op_valid || profile_gate_bad || scratch_bad ||
         (op_r==OP_WRBUF && (wcount==10'd0 || wcount > FIFO_DEPTH ||
-                            fifo_cnt_w < wcount || wb_page_cross)) ||
-        (op_r==OP_PROG && fifo_empty);
+                            fifo_cnt_w != wcount || wb_page_cross ||
+                            wb_addr_overflow)) ||
+        (op_r==OP_PROG && fifo_cnt_w != 10'd1);
 
     // Command sequencer and bus micro-cycle engine.
     localparam [2:0] C_INIT=3'd0, C_IDLE=3'd1, C_RUN=3'd2,
@@ -367,7 +400,10 @@ module norflash_mt28ew256_test_ctrl #(
                         end
                         // F0 exits CFI query mode but preserves a completed
                         // proof so software can subsequently arm writes.
-                        if (op_r==OP_RESET) cfi_active <= 1'b0;
+                        if (op_r==OP_RESET) begin
+                            cfi_active <= 1'b0;
+                            fifo_flush <= 1'b1;
+                        end
                         if (op_r==OP_AUTOSEL) begin
                             id01_reg <= 32'b0;
                             id23_reg <= 32'b0;
@@ -522,7 +558,7 @@ module norflash_mt28ew256_test_ctrl #(
                 flash_ce_n <= 1'b0;
                 case (bstate)
                 B_IDLE: begin
-                    flash_a <= addr_reg;
+                    flash_a <= poll_addr;
                     flash_dq_t <= 1'b1;
                     flash_oe_n <= 1'b1;
                     flash_we_n <= 1'b1;
@@ -700,7 +736,10 @@ module norflash_mt28ew256_test_ctrl #(
                             cfi_seen <= 10'b0;
                             cfi_bad <= 1'b0;
                         end
-                        if (op_r==OP_RESET) cfi_active <= 1'b0;
+                        if (op_r==OP_RESET) begin
+                            cfi_active <= 1'b0;
+                            fifo_flush <= 1'b1;
+                        end
                         if (op_r==OP_AUTOSEL) begin
                             id01_reg <= 32'b0;
                             id23_reg <= 32'b0;
@@ -756,33 +795,46 @@ module norflash_mt28ew256_test_ctrl #(
             fifo_push <= 1'b0;
             // armed is an invariant, not just a sticky software bit.
             if (!profile_ok || !cfi_ok) armed <= 1'b0;
-            if (wr_fire && cfg_ok) begin
+            // SAFETY is the emergency brake and therefore remains writable
+            // while a command is running.  Any in-flight write to this
+            // register disarms; the magic token may arm only while idle/done.
+            if (wr_fire && s_axi_awaddr[5:2] == 4'd10) begin
+                armed <= cfg_ok && (&s_axi_wstrb) &&
+                         (s_axi_wdata == SAFETY_MAGIC) &&
+                         profile_ok && cfi_ok && !cfi_active;
+            end else if (wr_fire && cfg_ok) begin
                 case (s_axi_awaddr[5:2])
                 4'd0: begin
-                    op_r <= s_axi_wdata[7:0];
-                    start_pulse <= 1'b1;
+                    // CMD lives in byte lane 0.  A legal AXI handshake with
+                    // that lane disabled is a no-op, never a command launch.
+                    if (s_axi_wstrb[0]) begin
+                        op_r <= s_axi_wdata[7:0];
+                        start_pulse <= 1'b1;
+                    end
                 end
-                4'd2: addr_reg <= s_axi_wdata[A_WIDTH-1:0];
-                4'd3: wcount <= s_axi_wdata[9:0];
+                // Fail closed on torn multi-byte control values rather than
+                // combining new bytes with stale address/count state.
+                4'd2: if (&s_axi_wstrb[2:0])
+                    addr_reg <= s_axi_wdata[A_WIDTH-1:0];
+                4'd3: if (&s_axi_wstrb[1:0])
+                    wcount <= s_axi_wdata[9:0];
                 4'd4: begin
-                    fifo_push <= 1'b1;
-                    fifo_pushd <= s_axi_wdata[15:0];
+                    if (&s_axi_wstrb[1:0]) begin
+                        fifo_push <= 1'b1;
+                        fifo_pushd <= s_axi_wdata[15:0];
+                    end
                 end
                 4'd7: begin
                     // Deliberately clamp to the slower TJ-compatible envelope
                     // requested for safe cross-device fixture testing.  At
                     // 100MHz: 40ns/50ns/40ns and 130ns read access.
-                    t_as  <= (s_axi_wdata[3:0]   < 4'd4)  ? 4'd4  : s_axi_wdata[3:0];
-                    t_wp  <= (s_axi_wdata[7:4]   < 4'd5)  ? 4'd5  : s_axi_wdata[7:4];
-                    t_wph <= (s_axi_wdata[11:8]  < 4'd4)  ? 4'd4  : s_axi_wdata[11:8];
-                    t_acc <= (s_axi_wdata[15:12] < 4'd13) ? 4'd13 : s_axi_wdata[15:12];
-                    use_ryby <= (RYBY_PRESENT != 0) && s_axi_wdata[16];
-                end
-                4'd10: begin
-                    // Any non-magic write explicitly disarms.  Magic cannot
-                    // arm until both independent silicon profiles pass.
-                    armed <= (s_axi_wdata == SAFETY_MAGIC) &&
-                             profile_ok && cfi_ok && !cfi_active;
+                    if (&s_axi_wstrb[2:0]) begin
+                        t_as  <= (s_axi_wdata[3:0]   < 4'd4)  ? 4'd4  : s_axi_wdata[3:0];
+                        t_wp  <= (s_axi_wdata[7:4]   < 4'd5)  ? 4'd5  : s_axi_wdata[7:4];
+                        t_wph <= (s_axi_wdata[11:8]  < 4'd4)  ? 4'd4  : s_axi_wdata[11:8];
+                        t_acc <= (s_axi_wdata[15:12] < 4'd13) ? 4'd13 : s_axi_wdata[15:12];
+                        use_ryby <= (RYBY_PRESENT != 0) && s_axi_wdata[16];
+                    end
                 end
                 default: ;
                 endcase
@@ -847,6 +899,11 @@ module norflash_mt28ew256_test_ctrl #(
         // [3]cfi_active, [13:4]cfi_seen.  Writes use full-word magic.
         4'd10: s_axi_rdata = {18'b0, cfi_seen, cfi_active,
                               armed, cfi_ok, profile_ok};
+        // Compile-time destructive-access policy.  Software must verify this
+        // before arming: [7:0] first sector, [15:8] last sector,
+        // [16] range limiting enabled; [31:17] reserved zero.
+        4'd11: s_axi_rdata = {15'b0, (LIMIT_TO_SCRATCH != 0),
+                              LAST_SCRATCH_SECTOR, SCRATCH_SECTOR};
         default: s_axi_rdata = 32'b0;
         endcase
     end

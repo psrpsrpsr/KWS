@@ -1,6 +1,6 @@
 # MT28EW256 与目标 TJ25/TJ28FW02GA 的接口及时序对比
 
-> 核对日期：2026-07-08  
+> 核对日期：2026-09-07
 > 状态：仅完成 datasheet 与 RTL 设计审查，**未在任一实物 Flash 上验证**。
 
 ## 1. 文档身份必须先澄清
@@ -18,6 +18,12 @@
 因此，在取得实物丝印、厂家确认或读出实物 JEDEC/CFI 信息之前，本文把第二份文件称为
 “**目标 PDF**”，不能断言实物的正式型号一定是 TJ25FW02GA 或 TJ28FW02GA。下文引用的页码
 均为 PDF 页面底部印刷页码。
+
+上述 Micron PDF 未随本仓库和交付包再分发。接线人员必须另行从
+[Micron 完整料号页面](https://www.micron.com/products/storage/nor-flash/parallel-nor/part-catalog/part-detail/mt28ew256aba1hjs-0sit)
+或 [Micron data-sheet 检索页](https://www.micron.com/sales-support/downloads)取得与完整料号匹配的
+原厂文件，并核对标题 `MT28EW`, Rev. G, 05/18 和文档标识 `09005aef85477990`；未取得并逐针
+核对原厂 pinout 前不得给转接板上电。
 
 ## 2. 结论摘要
 
@@ -130,12 +136,13 @@ CFI 数据，不能把它当作实物验证结果。只有上板对实物执行 
 实现审查还发现：原 `norflash_writer.v` 的连续 polling 路径中，OE# high 间隔约一个
 100MHz cycle（约 10ns），低于**两份** datasheet 的 `tOPH>=20ns`。所以旧 writer
 不能不加修改就安全复用于这次实物读写测试。新隔离控制器必须使用
-`POLL_HIGH_CYC=3`（30ns），并在每次 DQ6/DQ5/DQ7 读取之间让 OE# 保持高电平达到
+`POLL_HIGH_CYC=3`（30ns），并在每次 DQ6/DQ5/DQ1 读取之间让 OE# 保持高电平达到
 该最小间隔。
 
 ## 7. 安全的首次上板顺序
 
-1. 固定 x16 模式，确认 VCC/VCCQ、BYTE#、WP#、RST# 和 RY/BY# 上拉；不施加 VHH。
+1. 固定 x16 模式，确认 VCC/VCCQ、BYTE#、WP#、RST# 上拉；不施加 VHH。当前专用
+   工程不连接 RY/BY#，该器件脚按原厂要求处理，不能接入 FPGA 的旧 RY/BY# 网。
 2. 硬件 reset，满足 `tRP>=100ns`、read recovery 50ns、write recovery 150ns。
 3. **非破坏测试**：读 Auto Select 的 `0/1/E/F`，退出；读 CFI `QRY`、容量、
    erase region 和 write-buffer size，退出。此阶段绝不发 `A0/25/80/30/10`。
@@ -144,21 +151,29 @@ CFI 数据，不能把它当作实物验证结果。只有上板对实物执行 
    必须证明它不与 KWS 音频、boot image 或其他有效数据重叠。
 6. 只有收到显式 `arm` magic 后，才执行该 scratch sector 的 blank-check/必要时 block
    erase、少量 word program、32-word buffer program、read-back compare。
-7. program/erase 期间用 RY/BY#（若接出）加 DQ6 toggle、DQ5 error、DQ7 data polling，
-   并使用覆盖较慢器件的 watchdog。出错时 reset/read-array 并锁住后续写操作。
+7. program/erase 期间使用 DQ6 toggle、DQ5 error 和 WRBUF DQ1 abort 流程，并使用
+   覆盖较慢器件的 watchdog；`RYBY_PRESENT=0`，不使用 DQ7 polling。出错时执行
+   reset/read-array 并锁住后续写操作。
 
 本流程不包含 chip erase，也不声称已经验证任一实体器件；它的目的正是先用非破坏读取
 消除目标 PDF 的型号和 geometry 不确定性，再把破坏范围限制在明确 arm 的 scratch sector。
 
 ## 8. 本次新增实现与寄存器
 
-新增文件全部独立于现有 reader、provisioning 工程和已部署 bit：
+Micron 专用文件全部独立于历史 TJ provisioning 工程和已部署 bit：
 
 - `src/norflash_mt28ew256_test_ctrl.v`：AXI4-Lite 控制的 MT28EW256 测试控制器；
 - `tb/flash_model_mt28ew256_prog.v`：带 ID/CFI、P/E、DQ1/DQ5/DQ6 与 AC 断言的行为模型；
 - `tb/tb_norflash_mt28ew256_test_ctrl.v`：端到端自检；
 - `scripts/run_norflash_mt28ew256.tcl`：Vivado 2019.2 独立仿真入口；
 - `scripts/synth_norflash_mt28ew256.tcl`：独立 OOC 综合入口。
+- `constraints/mt28ew256.xdc`、`scripts/create_bd_2021_mt28.tcl`、
+  `scripts/create_vitis_2021_mt28.tcl`：test/provision 板级工程；
+- `src/norflash_reader.v`、`constraints/mt28ew256_kws_read.xdc`、
+  `scripts/create_bd_2021_mt28_kws.tcl`、`scripts/create_vitis_2021_mt28_kws.tcl`：
+  24-bit MT28 只读 KWS 输入链；
+- `vitis_app/mt28ew256_ctrl.h`、`mt28_test_main.c`、`mt28_audio_prov_main.c`、
+  `kws_main_mt28.c`：精确 probe、安全授权、烧录和 KWS 软件。
 
 控制器寄存器（32-bit AXI4-Lite）如下：
 
@@ -175,12 +190,15 @@ CFI 数据，不能把它当作实物验证结果。只有上板对实物执行 
 | `0x20` | VERSION | `0x4D543238`（ASCII `MT28`） |
 | `0x24` | ID23 | `{device_code_3, device_code_2}`，MT 期望 `0x22012222` |
 | `0x28` | SAFETY | 写 `0x4D543238` 申请 arm；只有完整 ID、十项 CFI 和退出 CFI mode 后才接受 |
+| `0x2C` | POLICY | `[16]limit_enable [15:8]last_sector [7:0]first_sector`；软件必须精确匹配 |
 
-默认 `LIMIT_TO_SCRATCH=1`、`SCRATCH_SECTOR=1`，因此即使已经 arm，也只允许对
-word address `0x010000..0x01FFFF` 执行 erase/program/WRBUF。任何 DQ1、DQ5 或
-watchdog 错误都会撤销 CFI proof 和 arm，必须重新执行 ID、CFI、reset、arm。
+test bitstream 固化 `LIMIT_TO_SCRATCH=1`、sector 1，只允许 word address
+`0x010000..0x01FFFF`；provision bitstream 固化 sector 1..8，只允许
+`0x010000..0x08FFFF`。任何 DQ1、DQ5 或 watchdog 错误都会撤销 CFI proof 和 arm，
+必须重新执行 ID、CFI、reset、arm。SAFETY 在命令运行中仍可写 0 立即 disarm。
 
-Vivado 2019.2 最新回归结果为 `126 checks / 0 errors`；覆盖未授权写拒绝、完整 ID/CFI、
-sector 1 擦除、word program、32-word WRBUF、512-word 跨页拒绝、DQ1/DQ5 恢复、
-错误后 fail-closed/re-arm，以及“操作已完成但阵列 DQ1=1”不误判。模型报告
-`tWP/tWPH/tWC/tDS/tAH/tASO/tOPH` 违规数为 0。
+Vivado 2019.2 最新回归结果为 `184 checks / 0 errors`；除上述内容外还覆盖 POLICY
+上下界、部分/零 byte-strobe、未知 opcode、FIFO 精确计数与 reset flush、busy 状态异步
+disarm、WRBUF 末 word polling address、512-word 跨页拒绝、DQ1/DQ5 恢复和错误后
+fail-closed/re-arm。模型报告 polling address 及 `tWP/tWPH/tWC/tDS/tAH/tASO/tOPH`
+违规数均为 0。

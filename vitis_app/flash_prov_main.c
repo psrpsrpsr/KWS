@@ -1,4 +1,9 @@
 /*
+ * LEGACY / TJ-ONLY - DO NOT USE WITH Micron MT28EW256ABA1HJS-0SIT.
+ * This historical application lacks the MT28 exact-ID, CFI, policy, and UART
+ * authorization gates. Use mt28_audio_prov_main.c with the dedicated MT28
+ * flow in doc/mt28ew256_board_provisioning_guide.md.
+ *
  * flash_prov_main.c — one-shot NOR-FLASH provisioning app (write the KWS audio
  * corpus into the external parallel NOR, then prove it).
  * ----------------------------------------------------------------------------

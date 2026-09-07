@@ -1,4 +1,8 @@
 # ============================================================================
+# LEGACY / TJ-ONLY - NEVER APPLY TO Micron MT28EW256ABA1HJS-0SIT.
+# This file drives A[26:0] and uses the historical adapter mapping. For MT28
+# KWS read use constraints/mt28ew256_kws_read.xdc (A[23:0], RFU pins NC).
+#
 # norflash.xdc -- pin + timing constraints for the read-only parallel-NOR (PPI)
 # bus on the ALINX AC7020 expansion headers J11 (Bank34/35) + J12 (Bank35).
 #

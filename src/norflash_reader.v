@@ -19,8 +19,8 @@
 // so the flash bus is NOT a synchronous-to-100MHz path (XDC false-paths it).
 //
 // READ-ONLY: flash_dq is an INPUT only (no tristate/IOBUF -> saves LUT and
-// removes a timing arc). WE#/RST#/WP#/BYTE# are driven constant so the SAME
-// board adapter is shared with the (separate) provisioning project.
+// removes a timing arc). WE#/WP#/BYTE# are constant; RST# is pulse-timed so a
+// bitstream transition cannot leave the device in CFI/autoselect/status mode.
 //
 // FIFO is a small inferred sync FIFO here for standalone sim/FSM validation.
 // TODO(synth): swap to a BRAM-backed fifo_generator IP to spend free BRAM
@@ -28,10 +28,15 @@
 // ============================================================================
 module norflash_reader #(
     parameter integer C_S_AXI_DATA_WIDTH = 32,
-    parameter integer C_S_AXI_ADDR_WIDTH = 5,    // regs 0x00..0x18
+    parameter integer C_S_AXI_ADDR_WIDTH = 5,    // regs 0x00..0x1C
     parameter integer A_WIDTH            = 27,   // A[26:0], x16 word address
     parameter integer FIFO_AW            = 5,    // FIFO depth = 2^5 = 32
-    parameter [15:0]  WD_LIMIT           = 16'd1024 // no-progress watchdog (cycles)
+    parameter [15:0]  WD_LIMIT           = 16'd1024, // no-progress watchdog (cycles)
+    // MT28EW256 Tables 23/24 require tRP>=100ns, tRH>=50ns and
+    // tPHWL>=150ns.  At 100MHz these defaults hold RST# low for 160ns and
+    // keep CE#/OE# inactive for another 320ns before the first read.
+    parameter integer RST_LOW_CYC        = 16,
+    parameter integer INIT_CYC           = 48
 )(
     // ---- AXI4-Lite slave ----
     input  wire                              s_axi_aclk,
@@ -59,15 +64,19 @@ module norflash_reader #(
     output reg                               flash_ce_n,
     output reg                               flash_oe_n,
     output wire                              flash_we_n,   // tied high (no write)
-    output wire                              flash_rst_n,  // tied high (released)
+    output reg                               flash_rst_n,  // timed hardware reset
     output wire                              flash_wp_n,   // tied high
     output wire                              flash_byte_n  // tied high (x16)
 );
     localparam [31:0] VERSION_VAL = 32'h4E_4F_52_30; // "NOR0"
+    localparam [7:0]  A_WIDTH_VAL = A_WIDTH;
+    // CAPABILITY @0x1C: "MT", feature flags (bit0=timed reset/init), A_WIDTH.
+    // A MT28 KWS app expects 0x4D54_0118 and therefore rejects the legacy
+    // 27-bit NOR bitstream even though both readers report VERSION="NOR0".
+    localparam [31:0] CAPABILITY_VAL = {16'h4D54, 8'h01, A_WIDTH_VAL};
 
     // constant flash control (read-only, x16)
     assign flash_we_n   = 1'b1;
-    assign flash_rst_n  = 1'b1;
     assign flash_wp_n   = 1'b1;
     assign flash_byte_n = 1'b1;
 
@@ -106,6 +115,9 @@ module norflash_reader #(
     reg [4:0]         wait_cnt;
     reg [15:0]        wd_cnt;
     reg               busy, done_r, err;
+    reg [15:0]        init_cnt;
+    reg               init_done;
+    reg               start_pending;
     reg [C_S_AXI_ADDR_WIDTH-1:0] raddr_q;   // latched read address (declared early: used by fifo_pop)
 
     wire fsm_push = (state == S_CAP) && !fifo_full; // push current flash_dq
@@ -113,18 +125,39 @@ module norflash_reader #(
     always @(posedge clk) begin
         if (!rstn) begin
             state <= S_IDLE; flash_ce_n <= 1'b1; flash_oe_n <= 1'b1;
+            flash_rst_n <= 1'b0;
             flash_a <= {A_WIDTH{1'b0}};
             addr_reg <= {A_WIDTH{1'b0}}; rem <= 16'd0; wait_cnt <= 5'd0;
             wd_cnt <= 16'd0; busy <= 1'b0; done_r <= 1'b0; err <= 1'b0;
+            init_cnt <= 16'd0; init_done <= 1'b0; start_pending <= 1'b0;
+        end else if (!init_done) begin
+            // Power-up/device-reset initialization.  AXI-Lite remains alive so
+            // software may program BASE/COUNT early; a START received here is
+            // remembered and executed once the read-recovery interval expires.
+            state <= S_IDLE;
+            flash_ce_n <= 1'b1; flash_oe_n <= 1'b1;
+            flash_rst_n <= (init_cnt < RST_LOW_CYC) ? 1'b0 : 1'b1;
+            busy <= 1'b0; done_r <= 1'b0; err <= 1'b0; wd_cnt <= 16'd0;
+            if (abort_pulse) start_pending <= 1'b0;
+            else if (start_pulse) start_pending <= 1'b1;
+            if (init_cnt >= ((INIT_CYC > 0) ? (INIT_CYC-1) : 0)) begin
+                init_done <= 1'b1;
+                flash_rst_n <= 1'b1;
+            end else begin
+                init_cnt <= init_cnt + 16'd1;
+            end
         end else if (abort_pulse) begin
             state <= S_DONE; flash_ce_n <= 1'b1; flash_oe_n <= 1'b1;
-            busy <= 1'b0; done_r <= 1'b1;
+            flash_rst_n <= 1'b1;
+            busy <= 1'b0; done_r <= 1'b1; start_pending <= 1'b0;
         end else begin
+            flash_rst_n <= 1'b1;
             case (state)
             // --------------------------------------------------------
             S_IDLE: begin
                 flash_ce_n <= 1'b1; flash_oe_n <= 1'b1;
-                if (start_pulse) begin
+                if (start_pulse || start_pending) begin
+                    start_pending <= 1'b0;
                     busy <= 1'b1; done_r <= 1'b0; err <= 1'b0; wd_cnt <= 16'd0;
                     addr_reg <= base_offset; rem <= word_count;
                     if (word_count == 16'd0) begin
@@ -171,7 +204,8 @@ module norflash_reader #(
             S_DONE: begin
                 flash_ce_n <= 1'b1; flash_oe_n <= 1'b1;
                 busy <= 1'b0; done_r <= 1'b1;
-                if (start_pulse) begin                    // allow restart
+                if (start_pulse || start_pending) begin   // allow restart
+                    start_pending <= 1'b0;
                     busy <= 1'b1; done_r <= 1'b0; err <= 1'b0; wd_cnt <= 16'd0;
                     addr_reg <= base_offset; rem <= word_count;
                     if (word_count == 16'd0) state <= S_DONE;
@@ -274,10 +308,12 @@ module norflash_reader #(
         end
     end
 
-    // STATUS layout: [0]busy [1]done [2]empty [3]full [4]err [7:5]rsvd [13:8]fifo_cnt
+    // STATUS layout: [0]busy [1]done [2]empty [3]full [4]err [5]init_done
+    //                [7:6]rsvd [13:8]fifo_cnt
     wire [5:0] fifo_cnt6 = fifo_cnt[5:0];   // FIFO depth<=32 -> 6-bit count
     wire [31:0] status_word =
-        { 18'b0, fifo_cnt6, 3'b0, err, fifo_full, fifo_empty, done_r, busy };
+        { 18'b0, fifo_cnt6, 2'b0, init_done,
+          err, fifo_full, fifo_empty, done_r, busy };
 
     always @(*) begin
         case (raddr_q[4:2])
@@ -288,6 +324,7 @@ module norflash_reader #(
             3'd4: s_axi_rdata = {16'b0, fifo_dout};
             3'd5: s_axi_rdata = {16'b0, toe_cyc, tpage_cyc, tacc_cyc, 3'b0, page_mode_en};
             3'd6: s_axi_rdata = VERSION_VAL;
+            3'd7: s_axi_rdata = CAPABILITY_VAL;
             default: s_axi_rdata = 32'b0;
         endcase
     end

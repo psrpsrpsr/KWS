@@ -28,6 +28,12 @@ add_files -fileset sim_1 -norecurse \
 set_property top norflash_mt28ew256_test_ctrl [get_filesets sources_1]
 set_property top tb_norflash_mt28ew256_test_ctrl [get_filesets sim_1]
 set_property target_language Verilog [current_project]
+if {[info exists ::env(MT28_SIM_LAST_SECTOR)] &&
+    $::env(MT28_SIM_LAST_SECTOR) ne ""} {
+    set_property generic "DUT_LAST_SCRATCH_SECTOR=$::env(MT28_SIM_LAST_SECTOR)" \
+        [get_filesets sim_1]
+    puts ">>> Simulating POLICY sectors 1..$::env(MT28_SIM_LAST_SECTOR)"
+}
 update_compile_order -fileset sources_1
 update_compile_order -fileset sim_1
 

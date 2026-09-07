@@ -101,6 +101,9 @@ module flash_model_mt28ew256_prog #(
     integer completed_erases;
     integer observed_aborts;
     integer observed_dq5_errors;
+    integer poll_address_errors;
+    reg [A_WIDTH-1:0] status_addr;
+    reg [A_WIDTH-1:0] last_poll_addr;
 
     event embedded_op;
     assign ryby_n = busy_r ? 1'b0 : 1'b1;
@@ -126,6 +129,9 @@ module flash_model_mt28ew256_prog #(
         completed_erases = 0;
         observed_aborts = 0;
         observed_dq5_errors = 0;
+        poll_address_errors = 0;
+        status_addr = 0;
+        last_poll_addr = 0;
     end
 
     // Normal embedded operation timer.  Injected errors do not trigger this
@@ -153,8 +159,15 @@ module flash_model_mt28ew256_prog #(
 
     // Toggle on each status read strobe while an embedded operation is active.
     always @(negedge oe_n)
-        if (busy_r && !ce_n)
+        if (busy_r && !ce_n) begin
+            last_poll_addr = a;
+            if (a !== status_addr) begin
+                poll_address_errors = poll_address_errors + 1;
+                $display("MT28 POLL ADDR FAIL got=%h expected=%h at %0t",
+                         a, status_addr, $time);
+            end
             dq6_toggle = ~dq6_toggle;
+        end
 
     task enter_dq5_error;
     begin
@@ -278,6 +291,7 @@ module flash_model_mt28ew256_prog #(
                         mem[latched_a % MEM_WORDS] & latched_word;
                     completed_programs = completed_programs + 1;
                     mode = M_READ;
+                    status_addr = latched_a;
                     if (force_err)
                         enter_dq5_error;
                     else begin
@@ -309,6 +323,7 @@ module flash_model_mt28ew256_prog #(
                             mem[(sector_base + i) % MEM_WORDS] = 16'hffff;
                         completed_erases = completed_erases + 1;
                         mode = M_READ;
+                        status_addr = latched_a;
                         if (force_err)
                             enter_dq5_error;
                         else begin
@@ -350,6 +365,7 @@ module flash_model_mt28ew256_prog #(
                         if (latched_a != wb_base || latched_cmd != C_WBCONF)
                             wb_invalid = 1'b1;
                         mode = M_READ;
+                        status_addr = wb_addr[wb_total-1];
                         if (force_abort || wb_invalid) begin
                             enter_dq1_abort;
                         end else if (force_err) begin

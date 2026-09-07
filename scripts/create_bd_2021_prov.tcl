@@ -1,4 +1,8 @@
 # ==============================================================================
+# LEGACY / TJ-ONLY - DO NOT USE WITH Micron MT28EW256ABA1HJS-0SIT.
+# This script builds the historical unsafe-for-MT28 writer. For MT28 use
+# create_bd_2021_mt28.tcl and doc/mt28ew256_board_provisioning_guide.md.
+#
 # create_bd_2021_prov.tcl  --  STANDALONE NOR-FLASH PROVISIONING block design
 #
 # A run-once Vivado 2021.1 BD that writes the KWS audio corpus into the external

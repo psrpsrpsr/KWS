@@ -1,4 +1,8 @@
 `timescale 1ns / 1ps
+// LEGACY / TJ-ONLY - DO NOT USE WITH Micron MT28EW256ABA1HJS-0SIT.
+// This historical controller does not implement the MT28 identity/CFI/range
+// safety gates. Use norflash_mt28ew256_test_ctrl.v and follow
+// doc/mt28ew256_board_provisioning_guide.md instead.
 // ============================================================================
 // norflash_writer.v  --  async parallel-NOR (PPI) PROGRAM/ERASE controller
 //
@@ -7,7 +11,7 @@
 // MT28EW/MT28FW / S29GL clone, AMD/CFI command set). A PS pushes high-level
 // commands + payload words over AXI4-Lite; this controller owns the pins and
 // enforces the write AC timing IN HARDWARE (cycle-counted at 100 MHz), so the
-// flash can never be damaged by PS jitter.
+// enforces the legacy target's write AC timing independently of PS jitter.
 //
 // This is a SEPARATE, run-once controller from norflash_reader.v. It shares the
 // SAME physical pinout/adapter (see constraints/norflash_writer.xdc) but adds a

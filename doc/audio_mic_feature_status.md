@@ -128,3 +128,21 @@ XSA=`kws_bd_2021/hw_export/kws_bd_wrapper.xsa`。下载沿用现有 `run_board_t
 | 静音门限 | `SILENCE_FRAME_ENERGY`（当前帧 RMS 150），每次打印 peak frame RMS 便于调 |
 | 录音中禁止 PL 复位 | 软件时序已保证；复位后 100ms 内不录（现有 dwell 覆盖） |
 | WM8731 只写不可读 | 每写查 I2C ACK；行为级验证靠阶段 b |
+
+## 8. 跨电脑便携演示包
+
+用以下命令把当前已实现 bit、已编译 ELF 和 PS 初始化脚本打成独立 ZIP：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package_mic_demo.ps1
+```
+
+生成目录为工作区 `output/KWS_mic_demo_AC7020_<日期>/`，同时生成同名 `.zip`。包内的
+`mic_demo.bat` 不依赖本机 `E:\vivado_pj\KWS` 路径，会校验 SHA-256、自动寻找 XSCT、自动
+优先选择非蓝牙 USB-UART，并在打开串口后执行 bit/PS init/ELF 下载，避免漏掉 WM8731 启动日志。
+支持 `mic_demo.bat COM7 "<xsct.bat路径>"` 手工覆盖自动检测；`mic_demo.bat -CheckOnly`
+可在不访问板卡的情况下验证解压完整性和 XSCT/Tcl 可用性。
+
+发布包是部署运行包，不包含 Vivado/Vitis 工程缓存。目标 Windows 电脑仍须安装可用的 Xilinx
+XSCT（推荐 Vitis 2021.1）、JTAG Cable Driver 和板卡 USB-UART 驱动。模板及启动器源码位于
+`scripts/mic_demo_portable/`。

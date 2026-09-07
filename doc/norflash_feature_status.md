@@ -1,4 +1,31 @@
-# NOR-Flash (PPI) Audio-Source Feature — Status (2026-06-28)
+# NOR-Flash (PPI) Audio-Source Feature — Historical status (2026-06-28)
+
+> **2026-09-07 supersession — read this before the historical record below.**
+> The physical test/provisioning device is now fixed as Micron
+> **`MT28EW256ABA1HJS-0SIT`**, not the ambiguous TJ25/TJ28 target described by
+> the original June plan. The old `norflash_writer.v`, `flash_prov_main.c`,
+> `flash_prov_bd_2021` bit/XSA and its ELF are **not safe Micron programming
+> artifacts** and must not be used on this part. Their ~10 ns polling-high gap,
+> partial identity check and automatic sector-0 erase policy have been replaced.
+>
+> The current implementation is the isolated MT28 path:
+>
+> - board procedure and safety authority:
+>   `mt28ew256_board_provisioning_guide.md`;
+> - exact device/timing basis: `mt28ew256_vs_tj25fw02ga.md`;
+> - test/provision hardware and software:
+>   `create_bd_2021_mt28.tcl`, `create_vitis_2021_mt28.tcl`,
+>   `mt28_test_main.c`, `mt28_audio_prov_main.c`;
+> - KWS read integration:
+>   `create_bd_2021_mt28_kws.tcl`, `create_vitis_2021_mt28_kws.tcl`,
+>   `kws_main_mt28.c`.
+>
+> Audio now starts at x16 word address `0x010000`; 30 slots occupy
+> `0x010000..0x087FFF` (sector 1–8), leaving sector 0 untouched. Hardware
+> enforces the range, exact ID+CFI proof and a full-word arm token; software
+> additionally requires an exact UART phrase and full readback. Build/simulation
+> completion is not proof of an entity Flash board test. The remainder of this
+> file is retained only as the dated June engineering history.
 
 > **This documents an IN-DEVELOPMENT feature, NOT the deployed system.**
 > Branch `feature/norflash-ppi`, built on top of the signed-off baseline

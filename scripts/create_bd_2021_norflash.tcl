@@ -1,4 +1,10 @@
 # ==============================================================================
+# LEGACY / TJ-ONLY - DO NOT USE WITH Micron MT28EW256ABA1HJS-0SIT.
+# For MT28 KWS read use create_bd_2021_mt28_kws.tcl and its 24-bit/NC pinout.
+if {[info exists ::env(MT28_MODE)]} {
+    error "Refusing legacy TJ read BD while MT28_MODE is set; use create_bd_2021_mt28_kws.tcl"
+}
+#
 # create_bd_2021_norflash.tcl   (NORFLASH variant of create_bd_2021.tcl)
 # Create Zynq Block Design for KWS deployment on ALINX AC7020
 #

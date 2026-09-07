@@ -1,5 +1,12 @@
 # Plan: Standalone NOR-Flash Provisioning Project (write KWS audio into flash)
 
+> **HISTORICAL / SUPERSEDED 2026-09-07.** This document describes the old
+> TJ25/TJ28 writer and must not be followed with Micron
+> `MT28EW256ABA1HJS-0SIT`. In particular, do not run its old bit/ELF, erase
+> layout, or XSCT steps on MT28. Use `mt28ew256_board_provisioning_guide.md`
+> and the dedicated `create_bd_2021_mt28*.tcl` / `create_vitis_2021_mt28*.tcl`
+> flows. The text below is retained only as dated engineering history.
+
 > Separate, run-once Vivado project (own BD/bitstream/Vitis app) that writes the KWS audio test corpus into the external parallel NOR flash (TJ28FW02GA, x16) on AC7020, then proves the write succeeded. **Never touches the resource-tight KWS design.** Lives in a new dir (proposed `e:\vivado_pj\KWS\flash_prov\`) on branch `feature/norflash-ppi`. Shares the SAME physical pinout/adapter as the read-side controller.
 
 ## AS-BUILT STATUS (2026-06-29) — M1 controller + sim DONE, code/env ready
