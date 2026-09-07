@@ -1,0 +1,815 @@
+% !TEX program = xelatex
+\documentclass[UTF8,11pt,fontset=windows]{ctexart}
+
+\usepackage[a4paper,margin=18mm,headheight=15pt]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs,longtable,tabularx,array,multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{fancyvrb}
+
+\definecolor{Navy}{HTML}{173B57}
+\definecolor{Teal}{HTML}{0F7C82}
+\definecolor{BlueLight}{HTML}{E8F1F5}
+\definecolor{Green}{HTML}{26734D}
+\definecolor{GreenLight}{HTML}{E8F5EC}
+\definecolor{Orange}{HTML}{C77800}
+\definecolor{OrangeLight}{HTML}{FFF2D6}
+\definecolor{Red}{HTML}{A63B32}
+\definecolor{RedLight}{HTML}{FBEAE8}
+\definecolor{GrayText}{HTML}{475467}
+\definecolor{GrayLine}{HTML}{CBD5DF}
+\definecolor{GrayLight}{HTML}{F4F6F8}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  urlcolor=Teal,
+  citecolor=Teal,
+  pdftitle={KWS-NPU ABI2/W8A8 Architecture and Implementation Guide},
+  pdfauthor={Codex},
+  pdfsubject={As-built 69-op RTL architecture, dataflow and verification status}
+}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.34em}
+\setlength{\emergencystretch}{2em}
+\setlist[itemize]{leftmargin=1.8em,itemsep=0.16em,topsep=0.24em}
+\setlist[enumerate]{leftmargin=2.0em,itemsep=0.18em,topsep=0.26em}
+\renewcommand{\arraystretch}{1.20}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\hashpair}[2]{{\scriptsize\ttfamily #1}\newline{\scriptsize\ttfamily #2}}
+\newcommand{\impl}{\textcolor{Green}{\textbf{已实现}}}
+\newcommand{\partdone}{\textcolor{Orange}{\textbf{功能完成}}}
+\newcommand{\todo}{\textcolor{Red}{\textbf{待实现}}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{GrayText}KWS-NPU ABI2/W8A8 Architecture Guide}
+\fancyhead[R]{\small\color{GrayText}69-op RTL E2E as-built baseline}
+\fancyfoot[C]{\small\color{GrayText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\ctexset{
+  section={format=\Large\bfseries\color{Navy}},
+  subsection={format=\large\bfseries\color{Teal}},
+  subsubsection={format=\normalsize\bfseries\color{Navy}}
+}
+
+\tikzset{
+  ext/.style={draw=GrayText,thick,rounded corners=2pt,fill=GrayLight,
+              align=center,minimum height=10mm,text width=25mm,font=\small},
+  ctrl/.style={draw=Green,thick,rounded corners=2pt,fill=GreenLight,
+               align=center,minimum height=10mm,text width=27mm,font=\small},
+  mem/.style={draw=Teal,thick,rounded corners=2pt,fill=BlueLight,
+              align=center,minimum height=10mm,text width=27mm,font=\small},
+  compute/.style={draw=Orange,thick,rounded corners=2pt,fill=OrangeLight,
+                  align=center,minimum height=10mm,text width=28mm,font=\small},
+  post/.style={draw=Navy,thick,rounded corners=2pt,fill=white,
+               align=center,minimum height=10mm,text width=27mm,font=\small},
+  result/.style={draw=Green,thick,rounded corners=2pt,fill=white,
+                 align=center,minimum height=10mm,text width=24mm,font=\small},
+  arrow/.style={-{Latex[length=2.1mm]},thick,draw=Navy},
+  dataarrow/.style={-{Latex[length=2.1mm]},thick,draw=Teal},
+  ctrlarrow/.style={-{Latex[length=2.1mm]},thick,dashed,draw=Green},
+  errarrow/.style={-{Latex[length=2.1mm]},thick,dashed,draw=Red}
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \pagecolor{Navy}\color{white}
+  \vspace*{18mm}
+  {\fontsize{29}{35}\selectfont\bfseries KWS-NPU ABI2/W8A8\par}
+  \vspace{4mm}
+  {\fontsize{22}{28}\selectfont 当前架构与 RTL 实现说明\par}
+  \vspace{11mm}
+  {\fontsize{14}{21}\selectfont Descriptor-driven Macro-CIM + NFU\par}
+  \vspace{15mm}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \draw[white!35,very thick] (0,0) -- (15.4,0);
+    \node[anchor=west,text=white!88,font=\large] at (0,-0.68)
+      {从模型装载、任务调度到 69-op RTL E2E 的 as-built 说明};
+  \end{tikzpicture}
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    文档版本： & 1.0\quad(as-built)\\
+    RTL 主线： & Image ABI 2 / Descriptor ABI 2 / signed W8A8\\
+    网络范围： & BCResNet-1 KWS，$1\times40\times101$，12 类\\
+    计算分工： & 19 条 dense 进入 Macro-CIM；50 条进入 NFU\\
+    Macro 接口： & N64/M8/R18/ACC24，512-bit XIN\\
+    当前签核： & sample0 全 69-op RTL E2E，逐元素 A8 对比\\
+    实现目标： & ASIC NPU Core；当前尚未完成物理 signoff\\
+    文档日期： & 2026-09-03
+  \end{tabular}\par
+  \vspace{13mm}
+  {\small\textbf{阅读提示：}本文描述当前仓库已经连接并验证的 RTL，不把未来的 AXI wrapper、
+  compiled SRAM 或真实 Macro 物理视图写成已完成。概念研究与历史方案仍可参考
+  \code{kws_npu_architecture_report.pdf}，ABI 字段以生成 package 和 JSON schema 为准。}
+\end{titlepage}
+\pagecolor{white}\color{black}
+
+\pagenumbering{roman}
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+
+\section{先给结论：现在已经实现了什么}
+
+当前主线不再只是 A8 算子切片。\code{abi2_kws_core.sv} 已经把模型和 descriptor
+装载、双 bank 原子发布、START 快照、整程序 preflight、4,040 个 A8 输入搬运、69 条
+descriptor 调度、Macro-CIM/NFU/COPY、shared post-op、packed-A8 SPAD、12 logits 输出、
+completion 和 IRQ 连成一个完整 RTL job。
+
+\begin{table}[H]
+\centering
+\caption{当前实现状态摘要}
+\small
+\begin{tabularx}{\textwidth}{L{41mm} Y L{24mm}}
+\toprule
+项目 & 当前结论 & 状态\\
+\midrule
+ABI 与数值 & Image/Descriptor ABI 2；可见 activation 为 signed A8，权重为 W8；RNE 后饱和到 A8 & \impl\\
+完整网络 & 69 条 descriptor：Header 1、Transition 24、Normal 40、Classifier 4 & \impl\\
+稠密计算 & 1 CONV2D、17 PWCONV、1 FC，强制走 direct-A8 Macro-CIM & \impl\\
+非稠密计算 & 25 DWCONV、12 AVGPOOL\_H、12 RESADD、1 GAP\_W，走 NFU & \impl\\
+数值 E2E & sample0 的 69 个 descriptor 边界，共 418,588 个 A8 值逐元素一致 & \impl\\
+多样本软件签核 & 8 个真实样本、每样本 69 post + 12 pre-LUT，共 648 个边界一致 & \impl\\
+多样本 RTL & 当前 RTL full69 只执行 sample0 & \todo\\
+物理 Macro/ASIC & 目前使用 Macro 引脚级 SV 功能模型；netlist/PVT/STA/PPA/DFT 尚未闭环 & \todo\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+这里的“RTL E2E”含义是：Python 工具只负责生成并认证输入、权重、参数和 golden；真正的
+descriptor 执行、SPAD 访问、乘加、后处理、写回和中断都发生在 SystemVerilog DUT 中。
+golden 只作为 scoreboard 比较值，不会代替 RTL 计算。
+
+\section{总体架构}
+
+\subsection{高层结构图}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=10mm and 12mm]
+  \node[ext] (host) {未来 SoC Adapter\\AXI-Lite/APB/AXI};
+  \node[mem,right=of host] (store) {Descriptor Store\\Model Memory};
+  \node[ctrl,right=of store] (job) {Job Controller\\Preflight};
+  \node[ctrl,right=of job] (seq) {Sequencer\\Decode};
+  \node[compute,right=of seq] (fabric) {Execute Fabric\\CIM, NFU, COPY};
+  \node[result,right=of fabric] (done) {Completion\\IRQ};
+
+  \node[mem,below=16mm of job] (spad) {Packed-A8 SPAD\\A/B + F1 P0/P1};
+  \node[post,below=16mm of fabric] (postop) {Shared Post-op\\Atomic Commit};
+  \node[compute,below=16mm of seq] (macro) {N64/M8 Macro-CIM\\pin boundary};
+
+  \draw[arrow] (host) -- node[above,font=\scriptsize]{配置/装载} (store);
+  \draw[ctrlarrow] (store) -- (job);
+  \draw[ctrlarrow] (job) -- (seq);
+  \draw[arrow] (seq) -- node[above,font=\scriptsize]{runtime command} (fabric);
+  \draw[arrow] (fabric) -- (done);
+
+  \draw[dataarrow] (host.south) |- node[pos=0.68,left,font=\scriptsize]{输入/输出流} (spad.west);
+  \draw[dataarrow,<->] (spad) -- node[above,font=\scriptsize]{A8 tensor} (macro);
+  \draw[dataarrow] (macro) -- (postop);
+  \draw[dataarrow] (fabric.south) -- (postop.north);
+  \draw[dataarrow] (postop.west) -- (spad.east);
+  \draw[dataarrow] (store.south) -- node[right,font=\scriptsize]{W8/参数/LUT} (macro.north);
+  \draw[ctrlarrow] (job.south) -- (spad.north);
+\end{tikzpicture}}
+\caption{当前 ABI2/W8A8 NPU Core 的控制面与数据面}
+\end{figure}
+
+图中的 SoC adapter 是边界提示，不是当前 ABI2 目录已经实现的模块。当前 core 导出协议无关的
+32-bit 配置事务、模型装载事务、64-bit 输入/输出流、completion/IRQ 和 Macro-CIM pin；未来
+AXI-Lite/APB/AXI wrapper 只负责协议转换，不应改变内部 ready/valid 和任务语义。
+
+\subsection{控制面和数据面如何配合}
+
+控制面决定“做什么、使用哪组模型、从哪里读写、何时退休”；数据面完成“实际的张量读取、
+乘加、缩放、激活和写回”。两者在 runtime command 上汇合：
+
+\begin{itemize}
+  \item Descriptor store 保存 128-bit 指令；模型 memory 保存 W8、typed parameter 和 SiLU LUT。
+  \item Job controller 冻结一次任务的 bank/count/generation/program/model/profile，并安排阶段。
+  \item Preflight 在任何输入或计算副作用前遍历完整程序，检查 descriptor 和参数程序。
+  \item Sequencer 逐条取 descriptor，维护逻辑 A/B role、Barrier 和退休统计。
+  \item Execute fabric 根据 opcode/engine 唯一路由，等待 engine、post-op 和 SPAD commit 全部完成。
+  \item 最后一条 descriptor 退休后，output writer 从最终 logical source 输出 12 个 logits。
+\end{itemize}
+
+\section{外部接口与当前可编程边界}
+
+\subsection{顶层接口分组}
+
+\begin{longtable}{L{34mm} L{49mm} L{76mm}}
+\caption{\code{abi2_kws_core} 的接口类别}\label{tab:interfaces}\\
+\toprule
+类别 & 主要内容 & 当前语义\\
+\midrule
+\endfirsthead
+\toprule
+类别 & 主要内容 & 当前语义\\
+\midrule
+\endhead
+Descriptor 配置 & 32-bit word、index、WSTRB、CLEAR、COMMIT & 总是写 inactive staging bank；COMMIT 成功才原子发布\\
+模型元数据 & model ID、profile、image valid、used lengths & 与 active program 一起在 START 时绑定检查\\
+模型装载 & 4 个 Weight bank、4 个 Parameter bank、LUT byte & 仅 idle/quiescent 时允许写，busy 时锁定\\
+任务生命周期 & START、soft abort、hard flush、completion ack & 单 job；结果保持到 ack；IRQ 为 held level\\
+数据流 & 64-bit 输入 ready/valid，64-bit 输出 ready/valid/last & 当前生产 job 固定输入 4,040 A8、输出 12 A8，输出补齐为 16 byte\\
+Macro-CIM & program/compute、K64 XIN、8 路 ACC24、error & 数字 core 与物理 Macro 的稳定 pin contract\\
+Trace/统计 & descriptor retire、SPAD commit、CIM/NFU count 等 & 用于 DV、首错定位和签核，不参与 golden 计算\\
+\bottomrule
+\end{longtable}
+
+\subsection{“descriptor 可编程”不等于“当前顶层可运行任意网络”}
+
+这两个概念需要明确区分：
+
+\begin{itemize}
+  \item \textbf{算子执行是 descriptor-driven 的。} 每条 descriptor 动态指定 opcode、engine、
+  tensor geometry、source/destination/aux buffer、weight/parameter base、padding、stride、dilation、
+  fusion、Barrier、swap 和 LAST。NFU 不是固定成一种运算模式。
+  \item \textbf{当前 production job envelope 是 KWS 专用的。} Job controller 要求 69 条 descriptor、
+  W8A8 profile、1,700 个参数 record、3,072-byte LUT、$101\times40\times1$ 输入和 12 个输出。
+  这是为了先把目标 KWS 网络做成 fail-closed 可签核产品路径。
+  \item 若后续要运行不同 descriptor 数量、不同输入输出尺寸或另一张网络，应把这些 envelope
+  字段加入已认证的 job/model metadata，并扩展 preflight，而不是绕过现有检查。
+\end{itemize}
+
+因此，当前架构已经具备“多算子、descriptor 驱动的数据通路”，但还不是一个接受任意网络形状的
+通用 NPU runtime。
+
+\section{一次任务从 START 到 IRQ 的完整流程}
+
+\subsection{阶段状态机}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[node distance=8mm and 8mm]
+  \node[ctrl] (idle) {IDLE\\允许配置};
+  \node[ctrl,right=of idle] (pre) {PREFLIGHT\\全程序预检};
+  \node[mem,right=of pre] (input) {INPUT\\4,040 A8};
+  \node[compute,right=of input] (exec) {EXECUTE\\69-op loop};
+  \node[mem,right=of exec] (output) {OUTPUT\\12 logits};
+  \node[result,right=of output] (result) {RESULT\\IRQ + ack};
+  \node[post,below=14mm of exec] (drain) {ABORT/DRAIN\\排空 owner};
+
+  \draw[arrow] (idle) -- (pre);
+  \draw[arrow] (pre) -- (input);
+  \draw[arrow] (input) -- (exec);
+  \draw[arrow] (exec) -- (output);
+  \draw[arrow] (output) -- (result);
+  \draw[arrow] (result) to[bend left=25] (idle);
+  \draw[errarrow] (pre.south) |- (drain.west);
+  \draw[errarrow] (input.south) |- (drain.west);
+  \draw[errarrow] (exec.south) -- (drain.north);
+  \draw[errarrow] (output.south) |- (drain.east);
+  \draw[errarrow] (drain.east) -| (result.south);
+\end{tikzpicture}}
+\caption{Job controller 的阶段级流程；每个 START/WAIT 在 RTL 内为独立状态}
+\end{figure}
+
+\subsection{逐步解释}
+
+\begin{enumerate}
+  \item \textbf{模型装载：} idle 时经 loader 写入四个 Weight bank、四个 Parameter bank 和 LUT，
+  同时提供 model ID、numeric profile、used length 和 image-valid metadata。
+  \item \textbf{Descriptor staging：} 软件/adapter 只写 inactive bank。每条 128-bit descriptor
+  由四个 32-bit word 构成，byte-valid 记录是否完整写入。
+  \item \textbf{原子 COMMIT：} store 扫描指定范围，检查完整字节、唯一末条 LAST、model/profile
+  匹配。成功后一次性切换 active bank 并递增 generation；失败不改变 active program。
+  \item \textbf{START 快照：} 只有 controller 和所有 child 都 idle/quiescent 时接受 START。
+  接受周期冻结 descriptor bank/count、generation、program/model ID、profile 和 used length。
+  任务执行期间即使 staging bank 被重新填写，也不会改变当前 job。
+  \item \textbf{Preflight：} 逐条 decode descriptor，并逐个读取 parameter program header/body。
+  engine policy、geometry、地址范围、weight span、参数类型、LUT 范围和 LAST 全部合法后才继续。
+  \item \textbf{Input：} 接收 4,040 个 signed A8，按 WHC/C4 地址写入 logical ACT\_SRC。
+  \item \textbf{Execute loop：} Sequencer 取一条 descriptor，形成 runtime command；execute fabric
+  唯一路由到 CIM、NFU 或 COPY；shared post-op 和 SPAD commit 完成后才退休该条指令。
+  Barrier descriptor 退休时保证当前指令的所有数据与 outstanding response 已经排空，然后才可
+  更新 role 或取下一条。
+  \item \textbf{Output：} descriptor 68 退休后，从最终 logical source 读取 12 个 A8 logits，
+  输出为两个 64-bit beat，第二拍携带 LAST。
+  \item \textbf{Completion：} completion payload 和 IRQ 保持稳定，直到软件 acknowledge；随后回到 idle。
+\end{enumerate}
+
+“只有 idle 时原子切换”指的是：active descriptor bank、program identity 和模型绑定不能在一次
+job 中途被更改。staging bank 可作为下一版程序的准备区，但 active 视图的切换只能发生在没有
+在途任务和 owner 的安全边界。
+
+\section{Descriptor、算子单元与硬路由策略}
+
+\subsection{当前需要支持的算子}
+
+\begin{table}[H]
+\centering
+\caption{ABI2 opcode 到物理执行单元的唯一映射}
+\small
+\begin{tabularx}{\textwidth}{L{29mm} L{28mm} Y L{24mm}}
+\toprule
+Opcode & 执行单元 & 为什么这样映射 & 69-op 数量\\
+\midrule
+CONV2D & Macro-CIM & dense $K\times C_{out}$ 权重矩阵，复用 Macro 的并行 DOT & 1\\
+PWCONV & Macro-CIM & 1x1 dense channel mixing，本质为矩阵向量乘 & 17\\
+FC & Macro-CIM & dense 全连接，和 PWCONV 使用同一 weight/DOT 数据路 & 1\\
+DWCONV & NFU & 每通道独立、tap 少，CIM 的 dense 行列利用率低 & 25\\
+AVGPOOL\_H & NFU & 空间 reduction 和 scale，没有 dense 权重矩阵 & 12\\
+GAP\_W & NFU & 沿宽度 reduction 和 scale & 1\\
+RESADD & NFU + post-op & 读取 2 或 3 个 A8 分支，按各自量化参数对齐后求和 & 12\\
+COPY & Dedicated COPY & 纯 SPAD 搬运，不应占用算术 engine & 0\\
+NOP & Control & 不产生数据计算，只完成控制语义 & 0\\
+\midrule
+合计 &  & 19 CIM + 50 NFU & 69\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+路由不是“编译器建议”，而是三层 fail-closed 契约：runtime package 给出 opcode policy，preflight
+检查 descriptor.engine，execute fabric 再次根据 opcode/engine 唯一路由。dense descriptor 若写成
+NFU 会在副作用前报错，NFU 内没有可偷偷执行 CONV2D/PWCONV/FC 的 digital fallback。
+
+\subsection{Descriptor 传递的信息}
+
+128-bit descriptor 的字段由 \code{spec/abi2/kws_npu_abi2.json} 生成。理解架构时可将字段分成六类：
+
+\begin{enumerate}
+  \item \textbf{操作：} opcode、engine、fusion 选择；
+  \item \textbf{形状：} width、Hin/Hout、Cin/Cout、kernel、stride、padding、dilation；
+  \item \textbf{张量路由：} src/dst/aux selector 与 base address；
+  \item \textbf{模型路由：} weight base、parameter-program base、LUT ID；
+  \item \textbf{同步：} Barrier、logical role swap、LAST；
+  \item \textbf{验证：} 期望输出数量及运行时 job/op/descriptor identity。
+\end{enumerate}
+
+Sequencer 不把网络硬编码成 69 个状态。它按照 active bank 中的 descriptor 顺序取指、decode、dispatch
+和 retire。KWS 专用约束主要位于 job envelope 和 preflight，算子的具体几何与融合仍来自 descriptor。
+
+\section{执行数据通路}
+
+\subsection{Execute fabric 内部结构}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[node distance=9mm and 12mm]
+  \node[ctrl] (cmd) {Runtime Command\\identity + descriptor};
+  \node[ctrl,right=of cmd] (router) {Strict Router\\engine policy};
+  \node[compute,above right=7mm and 13mm of router] (cim) {CIM Dense Engine\\CONV/PW/FC};
+  \node[compute,right=13mm of router] (nfu) {NFU Engine\\DW/Pool/Add};
+  \node[compute,below right=7mm and 13mm of router] (copy) {COPY Engine\\SPAD move};
+  \node[post,right=18mm of nfu] (postop) {Shared Post-op\\RNE/act/LUT};
+  \node[mem,right=of postop] (commit) {Atomic SPAD\\Commit};
+  \node[result,right=of commit] (retire) {Retire\\to Sequencer};
+  \node[mem,below=16mm of postop] (memory) {SPAD + W8 + Param + LUT};
+  \node[compute,above=16mm of cim] (macro) {Macro-CIM\\N64/M8/R18};
+
+  \draw[arrow] (cmd) -- (router);
+  \draw[arrow] (router) |- (cim.west);
+  \draw[arrow] (router) -- (nfu);
+  \draw[arrow] (router) |- (copy.west);
+  \draw[dataarrow,<->] (cim) -- (macro);
+  \draw[dataarrow] (cim.east) -- ++(5mm,0) |- (postop.west);
+  \draw[dataarrow] (nfu) -- (postop);
+  \draw[dataarrow] (copy.east) -- ++(9mm,0) |- (commit.south);
+  \draw[dataarrow] (postop) -- (commit);
+  \draw[arrow] (commit) -- (retire);
+  \draw[dataarrow,<->] (memory.north) -- (postop.south);
+  \draw[dataarrow] (memory.west) -| (cim.south);
+  \draw[dataarrow] (memory.west) -| (nfu.south);
+  \draw[dataarrow] (memory.east) -| (commit.south);
+\end{tikzpicture}}
+\caption{每条 descriptor 的 dispatch、算术、后处理、写回和退休}
+\end{figure}
+
+对 CIM/NFU 计算类 command，fabric 只有在 engine 和 shared post-op 同一个周期都 ready 时才同时拉高
+有效握手，防止一边接受而另一边丢命令。COPY 没有 ACC/post-op 需要，直接进入 dedicated engine，
+但仍必须等 SPAD 写事务明确 commit 后才能退休。
+
+\subsection{Macro-CIM dense engine}
+
+当前 ABI2 dense 路径是 direct A8，不存在 legacy A24 到 A8 bridge：
+
+\begin{enumerate}
+  \item 根据 descriptor 的 kernel、padding、stride、dilation 和 Cin，从 packed-A8 SPAD 收集一个
+  K64 输入向量；越界 padding 位置写零，K tail 也写零。
+  \item 从逻辑 W8 image 取对应输出通道的权重，并通过 Macro global program pin 写入行阵列。
+  \item 以 512-bit XIN 发 compute；Macro 在一个 M8 group 上返回 8 路 signed ACC24。
+  \item Dense engine 将 ACC24 符号扩展成 ACC32 packet，并把 8 路结果拆成两个四 lane packet，
+  从而不扩大 shared post-op 和四 bank SPAD 接口。
+  \item 对所有 output position 和 Cout group 重复，直到 expected output count 完成。
+\end{enumerate}
+
+N64/M8/R18 的含义是：每个输入向量最多有 64 个 W8A8 乘积项，每次并行产生 8 个输出通道，
+Macro 具有 18 个逻辑 row slot，单路输出为 ACC24。当前 BCResNet dense 层的实际 $K\leq32$
+（Header 为 25），所以每个 output/channel group 只需要一个 K64 tile；这也是当前 full69 已覆盖的范围。
+
+从数字 engine 的视角，partial sum 在一个输出完成前留在本地累加状态，属于 output-stationary 风格；
+这不代表已经规定真实 CIM bitcell/array 内部必须采用某一种论文数据流。
+
+\subsection{NFU}
+
+NFU 是一个 opcode-controlled 多算子执行单元，而不是固定的“DW 模块”：
+
+\begin{itemize}
+  \item \textbf{DWCONV：} 每个输出通道只读取同通道输入和 tap-major W8。tap 指卷积核中的一个
+  空间位置，例如 5x5 有 25 个 tap。当前实现顺序遍历 tap，支持 1/3/5 kernel、zero/valid/
+  vertical-valid-horizontal-same padding、stride-H 1/2、dilation 1/2/4/8 和 channel tail。
+  \item \textbf{AVGPOOL\_H：} 沿高度累加 A8，硬件不再做第二次除法；导出的 SCALE multiplier
+  已包含平均比例。
+  \item \textbf{GAP\_W：} 沿 101 个宽度位置累加后做 parameter-driven SCALE。
+  \item \textbf{RESADD：} 读取两个或三个 residual 分支，保留各分支 A8 sideband；shared post-op
+  按各自 multiplier/shift 对齐到 common shift，求和后只执行一次 RNE 和饱和。
+\end{itemize}
+
+NFU 输出四 lane ACC32 packet。当前设计首先追求位精确和完整控制契约，tap/reduction 多为顺序路径；
+未来可以在不改 descriptor ABI 的前提下替换为 DW\_TAP4、宽 tap RF 或更深流水线。
+
+\subsection{Shared post-op}
+
+“shared”表示 CIM、NFU 的 accumulator packet 共用同一套参数解释、舍入、激活和写回逻辑，而不是
+每个 engine 各自实现一套容易漂移的量化规则。它支持：
+
+\begin{itemize}
+  \item AFFINE：bias、signed multiplier、shift、ties-to-even RNE、ReLU、A8 saturation；
+  \item SSN：按 output channel 与五个 frequency group 选择 multiplier/offset/shift；
+  \item SCALE：AVGPOOL\_H、GAP\_W 的统一缩放；
+  \item RESADD：2/3 branch 的量化对齐、INT64 求和和单次 RNE；
+  \item SiLU：先将 temporal convolution 结果量化到 A8，再访问 256-entry LUT；
+  \item 统计：A8 正负饱和和参数/LUT/算术错误。
+\end{itemize}
+
+Post-op 每次处理四个 lane。\code{abi2_spad_commit} 将四 lane 写作为一个事务：只要任一 active lane
+越界，整个 packet 都不修改 memory；全部合法且 SPAD 返回 commit 后，fabric 才增加 committed count。
+
+\section{存储系统与中间 feature map}
+
+\subsection{片上存储容量}
+
+\begin{table}[H]
+\centering
+\caption{当前 ABI2 功能存储组织}
+\small
+\begin{tabularx}{\textwidth}{L{34mm} L{46mm} L{32mm} Y}
+\toprule
+存储 & 物理组织 & 总容量 & 用途\\
+\midrule
+Descriptor & 2 banks x 96 x 128 bit & 3,072 B 数据 & active/staging 双 bank，加逐 byte valid\\
+Weight & 4 banks x 512 x 32 bit & 8,192 B & W8 逻辑 16-byte line；当前使用 6,864 B\\
+Parameter & 4 banks x 512 x 128 bit & 32,768 B & 2,048 typed records；当前使用 1,700 records\\
+LUT & 3,072 x 8 bit & 3,072 B & 12 个 256-entry SiLU table\\
+ACT A & 4 banks x 8,192 A8 & 32,768 B & 主 feature-map ping buffer\\
+ACT B & 4 banks x 8,192 A8 & 32,768 B & 主 feature-map pong buffer\\
+F1 P0 & 4 banks x 512 A8 & 2,048 B & $H=1$ frequency/temporal 中间 tensor\\
+F1 P1 & 4 banks x 512 A8 & 2,048 B & $H=1$ frequency/temporal 中间 tensor\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Activation SPAD 总数据容量为 69,632 B。最大 Header 输出为
+$101\times20\times16=32,320$ 个 A8，能够装入单个 32,768-byte ACT buffer。因此当前 KWS 执行只在
+开始时读入 4,040-byte 输入、结束时输出 16-byte frame；69 条算子之间的 feature map 全部驻留
+ACT A/B 或 F1 P0/P1，不需要中间层 spill 到外部 DDR。
+
+\subsection{WHC/C4 地址映射}
+
+对张量坐标 $(w,h,c)$，四个物理 bank 固定按 channel lane 选择：
+
+\[
+  bank = c \bmod 4,\qquad
+  addr = (w\cdot H+h)\cdot\left\lceil\frac{C}{4}\right\rceil
+       + \left\lfloor\frac{c}{4}\right\rfloor .
+\]
+
+这里 \code{addr} 是每个 bank 内的 A8 entry。实际 32-bit memory row 为
+$addr\gg2$，byte select 为 $addr\bmod4$。这种 mapping 让一个四 lane packet 对应相邻的四个 channel，
+自然适配 shared post-op 和 Macro M8 拆分后的两拍写回。
+
+\subsection{A/B role 与 Barrier}
+
+Descriptor 使用 logical ACT\_SRC/ACT\_DST，而不是直接写死 physical A/B。role bit 为 0 时
+SRC=A、DST=B；role bit 为 1 时相反。带 swap 的 descriptor 安全退休后，Sequencer 才翻转 role，
+下一条 descriptor 就会把刚产生的 destination 看成新的 source。
+
+Barrier 不是额外数据运算。它表示一个架构可见的 quiescent 边界：当前 descriptor 的 engine、
+post-op、SPAD commit 和所有 accepted memory/Macro response 均已完成，才允许继续取下一条或改变 role。
+当前程序有 44 个 Barrier 和 20 次 role swap。
+
+\subsection{为何 memory 内容没有 reset 或文件初始化}
+
+生产 RTL 中的 descriptor、Weight、Parameter、LUT 和 SPAD array 都不依赖文件初始化：
+
+\begin{itemize}
+  \item Model memory 由 loader 写入，descriptor 由配置接口写 staging bank；
+  \item SPAD 内容由 input loader 和前序算子定义；
+  \item valid metadata 决定未装载内容不可被执行，而不是依赖 reset 把大 array 清零；
+  \item 这为 ASIC compiled SRAM/RF 替换和 FPGA RAM inference 保留实现自由度。
+\end{itemize}
+
+Testbench 内的 \code{$readmemh} 只读取受 SHA-256 约束的 fixture array，然后仍通过 DUT 的公开
+loader/config/stream 端口写入设计；production filelist 的策略脚本会硬性拒绝 RTL 中的
+\code{initial}、\code{$readmemh/$readmemb} 和仿真文件 I/O。
+
+\section{无死锁、退休和错误恢复}
+
+\subsection{一条计算 descriptor 的退休条件}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.94\textwidth}{!}{%
+\begin{tikzpicture}[node distance=8mm]
+  \node[ctrl] (accept) {Command accepted\\engine + post-op};
+  \node[compute,right=of accept] (calc) {Engine packets\\and completion};
+  \node[post,right=of calc] (math) {Post-op packets\\parameter/LUT};
+  \node[mem,right=of math] (write) {Last SPAD write\\commit observed};
+  \node[ctrl,right=of write] (check) {Identity/count\\last/quiet checks};
+  \node[result,right=of check] (retire) {One retire};
+  \draw[arrow] (accept) -- (calc);
+  \draw[arrow] (calc) -- (math);
+  \draw[arrow] (math) -- (write);
+  \draw[arrow] (write) -- (check);
+  \draw[arrow] (check) -- (retire);
+\end{tikzpicture}}
+\caption{“算完”不等于“退休”：最终写回与一致性检查也是 descriptor 的一部分}
+\end{figure}
+
+只有同时满足下列条件，fabric 才向 Sequencer 返回一次 retire：
+
+\begin{itemize}
+  \item engine completion 已到达且没有错误；
+  \item 最后一个 post-op packet 已被 SPAD 明确 commit；
+  \item committed lane 数等于 descriptor 的 expected output count；
+  \item job ID、op tag、descriptor index 和 LAST 一致；
+  \item engine、post-op、commit 与所有 memory/Macro outstanding transaction 均 quiescent。
+\end{itemize}
+
+这种定义避免“engine 已经发完 packet，但最后一次写回仍被 backpressure”时过早 swap buffer，
+也是单个 BCResBlock 无死锁顺序的核心。
+
+\subsection{Ready/valid 与 owner}
+
+所有 transaction 均遵守 ready/valid：valid 为 1 且 ready 为 0 时，payload 必须保持稳定；只有
+valid 与 ready 同周期为 1 才算 accepted。Weight、Parameter、LUT、SPAD 和 Macro 允许的 outstanding
+请求都有明确 owner；阶段切换时不会把旧 response 误交给新 engine。被 abort 遗留的 response 会由
+原 owner 排空或被 hard flush 在同一恢复域取消。
+
+\subsection{Soft abort 与 hard flush}
+
+\begin{table}[H]
+\centering
+\caption{两种恢复动作的区别}
+\small
+\begin{tabularx}{\textwidth}{L{28mm} Y Y}
+\toprule
+动作 & Soft abort & Hard flush\\
+\midrule
+目标 & 中止当前软件 job，但给出可观察 completion & 系统级复位/取消当前恢复域\\
+在途事务 & 停止新工作，保留 owner 并 drain 已 accepted 事务 & 立即清除架构 owner 和 child 状态\\
+输出阶段 & 已开始 frame 时保证完整两拍/LAST，再报告 aborted & 不保证旧 frame completion\\
+结果 & ABORTED error + held completion/IRQ & 不产生旧任务 completion\\
+再次 START & 所有 child ready/quiescent 后 & 恢复域重新 idle 后\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+任何 descriptor、parameter、bounds、arithmetic、Macro 或协议错误都采用 first-error fail-closed：
+停止产生新的 tensor 副作用，进入排空/结果路径，绝不会把错误任务报告为成功。
+
+\section{69-op BCResNet 映射}
+
+\begin{table}[H]
+\centering
+\caption{网络分段与 engine 数量}
+\small
+\begin{tabularx}{\textwidth}{L{35mm} C{24mm} C{24mm} C{24mm} Y}
+\toprule
+网络部分 & Descriptor & CIM & NFU & 主要操作\\
+\midrule
+Header & 1 & 1 & 0 & 5x5 dense CONV，stride-H2\\
+4 个 Transition block & 24 & 8 & 16 & 每块 2 PW + 2 DW + pool + residual\\
+8 个 Normal block & 40 & 8 & 32 & 每块 DW-H + pool + DW-W + PW + residual\\
+Classifier & 4 & 2 & 2 & DW5x5 + PW + GAP-W + FC\\
+\midrule
+合计 & 69 & 19 & 50 & 12 个 SiLU 融合进 temporal DW post-op\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Graph reference 有 81 个节点，而 RTL 只有 69 条 descriptor，是因为 12 个 SiLU LUT 被融合到对应
+temporal DW descriptor 的 shared post-op 中。验证 fixture 因而同时保存 69 个 post-descriptor 边界和
+12 个 pre-LUT 边界；当前 full69 RTL 直接逐条检查前者，软件 reference 对 81 个边界全部检查。
+
+所有 source/destination base 当前为零，通过 logical role 和 buffer selector 管理生命期：主 tensor 在
+ACT A/B 间 ping-pong，频率池化与 temporal/pointwise 中间结果进入 F1 P0/P1，residual 再合并回 ACT。
+
+\section{验证方法与真实 W8A8 数据来源}
+
+\subsection{数据来源}
+
+当前 RTL 使用冻结 QAT checkpoint 导出的真实 W8A8 权重、bias、requant multiplier/shift、SSN、
+pool scale 和 SiLU LUT，不是随机 fixture，也不是旧 A24 参数。
+
+\begin{longtable}{L{50mm} L{30mm} L{80mm}}
+\caption{关键 provenance}\label{tab:hashes}\\
+\toprule
+对象 & 大小/数量 & SHA-256\\
+\midrule
+\endfirsthead
+\toprule
+对象 & 大小/数量 & SHA-256\\
+\midrule
+\endhead
+QAT checkpoint \code{hw_qat_w8a8/best.pth} & 323,174 B & \hashpair{4fbe339b46c17815acb9961d6fb51ac7}{ec4264a19a908e2034814907230106dd}\\
+Canonical W8A8 tensor bundle & 416 tensors / 37,900 B & \hashpair{196c0577b0aecaf5943b672b24e0b450}{bc4fe9ad78aaa70001b0bb7fe51b9f07}\\
+Golden bundle & 8 samples / 81 boundaries & \hashpair{0259f5964d693d363f9f8d2192cb676f}{25a5ff4cf8c52967088fc6545e22653c}\\
+\code{model_image.bin} & 448,732 B & \hashpair{0968073eaf6bc61befb306953c574c52}{a15a8f78e57ae2c45e3ed21fc224bf6f}\\
+Descriptor payload & 69 x 128 bit & \hashpair{b9653ecf20d04b69bc6b7215f5014de}{8c2055122c2077ab93cd8a0be8fafcd91}\\
+Logical W8 image & 6,864 B & \hashpair{8263fa82db61f15866c8f491eb7047e7}{11b0f30459fbe255266739c0ca588f87}\\
+Parameter records & 1,700 records & \hashpair{13201ebe3db7dd8639283ec8659fdbdbe}{935fe82f7611ba4da6eb8e27f70e71e}\\
+LUT payload & 3,072 B & \hashpair{28237731da3c2ff370c5e8a7572c5000}{d5456bb32c4ce6668aad6dd9b7d70318}\\
+Sample0 fixture manifest & complete inventory & \hashpair{098e20beedf1438b064c19b208370592e}{2ec4a6ff72fc5c31c3334d702785d22}\\
+69-boundary golden payload & 418,588 A8 & \hashpair{13002272a9e3fd25101be15bc67a23fd}{f098471b1a2131496532ec2ee1d760fa}\\
+\bottomrule
+\end{longtable}
+
+Full69 runner 在调用 XSim 前，先锁定 fixture manifest 的完整 SHA，再检查清单中每个 artifact 的
+路径、byte count 和 SHA。任何文件缺失或漂移都会 fail closed。
+
+\subsection{测试层次与结果}
+
+\begin{table}[H]
+\centering
+\caption{当前签核证据}
+\small
+\begin{tabularx}{\textwidth}{L{44mm} L{33mm} Y}
+\toprule
+门禁 & 结果 & 覆盖重点\\
+\midrule
+ABI2 软件契约 & PASS & schema、decode、image pack、typed parameter、RNE、编译与篡改拒绝\\
+Packed reference & 8 samples / 648 PASS & 每样本 69 post-descriptor + 12 pre-LUT，最终 logits hash\\
+ASIC RTL policy & 24 sources PASS & filelist、package 顺序、禁止初始化和仿真 I/O\\
+ABI2 RTL regression & 24/24 PASS & 单元、engine、post-op、fabric、controller 和 full69\\
+Sample0 full69 RTL & PASS & 418,588 A8、19 CIM/50 NFU、44 Barrier、20 swap、12 logits\\
+Legacy A24 full69 & PASS & 旧路径 69 descriptors、4,040 inputs，防止迁移回归\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Testbench 还逐 descriptor 统计 Macro compute 次数，证明每条 dense descriptor 都实际触发 Macro pin，
+而不是只看全局 19 次 engine dispatch；同时对输出施加 backpressure，检查 completion/IRQ payload 保持。
+
+\subsection{常用命令}
+
+\begin{Verbatim}[fontsize=\small]
+make abi2-check
+make abi2-rtl-policy
+make abi2-rtl-compile
+make abi2-rtl-unit
+make abi2-rtl-full69
+make abi2-all
+\end{Verbatim}
+
+只运行完整 条网络：
+
+\begin{Verbatim}[fontsize=\small]
+python -B scripts/run_abi2_rtl_regression.py \
+  --test abi2_kws_full69_e2e_tb
+\end{Verbatim}
+
+Fixture 位于被 \code{.gitignore} 排除的 \code{build/}，所以新 clone 必须先从已认证 image 和 golden
+重新导出；当前 runner 不会静默生成或接受未知 fixture。已有 fixture 可用下列命令 byte-exact 复核：
+
+\begin{Verbatim}[fontsize=\scriptsize]
+$env:KWS_W8A8_BUNDLE_DIR = "C:\models\bcresnet_w8a8_v1"
+python -B tools/export_kws_w8a8_rtl_fixture.py \
+  --image build/w8a8_program/model_image.bin \
+  --manifest build/w8a8_program/manifest.json \
+  --golden-bundle "$env:KWS_W8A8_BUNDLE_DIR\golden" \
+  --sample-index 0 --out-dir build/w8a8_rtl_fixture_s0 --check
+\end{Verbatim}
+
+\section{当前 RTL 文件导航}
+
+\begin{longtable}{L{77mm} L{86mm}}
+\caption{从哪里阅读实现}\label{tab:files}\\
+\toprule
+文件 & 建议关注内容\\
+\midrule
+\endfirsthead
+\toprule
+文件 & 建议关注内容\\
+\midrule
+\endhead
+{\footnotesize\nolinkurl{rtl/v1/abi2/abi2_kws_core.sv}} & 顶层互连、owner mux、配置/model/SPAD/Macro 边界\\
+{\footnotesize\nolinkurl{abi2_kws_job_controller.sv}} & 固定 KWS job envelope、阶段状态机、completion/IRQ/abort\\
+{\footnotesize\nolinkurl{abi2_descriptor_store.sv}} & 双 bank staging/active、byte-valid、原子 COMMIT\\
+{\footnotesize\nolinkurl{abi2_program_preflight.sv}} & 全程序 descriptor/parameter fail-closed 检查\\
+{\footnotesize\nolinkurl{abi2_job_sequencer.sv}} & 逐条 fetch/decode/dispatch/retire、Barrier 和 role swap\\
+{\footnotesize\nolinkurl{abi2_execute_fabric.sv}} & CIM/NFU/COPY 唯一路由、资源 owner、退休条件\\
+{\footnotesize\nolinkurl{abi2_cim_dense_engine.sv}} & K64 gather、W8 program、M8 compute、ACC24 packet\\
+{\footnotesize\nolinkurl{abi2_nfu_engine.sv}} & DW tap、pool/GAP reduction、RESADD branch 读取\\
+{\footnotesize\nolinkurl{abi2_shared_postop.sv}} & typed parameter、RNE、SSN/SCALE/RESADD/SiLU\\
+{\footnotesize\nolinkurl{activation_spad_a8.sv}} & 四 bank A8 memory、A/B role、原子 lane write\\
+{\footnotesize\nolinkurl{abi2_model_mem.sv}} & Weight/Parameter/LUT loader 和同步读边界\\
+{\footnotesize\nolinkurl{tb/v1/unit/abi2_kws_full69_e2e_tb.sv}} & 真实 fixture 装载、逐元素 trace scoreboard、Macro count\\
+{\footnotesize\nolinkurl{tb/v1/models/abi2_cim_macro_model.sv}} & 当前 Macro 引脚级功能响应模型\\
+{\footnotesize\nolinkurl{scripts/run_abi2_rtl_regression.py}} & 24-test runner、fixture provenance、XSim timeout\\
+\bottomrule
+\end{longtable}
+
+ABI 编码请先看 \nolinkurl{spec/abi2/kws_npu_abi2.json} 与自动生成的
+\nolinkurl{generated/abi2/kws_npu_abi2_pkg.sv}，不要从 testbench 中反推字段。
+
+\section{哪些部分还不能称为流片完成}
+
+\begin{enumerate}
+  \item \textbf{真实 Macro：} full69 使用的是 pin-level SV 功能模型。仍需接入 N64/M8/R18/ACC24
+  的 RTL/netlist/Liberty/LEF、PVT corner、program/compute latency、reset/error 与 DFT 视图。
+  \item \textbf{Memory macro：} 当前 array 是可综合功能边界，尚未绑定目标工艺 compiled SRAM/RF，
+  也没有 MBIST、repair、redundancy、scan isolation 和物理 bank floorplan。
+  \item \textbf{SoC 接口：} core 目前 bus-neutral；AXI-Lite/APB 配置、AXI model/data DMA、CSR 地址表
+  和系统级 CDC/reset wrapper 尚未连接到 ABI2 主线。
+  \item \textbf{RTL 覆盖：} full69 数值只跑 sample0；其余 7 个真实样本当前由软件 reference 覆盖。
+  还需要 assertion、formal、functional/code coverage、随机 fault/backpressure/reset 和门级仿真。
+  \item \textbf{性能：} 当前 NFU tap/reduction 与 CIM gather 以正确性为优先。尚未完成 line buffer、
+  activation replay、position reuse、DOT4/DW\_TAP4、多 Macro sharding 和带宽/PPA 优化。
+  \item \textbf{ASIC signoff：} 仍缺目标工艺 lint waiver、CDC/RDC、综合约束、STA、功耗、IR/EM、
+  DFT/ATPG、LVS/DRC 和封装测试方案。
+\end{enumerate}
+
+因此，当前准确表述是：\textbf{KWS 69-op W8A8 架构已经完成 RTL 功能 E2E，具备继续进入 SoC wrapper、
+真实 memory/Macro 集成和 ASIC 实现阶段的基线；尚不能称为 tapeout signoff 完成。}
+
+\section{建议的下一阶段顺序}
+
+\begin{enumerate}
+  \item 将 full69 test 参数化到剩余 7 个真实样本，直接观测 12 个 pre-LUT 边界、saturation counter
+  和最终分类一致性，形成多向量 RTL 数值门禁。
+  \item 冻结并实现 ABI2 的 AXI-Lite/APB 配置 adapter 与 AXI model/input/output adapter；用 SoC BFM
+  覆盖 descriptor staging/COMMIT/START/DMA/completion/IRQ/错误恢复。
+  \item 选择目标工艺的 ACT/F1/Weight/Parameter/LUT SRAM/RF，定义 wrapper、读延迟、byte write、
+  MBIST/repair 与低功耗控制；用 equivalence 保持当前功能模型语义。
+  \item 接入真实 Macro deliverables，在相同 W8A8 fixture 上做行为模型与 gate/netlist 对拍，再开展
+  Macro 时序、功耗、DFT 和物理邻接规划。
+  \item 收集 cycle、带宽、memory access 和 PPA 数据后，依次优化 NFU tap 并行、dense sliding window/
+  replay、Macro position reuse；只有收益明确时再增加第二颗或更多 Macro。
+  \item 完成 lint、CDC/RDC、formal、coverage、STA、功耗、DFT 和 gate-level regression，进入 tapeout signoff。
+\end{enumerate}
+
+\section{术语速查}
+
+\begin{description}[leftmargin=36mm,style=nextline]
+  \item[Descriptor] 一条 128-bit 运行时操作描述，定义 opcode、形状、数据路由、模型地址、融合和同步。
+  \item[SPAD] Scratchpad memory，软件/硬件显式管理的片上张量存储，不是透明 cache。
+  \item[NFU] Neural Functional Unit，按 opcode 执行 depthwise、pool/reduction、residual 等非 dense 运算。
+  \item[Macro-CIM] Compute-In-Memory Macro，在存储阵列附近或内部完成并行 W8A8 DOT 的硬宏边界。
+  \item[DOT] Dot product，两个等长向量逐元素相乘后求和；dense CONV/PW/FC 的核心计算。
+  \item[Tap] 卷积 kernel 的一个空间采样点；3x1 有 3 个 tap，5x5 有 25 个 tap。
+  \item[Shared post-op] CIM/NFU 共用的量化、归一化/缩放、激活、LUT、饱和与 SPAD 写回单元。
+  \item[Barrier] 一条 descriptor 完成后的 quiescent 同步边界，用于安全 role swap 和下一条 dispatch。
+  \item[Output-stationary] 计算一个输出时，partial sum 留在本地，输入/权重依次流过；当前 engine 逻辑采用该风格。
+  \item[Role swap] 翻转 logical ACT\_SRC/ACT\_DST 到 physical A/B 的映射，不搬运整个 tensor。
+  \item[Preflight] START 后、数据副作用前，对整张 descriptor/parameter 程序执行的 fail-closed 验证。
+  \item[Retire] 一条 descriptor 的 engine、post-op、最终 SPAD commit 和一致性检查全部完成后的架构事件。
+\end{description}
+
+\section{文档关系与优先级}
+
+\begin{table}[H]
+\centering
+\caption{仓库内主要文档的用途}
+\small
+\begin{tabularx}{\textwidth}{L{73mm} Y}
+\toprule
+文档 & 建议用途\\
+\midrule
+{\footnotesize\nolinkurl{kws_npu_abi2_architecture_implementation_guide.pdf}} & 本文；理解当前 as-built ABI2/W8A8 RTL、数据流、控制流和签核边界\\
+{\footnotesize\nolinkurl{rtl/v1/abi2/README.md}} & 最新开发状态、模块责任、hash 与运行命令的快速索引\\
+{\footnotesize\nolinkurl{kws_npu_rtl_dv_spec_v2_0.pdf}} & ABI2/W8A8 字段和 DV 目标规格；部分“目标/未实现”状态早于 full69 完成\\
+{\footnotesize\nolinkurl{kws_npu_n64m8_implementation_review.pdf}} & N64/M8、Header line buffer 和 legacy CIM 实现审查背景\\
+{\footnotesize\nolinkurl{kws_npu_architecture_report.pdf}} & DianNao/Eyeriss/TPU 等研究背景及最初 hybrid 架构取舍\\
+{\footnotesize\nolinkurl{spec/abi2/kws_npu_abi2.json}} & 机器可读 ABI 唯一编码源；与生成 package 一起优先于说明性文字\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+若文字说明与生成 ABI package 或当前生产 RTL 行为冲突，应先停止集成并修正文档/代码，不能依靠
+testbench 特例绕过。本文的状态截点为 2026-09-03 的 sample0 69-op RTL E2E 完成版本。
+
+\end{document}

@@ -1,9 +1,11 @@
-# BC-ResNet W8A8 ABI-2 69-op program compiler
+# BC-ResNet W8A8 ABI-2 69-op hybrid program compiler
 
 `compile_kws_w8a8.py` is the model-specific compiler between the reviewed
 81-node lowering IR and the generic ABI-2 banked-image packer.  Its production
-output is the conservative **69-descriptor, all-NFU baseline**.  It does not
-promote any descriptor to Macro-CIM.
+output is the frozen **69-descriptor dense-CIM hybrid program**.  Dense
+`CONV2D`/`PWCONV`/`FC` descriptors are assigned to Macro-CIM; depthwise,
+pooling and residual descriptors remain on the NFU.  There is no silent dense
+fallback to NFU.
 
 ## Trusted inputs and production gate
 
@@ -49,7 +51,9 @@ packed reference cannot silently use a different RNE/operator-output contract.
 
 ### Descriptors
 
-- Exactly 69 descriptors are emitted, all with `engine=NFU`.
+- Exactly 69 descriptors are emitted: 19 dense descriptors use `engine=CIM`
+  (`1 CONV2D + 17 PWCONV + 1 FC`) and the remaining 50 use `engine=NFU`
+  (`25 DWCONV + 12 AVGPOOL_H + 12 RESADD + 1 GAP_W`).
 - Geometry, operator attributes, ReLU/SSN/SiLU fusion, residual branch count,
   and all numeric parameters come from the strict W8A8 graph/IR.
 - The control schedule contains 44 barriers, 20 swaps, and only descriptor 68
@@ -143,9 +147,10 @@ compiler-generated facts, not hand-entered acceptance values.
 Model and program IDs are deliberately required rather than guessed:
 
 ```powershell
+$env:KWS_W8A8_BUNDLE_DIR = "C:\models\bcresnet_w8a8_v1"
 python tools/compile_kws_w8a8.py `
-  --bundle "E:\24212020150\kws soc\qualcomm-kws\bcresnet-main\artifacts\bcresnet_w8a8_v1" `
-  --golden-bundle "E:\24212020150\kws soc\qualcomm-kws\bcresnet-main\artifacts\bcresnet_w8a8_v1\golden" `
+  --bundle "$env:KWS_W8A8_BUNDLE_DIR" `
+  --golden-bundle "$env:KWS_W8A8_BUNDLE_DIR\golden" `
   --baseline-spec model/v1/specs/kws_nfu69.json `
   --model-id 0x4b575369 `
   --program-id 0x4b571069 `

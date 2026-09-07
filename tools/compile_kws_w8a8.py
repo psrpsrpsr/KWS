@@ -6,9 +6,11 @@ validated canonical tensor bundle, the exact output of ``lower_bundle()``, and
 the control-only buffer schedule audited from ``kws_nfu69.json``.  Legacy A24
 weights, parameters, fusion flags, and descriptor addresses are never read.
 
-The resulting program is the conservative all-NFU numerical baseline.  Every
-image is checked by the generic banked-image packer and by the generated ABI-2
-validator before it can be written.
+The resulting production program uses the frozen hybrid engine policy: dense
+CONV2D/PWCONV/FC descriptors are dispatched to Macro-CIM, while depthwise,
+pool, residual and copy operators are dispatched to the NFU.  Every image is
+checked by the generic banked-image packer and by the generated ABI-2 validator
+before it can be written.
 """
 
 from __future__ import annotations
@@ -52,8 +54,12 @@ PRODUCTION_RAW_WEIGHT_BYTES = 6804
 PRODUCTION_WEIGHT_IMAGE_BYTES = 6864
 PRODUCTION_PARAMETER_RECORDS = 1700
 PRODUCTION_LUT_BYTES = 3072
+PRODUCTION_CIM_DESCRIPTOR_COUNT = 19
+PRODUCTION_NFU_DESCRIPTOR_COUNT = 50
 
 _WEIGHTED_OPS = frozenset(("CONV2D", "PWCONV", "DWCONV", "FC"))
+_CIM_DENSE_OPS = frozenset(("CONV2D", "PWCONV", "FC"))
+_NFU_OPS = frozenset(("DWCONV", "AVGPOOL_H", "GAP_W", "RESADD", "COPY"))
 _POOL_OPS = frozenset(("AVGPOOL_H", "GAP_W"))
 _INT32_MIN = -(1 << 31)
 _INT32_MAX = (1 << 31) - 1
@@ -82,6 +88,15 @@ class CompiledProgram:
 def _require(condition: bool, message: str) -> None:
     if not condition:
         raise ProgramCompileError(message)
+
+
+def _engine_for_opcode(opcode: str) -> str:
+    """Return the production engine; dense work may never silently fall back."""
+    if opcode in _CIM_DENSE_OPS:
+        return "CIM"
+    if opcode in _NFU_OPS:
+        return "NFU"
+    raise ProgramCompileError(f"no production engine policy for opcode {opcode!r}")
 
 
 def _plain_int(value: Any, where: str, *, minimum: int | None = None) -> int:
@@ -903,7 +918,7 @@ def compile_program(
     model_id: int,
     program_id: int,
 ) -> CompiledProgram:
-    """Compile and self-validate the frozen 69-op all-NFU production baseline.
+    """Compile and self-validate the frozen 69-op dense-CIM hybrid program.
 
     ``lowering_ir`` is not trusted: it must be byte-for-byte equal after
     canonical serialization to a fresh ``lower_bundle(canonical_bundle)``.
@@ -1090,9 +1105,10 @@ def compile_program(
             kernel_h = kernel_w = stride_h = stride_w = 1
             pad_mode = "VALID"
             dilation_log2 = 0
+        engine = _engine_for_opcode(opcode)
         values: dict[str, Any] = {
             "opcode": opcode,
-            "engine": "NFU",
+            "engine": engine,
             "last": bool(schedule.get("last")),
             "phase_barrier": bool(schedule.get("phase_barrier")),
             "swap_on_done": bool(schedule.get("swap_on_done")),
@@ -1158,7 +1174,7 @@ def compile_program(
                 "descriptor_name": descriptor.get("descriptor_name"),
                 "graph_node_indices": copy.deepcopy(descriptor.get("graph_node_indices")),
                 "opcode": opcode,
-                "engine": "NFU",
+                "engine": engine,
                 "descriptor_hex": abi.descriptor_text_hex(encoded_descriptor),
                 "route": copy.deepcopy(routes[index]),
                 "weight_base": weight_base,
@@ -1177,6 +1193,19 @@ def compile_program(
     _require(len(parameter_records) == PRODUCTION_PARAMETER_RECORDS, f"parameter records {len(parameter_records)} != 1700")
     _require(len(lut_backing) == PRODUCTION_LUT_BYTES and len(lut_allocations) == 12, "LUT allocation is not 12x256 bytes")
     _require(total_parameter_padding == 150, f"parameter padding records {total_parameter_padding} != 150")
+    decoded_descriptors = [abi.unpack_descriptor(raw) for raw in descriptor_payloads]
+    cim_count = sum(item["engine"] == abi.ENGINES["CIM"] for item in decoded_descriptors)
+    nfu_count = sum(item["engine"] == abi.ENGINES["NFU"] for item in decoded_descriptors)
+    _require(cim_count == PRODUCTION_CIM_DESCRIPTOR_COUNT,
+             f"CIM descriptor count {cim_count} != {PRODUCTION_CIM_DESCRIPTOR_COUNT}")
+    _require(nfu_count == PRODUCTION_NFU_DESCRIPTOR_COUNT,
+             f"NFU descriptor count {nfu_count} != {PRODUCTION_NFU_DESCRIPTOR_COUNT}")
+    for index, item in enumerate(decoded_descriptors):
+        opcode_name = next(name for name, code in abi.OPCODES.items()
+                           if code == item["opcode"])
+        expected_engine = abi.ENGINES[_engine_for_opcode(opcode_name)]
+        _require(item["engine"] == expected_engine,
+                 f"descriptor[{index}] violates dense-CIM engine policy")
     _require(sum(bool(item["phase_barrier"]) for item in (abi.unpack_descriptor(raw) for raw in descriptor_payloads)) == 44, "barrier count is not 44")
     _require(sum(bool(item["swap_on_done"]) for item in (abi.unpack_descriptor(raw) for raw in descriptor_payloads)) == 20, "swap count is not 20")
     _require(
@@ -1249,7 +1278,11 @@ def compile_program(
             "model_id": model_id,
             "program_id": program_id,
             "descriptor_count": len(descriptor_payloads),
-            "engine_policy": "ALL_NFU_BASELINE",
+            "engine_policy": "DENSE_CIM_HYBRID",
+            "engine_counts": {
+                "CIM": PRODUCTION_CIM_DESCRIPTOR_COUNT,
+                "NFU": PRODUCTION_NFU_DESCRIPTOR_COUNT,
+            },
             "barrier_count": 44,
             "swap_count": 20,
             "silu_lut_count": 12,

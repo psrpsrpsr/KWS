@@ -157,12 +157,15 @@ class PackedProgram:
         programs = tuple(validated["parameter_programs"])
         if len(descriptors) != len(programs):
             raise ReferenceModelError("descriptor/parameter-program count mismatch")
+        dense_opcodes = frozenset(("CONV2D", "PWCONV", "FC"))
         for index, descriptor in enumerate(descriptors):
             opcode = _enum_name(abi.OPCODES, descriptor["opcode"], "opcode")
             engine = _enum_name(abi.ENGINES, descriptor["engine"], "engine")
-            if opcode == "NOP" or engine != "NFU":
+            expected_engine = "CIM" if opcode in dense_opcodes else "NFU"
+            if opcode == "NOP" or engine != expected_engine:
                 raise ReferenceModelError(
-                    f"descriptor[{index}] {opcode}/{engine} is outside the NFU baseline"
+                    f"descriptor[{index}] {opcode}/{engine} violates the "
+                    f"dense-CIM hybrid policy (expected {expected_engine})"
                 )
             if opcode == "COPY" and any(
                 bool(descriptor[name])
@@ -381,7 +384,7 @@ def _trace(
 
 
 class PackedReference:
-    """Sequential ABI-2 NFU model with byte-accurate SPAD routing."""
+    """Sequential ABI-2 hybrid model with byte-accurate SPAD routing."""
 
     def __init__(self, program: PackedProgram):
         self.program = program

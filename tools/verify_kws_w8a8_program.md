@@ -10,7 +10,7 @@ object.
 The model under test is reconstructed exclusively by
 `PackedProgram.from_files(model_image.bin, manifest.json)`.  This validates the
 hash-bound image, decodes physical weight/parameter/LUT banks, and executes the
-69 NFU descriptors.  The golden bundle is loaded by the strict bundle reader
+69 hybrid descriptors (19 dense Macro-CIM and 50 NFU).  The golden bundle is loaded by the strict bundle reader
 and is used only for:
 
 - the eight NCHW A8 input tensors;
@@ -29,10 +29,11 @@ failure in execution order.
 From the repository root:
 
 ```powershell
+$env:KWS_W8A8_BUNDLE_DIR = "C:\models\bcresnet_w8a8_v1"
 python -B tools/verify_kws_w8a8_program.py `
   --image build/w8a8_program/model_image.bin `
   --manifest build/w8a8_program/manifest.json `
-  --golden-bundle "E:\24212020150\kws soc\qualcomm-kws\bcresnet-main\artifacts\bcresnet_w8a8_v1\golden" `
+  --golden-bundle "$env:KWS_W8A8_BUNDLE_DIR\golden" `
   --report build/w8a8_program/verification_report.json
 ```
 

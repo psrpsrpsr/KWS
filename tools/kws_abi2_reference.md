@@ -1,6 +1,6 @@
 # ABI2 packed-image-only W8A8 整数参考模型
 
-`tools/kws_abi2_reference.py` 是 ABI2 全 NFU baseline 的独立执行模型。它的
+`tools/kws_abi2_reference.py` 是 ABI2 dense-CIM hybrid program 的独立整数执行模型。它的
 运行时模型输入只有：
 
 1. `model_image.bin`；
@@ -113,6 +113,8 @@ AVGPOOL_H、GAP_W、RESADD 2/3 branch、FC、COPY、五组 SSN、SiLU LUT、
 checkpoint 对应 fusion 的首节点，因此每个样本恰好比较全部 81 个逻辑节点，
 总计 `8 * 81 = 648` 次逐元素 bit-exact 比对。
 
-当前边界：仅执行 ABI2 NFU baseline；CIM、NOP、batch>1 和未来 ABI 数值版本会
-fail-fast。尚未冻结的 `lut_hash32` 不被当作数值语义，但 LUT section 本身已受
+当前边界：执行冻结的 19-CIM/50-NFU engine 映射；dense descriptor 退回 NFU、
+非 dense descriptor 错投 CIM、NOP、batch>1 和未来 ABI 数值版本都会
+fail-fast。参考模型对两种 engine 使用相同的冻结整数算子语义，物理 Macro-CIM
+的命令/延迟/握手正确性由 RTL E2E 单独签核。尚未冻结的 `lut_hash32` 不被当作数值语义，但 LUT section 本身已受
 section SHA-256 和 manifest hash 保护。

@@ -37,10 +37,11 @@ fusion flags.
 Run the full local audit:
 
 ```powershell
+$env:KWS_W8A8_BUNDLE_DIR = "C:\models\bcresnet_w8a8_v1"
 python -B tools/lower_kws_w8a8.py `
-  "E:\24212020150\kws soc\qualcomm-kws\bcresnet-main\artifacts\bcresnet_w8a8_v1" `
+  "$env:KWS_W8A8_BUNDLE_DIR" `
   --baseline-spec model/v1/specs/kws_nfu69.json `
-  --golden-bundle "E:\24212020150\kws soc\qualcomm-kws\bcresnet-main\artifacts\bcresnet_w8a8_v1\golden" `
+  --golden-bundle "$env:KWS_W8A8_BUNDLE_DIR\golden" `
   --output build/w8a8_lowering_ir.json `
   --audit-report build/w8a8_lowering_attestation.json
 ```

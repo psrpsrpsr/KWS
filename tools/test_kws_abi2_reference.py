@@ -98,10 +98,13 @@ def descriptor(
     fuse_silu: bool = False,
     has_shortcut: bool = False,
     swap: bool = False,
+    engine: str | None = None,
 ) -> dict[str, object]:
+    if engine is None:
+        engine = "CIM" if opcode in ("CONV2D", "PWCONV", "FC") else "NFU"
     return {
         "opcode": opcode,
-        "engine": "NFU",
+        "engine": engine,
         "last": False,
         "phase_barrier": swap,
         "swap_on_done": swap,
@@ -204,6 +207,19 @@ class NumericPrimitiveTests(unittest.TestCase):
 
 
 class PackedOperatorTests(unittest.TestCase):
+    def test_dense_nfu_fallback_is_rejected_by_production_reference(self) -> None:
+        op = OpFixture(
+            descriptor(
+                "PWCONV", cin=1, cout=1, hin=1, hout=1, width=1,
+                fuse_bias=True, engine="NFU",
+            ),
+            [affine()],
+        )
+        with self.assertRaisesRegex(
+            reference.ReferenceModelError, "dense-CIM hybrid policy"
+        ):
+            build_program([op], weights=_byte_values([1]))
+
     def test_conv2d_dense_ohwi_bias_and_saturation_trace(self) -> None:
         op = OpFixture(
             descriptor(

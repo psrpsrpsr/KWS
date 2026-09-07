@@ -38,7 +38,7 @@ CANONICAL_BUNDLE_SHA256 = "196c0577b0aecaf5943b672b24e0b450bc4fe9ad78aaa70001b0b
 GOLDEN_BUNDLE_SHA256 = "0259f5964d693d363f9f8d2192cb676f25a5ff4cf8c52967088fc6545e22653c"
 CANONICAL_MANIFEST_SHA256 = "f4893bbff1696393b384129598173977eb948e0f56b8d2ebd513314c61e1f282"
 GOLDEN_MANIFEST_SHA256 = "b99f4f9a000dda147c57b23a474610f1239481706ba2d12291794c691e9a83ee"
-DESCRIPTOR_SHA256 = "aabcffc33c43106a8641de91cb61a75e41535c8c5d5623bcf58dc9b14a431677"
+DESCRIPTOR_SHA256 = "b9653ecf20d04b69bc6b7215f5014de8c2055122c2077ab93cd8a0be8fafcd91"
 LOGICAL_WEIGHT_SHA256 = "8263fa82db61f15866c8f491eb7047e711b0f30459fbe255266739c0ca588f87"
 PARAMETER_RECORD_SHA256 = "13201ebe3db7dd8639283ec8659fdbdbe935fe82f7611ba4da6eb8e27f70e71e"
 LUT_SHA256 = "28237731da3c2ff370c5e8a7572c5000d5456bb32c4ce6668aad6dd9b7d70318"
@@ -146,7 +146,21 @@ class RealBundleIntegrationTests(unittest.TestCase):
             for offset in range(0, len(program.descriptor_bytes), 16)
         ]
         decoded = [abi.unpack_descriptor(raw) for raw in descriptors]
-        self.assertTrue(all(item["engine"] == abi.ENGINES["NFU"] for item in decoded))
+        dense_codes = {
+            abi.OPCODES["CONV2D"], abi.OPCODES["PWCONV"], abi.OPCODES["FC"],
+        }
+        self.assertEqual(
+            sum(item["engine"] == abi.ENGINES["CIM"] for item in decoded), 19
+        )
+        self.assertEqual(
+            sum(item["engine"] == abi.ENGINES["NFU"] for item in decoded), 50
+        )
+        for item in decoded:
+            self.assertEqual(
+                item["engine"],
+                abi.ENGINES["CIM"] if item["opcode"] in dense_codes
+                else abi.ENGINES["NFU"],
+            )
         self.assertEqual(sum(bool(item["phase_barrier"]) for item in decoded), 44)
         self.assertEqual(sum(bool(item["swap_on_done"]) for item in decoded), 20)
         self.assertEqual(sum(bool(item["fuse_silu"]) for item in decoded), 12)

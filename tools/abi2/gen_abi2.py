@@ -1652,6 +1652,8 @@ def generate_python(schema: dict[str, Any], digest: str) -> str:
         "ACTIVATION_ENTRIES_PER_BANK": schema["limits"]["activation_entries_per_bank"],
         "F1_ENTRIES_PER_BANK": schema["limits"]["f1_entries_per_bank"],
         "SSN_GROUP_COUNT": schema["limits"]["ssn_group_count"],
+        "INPUT_ELEMENTS": schema["limits"]["input_elements"],
+        "OUTPUT_ELEMENTS": schema["limits"]["output_elements"],
         "OUTPUT_DMA_BYTES": schema["limits"]["output_dma_bytes"],
         "WEIGHT_BYTES": schema["limits"]["weight_bytes"],
         "PARAMETER_RECORD_COUNT": schema["limits"]["parameter_record_count"],
@@ -1667,6 +1669,31 @@ def generate_python(schema: dict[str, Any], digest: str) -> str:
         "PARAMETER_TYPE_LSB": schema["parameter_record"]["ptype"]["lsb"],
         "PARAMETER_VERSION_LSB": schema["parameter_record"]["pversion"]["lsb"],
     }
+    for field in schema["descriptor"]["fields"]:
+        prefix = f"DESC_{c_ident(field['name'])}"
+        if "minimum" in field:
+            constants[f"{prefix}_MIN"] = field["minimum"]
+        if "maximum" in field:
+            constants[f"{prefix}_MAX"] = field["maximum"]
+        if "required_value" in field:
+            constants[f"{prefix}_REQUIRED_VALUE"] = field["required_value"]
+        if "multiple_of" in field:
+            constants[f"{prefix}_MULTIPLE_OF"] = field["multiple_of"]
+    for ptype in schema["parameter_record"]["types"]:
+        for field in ptype["fields"]:
+            prefix = f"PARAM_{c_ident(ptype['name'])}_{c_ident(field['name'])}"
+            if "minimum" in field:
+                constants[f"{prefix}_MIN"] = field["minimum"]
+            if "maximum" in field:
+                constants[f"{prefix}_MAX"] = field["maximum"]
+            if "required_ref" in field:
+                constants[f"{prefix}_REQUIRED_VALUE"] = resolve_ref(
+                    schema, field["required_ref"]
+                )
+            if "required_value" in field:
+                constants[f"{prefix}_REQUIRED_VALUE"] = field["required_value"]
+            if "multiple_of" in field:
+                constants[f"{prefix}_MULTIPLE_OF"] = field["multiple_of"]
     lines = [
         '"""Generated from spec/abi2/kws_npu_abi2.json; do not edit."""',
         "from __future__ import annotations",
@@ -1788,6 +1815,8 @@ def generate_c(schema: dict[str, Any], digest: str) -> str:
         f"#define KWS_NPU_ACTIVATION_ENTRIES_PER_BANK {schema['limits']['activation_entries_per_bank']}u",
         f"#define KWS_NPU_F1_ENTRIES_PER_BANK {schema['limits']['f1_entries_per_bank']}u",
         f"#define KWS_NPU_SSN_GROUP_COUNT {schema['limits']['ssn_group_count']}u",
+        f"#define KWS_NPU_INPUT_ELEMENTS {schema['limits']['input_elements']}u",
+        f"#define KWS_NPU_OUTPUT_ELEMENTS {schema['limits']['output_elements']}u",
         f"#define KWS_NPU_PARAMETER_RECORD_COUNT {schema['limits']['parameter_record_count']}u",
         f"#define KWS_NPU_WEIGHT_BANK_SECTION_BYTES {schema['physical_storage']['weight_banks']['section_bytes_per_bank']}u",
         f"#define KWS_NPU_PARAMETER_BANK_SECTION_BYTES {schema['physical_storage']['parameter_banks']['section_bytes_per_bank']}u",
@@ -1828,12 +1857,33 @@ def generate_c(schema: dict[str, Any], digest: str) -> str:
         lines.append(f"#define {prefix}_WORD {field['word']}u")
         lines.append(f"#define {prefix}_SHIFT {field['lsb']}u")
         lines.append(f"#define {prefix}_MASK UINT32_C(0x{mask:08x})")
+        if "minimum" in field:
+            lines.append(f"#define {prefix}_MIN {field['minimum']}u")
+        if "maximum" in field:
+            lines.append(f"#define {prefix}_MAX {field['maximum']}u")
+        if "required_value" in field:
+            lines.append(f"#define {prefix}_REQUIRED_VALUE {field['required_value']}u")
+        if "multiple_of" in field:
+            lines.append(f"#define {prefix}_MULTIPLE_OF {field['multiple_of']}u")
     lines.append("")
     for ptype in schema["parameter_record"]["types"]:
         for field in ptype["fields"]:
             prefix = f"KWS_NPU_PARAM_{c_ident(ptype['name'])}_{c_ident(field['name'])}"
             lines.append(f"#define {prefix}_LSB {field['lsb']}u")
             lines.append(f"#define {prefix}_WIDTH {field['width']}u")
+            if "minimum" in field:
+                lines.append(f"#define {prefix}_MIN {field['minimum']}u")
+            if "maximum" in field:
+                lines.append(f"#define {prefix}_MAX {field['maximum']}u")
+            if "required_ref" in field:
+                lines.append(
+                    f"#define {prefix}_REQUIRED_VALUE "
+                    f"{resolve_ref(schema, field['required_ref'])}u"
+                )
+            if "required_value" in field:
+                lines.append(f"#define {prefix}_REQUIRED_VALUE {field['required_value']}u")
+            if "multiple_of" in field:
+                lines.append(f"#define {prefix}_MULTIPLE_OF {field['multiple_of']}u")
     lines.extend([
         "",
         "#if defined(_MSC_VER)",
@@ -1992,6 +2042,8 @@ def generate_sv(schema: dict[str, Any], digest: str) -> str:
         f"  localparam int unsigned ACTIVATION_ENTRIES_PER_BANK = {schema['limits']['activation_entries_per_bank']};",
         f"  localparam int unsigned F1_ENTRIES_PER_BANK = {schema['limits']['f1_entries_per_bank']};",
         f"  localparam int unsigned SSN_GROUP_COUNT = {schema['limits']['ssn_group_count']};",
+        f"  localparam int unsigned INPUT_ELEMENTS = {schema['limits']['input_elements']};",
+        f"  localparam int unsigned OUTPUT_ELEMENTS = {schema['limits']['output_elements']};",
         f"  localparam int unsigned PARAMETER_RECORD_COUNT = {schema['limits']['parameter_record_count']};",
         f"  localparam int unsigned WEIGHT_BANK_SECTION_BYTES = {schema['physical_storage']['weight_banks']['section_bytes_per_bank']};",
         f"  localparam int unsigned PARAMETER_BANK_SECTION_BYTES = {schema['physical_storage']['parameter_banks']['section_bytes_per_bank']};",
@@ -2057,6 +2109,14 @@ def generate_sv(schema: dict[str, Any], digest: str) -> str:
         lines.append(f"  localparam int unsigned DESC_{name}_WORD = {field['word']};")
         lines.append(f"  localparam int unsigned DESC_{name}_SHIFT = {field['lsb']};")
         lines.append(f"  localparam logic [31:0] DESC_{name}_MASK = 32'h{mask:08x};")
+        if "minimum" in field:
+            lines.append(f"  localparam int unsigned DESC_{name}_MIN = {field['minimum']};")
+        if "maximum" in field:
+            lines.append(f"  localparam int unsigned DESC_{name}_MAX = {field['maximum']};")
+        if "required_value" in field:
+            lines.append(f"  localparam int unsigned DESC_{name}_REQUIRED_VALUE = {field['required_value']};")
+        if "multiple_of" in field:
+            lines.append(f"  localparam int unsigned DESC_{name}_MULTIPLE_OF = {field['multiple_of']};")
     lines.extend([
         "",
         f"  localparam int unsigned PARAMETER_TYPE_LSB = {schema['parameter_record']['ptype']['lsb']};",
@@ -2069,6 +2129,19 @@ def generate_sv(schema: dict[str, Any], digest: str) -> str:
             prefix = f"PARAM_{c_ident(ptype['name'])}_{c_ident(field['name'])}"
             lines.append(f"  localparam int unsigned {prefix}_LSB = {field['lsb']};")
             lines.append(f"  localparam int unsigned {prefix}_WIDTH = {field['width']};")
+            if "minimum" in field:
+                lines.append(f"  localparam int unsigned {prefix}_MIN = {field['minimum']};")
+            if "maximum" in field:
+                lines.append(f"  localparam int unsigned {prefix}_MAX = {field['maximum']};")
+            if "required_ref" in field:
+                lines.append(
+                    f"  localparam int unsigned {prefix}_REQUIRED_VALUE = "
+                    f"{resolve_ref(schema, field['required_ref'])};"
+                )
+            if "required_value" in field:
+                lines.append(f"  localparam int unsigned {prefix}_REQUIRED_VALUE = {field['required_value']};")
+            if "multiple_of" in field:
+                lines.append(f"  localparam int unsigned {prefix}_MULTIPLE_OF = {field['multiple_of']};")
     lines.extend([
         "",
         "  function automatic logic [1:0] a8_byte_select(input logic [12:0] logical_entry);",
