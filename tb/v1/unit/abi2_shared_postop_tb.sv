@@ -11,6 +11,7 @@ module abi2_shared_postop_tb;
   logic clk;
   logic rst_n;
   logic flush;
+  logic hard_flush_i = 1'b0;
 
   logic cmd_valid;
   logic cmd_ready;
@@ -72,6 +73,7 @@ module abi2_shared_postop_tb;
     .clk_i                    (clk),
     .rst_ni                   (rst_n),
     .flush_i                  (flush),
+    .hard_flush_i(hard_flush_i),
     .cmd_valid_i              (cmd_valid),
     .cmd_ready_o              (cmd_ready),
     .cmd_i                    (cmd),
@@ -110,7 +112,7 @@ module abi2_shared_postop_tb;
   always @(posedge clk) begin
     if (rst_n) begin
       cycles = cycles + 1;
-      if (cycles > 500)
+      if (cycles > 1000)
         $fatal(1, "watchdog phase=%0d state=%0d error=%h/%h",
                phase, dut.state_q, error_info.error_class, error_info.detail);
     end
@@ -124,7 +126,7 @@ module abi2_shared_postop_tb;
   assign parameter_rsp_error = 1'b0;
 
   always_ff @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin
+    if (!rst_n || hard_flush_i) begin
       parameter_pending_q <= 1'b0;
       parameter_pending_index_q <= '0;
       parameter_rsp_valid_q <= 1'b0;
@@ -152,7 +154,7 @@ module abi2_shared_postop_tb;
   assign lut_rsp_error = 1'b0;
 
   always_ff @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin
+    if (!rst_n || hard_flush_i) begin
       lut_pending_q <= 1'b0;
       lut_pending_addr_q <= '0;
       lut_rsp_valid_q <= 1'b0;
@@ -370,6 +372,36 @@ module abi2_shared_postop_tb;
     end
   endtask
 
+
+  task automatic hard_cancel_pending(input logic lut_phase,
+                                     input logic soft_first);
+    begin
+      while (!(lut_phase ? lut_pending_q : parameter_pending_q))
+        @(negedge clk);
+      if (soft_first) begin
+        flush = 1;
+        repeat (2) @(negedge clk);
+        flush = 0;
+        if (!busy || cmd_ready) $fatal(1, "soft drain lost owner");
+      end
+      hard_flush_i = 1;
+      #1;
+      if (parameter_rsp_ready || lut_rsp_ready || commit_valid || error_valid)
+        $fatal(1, "post-op hard cancel did not gate handshakes");
+      repeat (3) @(negedge clk);
+      hard_flush_i = 0;
+      repeat (6) begin
+        @(negedge clk);
+        if (!cmd_ready || busy || commit_valid || error_valid ||
+            parameter_req_valid || lut_req_valid)
+          $fatal(1, "post-op hard cancel orphan drain/output");
+      end
+      parameter_response_enable = 1;
+      lut_response_enable = 1;
+      checks = checks + 1;
+    end
+  endtask
+
   task automatic init_packet(input logic [6:0] tag);
     begin
       acc = '0;
@@ -429,6 +461,23 @@ module abi2_shared_postop_tb;
     parameter_mem[5] = affine_record(0, 1, 0);
     parameter_mem[6] = affine_record(0, 1, 0);
     parameter_mem[7] = affine_record(0, 1, 1);
+
+    for (integer soft_first = 0; soft_first < 2; soft_first++) begin
+      parameter_response_enable = 0;
+      start_command(ABI2_OPCODE_CONV2D, 4, 2, 3,
+                    1'b1, 1'b0, 1'b1, 1'b0, 1'b0, 7'd1);
+      init_packet(7'd1);
+      acc.lane_data[0] = 5; acc.lane_data[1] = 200;
+      acc.lane_data[2] = -200; acc.lane_data[3] = -7;
+      for (integer lane = 0; lane < 4; lane++)
+        acc.param_index[lane] = 4 + lane;
+      send_packet();
+      hard_cancel_pending(0, soft_first != 0);
+      start_command(ABI2_OPCODE_CONV2D, 4, 2, 3,
+                    1'b1, 1'b0, 1'b1, 1'b0, 1'b0, 7'd1);
+      send_packet();
+      expect_commit(4'hf, 4, 127, 0, 0, 2, "parameter hard cancel recovery");
+    end
     start_command(ABI2_OPCODE_CONV2D, 4, 2, 3,
                   1'b1, 1'b0, 1'b1, 1'b0, 1'b0, 7'd1);
     init_packet(7'd1);
@@ -451,6 +500,23 @@ module abi2_shared_postop_tb;
     parameter_mem[16] = lut_meta_record(12'd256, 4'd1);
     lut_mem[256] = 8'd7;
     lut_mem[511] = -8'sd9;
+
+    for (integer soft_first = 0; soft_first < 2; soft_first++) begin
+      lut_response_enable = 0;
+      start_command(ABI2_OPCODE_DWCONV, 4, 2, 11,
+                    1'b1, 1'b0, 1'b0, 1'b1, 1'b0, 7'd2);
+      init_packet(7'd2);
+      acc.lane_valid = 4'b0011;
+      acc.lane_data[0] = -128; acc.lane_data[1] = 200;
+      acc.param_index[0] = 12; acc.param_index[1] = 13;
+      send_packet();
+      hard_cancel_pending(1, soft_first != 0);
+      start_command(ABI2_OPCODE_DWCONV, 4, 2, 11,
+                    1'b1, 1'b0, 1'b0, 1'b1, 1'b0, 7'd2);
+      send_packet();
+      expect_commit(4'b0011, 7, -9, 0, 0, 2, "LUT hard cancel recovery");
+    end
+    $display("ABI2_POSTOP_HARD_CANCEL_PASS cases=4 recovery=4");
     start_command(ABI2_OPCODE_DWCONV, 4, 2, 11,
                   1'b1, 1'b0, 1'b0, 1'b1, 1'b0, 7'd2);
     init_packet(7'd2);

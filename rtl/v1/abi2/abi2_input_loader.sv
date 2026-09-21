@@ -11,6 +11,9 @@ module abi2_input_loader (
   input  logic                                      clk_i,
   input  logic                                      rst_ni,
   input  logic                                      flush_i,
+  // Synchronous common-domain cancellation. Unlike soft flush_i, no LAST is
+  // awaited: the stream source and SPAD transaction state are cancelled too.
+  input  logic                                      hard_flush_i,
 
   input  logic                                      cmd_valid_i,
   output logic                                      cmd_ready_o,
@@ -184,18 +187,18 @@ module abi2_input_loader (
     assembly_lane_valid_next_c[current_lane_c] = 1'b1;
     assembly_data_next_c[current_lane_c] = current_byte_c;
 
-    cmd_ready_o = rst_ni && !flush_i && (state_q == ST_IDLE);
-    stream_ready_o = rst_ni && !flush_i &&
+    cmd_ready_o = rst_ni && !flush_i && !hard_flush_i && (state_q == ST_IDLE);
+    stream_ready_o = rst_ni && !flush_i && !hard_flush_i &&
                      ((state_q == ST_WAIT_BEAT) || (state_q == ST_DRAIN));
     spad_src_role_is_b_o = src_role_is_b_q;
-    spad_wr_valid_o = rst_ni && !flush_i && (state_q == ST_WRITE_REQ);
+    spad_wr_valid_o = rst_ni && !flush_i && !hard_flush_i && (state_q == ST_WRITE_REQ);
     spad_wr_buffer_o = target_sel_q;
     spad_wr_lane_valid_o = pending_lane_valid_q;
     spad_wr_data_o = pending_data_q;
     for (int unsigned lane = 0; lane < SPAD_BANK_COUNT; lane = lane + 1)
       spad_wr_addr_o[lane] = pending_addr_q;
 
-    done_valid_o = rst_ni && !flush_i && (state_q == ST_DONE);
+    done_valid_o = rst_ni && !flush_i && !hard_flush_i && (state_q == ST_DONE);
     done_o = '0;
     done_o.job_id = job_id_q;
     done_o.op_tag = op_tag_q;
@@ -235,10 +238,11 @@ module abi2_input_loader (
       error_class_q         <= ABI2_RUNTIME_ERROR_NONE;
       error_detail_q        <= '0;
       drain_report_q        <= 1'b0;
-    end else if (flush_i) begin
-      // The stream has no out-of-band abort.  If a command has begun and LAST
-      // was not already captured, discard through the frame boundary.
-      if ((state_q == ST_IDLE) || (state_q == ST_DONE) ||
+    end else if (flush_i || hard_flush_i) begin
+      // A soft flush preserves stream ownership and drains to LAST. Common
+      // hard flush cancels both ends; waiting for that cancelled LAST would
+      // strand the loader in ST_DRAIN and keep the whole core busy forever.
+      if (hard_flush_i || (state_q == ST_IDLE) || (state_q == ST_DONE) ||
           (((state_q == ST_CONSUME) || (state_q == ST_WRITE_REQ) ||
             (state_q == ST_WRITE_WAIT)) && beat_last_q))
         state_q <= ST_IDLE;

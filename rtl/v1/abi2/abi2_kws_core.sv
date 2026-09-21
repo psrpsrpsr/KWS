@@ -635,6 +635,7 @@ module abi2_kws_core (
 
   abi2_program_preflight u_preflight (
     .clk_i(clk_i), .rst_ni(rst_ni), .flush_i(child_flush),
+    .hard_flush_i(flush_i),
     .start_valid_i(preflight_start_valid),
     .start_ready_o(preflight_start_ready),
     .start_descriptor_count_i(preflight_start_count),
@@ -676,6 +677,7 @@ module abi2_kws_core (
 
   abi2_input_loader u_input_loader (
     .clk_i(clk_i), .rst_ni(rst_ni), .flush_i(child_flush),
+    .hard_flush_i(flush_i),
     .cmd_valid_i(input_start_valid), .cmd_ready_o(input_start_ready),
     .cmd_job_id_i(input_job_id), .cmd_op_tag_i(input_op_tag),
     .cmd_descriptor_index_i(input_descriptor_index),

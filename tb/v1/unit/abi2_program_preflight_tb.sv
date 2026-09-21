@@ -13,6 +13,7 @@ module abi2_program_preflight_tb;
   logic clk_i;
   logic rst_ni;
   logic flush_i;
+  logic hard_flush_i;
   logic start_valid_i;
   logic start_ready_o;
   logic [ABI2_DESC_INDEX_WIDTH-1:0] start_descriptor_count_i;
@@ -82,6 +83,7 @@ module abi2_program_preflight_tb;
     .clk_i                              (clk_i),
     .rst_ni                             (rst_ni),
     .flush_i                            (flush_i),
+    .hard_flush_i                       (hard_flush_i),
     .start_valid_i                      (start_valid_i),
     .start_ready_o                      (start_ready_o),
     .start_descriptor_count_i           (start_descriptor_count_i),
@@ -137,6 +139,10 @@ module abi2_program_preflight_tb;
       descriptor_rsp_raw_i       <= '0;
       descriptor_rsp_error_i     <= 1'b0;
       descriptor_request_count   <= 0;
+    end else if (hard_flush_i) begin
+      // Common hard recovery cancels the memory response as well as its owner.
+      descriptor_pending_q <= 1'b0;
+      descriptor_rsp_valid_i <= 1'b0;
     end else begin
       if (descriptor_rsp_valid_i && descriptor_rsp_ready_o) begin
         descriptor_rsp_valid_i <= 1'b0;
@@ -173,6 +179,9 @@ module abi2_program_preflight_tb;
       param_rsp_record_i        <= '0;
       param_rsp_error_i         <= 1'b0;
       parameter_request_count   <= 0;
+    end else if (hard_flush_i) begin
+      parameter_pending_q <= 1'b0;
+      param_rsp_valid_i <= 1'b0;
     end else begin
       if (param_rsp_valid_i && param_rsp_ready_o) begin
         param_rsp_valid_i <= 1'b0;
@@ -356,6 +365,7 @@ module abi2_program_preflight_tb;
     clk_i = 1'b0;
     rst_ni = 1'b0;
     flush_i = 1'b0;
+    hard_flush_i = 1'b0;
     start_valid_i = 1'b0;
     start_descriptor_count_i = '0;
     start_parameter_used_records_i = '0;
@@ -518,6 +528,52 @@ module abi2_program_preflight_tb;
           "fresh job succeeds after both abort-drain paths");
     accept_result();
 
+    // Hard cancellation must not wait for responses that the common memory
+    // reset has cancelled. Exercise descriptor/header/body, an existing soft
+    // drain, and a held result. Every cancellation is followed by a fresh job.
+    for (i = 0; i < 5; i = i + 1) begin
+      restore_valid_program();
+      descriptor_delay_cfg = (i == 0) ? 50 : 1;
+      parameter_delay_cfg = (i == 1 || i == 2 || i == 3) ? 50 : 1;
+      start_job(7'd1, 12'd20, 13'd0);
+      if (i == 0) begin
+        while (!descriptor_pending_q) @(negedge clk_i);
+      end else if (i < 4) begin
+        while (!(parameter_pending_q &&
+                 (parameter_pending_index_q == ((i == 2) ? 4 : 3))))
+          @(negedge clk_i);
+        if (i == 3) pulse_flush();
+      end else begin
+        wait_result();
+      end
+      @(negedge clk_i);
+      hard_flush_i = 1'b1;
+      // Also cover simultaneous soft/hard requests: hard cancellation wins.
+      flush_i = (i == 3);
+      #1;
+      check(!descriptor_req_valid_o && !descriptor_rsp_ready_o &&
+            !param_req_valid_o && !param_rsp_ready_o && !result_valid_o &&
+            !start_ready_o, "hard flush gates every preflight handshake");
+      @(negedge clk_i);
+      hard_flush_i = 1'b0;
+      flush_i = 1'b0;
+      #1;
+      check(!busy_o && start_ready_o && !result_valid_o,
+            "hard cancellation reaches idle without a stale response");
+      repeat (3) begin
+        @(negedge clk_i);
+        check(!result_valid_o && !descriptor_req_valid_o && !param_req_valid_o,
+              "cancelled preflight emits no ghost result or request");
+      end
+      descriptor_delay_cfg = 1;
+      parameter_delay_cfg = 1;
+      start_job(7'd1, 12'd20, 13'd0);
+      wait_result();
+      check(result_approved_o && result_parameter_records_read_o == 17,
+            "fresh full preflight succeeds after hard cancellation");
+      accept_result();
+    end
+    $display("ABI2_PREFLIGHT_HARD_CANCEL_PASS cases=5");
     $display("abi2_program_preflight_tb PASS (%0d checks)", checks);
     $finish;
   end

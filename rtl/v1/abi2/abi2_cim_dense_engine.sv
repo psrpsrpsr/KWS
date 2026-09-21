@@ -11,6 +11,8 @@ module abi2_cim_dense_engine (
   input  logic                                      clk_i,
   input  logic                                      rst_ni,
   input  logic                                      flush_i,
+  // Common-domain cancellation: responders/Macro cancel the same requests.
+  input  logic                                      hard_flush_i,
 
   input  logic                                      cmd_valid_i,
   output logic                                      cmd_ready_o,
@@ -75,6 +77,8 @@ module abi2_cim_dense_engine (
   input  logic [3:0]                                macro_err_code_i
 );
   import kws_npu_abi2_pkg::*;
+  logic cancel_c;
+  assign cancel_c = flush_i || hard_flush_i;
   import abi2_runtime_pkg::*;
 
   localparam int unsigned CIM_N = 64;
@@ -279,27 +283,27 @@ module abi2_cim_dense_engine (
     end
   end
 
-  assign cmd_ready_o = rst_ni && !flush_i && (state_q == ST_IDLE);
-  assign packet_valid_o = !flush_i &&
+  assign cmd_ready_o = rst_ni && !cancel_c && (state_q == ST_IDLE);
+  assign packet_valid_o = !cancel_c &&
                           ((state_q == ST_EMIT_LO) ||
                            (state_q == ST_EMIT_HI));
-  assign completion_valid_o = !flush_i && (state_q == ST_COMPLETE);
+  assign completion_valid_o = !cancel_c && (state_q == ST_COMPLETE);
   assign completion_o = completion_q;
   assign busy_o = (state_q != ST_IDLE);
   assign macro_program_count_o = macro_program_count_q;
   assign macro_compute_count_o = macro_compute_count_q;
 
-  assign weight_req_valid_o = !flush_i && (state_q == ST_WEIGHT_REQ);
+  assign weight_req_valid_o = !cancel_c && (state_q == ST_WEIGHT_REQ);
   assign weight_req_row_o = weight_line_q;
   // A request accepted before flush still owns one response.  Keep ready high
   // while aborting so the shared memory fabric cannot retain a stale response
   // that would block the next descriptor.
-  assign weight_rsp_ready_o = rst_ni &&
-      (((state_q == ST_WEIGHT_RSP) && !flush_i) ||
+  assign weight_rsp_ready_o = rst_ni && !hard_flush_i &&
+      (((state_q == ST_WEIGHT_RSP) && !cancel_c) ||
        (state_q == ST_ABORT_WEIGHT) ||
-       (flush_i && (state_q == ST_WEIGHT_RSP)));
+       (cancel_c && (state_q == ST_WEIGHT_RSP)));
 
-  assign spad_rd_req_valid_o = !flush_i && (state_q == ST_X_REQ);
+  assign spad_rd_req_valid_o = !cancel_c && (state_q == ST_X_REQ);
   assign spad_rd_buffer_o = cmd_q.descriptor.src_sel;
   assign spad_rd_lane_valid_o = gather_lane_onehot_c;
   always_comb begin : p_spad_addresses
@@ -308,15 +312,15 @@ module abi2_cim_dense_engine (
       spad_rd_addr_o[lane] = gather_spad_addr_c;
     end
   end
-  assign spad_rd_rsp_ready_o = rst_ni &&
-      (((state_q == ST_X_RSP) && !flush_i) ||
+  assign spad_rd_rsp_ready_o = rst_ni && !hard_flush_i &&
+      (((state_q == ST_X_RSP) && !cancel_c) ||
        (state_q == ST_ABORT_SPAD) ||
-       (flush_i && (state_q == ST_X_RSP)));
+       (cancel_c && (state_q == ST_X_RSP)));
 
   // compute_ready is a launch qualification, not an indication that may be
   // sampled one cycle before cim_en.  Qualifying the pulse in the same cycle
   // is required when the Macro temporarily removes its compute window.
-  assign macro_cim_en_o = !flush_i && (state_q == ST_COMPUTE_READY) &&
+  assign macro_cim_en_o = !cancel_c && (state_q == ST_COMPUTE_READY) &&
                           macro_compute_ready_i;
   assign macro_cim_row_addr_o = 5'd0;
   assign macro_xin_o = xin_q;
@@ -324,7 +328,7 @@ module abi2_cim_dense_engine (
   // The launch cycle itself produces the sole result; there are no reuse
   // cycles in this correctness-first engine.
   assign macro_reuse_count_cfg_o = 8'd0;
-  assign macro_global_rw_en_o = !flush_i && (state_q == ST_PROG_PULSE);
+  assign macro_global_rw_en_o = !cancel_c && (state_q == ST_PROG_PULSE);
   assign macro_global_rw_mode_o = 1'b1;
   assign macro_global_row_addr_o = program_icp_q * CIM_R;
   // Macro byte write enables are active-low.  Programming all bytes also
@@ -367,12 +371,13 @@ module abi2_cim_dense_engine (
       produced_count_q        <= '0;
       macro_program_count_q   <= '0;
       macro_compute_count_q   <= '0;
-    end else if (flush_i) begin
+    end else if (cancel_c) begin
       // Do not expose an aborted completion, but drain any response belonging
       // to a request that crossed the boundary before flush.  The Macro pins
       // have no response-ready signal, so their terminal pulse is observed in
       // a dedicated abort state before cmd_ready can rise again.
-      unique case (state_q)
+      if (hard_flush_i) state_q <= ST_IDLE;
+      else unique case (state_q)
         ST_WEIGHT_RSP:
           state_q <= (weight_rsp_valid_i && weight_rsp_ready_o) ?
                      ST_IDLE : ST_ABORT_WEIGHT;

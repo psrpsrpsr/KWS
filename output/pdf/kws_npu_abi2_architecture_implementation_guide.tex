@@ -103,14 +103,14 @@
   \end{tikzpicture}
   \vfill
   \begin{tabular}{@{}ll@{}}
-    文档版本： & 1.0\quad(as-built)\\
+    文档版本： & 1.1\quad(compile-once/run-many)\\
     RTL 主线： & Image ABI 2 / Descriptor ABI 2 / signed W8A8\\
     网络范围： & BCResNet-1 KWS，$1\times40\times101$，12 类\\
     计算分工： & 19 条 dense 进入 Macro-CIM；50 条进入 NFU\\
     Macro 接口： & N64/M8/R18/ACC24，512-bit XIN\\
-    当前签核： & sample0 全 69-op RTL E2E，逐元素 A8 对比\\
+    当前签核： & sample0 深度 trace；100 条 output-only 实测结果待填\\
     实现目标： & ASIC NPU Core；当前尚未完成物理 signoff\\
-    文档日期： & 2026-09-03
+    文档日期： & 2026-09-08
   \end{tabular}\par
   \vspace{13mm}
   {\small\textbf{阅读提示：}本文描述当前仓库已经连接并验证的 RTL，不把未来的 AXI wrapper、
@@ -149,7 +149,7 @@ ABI 与数值 & Image/Descriptor ABI 2；可见 activation 为 signed A8，权�
 非稠密计算 & 25 DWCONV、12 AVGPOOL\_H、12 RESADD、1 GAP\_W，走 NFU & \impl\\
 数值 E2E & sample0 的 69 个 descriptor 边界，共 418,588 个 A8 值逐元素一致 & \impl\\
 多样本软件签核 & 8 个真实样本、每样本 69 post + 12 pre-LUT，共 648 个边界一致 & \impl\\
-多样本 RTL & 当前 RTL full69 只执行 sample0 & \todo\\
+多样本 RTL & compile-once/run-many 机制已实现；100 条真实语音实测结果待填 & \partdone\\
 物理 Macro/ASIC & 目前使用 Macro 引脚级 SV 功能模型；netlist/PVT/STA/PPA/DFT 尚未闭环 & \todo\\
 \bottomrule
 \end{tabularx}
@@ -674,6 +674,62 @@ Legacy A24 full69 & PASS & 旧路径 69 descriptors、4,040 inputs，防止迁�
 Testbench 还逐 descriptor 统计 Macro compute 次数，证明每条 dense descriptor 都实际触发 Macro pin，
 而不是只看全局 19 次 engine dispatch；同时对输出施加 backpressure，检查 completion/IRQ payload 保持。
 
+\subsection{Compile-once/run-many 与精简 logits fixture}
+
+为了在扩展到全部 3,081 条真实语音前先建立可实际运行的批量 RTL 路径，仓库新增
+\nolinkurl{export_kws_w8a8_logits_fixture.py}、\nolinkurl{abi2_kws_logits_e2e_tb.sv} 和
+\nolinkurl{run_abi2_rtl_logits.py}。这条路径保留一份 program/model payload，将逐样本 oracle 精简为
+4,040-byte WHC signed-A8 输入、12-byte signed-A8 logits 和 1-byte label。导出器先校验 image、manifest、
+所有源 artifact 和真实语音 provenance，并要求独立 packed-image reference 对每个样本的 12 个 logits
+全部 bit-exact，随后才发布带完整 SHA-256 清单的 fixture。真实语音前端和 integer reference 默认以
+64 条为一批分块执行，避免未来 3,081 条 waveform 和中间 activation 一次驻留内存。
+
+精简的 12-byte golden 不改变 output ABI。RTL 每个 job 仍输出两个 full-width 64-bit beat，共 16 byte；
+前 12 byte 与 golden logits 逐元素比较，末 4 byte 必须为零，同时检查 \code{KEEP=0xff} 和第二拍
+\code{LAST=1}。因此 compact fixture 省掉的是每样本 418,588-byte 中间 trace，而不是物理输出 padding。
+
+批量 testbench 只在最开始 reset 一次，随后只装载一次四个 Weight bank、四个 Parameter bank、LUT，
+并只 staging/COMMIT 一次 69 条 descriptor program。每个 run-many 批次在同一个 elaborated snapshot 中
+连续发起独立 job；批次内部 job 之间不 reset、不 flush、不重新装载 model，也不重新 COMMIT program。
+每个 completion 都检查 69 retire、19 CIM、50 NFU、12 logits、零 padding 和分类，因而还能暴露跨 job
+残留状态污染。runner 必须在报告中证明 \code{xvlog=1}、\code{xelab=1}，并记录 XSim 调用次数/批次范围、
+commit/dirty state、ABI/model/fixture hash、逐样本来源、cycles、bit-exact、分类准确率和首错；同时记录
+实际参与编译的 filelist、RTL、testbench 与 Macro model 的逐文件/aggregate SHA-256。runner 还会从固定
+production image 重新展开 program memories、逐输入复跑 packed reference，并在真实语音模式下锁定
+3,081 条 deterministic index/checkpoint/前端源码，再由源 WAV 重算 A8 输入。
+
+该 output-only 回归用于 100 条和后续 3,081 条语音的规模验证，但不取代 sample0 full69 深度门禁。
+后者仍逐元素比较 69 个 descriptor 边界的 418,588 个 A8 值；批量回归若发现 logits 差异，应使用
+full69 trace 定位首个错误 descriptor。其余冻结样本的 12 个 pre-LUT 和 saturation counter 直接观测
+仍是独立的深度数值签核项。RTL PASS 以 bit-exact 数值和 job/ABI 语义为准；top-1 accuracy 只作为模型
+统计量记录，不要求达到 100\%。
+
+% ABI2_LOGITS_100_RESULT_PLACEHOLDER_BEGIN
+\begin{quote}
+\textbf{100 条真实语音实测结果（2026-09-09）：}
+结果 \code{PASS}；完成样本 \code{100/100}；bit-exact logits
+\code{1200/1200 byte}；分类正确数/准确率 \code{97/100, 97.0\%}。可复核身份如下：
+\begin{Verbatim}[fontsize=\scriptsize]
+fixture manifest SHA-256:
+f5fb38cc143a9a5e18dbc3e934e9ea9270fbaaee7bcaba8b501967714437e5f6
+compiled RTL/TB aggregate SHA-256 (27 files):
+1a98ec25e1d5c3f4a1533cd539d155d087bd470af572fe7930136dc5b4e7fad9
+Git commit: cb8cdb62f58ebfdc1bd1b66b03c2fae8eaf78a0b (dirty)
+\end{Verbatim}
+测试时工作树为 dirty。
+XSim 版本为 2021.1；\code{xvlog}/\code{xelab} 各调用一次，编译/展开分别耗时
+1.26/6.59 秒。由于 Windows XSim 2021.1 单进程长跑存在资源泄漏，复用同一已编译 snapshot
+分两批执行 \code{0--49} 与 \code{50--99}，仿真调用两次、总耗时 3338.33 秒；每批只装载/提交一次
+program/model，然后连续执行 50 个 job。100 个 job 总计 187,478,904 cycles，逐样本范围
+1,874,789--1,874,791 cycles。
+
+分类差异仅有 fixture index 14（label 1, prediction 3）、20（label 1, prediction 7）和
+60（label 9, prediction 8）；三者的 12-byte RTL logits 仍与整数 golden 完全一致，因此均为
+RTL PASS。机器可读报告为 \nolinkurl{build/abi2_rtl_logits_100_report.json}，完整 XSim transcript
+为同路径追加 \code{.xsim.log}。
+\end{quote}
+% ABI2_LOGITS_100_RESULT_PLACEHOLDER_END
+
 \subsection{常用命令}
 
 \begin{Verbatim}[fontsize=\small]
@@ -682,6 +738,7 @@ make abi2-rtl-policy
 make abi2-rtl-compile
 make abi2-rtl-unit
 make abi2-rtl-full69
+make abi2-rtl-logits-100
 make abi2-all
 \end{Verbatim}
 
@@ -691,6 +748,21 @@ make abi2-all
 python -B scripts/run_abi2_rtl_regression.py \
   --test abi2_kws_full69_e2e_tb
 \end{Verbatim}
+
+默认 100-job compact fixture 目录为
+\code{build/w8a8_rtl_logits_fixture_100}。真实语音导出所需路径不硬编码进仓库，由调用方通过
+\code{KWS_AUDIO_REFERENCE_ROOT}、\code{KWS_QAT_CHECKPOINT}、\code{KWS_SOURCE_CHECKPOINT} 和
+\code{KWS_DATA_ROOT} 显式提供；生成与运行相互独立，因此运行 target 可以直接复用已认证 fixture：
+
+\begin{Verbatim}[fontsize=\scriptsize]
+make abi2-rtl-logits-fixture KWS_AUDIO_REFERENCE_ROOT="..." \
+  KWS_QAT_CHECKPOINT="..." KWS_SOURCE_CHECKPOINT="..." KWS_DATA_ROOT="..."
+make abi2-rtl-logits-100
+\end{Verbatim}
+
+样本范围和输出位置可用 \nolinkurl{ABI2_LOGITS_SAMPLE_START}、\nolinkurl{ABI2_LOGITS_SAMPLE_COUNT}、
+\nolinkurl{ABI2_LOGITS_FIXTURE} 和 \nolinkurl{ABI2_LOGITS_REPORT} 覆盖。已有 fixture 的重建或 byte-exact 复核
+分别显式设置 \nolinkurl{ABI2_LOGITS_FIXTURE_MODE=--force} 或 \code{--check}。
 
 Fixture 位于被 \code{.gitignore} 排除的 \code{build/}，所以新 clone 必须先从已认证 image 和 golden
 重新导出；当前 runner 不会静默生成或接受未知 fixture。已有 fixture 可用下列命令 byte-exact 复核：
@@ -728,8 +800,11 @@ python -B tools/export_kws_w8a8_rtl_fixture.py \
 {\footnotesize\nolinkurl{activation_spad_a8.sv}} & 四 bank A8 memory、A/B role、原子 lane write\\
 {\footnotesize\nolinkurl{abi2_model_mem.sv}} & Weight/Parameter/LUT loader 和同步读边界\\
 {\footnotesize\nolinkurl{tb/v1/unit/abi2_kws_full69_e2e_tb.sv}} & 真实 fixture 装载、逐元素 trace scoreboard、Macro count\\
+{\footnotesize\nolinkurl{tb/v1/unit/abi2_kws_logits_e2e_tb.sv}} & 单次 model/program 装载、无复位多 job、12-byte logits scoreboard\\
 {\footnotesize\nolinkurl{tb/v1/models/abi2_cim_macro_model.sv}} & 当前 Macro 引脚级功能响应模型\\
 {\footnotesize\nolinkurl{scripts/run_abi2_rtl_regression.py}} & 24-test runner、fixture provenance、XSim timeout\\
+{\footnotesize\nolinkurl{scripts/run_abi2_rtl_logits.py}} & 单次编译/展开/仿真的多语音 runner 与机器可读报告\\
+{\footnotesize\nolinkurl{tools/export_kws_w8a8_logits_fixture.py}} & 真实 WAV 前处理、packed reference 门禁和 compact fixture 导出\\
 \bottomrule
 \end{longtable}
 
@@ -745,8 +820,10 @@ ABI 编码请先看 \nolinkurl{spec/abi2/kws_npu_abi2.json} 与自动生成的
   也没有 MBIST、repair、redundancy、scan isolation 和物理 bank floorplan。
   \item \textbf{SoC 接口：} core 目前 bus-neutral；AXI-Lite/APB 配置、AXI model/data DMA、CSR 地址表
   和系统级 CDC/reset wrapper 尚未连接到 ABI2 主线。
-  \item \textbf{RTL 覆盖：} full69 数值只跑 sample0；其余 7 个真实样本当前由软件 reference 覆盖。
-  还需要 assertion、formal、functional/code coverage、随机 fault/backpressure/reset 和门级仿真。
+  \item \textbf{RTL 覆盖：} sample0 full69 已提供完整 418,588-element 深度 trace；compile-once/run-many
+  output-only 机制已实现，但本文的 100 条真实语音结果仍待实际 runner 报告回填。compact logits PASS 不能
+  替代其余样本的 descriptor/pre-LUT/saturation 深度观测。还需要 assertion、formal、functional/code
+  coverage、随机 fault/backpressure/reset 和门级仿真。
   \item \textbf{性能：} 当前 NFU tap/reduction 与 CIM gather 以正确性为优先。尚未完成 line buffer、
   activation replay、position reuse、DOT4/DW\_TAP4、多 Macro sharding 和带宽/PPA 优化。
   \item \textbf{ASIC signoff：} 仍缺目标工艺 lint waiver、CDC/RDC、综合约束、STA、功耗、IR/EM、
@@ -759,8 +836,11 @@ ABI 编码请先看 \nolinkurl{spec/abi2/kws_npu_abi2.json} 与自动生成的
 \section{建议的下一阶段顺序}
 
 \begin{enumerate}
-  \item 将 full69 test 参数化到剩余 7 个真实样本，直接观测 12 个 pre-LUT 边界、saturation counter
-  和最终分类一致性，形成多向量 RTL 数值门禁。
+  \item 完成并归档 100 条真实语音的 compile-once/run-many output-only RTL 报告，确认 1 次编译、1 次
+  展开、1 次仿真、100 次无复位 job 和 1,200-byte logits 全部符合门禁；随后扩展到完整 3,081 条。
+  任何差异样本回落到 full69 trace 定位。
+  \item 将 full69 test 参数化到其余冻结样本，直接观测 12 个 pre-LUT 边界、saturation counter 和最终
+  分类一致性，形成与 output-only 批量回归互补的深度数值门禁。
   \item 冻结并实现 ABI2 的 AXI-Lite/APB 配置 adapter 与 AXI model/input/output adapter；用 SoC BFM
   覆盖 descriptor staging/COMMIT/START/DMA/completion/IRQ/错误恢复。
   \item 选择目标工艺的 ACT/F1/Weight/Parameter/LUT SRAM/RF，定义 wrapper、读延迟、byte write、

@@ -11,11 +11,14 @@
 // The memory interface permits one outstanding request.  Every accepted
 // request must eventually produce exactly one response, including across
 // flush.  A flush with a response outstanding enters ABORT_DRAIN so that a
-// stale response can never be consumed by the following command.
+// stale response can never be consumed by the following command. The distinct
+// synchronous hard_flush_i cancels this owner and requires the memory endpoint
+// to cancel its old response in the same recovery domain.
 module abi2_param_program_reader (
   input  logic                                      clk_i,
   input  logic                                      rst_ni,
   input  logic                                      flush_i,
+  input  logic                                      hard_flush_i,
 
   input  logic                                      cmd_valid_i,
   output logic                                      cmd_ready_o,
@@ -356,19 +359,19 @@ module abi2_param_program_reader (
                        (lut_end_c <= LUT_BACKING_SECTION_BYTES);
   end
 
-  assign cmd_ready_o = rst_ni && !flush_i && (state_q == ST_IDLE);
+  assign cmd_ready_o = rst_ni && !flush_i && !hard_flush_i && (state_q == ST_IDLE);
   assign busy_o = (state_q != ST_IDLE);
 
-  assign param_req_valid_o = rst_ni && !flush_i &&
+  assign param_req_valid_o = rst_ni && !flush_i && !hard_flush_i &&
       ((state_q == ST_HEADER_REQ) || (state_q == ST_BODY_REQ));
   assign param_req_index_o = (state_q == ST_HEADER_REQ) ?
                              param_base_q : body_index_c[10:0];
-  assign param_rsp_ready_o = rst_ni &&
+  assign param_rsp_ready_o = rst_ni && !hard_flush_i &&
       (((state_q == ST_HEADER_RSP) && !flush_i) ||
        ((state_q == ST_BODY_RSP) && !flush_i) ||
        (state_q == ST_ABORT_DRAIN));
 
-  assign result_valid_o = rst_ni && !flush_i && (state_q == ST_RESULT);
+  assign result_valid_o = rst_ni && !flush_i && !hard_flush_i && (state_q == ST_RESULT);
   assign result_ok_o = result_ok_q;
   assign result_descriptor_index_o = descriptor_index_q;
   assign result_profile_o = profile_q;
@@ -402,12 +405,14 @@ module abi2_param_program_reader (
       result_record_error_detail_q  <= '0;
       result_body_count_q           <= '0;
       result_end_exclusive_q        <= '0;
-    end else if (flush_i) begin
+    end else if (flush_i || hard_flush_i) begin
       result_ok_q                  <= 1'b0;
       result_error_class_q         <= ERR_NONE;
       result_record_error_detail_q <= '0;
       body_ordinal_q               <= '0;
-      if ((state_q == ST_HEADER_RSP) || (state_q == ST_BODY_RSP)) begin
+      if (hard_flush_i) begin
+        state_q <= ST_IDLE;
+      end else if ((state_q == ST_HEADER_RSP) || (state_q == ST_BODY_RSP)) begin
         state_q <= ST_ABORT_DRAIN;
       end else if (state_q == ST_ABORT_DRAIN) begin
         if (param_rsp_valid_i && param_rsp_ready_o)

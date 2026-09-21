@@ -1,5 +1,11 @@
 # KWS-NPU W8A8 ABI 2 schema
 
+Current wrapper/software decisions (D01-D12, approved through 2026-09-20):
+[Interface contract spec MD](abi2_interface_contract_spec.md) and
+[same-version PDF](../../output/pdf/abi2_interface_contract_spec_v1_6.pdf).
+This supplements the binary schema; it does not freeze the provisional model
+portal or change generated bindings. Read it alongside the architecture guide.
+
 `kws_npu_abi2.json` is the single hand-maintained source for the W8A8
 software/RTL binary contract.  The current schema revision is an evolution
 counter for the generator and is not a substitute for a binary ABI version.

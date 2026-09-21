@@ -12,11 +12,14 @@
 //
 // Descriptor and parameter ports each allow one outstanding request.  Flush
 // cancels the current preflight result and drains any already-accepted stale
-// response before another start is accepted.
+// response before another start is accepted. hard_flush_i instead cancels the
+// local transaction immediately; its memory endpoints must be cancelled in
+// the same recovery domain, so no stale response may survive it.
 module abi2_program_preflight (
   input  logic                                        clk_i,
   input  logic                                        rst_ni,
   input  logic                                        flush_i,
+  input  logic                                        hard_flush_i,
 
   input  logic                                        start_valid_i,
   output logic                                        start_ready_o,
@@ -151,15 +154,16 @@ module abi2_program_preflight (
     .descriptor_o             (decoded_descriptor_c)
   );
 
-  assign param_cmd_valid = rst_ni && !flush_i &&
+  assign param_cmd_valid = rst_ni && !flush_i && !hard_flush_i &&
                            (state_q == ST_PARAMETER_CMD);
-  assign param_result_ready = rst_ni && !flush_i &&
+  assign param_result_ready = rst_ni && !flush_i && !hard_flush_i &&
                               (state_q == ST_PARAMETER_WAIT);
 
   abi2_param_program_reader u_parameter_program (
     .clk_i                           (clk_i),
     .rst_ni                          (rst_ni),
     .flush_i                         (flush_i),
+    .hard_flush_i                    (hard_flush_i),
     .cmd_valid_i                     (param_cmd_valid),
     .cmd_ready_o                     (param_cmd_ready),
     .cmd_descriptor_valid_i          (1'b1),
@@ -207,17 +211,17 @@ module abi2_program_preflight (
         ((start_lut_used_bytes_i % LUT_ENTRY_COUNT) == 0);
   end
 
-  assign start_ready_o = rst_ni && !flush_i && (state_q == ST_IDLE);
+  assign start_ready_o = rst_ni && !flush_i && !hard_flush_i && (state_q == ST_IDLE);
   assign busy_o = (state_q != ST_IDLE);
 
-  assign descriptor_req_valid_o = rst_ni && !flush_i &&
+  assign descriptor_req_valid_o = rst_ni && !flush_i && !hard_flush_i &&
                                   (state_q == ST_DESCRIPTOR_REQ);
   assign descriptor_req_index_o = descriptor_index_q;
-  assign descriptor_rsp_ready_o = rst_ni &&
+  assign descriptor_rsp_ready_o = rst_ni && !hard_flush_i &&
       (((state_q == ST_DESCRIPTOR_RSP) && !flush_i) ||
        (state_q == ST_ABORT_DESCRIPTOR));
 
-  assign result_valid_o = rst_ni && !flush_i && (state_q == ST_RESULT);
+  assign result_valid_o = rst_ni && !flush_i && !hard_flush_i && (state_q == ST_RESULT);
   assign result_approved_o = result_approved_q;
   assign result_error_class_o = result_error_class_q;
   assign result_error_detail_o = result_error_detail_q;
@@ -257,6 +261,14 @@ module abi2_program_preflight (
       swap_descriptors_q              <= '0;
       last_descriptors_q              <= '0;
       last_descriptor_index_q         <= '0;
+    end else if (hard_flush_i) begin
+      // The memory response is also cancelled: do not enter a soft drain.
+      // START reinitializes the descriptor, counters and diagnostic payload.
+      state_q <= ST_IDLE;
+      result_approved_q <= 1'b0;
+      result_error_class_q <= ABI2_RUNTIME_ERROR_NONE;
+      result_error_detail_q <= '0;
+      result_record_error_detail_q <= '0;
     end else begin
       // Count the physical parameter records actually inspected.  Padding is
       // absent by construction because only reader-accepted requests count.

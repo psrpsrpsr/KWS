@@ -1,0 +1,15 @@
+tb/v1/abi2_uvm/interfaces/abi2_uvm_axil_if.sv
+tb/v1/abi2_uvm/interfaces/abi2_uvm_axi_if.sv
+tb/v1/abi2_uvm/interfaces/abi2_uvm_status_if.sv
+tb/v1/abi2_uvm/interfaces/abi2_uvm_w3_status_if.sv
+tb/v1/abi2_uvm/pkg/abi2_uvm_axil_pkg.sv
+tb/v1/abi2_uvm/pkg/abi2_uvm_csr_pkg.sv
+tb/v1/abi2_uvm/pkg/abi2_uvm_memory_pkg.sv
+tb/v1/abi2_uvm/pkg/abi2_uvm_w2_pkg.sv
+tb/v1/abi2_uvm/pkg/abi2_uvm_w2_csr_pkg.sv
+tb/v1/abi2_uvm/pkg/abi2_uvm_w2b_pkg.sv
+tb/v1/abi2_uvm/pkg/abi2_uvm_w3_pkg.sv
+tb/v1/abi2_uvm/interfaces/abi2_uvm_config_flush_if.sv
+tb/v1/abi2_uvm/pkg/abi2_uvm_config_flush_pkg.sv
+tb/v1/abi2_uvm/pkg/abi2_uvm_d08_selftest_pkg.sv
+tb/v1/abi2_uvm/tb/abi2_uvm_d08_selftest_top.sv

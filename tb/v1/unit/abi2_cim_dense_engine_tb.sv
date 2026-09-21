@@ -8,6 +8,7 @@ module abi2_cim_dense_engine_tb;
   logic clk_i = 1'b0;
   logic rst_ni = 1'b0;
   logic flush_i = 1'b0;
+  logic hard_flush_i = 1'b0;
   always #5 clk_i = ~clk_i;
 
   logic cmd_valid;
@@ -85,6 +86,7 @@ module abi2_cim_dense_engine_tb;
 
   abi2_cim_dense_engine dut (
     .clk_i(clk_i), .rst_ni(rst_ni), .flush_i(flush_i),
+    .hard_flush_i(hard_flush_i),
     .cmd_valid_i(cmd_valid), .cmd_ready_o(cmd_ready), .cmd_i(cmd),
     .packet_valid_o(packet_valid), .packet_ready_i(packet_ready),
     .packet_o(packet),
@@ -125,7 +127,7 @@ module abi2_cim_dense_engine_tb;
   );
 
   abi2_cim_macro_model macro_model (
-    .clk_i(clk_i), .rst_ni(rst_ni),
+    .clk_i(clk_i), .rst_ni(rst_ni && !hard_flush_i),
     .cim_en_i(macro_cim_en), .cim_row_addr_i(macro_row),
     .xin_i(macro_xin), .wsignd_cfg_i(macro_signed),
     .reuse_count_cfg_i(macro_reuse),
@@ -325,7 +327,7 @@ module abi2_cim_dense_engine_tb;
   always_ff @(posedge clk_i or negedge rst_ni) begin : p_memory_models
     integer byte_index;
     integer lane;
-    if (!rst_ni) begin
+    if (!rst_ni || hard_flush_i) begin
       cycle_q <= '0;
       weight_rsp_valid <= 1'b0;
       weight_rsp_data <= '0;
@@ -494,7 +496,7 @@ module abi2_cim_dense_engine_tb;
   // Standard ready/valid sources must hold both valid and payload across a
   // consumer stall.  Flush is an explicit cancellation boundary.
   always @(posedge clk_i or negedge rst_ni) begin : p_stability
-    if (!rst_ni) begin
+    if (!rst_ni || hard_flush_i) begin
       hold_weight_req_q = 1'b0;
       hold_spad_req_q = 1'b0;
       hold_packet_q = 1'b0;
@@ -589,6 +591,49 @@ module abi2_cim_dense_engine_tb;
             "accepted packet count");
       while (!(completion_valid && completion_ready)) @(posedge clk_i);
       @(negedge clk_i);
+    end
+  endtask
+
+
+  // Cancel after an accepted request, while its responder cancels in the same
+  // domain. Check silence, then reuse the original integer-dot-product test.
+  task automatic hard_cancel_boundary(input abi2_op_command_t command,
+                                       input integer boundary);
+    integer guard;
+    logic hit;
+    begin
+      active_cmd = command;
+      accepted_values = 0; accepted_packets = 0;
+      observed_programs = 0; observed_computes = 0;
+      observed_spad_requests = 0;
+      drive_command(command);
+      guard = 0; hit = 0;
+      while (!hit && guard < 10000) begin
+        @(posedge clk_i);
+        case (boundary)
+          0: hit = weight_req_valid && weight_req_ready;
+          1: hit = spad_req_valid && spad_req_ready;
+          2: hit = macro_global_en && macro_global_ready;
+          3: hit = macro_cim_en && macro_compute_ready;
+        endcase
+        guard = guard + 1;
+      end
+      check(hit, "hard cancel accepted-request boundary observed");
+      #1 hard_flush_i = 1;
+      #1;
+      check(!weight_rsp_ready && !spad_rsp_ready &&
+            !macro_cim_en && !macro_global_en &&
+            !packet_valid && !completion_valid,
+            "hard cancel gates handshakes immediately");
+      repeat (4) @(negedge clk_i);
+      hard_flush_i = 0;
+      repeat (12) begin
+        @(negedge clk_i);
+        check(cmd_ready && !busy && !packet_valid && !completion_valid &&
+              !weight_req_valid && !spad_req_valid,
+              "hard cancel no orphan drain or ghost output");
+      end
+      launch_and_wait(command, 60, 64, 12);
     end
   endtask
 
@@ -745,6 +790,9 @@ module abi2_cim_dense_engine_tb;
         value = ((oc*5 + k*3) % 13) - 6;
         logical_weight[oc*5+k] = value;
       end
+    for (integer boundary = 0; boundary < 4; boundary = boundary + 1)
+      hard_cancel_boundary(cmd, boundary);
+    $display("ABI2_CIM_HARD_CANCEL_PASS cases=4 recovery=4");
     abort_on_weight_response(cmd);
     launch_and_wait(cmd, 60, 64, 12);
 

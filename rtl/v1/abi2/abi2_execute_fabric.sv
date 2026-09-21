@@ -587,6 +587,7 @@ module abi2_execute_fabric (
 
   abi2_nfu_engine u_nfu (
     .clk_i(clk_i), .rst_ni(rst_ni), .flush_i(child_flush_c),
+    .hard_flush_i(flush_i),
     .cmd_valid_i(nfu_cmd_valid), .cmd_ready_o(nfu_cmd_ready), .cmd_i(cmd_i),
     .packet_valid_o(nfu_packet_valid), .packet_ready_i(nfu_packet_ready),
     .packet_o(nfu_packet), .resadd_branch0_o(nfu_resadd_branch0),
@@ -614,6 +615,7 @@ module abi2_execute_fabric (
 
   abi2_cim_dense_engine u_cim (
     .clk_i(clk_i), .rst_ni(rst_ni), .flush_i(child_flush_c),
+    .hard_flush_i(flush_i),
     .cmd_valid_i(cim_cmd_valid), .cmd_ready_o(cim_cmd_ready), .cmd_i(cmd_i),
     .packet_valid_o(cim_packet_valid), .packet_ready_i(cim_packet_ready),
     .packet_o(cim_packet), .completion_valid_o(cim_completion_valid),
@@ -691,6 +693,7 @@ module abi2_execute_fabric (
 
   abi2_shared_postop u_postop (
     .clk_i(clk_i), .rst_ni(rst_ni), .flush_i(child_flush_c),
+    .hard_flush_i(flush_i),
     .cmd_valid_i(postop_cmd_valid), .cmd_ready_o(postop_cmd_ready),
     .cmd_i(cmd_i), .acc_valid_i(postop_acc_valid),
     .acc_ready_o(postop_acc_ready), .acc_i(postop_acc),

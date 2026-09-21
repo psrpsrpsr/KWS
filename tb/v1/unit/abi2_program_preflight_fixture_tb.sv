@@ -75,6 +75,7 @@ module abi2_program_preflight_fixture_tb;
     .clk_i                              (clk_i),
     .rst_ni                             (rst_ni),
     .flush_i                            (flush_i),
+    .hard_flush_i                       (1'b0),
     .start_valid_i                      (start_valid_i),
     .start_ready_o                      (start_ready_o),
     .start_descriptor_count_i           (start_descriptor_count_i),

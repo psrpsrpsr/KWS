@@ -7,6 +7,7 @@ module abi2_input_loader_tb;
   logic clk;
   logic rst_n;
   logic flush;
+  logic hard_flush;
   logic cmd_valid;
   logic cmd_ready;
   abi2_job_id_t cmd_job_id;
@@ -48,6 +49,7 @@ module abi2_input_loader_tb;
     .clk_i                    (clk),
     .rst_ni                   (rst_n),
     .flush_i                  (flush),
+    .hard_flush_i             (hard_flush),
     .cmd_valid_i              (cmd_valid),
     .cmd_ready_o              (cmd_ready),
     .cmd_job_id_i             (cmd_job_id),
@@ -81,7 +83,7 @@ module abi2_input_loader_tb;
   always #5 clk = ~clk;
 
   // Deterministic randomized SPAD backpressure and one-cycle write response.
-  assign spad_wr_ready = rst_n && !flush && (lfsr_q[0] || lfsr_q[3]);
+  assign spad_wr_ready = rst_n && !flush && !hard_flush && (lfsr_q[0] || lfsr_q[3]);
 
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
@@ -217,6 +219,7 @@ module abi2_input_loader_tb;
     clk                  = 1'b0;
     rst_n                = 1'b0;
     flush                = 1'b0;
+    hard_flush           = 1'b0;
     cmd_valid            = 1'b0;
     cmd_job_id           = '0;
     cmd_op_tag           = '0;
@@ -305,6 +308,29 @@ module abi2_input_loader_tb;
     repeat (3) @(posedge clk);
     if (done_valid || !cmd_ready)
       $fatal(1, "flush drain did not return idle without completion");
+
+    // Common hard flush must not wait for a LAST from a cancelled source.
+    // Exercise before any beat, across consume/write microstates, and while
+    // already soft-draining. No synthetic LAST is supplied after cancellation.
+    for (int boundary = 0; boundary < 12; boundary++) begin
+      launch(1'b0, ABI2_BUFFER_ACT_SRC, 0, 101, 40, 1, 20+boundary);
+      if (boundary != 0) send_beat(0, 8'hff, 1'b0);
+      repeat (boundary % 10) @(negedge clk);
+      if (boundary == 11) begin
+        @(negedge clk); flush = 1'b1;
+        @(negedge clk); flush = 1'b0;
+      end
+      @(negedge clk); hard_flush = 1'b1;
+      #1;
+      if (stream_ready || spad_wr_valid || done_valid || cmd_ready)
+        $fatal(1, "hard flush exposed a transaction boundary=%0d", boundary);
+      repeat (2) @(negedge clk);
+      hard_flush = 1'b0;
+      repeat (3) @(negedge clk);
+      if (done_valid || !cmd_ready || stream_ready || spad_wr_valid)
+        $fatal(1, "hard flush did not cancel without LAST boundary=%0d", boundary);
+    end
+    $display("ABI2_INPUT_HARD_FLUSH_PASS boundaries=12 no_last=1 no_completion=1");
 
     // Invalid command is rejected without consuming a stream beat.
     launch(1'b0, ABI2_BUFFER_ACT_DST, 0, 101, 40, 1, 7);

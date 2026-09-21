@@ -7,6 +7,7 @@ module abi2_nfu_engine_tb;
   logic clk_i = 1'b0;
   logic rst_ni = 1'b0;
   logic flush_i = 1'b0;
+  logic hard_flush_i = 1'b0;
   always #5 clk_i = ~clk_i;
 
   logic cmd_valid;
@@ -20,6 +21,7 @@ module abi2_nfu_engine_tb;
   act8_t [3:0] branch2;
   logic completion_valid;
   logic completion_ready;
+  logic hold_completion = 1'b0;
   abi2_engine_completion_t completion;
   logic busy;
   logic weight_req_valid;
@@ -81,6 +83,7 @@ module abi2_nfu_engine_tb;
 
   abi2_nfu_engine dut (
     .clk_i(clk_i), .rst_ni(rst_ni), .flush_i(flush_i),
+    .hard_flush_i(hard_flush_i),
     .cmd_valid_i(cmd_valid), .cmd_ready_o(cmd_ready), .cmd_i(cmd),
     .packet_valid_o(packet_valid), .packet_ready_i(packet_ready),
     .packet_o(packet), .resadd_branch0_o(branch0),
@@ -105,7 +108,7 @@ module abi2_nfu_engine_tb;
     .spad_rd_rsp_bounds_error_i(spad_rsp_error)
   );
 
-  assign completion_ready = cycle_q[2:0] != 3'b010;
+  assign completion_ready = !hold_completion && (cycle_q[2:0] != 3'b010);
   assign weight_rsp_error = 1'b0;
   assign spad_rsp_error = 1'b0;
   assign weight_req_ready = !weight_rsp_valid && !weight_pending_q &&
@@ -244,7 +247,7 @@ module abi2_nfu_engine_tb;
   always_ff @(posedge clk_i or negedge rst_ni) begin : p_memory
     integer byte_index;
     integer lane;
-    if (!rst_ni) begin
+    if (!rst_ni || hard_flush_i) begin
       cycle_q <= '0;
       weight_rsp_valid <= 1'b0;
       weight_rsp_data <= '0;
@@ -309,7 +312,7 @@ module abi2_nfu_engine_tb;
   // force repeated stalls during every non-trivial command.
   always @(posedge clk_i) begin : p_protocol_monitor
     integer lane;
-    if (!rst_ni || flush_i) begin
+    if (!rst_ni || flush_i || hard_flush_i) begin
       packet_stall_q = 1'b0;
       weight_req_stall_q = 1'b0;
       spad_req_stall_q = 1'b0;
@@ -519,6 +522,10 @@ module abi2_nfu_engine_tb;
     integer expected_packet_count;
     integer positions;
     begin
+      // Guarantee the completion hold contract is exercised independently
+      // of the DUT latency's phase relative to the periodic ready pattern.
+      @(negedge clk_i);
+      hold_completion = 1'b1;
       launch(command);
       guard = 0;
       while (!completion_valid && guard < 200000) begin
@@ -545,7 +552,47 @@ module abi2_nfu_engine_tb;
       check(accepted_packets == expected_packet_count,
             "NFU accepted packet count");
       check(accepted_last == 1, "exactly one last packet");
+      repeat (3) @(negedge clk_i);
+      hold_completion = 1'b0;
       wait_for_idle("completed command");
+    end
+  endtask
+
+
+  task automatic hard_cancel_boundary(input abi2_op_command_t command,
+                                       input integer boundary);
+    integer guard;
+    begin
+      weight_response_delay_cfg = 50;
+      spad_response_delay_cfg = 50;
+      launch(command);
+      guard = 0;
+      while (!(boundary[0] ? spad_pending_q : weight_pending_q) &&
+             guard < 10000) begin
+        @(negedge clk_i); guard = guard + 1;
+      end
+      check(guard < 10000, "hard cancel outstanding request observed");
+      if (boundary >= 2) begin
+        // Common hard cancel must also terminate an existing soft drain.
+        flush_i = 1;
+        repeat (2) @(negedge clk_i);
+        flush_i = 0;
+        check(busy && !cmd_ready, "soft drain retains outstanding owner");
+      end
+      hard_flush_i = 1;
+      #1;
+      check(!weight_rsp_ready && !spad_rsp_ready &&
+            !packet_valid && !completion_valid, "hard cancel handshake gate");
+      repeat (3) @(negedge clk_i);
+      hard_flush_i = 0;
+      repeat (6) begin
+        @(negedge clk_i);
+        check(cmd_ready && !busy && !completion_valid && !packet_valid &&
+              !weight_req_valid && !spad_req_valid, "hard cancel idle silence");
+      end
+      weight_response_delay_cfg = 0;
+      spad_response_delay_cfg = 0;
+      launch_and_wait(command, 50);
     end
   endtask
 
@@ -626,6 +673,9 @@ module abi2_nfu_engine_tb;
     for (t = 0; t < 3; t = t + 1)
       for (c = 0; c < 5; c = c + 1)
         weight_mem[4+t*5+c] = ((t*7+c*5)%9)-4;
+    for (integer boundary = 0; boundary < 4; boundary = boundary + 1)
+      hard_cancel_boundary(cmd, boundary);
+    $display("ABI2_NFU_HARD_CANCEL_PASS cases=4 recovery=4");
     launch_and_wait(cmd, 50);
 
     active_case = 2;
@@ -924,13 +974,12 @@ module abi2_nfu_engine_tb;
       guard = guard + 1;
     end
     check(guard < 1000, "ACC32 overflow injection point");
-    // XSim cannot force one element of an unpacked variable array.  Force the
-    // packed guard result at the response boundary; the arithmetic equation
-    // itself is exercised for every ordinary reduction above.
-    force dut.reduce_acc_overflow_c = 4'b0001;
+    // Test-only deposit at the response-before-capture negedge: the next
+    // real A8=+1 addition must exceed INT32_MAX. Unlike forcing a private
+    // combinational guard, this also tests a pipelined 33-bit candidate.
+    dut.accumulator_q[0] = 32'sh7fff_ffff;
     @(posedge clk_i);
     #1;
-    release dut.reduce_acc_overflow_c;
     guard = 0;
     while (!completion_valid && guard < 1000) begin
       @(posedge clk_i);

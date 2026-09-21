@@ -109,6 +109,26 @@ TESTS = (
         "abi2_nfu_engine_tb PASS",
     ),
     (
+        "abi2_nfu_weight_cache_tb",
+        ROOT / "tb/v1/unit/abi2_nfu_weight_cache_tb.sv",
+        "abi2_nfu_weight_cache_tb PASS",
+    ),
+    (
+        "abi2_nfu_agu_pipeline_tb",
+        ROOT / "tb/v1/unit/abi2_nfu_agu_pipeline_tb.sv",
+        "abi2_nfu_agu_pipeline_tb PASS",
+    ),
+    (
+        "abi2_nfu_ssn_index_tb",
+        ROOT / "tb/v1/unit/abi2_nfu_ssn_index_tb.sv",
+        "abi2_nfu_ssn_index_tb PASS",
+    ),
+    (
+        "abi2_nfu_acc_commit_tb",
+        ROOT / "tb/v1/unit/abi2_nfu_acc_commit_tb.sv",
+        "abi2_nfu_acc_commit_tb PASS",
+    ),
+    (
         "abi2_cim_dense_engine_tb",
         ROOT / "tb/v1/unit/abi2_cim_dense_engine_tb.sv",
         "abi2_cim_dense_engine_tb PASS",
@@ -127,6 +147,26 @@ TESTS = (
         "abi2_shared_postop_tb",
         ROOT / "tb/v1/unit/abi2_shared_postop_tb.sv",
         "abi2_shared_postop_tb PASS",
+    ),
+    (
+        "abi2_postop_pipeline_tb",
+        ROOT / "tb/v1/unit/abi2_postop_pipeline_tb.sv",
+        "abi2_postop_pipeline_tb PASS",
+    ),
+    (
+        "abi2_postop_rne_tb",
+        ROOT / "tb/v1/unit/abi2_postop_rne_tb.sv",
+        "abi2_postop_rne_tb PASS",
+    ),
+    (
+        "abi2_postop_resadd_tb",
+        ROOT / "tb/v1/unit/abi2_postop_resadd_tb.sv",
+        "abi2_postop_resadd_tb PASS",
+    ),
+    (
+        "abi2_postop_packet_check_tb",
+        ROOT / "tb/v1/unit/abi2_postop_packet_check_tb.sv",
+        "abi2_postop_packet_check_tb PASS",
     ),
     (
         "abi2_copy_engine_tb",

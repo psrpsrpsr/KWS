@@ -1,0 +1,297 @@
+{
+  "format": "abi2_verification_planning_baseline",
+  "version": 10,
+  "status": "frozen_exception_closure_inputs_not_signoff",
+  "captured_utc": "2026-09-20T16:31:34.077Z",
+  "git_head": "cb8cdb62f58ebfdc1bd1b66b03c2fae8eaf78a0b",
+  "git_branch": "main",
+  "working_tree_dirty": true,
+  "stage5t_published_files_match": false,
+  "files": [
+    {
+      "path": "build/w8a8_program/manifest.json",
+      "bytes": 2646,
+      "sha256": "70bc8105849feec8d37a8095ea33039d92dae5ef0717287762e2c56a5c0a9cab"
+    },
+    {
+      "path": "build/w8a8_program/model_image.bin",
+      "bytes": 448732,
+      "sha256": "0968073eaf6bc61befb306953c574c52a15a8f78e57ae2c45e3ed21fc224bf6f"
+    },
+    {
+      "path": "build/w8a8_rtl_fixture_s0/fixture_manifest.json",
+      "bytes": 6751,
+      "sha256": "098e20beedf1438b064c19b208370592e2ec4a6ff72fc5c31c3334d702785d22"
+    },
+    {
+      "path": "build/w8a8_rtl_logits_fixture_100/fixture_manifest.json",
+      "bytes": 84857,
+      "sha256": "f5fb38cc143a9a5e18dbc3e934e9ea9270fbaaee7bcaba8b501967714437e5f6"
+    },
+    {
+      "path": "generated/abi2/kws_npu_abi2_pkg.sv",
+      "bytes": 20888,
+      "sha256": "79e705495f13c4b7987b617ac2e911a48a7bbedc8ff5787aab8b8a72ab71fabc"
+    },
+    {
+      "path": "generated/abi2/kws_npu_abi2.h",
+      "bytes": 18741,
+      "sha256": "e13936fcef95d293049f49b4711193124c9fee4cb99e4ba01045418104bb08d8"
+    },
+    {
+      "path": "generated/abi2/kws_npu_abi2.py",
+      "bytes": 71236,
+      "sha256": "b40c4f0566d5514807534ff803b2d7f2e5e4e7d8db4f7b6fda6978cf410f681d"
+    },
+    {
+      "path": "rtl/v1/abi2_axi/abi2_axi_dma.sv",
+      "bytes": 27704,
+      "sha256": "1acf313655ff682523561747e979626506a1943f29f7b94f25eeac99ad59d5bc"
+    },
+    {
+      "path": "rtl/v1/abi2_axi/abi2_axil_adapter.sv",
+      "bytes": 6623,
+      "sha256": "13df3a94cd3488c32bfba32fabc83f24e5cad84b1f3722039f21ed92688cfa45"
+    },
+    {
+      "path": "rtl/v1/abi2_axi/abi2_kws_axi_top.sv",
+      "bytes": 20431,
+      "sha256": "abc23ab26adfcf03ea1226423943af5c2e373ac1db6e3429c520fd1f76415f86"
+    },
+    {
+      "path": "rtl/v1/abi2_axi/abi2_kws_csr.sv",
+      "bytes": 56736,
+      "sha256": "9315e774f166a22aa71af0370a28b5325e569fba52dc38899d035b23484e4fb9"
+    },
+    {
+      "path": "rtl/v1/abi2_axi/files.f",
+      "bytes": 957,
+      "sha256": "1df8596764786d6fa552bbae113c391deadecad702bafb572768d62137cfc705"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_cim_dense_engine.sv",
+      "bytes": 27504,
+      "sha256": "acc8639f4eb846c3154ca65592a45abf7bff39b0bec032d95d27d0ca3e79c2a7"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_copy_engine.sv",
+      "bytes": 12748,
+      "sha256": "372b398c3a43f8480a018f616e6e71edf9cc175cb899c0acb36b766a1d805789"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_desc_decode.sv",
+      "bytes": 20341,
+      "sha256": "94942998f93684e47725e95e5c788722790d467017bdb5bd5c1d008d7718b541"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_desc_to_runtime.sv",
+      "bytes": 4978,
+      "sha256": "be28a23ff79d68cb0d4ce274bed6f8c50e4e0ce9dcd2debcb0749620a6d72415"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_descriptor_store.sv",
+      "bytes": 19586,
+      "sha256": "9790f2e0c012978038725bd69395f41a4f0c611b949af840a8b3993d7a386f3c"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_execute_fabric.sv",
+      "bytes": 40663,
+      "sha256": "a57c755eabd62e43cccdbc952f3a8fc396c94bf34836792c0c293c78d8ea3e71"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_input_loader.sv",
+      "bytes": 18480,
+      "sha256": "905e21193660e6ce813f4876438d836c76eef87be023884d9b4876d0b4e3af3a"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_job_sequencer.sv",
+      "bytes": 11068,
+      "sha256": "483200e3826d31e837db851482076f3f0e246f95acf0c65639be661aa64fc6a3"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_kws_core.sv",
+      "bytes": 45919,
+      "sha256": "06a5b50b40d2352c9a09cf37d2f945c7d773224ae56979ae22c4138e0fcb7194"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_kws_job_controller.sv",
+      "bytes": 29338,
+      "sha256": "fe17d236f9681db827521c09a847d49769bca342e6108e171c950edbf89a4982"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_mac4_acc32.sv",
+      "bytes": 6510,
+      "sha256": "4c489980bfbf838f3828ead0d11a9ba0c4360a5d3a737192b49a57d676bcefdf"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_model_mem.sv",
+      "bytes": 9938,
+      "sha256": "6917f34b81e434d2650fb699d79113b2ee4b50383c7a8908dff31b009ef7151c"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_nfu_engine.sv",
+      "bytes": 42130,
+      "sha256": "4fa105a201ed2cc8fa48f521d7030a14b11867792a50ada6619ccbe4ca6b45fe"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_output_math.sv",
+      "bytes": 6225,
+      "sha256": "ec0c16ae4dd15e716cfe79319625c8c2f39879cd4443818fdff24e3f5cd16574"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_output_writer.sv",
+      "bytes": 10763,
+      "sha256": "5edf5ddc33230eca40a5435dd7a693ef0a29179d66678c587dc89bcf57ddff32"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_param_program_reader.sv",
+      "bytes": 24346,
+      "sha256": "1ef7079a88ac9d3ca801faaa2cc81538a8a168a7b5f70d0a514d2eeb88bc9662"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_param_record_decode.sv",
+      "bytes": 13010,
+      "sha256": "239cec552763e3a8130c2771c364b9a4b777ac520146bf6fdf65fc2de9c46fc5"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_postop_lane.sv",
+      "bytes": 5677,
+      "sha256": "b255175a7af1b21e5bfd131e726e05edfb254d5e134bbd324da84daef6dae1ab"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_program_preflight.sv",
+      "bytes": 20864,
+      "sha256": "4dcbdac6c076633628fa1645cbb46703a90b66ad3e51f614d736f7b04fff9c79"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_runtime_pkg.sv",
+      "bytes": 11251,
+      "sha256": "4377e66244a6873030942b688422fe963faaaa9317c9181009e446d28228a68a"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_shared_postop.sv",
+      "bytes": 46783,
+      "sha256": "3287d08d4d66e5e7c2abeae0c200311ee531cca59705acf621734d381f6b4e29"
+    },
+    {
+      "path": "rtl/v1/abi2/abi2_spad_commit.sv",
+      "bytes": 4673,
+      "sha256": "b700833ba883bc0b2aacabe6060b5a3bfd8404b26fb4a1d8869571dd62008e68"
+    },
+    {
+      "path": "rtl/v1/abi2/activation_spad_a8.sv",
+      "bytes": 13215,
+      "sha256": "ec81e44f32e22d20abdfa356c6b30d873d90afb99fc1dcbc402b48868d671cc7"
+    },
+    {
+      "path": "rtl/v1/abi2/files.f",
+      "bytes": 820,
+      "sha256": "5c05eb865105acae644919995d3cad1f8d08fadce247a90bdb343cd74eac00de"
+    },
+    {
+      "path": "scripts/run_abi2_axi_smoke.py",
+      "bytes": 8332,
+      "sha256": "022b9726bf7e35fbd1914ecf8b0f84fe73e2ca9adf1dbe60339e61cab13ad443"
+    },
+    {
+      "path": "scripts/run_abi2_rtl_logits.py",
+      "bytes": 42755,
+      "sha256": "5df0225ee99b6f16e501fc08ce39095b6106e4b824efabe6262fcdeeafdf3a8e"
+    },
+    {
+      "path": "scripts/run_abi2_rtl_regression.py",
+      "bytes": 17255,
+      "sha256": "987a60633916e2166d85967c8452519db0853776f646867fb2ab5689ef237fa9"
+    },
+    {
+      "path": "spec/abi2/kws_npu_abi2.json",
+      "bytes": 27826,
+      "sha256": "a64e464e8a0a72b4a89eba0b7e6974821ebcdf8c9d297d6efaefbfa8cd582075"
+    },
+    {
+      "path": "tb/v1/models/abi2_cim_macro_model.sv",
+      "bytes": 3827,
+      "sha256": "99969b9f760faaef36a82cb90df625f121c8436773b42f0ba24f8e24a12ed820"
+    },
+    {
+      "path": "tools/export_kws_w8a8_logits_fixture.py",
+      "bytes": 27684,
+      "sha256": "4006eacea2118144f9bc87a967c567b855ba13525a54065a687f9e56721f90be"
+    },
+    {
+      "path": "tools/kws_abi2_reference.py",
+      "bytes": 34280,
+      "sha256": "027a1520d01b15899ce550b3f517df487ddc926eae14da36f4b9845d8428eaa3"
+    }
+  ],
+  "scope": {
+    "dut": "abi2_kws_axi_top",
+    "numeric_profile": "ABI2 W8A8 profile 0x02",
+    "clock": "10 ns simulation convention; not ASIC timing signoff",
+    "macro_model": "tb/v1/models/abi2_cim_macro_model.sv",
+    "system_under_test": "AXI top including CSR, DMA and real ABI2 core",
+    "excluded": "ASIC integration, production image validation/watchdog additions, modifying legacy UVM"
+  },
+  "decisions": {
+    "D01": {
+      "question": "UVM acceptance simulator",
+      "status": "confirmed_user",
+      "decision": "XSim 2021.1",
+      "verification_status": "UVM-1.2 foundation probe passed; separate current-run evidence in output/abi2_uvm_stage_w1_report.md, original planning file inventory unchanged"
+    },
+    "D02": {
+      "question": "hardware exclusions for this verification phase",
+      "status": "confirmed_user",
+      "decision": "do not add hardware image validation or a DUT watchdog for now",
+      "note": "host fixture integrity and TB timeouts are distinct; missing-RLAST recovery is tracked separately as D03"
+    },
+    "D03": {
+      "question": "retain the current missing-RLAST recovery limitation",
+      "status": "confirmed_user",
+      "decision": "report the fault once, remain busy with old AXI ownership, reject new jobs until a late RLAST or common-domain reset/flush; no bounded automatic idle recovery",
+      "note": "user explicitly retained this limitation and authorized phased UVM construction and verification; no new production RTL capability"
+    }
+  },
+  "evidence": {
+    "stage5t": {
+      "path": "build/abi2-postop-packet-stage5t-20260912/published-audit.json",
+      "status": "historical_pass_not_current_source_match_after_hard_cancel_fix",
+      "tests": 9
+    },
+    "historical_audio": {
+      "path": "output/abi2_rtl_logits_100_test_report.md",
+      "date": "2026-09-09",
+      "samples": 100,
+      "scope": "historical core-only snapshot, not current AXI UVM"
+    },
+    "axi_top_uvm": {
+      "status": "pending_final_59_case_exception_regression",
+      "note": "Recovery-v3 focused tests passed; identical 43 production file hashes. Final acceptance requires separate current-input audit. No historical PASS inheritance."
+    },
+    "uvm_foundation": {
+      "status": "historical_foundation_pass_not_full_current_regression",
+      "report": "output/abi2_uvm_stage_w1_report.md",
+      "audit": "build/abi2-uvm-w1-20260912-225702-f023b7da/accepted-w1-audit.json",
+      "scope": "probe, AXIL UVC, AXI64 memory UVC, basic actual-DUT CSR; not full-job or recovery coverage closure"
+    },
+    "note": "This inventory records exact current inputs; it does not make historical passes apply to different snapshots. Legacy UVM and new testplan are not compiled input files."
+  },
+  "parent_baseline": "docs/verification/abi2_verification_baseline_d12.json",
+  "change_scope": "Existing Spec section 3 common hard flush: loader, preflight, parameter reader, CIM, NFU and shared post-op immediate synchronous cancellation; core and fabric wiring. Soft ABORT drain, numeric ABI, top ports and D01-D12 unchanged. Eight RTL file changes versus D12. This final inventory corrects historical evidence metadata; production hashes are identical to recovery-v3.",
+  "d10_change": {
+    "path": "rtl/v1/abi2_axi/abi2_axi_dma.sv",
+    "before_sha256": "f64864847679d0e84fb8c0f519ee135c5f98a12d95533c798dd0a0d0b05c4942",
+    "reason": "Only matching RID may release ST_DRAIN_READ; first fault unchanged."
+  },
+  "d11_change": {
+    "parent": "docs/verification/abi2_verification_baseline_d10.json",
+    "before_sha256": "1e7b35c40cf1fedfd2e7e86ef7a12bb65ed5d2384e3f1899105b37dfd21ea4de",
+    "reason": "Foreign RID never advances or terminates original read; terminate core then retain owner until matching LAST/common recovery."
+  },
+  "d12_change": {
+    "parent": "docs/verification/abi2_verification_baseline_d11.json",
+    "before_sha256": "c6e8638b985892c1b3f1dd65fd8f120b63a9b69bf54883478c2b4a9a32622df4",
+    "reason": "Wrong BID retains owner; close core stream, report once, wait matching B or common recovery."
+  },
+  "previous_baseline": "docs/verification/abi2_verification_baseline_recovery_v3.json"
+}

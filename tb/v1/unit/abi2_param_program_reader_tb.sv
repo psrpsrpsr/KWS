@@ -89,6 +89,7 @@ module abi2_param_program_reader_tb;
     .clk_i                           (clk_i),
     .rst_ni                         (rst_ni),
     .flush_i                        (flush_i),
+    .hard_flush_i                   (1'b0),
     .cmd_valid_i                    (cmd_valid_i),
     .cmd_ready_o                    (cmd_ready_o),
     .cmd_descriptor_valid_i         (cmd_descriptor_valid_i),
