@@ -107,7 +107,11 @@ class PackedStream:
         require(next_entry == self.schedule["allocation"]["entries_per_bank"] <= 8192,
                 "ring allocation exceeds SRAM")
         for index, (step, actual) in enumerate(zip(self.steps, self.program.descriptors)):
-            require(step["descriptor_id"] == index and step["descriptor"] == dict(actual),
+            expected_descriptor = dict(actual)
+            scheduled_descriptor = dict(step["descriptor"])
+            expected_descriptor.setdefault("causal_w", 0)
+            scheduled_descriptor.setdefault("causal_w", 0)
+            require(step["descriptor_id"] == index and scheduled_descriptor == expected_descriptor,
                     "step descriptor differs from production image")
             require(step["raw_descriptor_hex"] == packed_ref.abi.descriptor_text_hex(
                     packed_ref.abi.pack_descriptor(dict(actual))), "raw descriptor mismatch")
@@ -129,6 +133,16 @@ class PackedStream:
         pool_src = self.tensors[self.model["pool_src_tensor_id"]]
         require(pool_src["depth"] == self.model["window_frames"]+1, "GAP ring must include newest plus W")
         require(pool_src["lag"] == self.model["decision_lag"], "decision lag mismatch")
+        # Validate lag and past support separately. A zero-lookahead graph can
+        # still depend on many pre-session frames at the start of a session.
+        from tools.compile_kws_stream_schedule import _validate_rtl_schedule
+        # The numerical oracle also supports decision thinning; the fixed RTL
+        # contract is otherwise shared, so validate an equivalent period-1 view.
+        from tools.kws_stream_common import seal_schedule
+        import copy
+        checked = copy.deepcopy(self.schedule)
+        checked["model"].update(decision_period=1, decision_phase=0)
+        _validate_rtl_schedule(seal_schedule(checked))
 
     def start(self, epoch: int | None = None):
         require(not self.active, "cannot START an active session")

@@ -45,7 +45,74 @@ def record_file(path):
     return dict(path=str(path), exists=True, bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
 
 
-def audit_rtl_report(path, report):
+def pcm_fixture_expectations(path, report):
+    """Authenticate the frozen PCM inputs and derive complete comparison totals."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from tools.compile_kws_stream_schedule import _validate_rtl_schedule
+
+    fixture = Path(path).parent / "fixture"
+    hashes = {name.replace("\\", "/"): digest
+              for name, digest in report.get("fixture_hashes", {}).items()}
+
+    def read_frozen(relative):
+        source = fixture / relative
+        if not source.is_file():
+            raise ValueError("missing frozen PCM audit input: " + relative)
+        data = source.read_bytes()
+        if hashlib.sha256(data).hexdigest() != hashes.get(relative):
+            raise ValueError("frozen PCM audit input hash mismatch: " + relative)
+        return data.decode("utf-8")
+
+    schedule = json.loads(read_frozen("stream_schedule.json"))
+    _validate_rtl_schedule(schedule)
+    selection = report.get("schedule_selection")
+    if selection is not None and any(selection.get(key) != expected for key, expected in (
+            ("profile", schedule["profile"]),
+            ("schedule_sha256", schedule["schedule_sha256"]),
+            ("image_sha256", schedule["source"]["image_sha256"]))):
+        raise ValueError("PCM fixture differs from selected RTL schedule")
+
+    def counts(relative):
+        words = read_frozen(relative).split()
+        if len(words) != 4 or any(re.fullmatch(r"[0-9a-fA-F]{1,8}", word) is None for word in words):
+            raise ValueError("invalid frozen PCM counts: " + relative)
+        return [int(word, 16) for word in words]
+
+    pcm_counts = counts("pcm_fixture/counts.mem")
+    column_counts = counts("pcm_fixture/session0/column_counts.mem")
+    model, tensors = schedule["model"], schedule["tensors"]
+
+    def session(samples):
+        # The continuous FE commits frame 0 at sample 257; subsequent frames
+        # require hop * frame_id + 224 samples. STOP drops an incomplete frame.
+        frames = 0 if samples < 257 else (samples - 224) // model["input_hop_samples"] + 1
+        decisions = max(0, frames - model["first_decision_input_frame"])
+        columns = column_bytes = 0
+        for step in schedule["steps"]:
+            executions = decisions if step["mode"] == "DECISION" else max(0, frames - step["lag"])
+            columns += executions
+            column_bytes += executions * tensors[step["output_tensor_id"]]["frame_bytes"]
+        return dict(samples=samples, frames=frames, decisions=decisions,
+                    feature_bytes=frames * tensors[model["input_tensor_id"]]["frame_bytes"],
+                    column_count=columns, column_bytes=column_bytes,
+                    gap_values=max(0, frames - model["decision_lag"]) * model["pool_channels"],
+                    logit_bytes=decisions * tensors[model["output_tensor_id"]]["frame_bytes"])
+
+    full = session(pcm_counts[0])
+    if pcm_counts[0] < 257 or pcm_counts != [
+            full["samples"], full["frames"], full["feature_bytes"] // 8, full["decisions"]]:
+        raise ValueError("PCM fixture sample/frame/decision counts disagree with schedule and FE")
+    if column_counts != [full["column_count"], full["column_bytes"], full["frames"], full["decisions"]]:
+        raise ValueError("PCM fixture column counts disagree with schedule")
+    return dict(profile=schedule["profile"], schedule_sha256=schedule["schedule_sha256"],
+                full=full, restart_sessions=[session(1200), session(257)],
+                sample_hz=model["input_sample_rate_hz"],
+                first_decision_input_frame=model["first_decision_input_frame"],
+                first_full_context_input_frame=model["first_full_context_input_frame"])
+
+
+def audit_rtl_report(path, report, *, expected_npu_decisions=217, require_pre_lut=False):
     """Require real execution and meaningful observed comparisons for each top.
 
     These are evidence gates, not a replacement for the benches' detailed
@@ -77,6 +144,8 @@ def audit_rtl_report(path, report):
         values = dict(re.findall(r"\b([a-zA-Z_][a-zA-Z_0-9]*)=(-?\d+)\b", lines[0]))
 
         realtime = None
+        pcm_expected = None
+        pcm_timing = None
 
         def require_count(key, minimum=1, exact=None, counts=None):
             observed = values if counts is None else counts
@@ -97,11 +166,13 @@ def audit_rtl_report(path, report):
                 require_count(key)
         elif top == "kws_npu_stream_tb":
             require_count("checked")
+            if require_pre_lut:
+                require_count("pre_lut_values")
             require_count("cycles")
             require_count("mode", 0)
             if int(values["mode"]) == 0:
                 require_count("gap_int32")
-                require_count("decisions", exact=217)
+                require_count("decisions", exact=expected_npu_decisions)
                 require_count("output_stalls")
         elif top == "kws_fe_continuous_pcm_ring_tb":
             for key in ("checks", "wrap_writes", "held_response_cycles"):
@@ -128,6 +199,22 @@ def audit_rtl_report(path, report):
             require_count("column_bytes")
             require_count("cycles")
             mode = int(values["mode"])
+            if mode not in (0, 1, 2, 3):
+                raise ValueError("unsupported PCM audit mode")
+            if mode in (0, 3):
+                pcm_expected = pcm_fixture_expectations(path, report)
+                sessions = [pcm_expected["full"]]
+                if mode == 0:
+                    sessions += pcm_expected["restart_sessions"]
+                session_lines = [line for line in text.splitlines() if line.startswith("PCM_SESSION ")]
+                if len(session_lines) != len(sessions):
+                    raise ValueError("missing/duplicate PCM session comparisons: " + top)
+                for line, expected in zip(session_lines, sessions):
+                    observed = dict(re.findall(r"\b([a-zA-Z_][a-zA-Z_0-9]*)=(-?\d+)\b", line))
+                    for key in ("samples", "frames", "decisions", "column_bytes", "gap_values"):
+                        require_count(key, 0, exact=expected[key], counts=observed)
+                for key in ("column_bytes", "gap_values", "decisions"):
+                    require_count(key, 0, exact=sum(session[key] for session in sessions))
             if mode == 2:
                 require_count("logit_abort", exact=1)
                 require_count("decisions", exact=1)
@@ -137,41 +224,59 @@ def audit_rtl_report(path, report):
                 if len(rt_lines) != 1:
                     raise ValueError("missing/duplicate real-time summary: " + top)
                 realtime = dict(re.findall(r"\b([a-zA-Z_][a-zA-Z_0-9]*)=(-?\d+)\b", rt_lines[0]))
-                fixed = dict(clock_hz=25000000, sample_hz=16000, interval_low=1562, interval_high=1563,
-                             samples=32000, frames=199, decisions=41, feature_bytes=7960,
-                             gap_values=4512, logit_bytes=492, sample_deadline_miss=0)
+                clock_hz, sample_hz = 25000000, pcm_expected["sample_hz"]
+                interval_low = clock_hz // sample_hz
+                interval_high = (clock_hz + sample_hz - 1) // sample_hz
+                fixed = dict(clock_hz=clock_hz, sample_hz=sample_hz, interval_low=interval_low,
+                             interval_high=interval_high, sample_deadline_miss=0)
+                fixed.update({key: pcm_expected["full"][key] for key in
+                              ("samples", "frames", "decisions", "feature_bytes",
+                               "column_bytes", "gap_values", "logit_bytes")})
                 for key, expected in fixed.items():
                     require_count(key, 0, exact=expected, counts=realtime)
-                require_count("session_cycles", 50000000, counts=realtime)
+                require_count("session_cycles", pcm_expected["full"]["samples"] * clock_hz // sample_hz,
+                              counts=realtime)
                 require_count("max_sample_wait_cycles", 0, counts=realtime)
-                if int(realtime["max_sample_wait_cycles"]) >= 1563:
+                if int(realtime["max_sample_wait_cycles"]) >= interval_high:
                     raise ValueError("real-time sample waited beyond the next release: " + top)
-                # Bind the observed full-column total to this run's frozen
-                # fixture, rather than assuming any nonzero value is complete.
-                count_rel = "pcm_fixture/session0/column_counts.mem"
-                count_path = Path(path).parent / "fixture" / count_rel
-                fixture_hashes = {name.replace("\\", "/"): digest
-                                  for name, digest in report.get("fixture_hashes", {}).items()}
-                if not count_path.is_file() or record_file(count_path)["sha256"] != fixture_hashes.get(count_rel):
-                    raise ValueError("real-time fixture counts missing or changed: " + top)
-                fixture_counts = [int(word, 16) for word in count_path.read_text().split()]
-                if len(fixture_counts) != 4 or fixture_counts[2:] != [199, 41] or fixture_counts[1] <= 0:
-                    raise ValueError("unexpected real-time frozen fixture counts: " + top)
-                require_count("column_bytes", exact=fixture_counts[1], counts=realtime)
-                require_count("column_bytes", exact=fixture_counts[1])
-                require_count("decisions", exact=41)
-                require_count("gap_values", exact=4512)
                 for key in ("boundaries", "packet_abort", "logit_abort", "discarded_beats"):
                     require_count(key, 0, exact=0)
                 if int(values["cycles"]) < int(realtime["session_cycles"]):
                     raise ValueError("real-time elapsed cycles exceed the complete run: " + top)
+                timing_lines = [line for line in text.splitlines() if line.startswith("PCM_TIMING ")]
+                # Earlier benches did not emit latency measurements. When
+                # present, keep and validate the observed measurements.
+                if timing_lines:
+                    if len(timing_lines) != 1:
+                        raise ValueError("duplicate PCM timing summary: " + top)
+                    pcm_timing = dict(re.findall(r"\b([a-zA-Z_][a-zA-Z_0-9]*)=(-?\d+)\b", timing_lines[0]))
+                    full_context = max(0, pcm_expected["full"]["frames"] -
+                                       pcm_expected["first_full_context_input_frame"])
+                    require_count("full_context_results", 0, exact=full_context, counts=pcm_timing)
+                    require_count("startup_results", 0,
+                                  exact=pcm_expected["full"]["decisions"] - full_context, counts=pcm_timing)
+                    for key in ("first_pcm_to_valid_cycles", "frontier_to_feature_cycles",
+                                "feature_to_valid_cycles", "first_valid_to_handshake_cycles",
+                                "first_packet_cycles", "min_logit_interval_cycles",
+                                "max_logit_interval_cycles"):
+                        require_count(key, 0, counts=pcm_timing)
+                    timing = {key: int(value) for key, value in pcm_timing.items()}
+                    if (timing["first_pcm_to_valid_cycles"] <
+                            timing["frontier_to_feature_cycles"] + timing["feature_to_valid_cycles"] or
+                            timing["min_logit_interval_cycles"] > timing["max_logit_interval_cycles"]):
+                        raise ValueError("inconsistent PCM latency ordering: " + top)
+                    first_packet = (timing["first_pcm_to_valid_cycles"] +
+                                    timing["first_valid_to_handshake_cycles"] + timing["first_packet_cycles"])
+                    if first_packet > int(realtime["session_cycles"]):
+                        raise ValueError("PCM first packet exceeds session duration: " + top)
+                    require_count("first_full_context_from_pcm_cycles", first_packet if full_context else -1,
+                                  exact=None if full_context else -1, counts=pcm_timing)
+                    if full_context and timing["first_full_context_from_pcm_cycles"] > int(realtime["session_cycles"]):
+                        raise ValueError("PCM full context exceeds session duration: " + top)
             else:
                 require_count("boundaries", exact=7)
                 require_count("packet_abort", exact=1)
                 require_count("discarded_beats", exact=3)
-                if mode == 0:
-                    require_count("gap_values")
-                    require_count("decisions", exact=41)
         else:
             raise ValueError("no comparison evidence gate defined for " + top)
         normalized_sources = {key.replace("\\", "/"): digest for key, digest in report["source_hashes"].items()}
@@ -181,13 +286,15 @@ def audit_rtl_report(path, report):
         evidence.append(dict(top=top, log=record_file(Path(path).parent / name),
                              summary=lines[0], counters=values, observed_execution=True,
                              realtime_counters=realtime,
+                             pcm_fixture_expectations=pcm_expected,
+                             pcm_timing_counters=pcm_timing,
                              nonvacuity="passed", source_file_count=len(report["source_hashes"]),
                              source_set_sha256=hashlib.sha256(json.dumps(report["source_hashes"],sort_keys=True).encode()).hexdigest(),
                              dut_source_hashes=dut_sources, verification_source_hashes=verification_sources,
                              fixture_file_count=len(report.get("fixture_hashes", {})),
                              fixture_set_sha256=hashlib.sha256(json.dumps(report.get("fixture_hashes",{}),sort_keys=True).encode()).hexdigest(),
                              session_summaries=[line for line in text.splitlines()
-                                                if line.startswith(("STREAM_SESSION ", "PCM_SESSION ", "PCM_BOUNDARY ", "PCM_REALTIME "))]))
+                                                if line.startswith(("STREAM_SESSION ", "PCM_SESSION ", "PCM_BOUNDARY ", "PCM_REALTIME ", "PCM_TIMING "))]))
     return evidence
 
 

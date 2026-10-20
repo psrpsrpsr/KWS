@@ -656,8 +656,17 @@ def _infer_node(
         stride_h, stride_w = _pair(spec.get("stride"), f"{where}.spec.stride", minimum=1)
         pad_h, pad_w = _pair(spec.get("padding"), f"{where}.spec.padding")
         dilation_h, dilation_w = _pair(spec.get("dilation"), f"{where}.spec.dilation", minimum=1)
+        causal_w = spec.get("causal_w", False)
+        _require(type(causal_w) is bool, f"{where}.spec.causal_w must be boolean")
+        if causal_w:
+            _require(kernel_w in (3, 5) and stride_w == 1,
+                     f"{where} causal_w requires temporal K3/K5 and stride_w=1")
+            _require(pad_w == dilation_w * (kernel_w - 1) // 2,
+                     f"{where} causal_w requires the SAME temporal base padding")
+        pad_left = dilation_w * (kernel_w - 1) if causal_w else pad_w
+        pad_right = 0 if causal_w else pad_w
         hout_numerator = hin + 2 * pad_h - dilation_h * (kernel_h - 1) - 1
-        wout_numerator = win + 2 * pad_w - dilation_w * (kernel_w - 1) - 1
+        wout_numerator = win + pad_left + pad_right - dilation_w * (kernel_w - 1) - 1
         _require(hout_numerator >= 0 and wout_numerator >= 0, f"{where} convolution kernel exceeds padded input")
         hout = hout_numerator // stride_h + 1
         wout = wout_numerator // stride_w + 1
@@ -677,6 +686,9 @@ def _infer_node(
             "groups": groups,
             "relu": relu,
         }
+        if causal_w:
+            attributes.update(causal_w=True, padding_before=[pad_h, pad_left],
+                              padding_after=[pad_h, pad_right])
         if op == "ssn_conv2d":
             frequency_groups = _plain_int(
                 spec.get("frequency_groups"), f"{where}.spec.frequency_groups", minimum=1
@@ -790,13 +802,14 @@ def _build_parameter_bindings(
 
     if op in ("conv2d", "ssn_conv2d"):
         cout = attributes["weight_shape_oihw"][0]
+        temporal_keys = {"causal_w"} if "causal_w" in spec else set()
         if op == "conv2d":
             _require_exact_keys(
                 spec,
                 {
                     "type", "weight", "bias", "groups", "stride", "padding", "dilation",
                     "relu", "input_quant", "output_quant", "weight_quant", "requant",
-                },
+                } | temporal_keys,
                 f"{where}.spec",
             )
             _require(spec.get("type") == "Conv2dSpec", f"{where}.spec.type must be Conv2dSpec")
@@ -807,7 +820,7 @@ def _build_parameter_bindings(
                     "type", "weight", "bias", "groups", "frequency_groups", "stride",
                     "padding", "dilation", "relu", "input_quant", "output_quant",
                     "weight_quant", "multiplier", "offset", "shift",
-                },
+                } | temporal_keys,
                 f"{where}.spec",
             )
             _require(spec.get("type") == "SSNConv2dSpec", f"{where}.spec.type must be SSNConv2dSpec")
@@ -1397,6 +1410,8 @@ def lower_bundle(bundle: bundle_reader.LoadedBundle) -> dict[str, Any]:
                     "dilation_log2": _dilation_log2(primary_attributes),
                 }
             )
+            if primary_attributes.get("causal_w", False):
+                abi_projection["causal_w"] = True
         descriptor = {
             "descriptor_index": descriptor_index,
             "descriptor_name": _baseline_name(descriptor_role, expected),
@@ -1562,6 +1577,15 @@ def audit_v1_baseline(lowering: Mapping[str, Any], baseline_path: str | Path) ->
         where = f"descriptor {index}"
         schedule = _mapping(actual["schedule"], f"{where}.schedule")
         projection = _mapping(actual["abi_shape_projection"], f"{where}.abi_shape_projection")
+        if projection.get("causal_w", False):
+            attributes = actual["operator_components"][0]["attributes"]
+            kh, kw = attributes["kernel_size"]
+            dh, dw = attributes["dilation"]
+            ph, pw = attributes["padding"]
+            _require(attributes.get("padding_before") == [ph, dw * (kw - 1)] and
+                     attributes.get("padding_after") == [ph, 0] and
+                     attributes["stride"][1] == 1 and kw in (3, 5),
+                     f"{where} invalid graph-derived causal geometry")
         comparisons = {
             "name": (actual["descriptor_name"], expected.get("name")),
             "opcode": (actual["opcode"], expected.get("opcode")),

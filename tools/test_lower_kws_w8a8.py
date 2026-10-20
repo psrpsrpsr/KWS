@@ -320,6 +320,38 @@ class LoweringTests(unittest.TestCase):
     def setUp(self) -> None:
         self.bundle = make_synthetic_bundle()
 
+    def test_full_causal_geometry_keeps_frequency_and_control_route(self) -> None:
+        nodes = self.bundle.manifest["graph"]["nodes"]
+        for node in nodes:
+            if node["op"] in ("conv2d", "ssn_conv2d"):
+                shape = self.bundle.record(node["spec"]["weight"]["tensor"]).shape
+                if shape[3] > 1:
+                    node["spec"]["causal_w"] = True
+        ir = lowering.lower_bundle(self.bundle)
+        causal = [d for d in ir["descriptors"]
+                  if d["abi_shape_projection"].get("causal_w", False)]
+        self.assertEqual([d["descriptor_index"] for d in causal],
+                         [0, 4, 9, 15, 20, 26, 31, 36, 41, 47, 52, 57, 62, 65])
+        for d in causal:
+            a = d["operator_components"][0]["attributes"]
+            self.assertEqual(a["padding_before"][1],
+                             a["dilation"][1] * (a["kernel_size"][1] - 1))
+            self.assertEqual(a["padding_after"][1], 0)
+            self.assertEqual(d["abi_shape_projection"]["width"], 101)
+        self.assertEqual(causal[0]["abi_shape_projection"]["pad_mode"], "SAME_ZERO")
+        self.assertEqual(causal[-1]["abi_shape_projection"]["pad_mode"], "VALID_H_SAME_W")
+        self.assertEqual(lowering.audit_v1_baseline(ir, BASELINE_SPEC)["status"], "PASS")
+
+    def test_rejects_causal_flag_on_frequency_only_kernel(self) -> None:
+        self.bundle.manifest["graph"]["nodes"][2]["spec"]["causal_w"] = True
+        with self.assertRaisesRegex(lowering.LoweringError, "temporal K3/K5"):
+            lowering.lower_bundle(self.bundle)
+
+    def test_rejects_non_boolean_causal_flag(self) -> None:
+        self.bundle.manifest["graph"]["nodes"][0]["spec"]["causal_w"] = 1
+        with self.assertRaisesRegex(lowering.LoweringError, "causal_w must be boolean"):
+            lowering.lower_bundle(self.bundle)
+
     def test_exact_fusion_schedule_and_provenance(self) -> None:
         ir = lowering.lower_bundle(self.bundle)
         self.assertEqual(len(ir["descriptors"]), 69)

@@ -1,0 +1,20 @@
+{
+  "command": [
+    "E:\\miniconda\\python.exe",
+    "-B",
+    "tools/kws_revision_archive.py",
+    "verify",
+    "--archive-dir",
+    "releases\\kws-causal-characterization-v0.1-20261020",
+    "--check-worktree"
+  ],
+  "started_utc": "2026-10-20T14:27:15.133064+00:00",
+  "finished_utc": "2026-10-20T14:27:16.625211+00:00",
+  "returncode": 0,
+  "passed": true,
+  "check_worktree": true,
+  "asset_count": 2488,
+  "archive_sha256": "afbf359cb0ab7ece8deaf25c486bd50ab3a0722e190309d623e471df33eb1b89",
+  "log_sha256": "044daa460f7bcea69bc2cbd2dda7972689a58a67a379386af6385e2f769edaaf",
+  "note": "Archive/worktree equality verification only; does not rerun EDA or establish accuracy acceptance"
+}

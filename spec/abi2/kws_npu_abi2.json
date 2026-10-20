@@ -1,12 +1,13 @@
 {
   "schema_name": "kws_npu_w8a8_abi2",
-  "schema_revision": 7,
+  "schema_revision": 8,
   "status": "implementation_contract_draft",
   "byte_order": "little",
   "bit_numbering": "lsb0",
   "versions": {
     "image_abi_major": 2,
-    "image_abi_minor": 0,
+    "image_abi_minor": 1,
+    "image_abi_legacy_minor": 0,
     "descriptor_abi_major": 2,
     "parameter_abi_major": 2,
     "parameter_record_version": 0
@@ -38,6 +39,23 @@
     }
   ],
   "selected_numeric_profile": "W8A8_SYM_RNE",
+  "causal_w_contract": {
+    "descriptor_field": "causal_w",
+    "required_image_abi_minor": 1,
+    "required_image_flag": "CAUSAL_W_REQUIRED",
+    "legacy_image_abi_minor": 0,
+    "legacy_default": 0,
+    "opcodes": ["CONV2D", "DWCONV"],
+    "temporal_kernel_sizes": [3, 5],
+    "temporal_stride": 1,
+    "pad_modes": ["SAME_ZERO", "VALID_H_SAME_W"],
+    "pad_w_before": "dilation * (kernel_w - 1)",
+    "pad_w_after": 0,
+    "frequency_padding": "unchanged_pad_mode_semantics",
+    "valid_h_same_w_engine": "NFU",
+    "old_reader_behavior": "reject_image_minor_1_and_descriptor_reserved_bit_26",
+    "new_reader_behavior": "accept_minor_0_only_without_causal_w; require_minor_1_flag_and_causal_descriptor_together"
+  },
   "limits": {
     "descriptor_bytes": 16,
     "descriptor_count_max": 96,
@@ -399,11 +417,11 @@
       {"name": "magic", "offset": 0, "bytes": 8, "kind": "bytes", "constant_hex": "4b57534e50553200"},
       {"name": "header_bytes", "offset": 8, "bytes": 2, "kind": "uint", "constant": 64},
       {"name": "image_abi_major", "offset": 10, "bytes": 1, "kind": "uint", "constant_ref": "versions.image_abi_major"},
-      {"name": "image_abi_minor", "offset": 11, "bytes": 1, "kind": "uint", "constant_ref": "versions.image_abi_minor"},
+      {"name": "image_abi_minor", "offset": 11, "bytes": 1, "kind": "uint", "allowed_values": [0, 1]},
       {"name": "descriptor_abi_major", "offset": 12, "bytes": 1, "kind": "uint", "constant_ref": "versions.descriptor_abi_major"},
       {"name": "parameter_abi_major", "offset": 13, "bytes": 1, "kind": "uint", "constant_ref": "versions.parameter_abi_major"},
       {"name": "numeric_profile", "offset": 14, "bytes": 1, "kind": "uint", "constant_ref": "selected_numeric_profile.code"},
-      {"name": "flags", "offset": 15, "bytes": 1, "kind": "uint", "allowed_mask": 1},
+      {"name": "flags", "offset": 15, "bytes": 1, "kind": "uint", "allowed_mask": 3},
       {"name": "model_id", "offset": 16, "bytes": 4, "kind": "uint"},
       {"name": "program_id", "offset": 20, "bytes": 4, "kind": "uint"},
       {"name": "descriptor_count", "offset": 24, "bytes": 2, "kind": "uint", "minimum": 1, "maximum_ref": "limits.descriptor_count_max"},
@@ -414,7 +432,8 @@
       {"name": "reserved", "offset": 52, "bytes": 12, "kind": "bytes", "constant_hex": "000000000000000000000000"}
     ],
     "flags": {
-      "ACC24_PROVEN": 0
+      "ACC24_PROVEN": 0,
+      "CAUSAL_W_REQUIRED": 1
     },
     "crc32": {
       "name": "CRC-32/ISO-HDLC",
@@ -474,7 +493,8 @@
       {"name": "stride_w_2", "word": 0, "lsb": 21, "width": 1, "kind": "bool", "required_value": 0},
       {"name": "kernel_h_code", "word": 0, "lsb": 22, "width": 2, "kind": "uint", "enum": "kernel_code"},
       {"name": "kernel_w_code", "word": 0, "lsb": 24, "width": 2, "kind": "uint", "enum": "kernel_code"},
-      {"name": "reserved_w0", "word": 0, "lsb": 26, "width": 6, "kind": "reserved"},
+      {"name": "causal_w", "word": 0, "lsb": 26, "width": 1, "kind": "bool", "default": 0},
+      {"name": "reserved_w0", "word": 0, "lsb": 27, "width": 5, "kind": "reserved"},
       {"name": "cin", "word": 1, "lsb": 0, "width": 6, "kind": "uint", "minimum": 1, "maximum": 32},
       {"name": "cout", "word": 1, "lsb": 6, "width": 6, "kind": "uint", "minimum": 1, "maximum": 32},
       {"name": "hin", "word": 1, "lsb": 12, "width": 6, "kind": "uint", "minimum": 1, "maximum": 40},

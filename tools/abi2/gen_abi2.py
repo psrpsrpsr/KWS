@@ -193,11 +193,29 @@ def validate_schema(schema: dict[str, Any]) -> None:
     versions = schema["versions"]
     require(versions == {
         "image_abi_major": 2,
-        "image_abi_minor": 0,
+        "image_abi_minor": 1,
+        "image_abi_legacy_minor": 0,
         "descriptor_abi_major": 2,
         "parameter_abi_major": 2,
         "parameter_record_version": 0,
-    }, "ABI version tuple differs from v2.0 specification")
+    }, "ABI version tuple differs from v2.1 causal extension specification")
+    require(schema["causal_w_contract"] == {
+        "descriptor_field": "causal_w",
+        "required_image_abi_minor": 1,
+        "required_image_flag": "CAUSAL_W_REQUIRED",
+        "legacy_image_abi_minor": 0,
+        "legacy_default": 0,
+        "opcodes": ["CONV2D", "DWCONV"],
+        "temporal_kernel_sizes": [3, 5],
+        "temporal_stride": 1,
+        "pad_modes": ["SAME_ZERO", "VALID_H_SAME_W"],
+        "pad_w_before": "dilation * (kernel_w - 1)",
+        "pad_w_after": 0,
+        "frequency_padding": "unchanged_pad_mode_semantics",
+        "valid_h_same_w_engine": "NFU",
+        "old_reader_behavior": "reject_image_minor_1_and_descriptor_reserved_bit_26",
+        "new_reader_behavior": "accept_minor_0_only_without_causal_w; require_minor_1_flag_and_causal_descriptor_together",
+    }, "causal_w contract differs from supported execution semantics")
     for name, item in schema["enums"].items():
         validate_enum(name, item)
     profile = selected_profile(schema)
@@ -719,8 +737,22 @@ def _get_uint(raw, offset, count):
     return int.from_bytes(raw[offset:offset + count], "little")
 
 
+def validate_image_capabilities(image_abi_minor, flags, *, has_causal_w=None):
+    """Fail closed before loading: causal descriptors require ABI 2.1."""
+    _require(image_abi_minor in (IMAGE_ABI_LEGACY_MINOR, IMAGE_ABI_MINOR),
+             "image header: incompatible image_abi_minor")
+    causal_required = bool(flags & IMAGE_FLAG_CAUSAL_W_REQUIRED)
+    _require(causal_required == (image_abi_minor == IMAGE_ABI_MINOR),
+             "image header: causal_w capability requires ABI 2.1 and its flag")
+    if has_causal_w is not None:
+        _require(causal_required == bool(has_causal_w),
+                 "image causal_w capability does not match descriptor program")
+
+
 def pack_image_header(*, model_id, program_id, descriptor_count, section_count,
-                      total_bytes, manifest_hash128, flags=0):
+                      total_bytes, manifest_hash128, flags=0,
+                      image_abi_minor=IMAGE_ABI_LEGACY_MINOR):
+    validate_image_capabilities(image_abi_minor, flags)
     values = {
         "model_id": model_id,
         "program_id": program_id,
@@ -729,6 +761,7 @@ def pack_image_header(*, model_id, program_id, descriptor_count, section_count,
         "total_bytes": total_bytes,
         "manifest_hash128": bytes(manifest_hash128),
         "flags": flags,
+        "image_abi_minor": image_abi_minor,
     }
     raw = bytearray(IMAGE_HEADER_BYTES)
     for field in IMAGE_HEADER_FIELDS:
@@ -754,6 +787,9 @@ def pack_image_header(*, model_id, program_id, descriptor_count, section_count,
             if "allowed_mask" in field:
                 _require((value & ~field["allowed_mask"]) == 0,
                          f"{name}: reserved flag bit set")
+            if "allowed_values" in field:
+                _require(value in field["allowed_values"],
+                         f"{name}: incompatible value")
             _put_uint(raw, offset, count, value, name)
     crc = crc32_iso_hdlc(raw[HEADER_CRC_COVERAGE_START:HEADER_CRC_COVERAGE_END])
     _put_uint(raw, IMAGE_HEADER_OFFSETS["header_crc32"], 4, crc, "header_crc32")
@@ -777,7 +813,11 @@ def unpack_image_header(raw):
         elif "allowed_mask" in field:
             _require((value & ~field["allowed_mask"]) == 0,
                      f"image header: {name} has reserved bits")
+        elif "allowed_values" in field:
+            _require(value in field["allowed_values"],
+                     f"image header: incompatible {name}")
         result[name] = value
+    validate_image_capabilities(result["image_abi_minor"], result["flags"])
     actual_crc = result["header_crc32"]
     expected_crc = crc32_iso_hdlc(
         raw[HEADER_CRC_COVERAGE_START:HEADER_CRC_COVERAGE_END])
@@ -976,6 +1016,9 @@ def validate_image(image_bytes, *, manifest_bytes, used_lengths=None):
         _require(bool(desc["last"]) == (index == header["descriptor_count"] - 1),
                  f"descriptor[{index}] last must be set only on final descriptor")
         descriptors.append(desc)
+    validate_image_capabilities(
+        header["image_abi_minor"], header["flags"],
+        has_causal_w=any(desc["causal_w"] for desc in descriptors))
 
     parameter_payloads = [
         payload_by_code[SECTION_TYPES[f"PARAMETER_BANK{bank}"]]
@@ -1026,10 +1069,11 @@ def _descriptor_value(field, values):
         value = values.get(name, 0)
         _require(value == 0, f"{name}: reserved field must be zero")
         return 0
-    _require(name in values, f"descriptor: missing {name}")
-    value = values[name]
+    _require(name in values or "default" in field, f"descriptor: missing {name}")
+    value = values.get(name, field.get("default"))
     if field["kind"] == "bool":
-        _require(value in (0, 1, False, True), f"{name}: expected boolean")
+        _require(type(value) in (int, bool) and value in (0, 1),
+                 f"{name}: expected boolean")
         value = int(value)
     elif "enum" in field:
         value = _enum_value(field["enum"], value, name)
@@ -1051,6 +1095,7 @@ def validate_descriptor_geometry(values):
     opcode_name = next(name for name, code in OPCODES.items() if code == opcode)
     engine = get("engine")
     pad = get("pad_mode")
+    causal_w = bool(get("causal_w"))
     kh, kw = KERNEL_SIZE_BY_CODE[get("kernel_h_code")], KERNEL_SIZE_BY_CODE[get("kernel_w_code")]
     dilation_log2 = get("dilation_log2")
     stride_h_2, stride_w_2 = bool(get("stride_h_2")), bool(get("stride_w_2"))
@@ -1065,6 +1110,11 @@ def validate_descriptor_geometry(values):
     if pad == PADS["VALID_H_SAME_W"]:
         _require(engine == ENGINES["NFU"] and opcode_name in ("CONV2D", "DWCONV"),
                  "descriptor: VALID_H_SAME_W is NFU CONV2D/DWCONV-only")
+    if causal_w:
+        _require(opcode_name in ("CONV2D", "DWCONV") and kw in (3, 5)
+                 and not stride_w_2
+                 and pad in (PADS["SAME_ZERO"], PADS["VALID_H_SAME_W"]),
+                 "descriptor: causal_w requires temporal K3/K5 CONV2D/DWCONV with SAME_W and stride W1")
     if opcode_name == "NOP":
         _require(not any(bool(get(name)) for name in (
             "last", "swap_on_done", "has_shortcut", "fuse_bias", "fuse_bn",
@@ -1079,15 +1129,18 @@ def validate_descriptor_geometry(values):
     effective_h = dilation * (kh - 1) + 1
     effective_w = dilation * (kw - 1) + 1
     pad_h = (effective_h - 1) // 2 if pad == PADS["SAME_ZERO"] else 0
-    pad_w = ((effective_w - 1) // 2
-             if pad in (PADS["SAME_ZERO"], PADS["VALID_H_SAME_W"]) else 0)
+    pad_w_before = ((effective_w - 1) if causal_w else
+                    (effective_w - 1) // 2
+                    if pad in (PADS["SAME_ZERO"], PADS["VALID_H_SAME_W"]) else 0)
+    pad_w_after = 0 if causal_w else pad_w_before
 
     def conv_out(size, effective, padding, stride2):
         numerator = size + 2 * padding - effective
         return 0 if numerator < 0 else numerator // (2 if stride2 else 1) + 1
 
     calc_h = conv_out(hin, effective_h, pad_h, stride_h_2)
-    calc_w = conv_out(width, effective_w, pad_w, stride_w_2)
+    numerator_w = width + pad_w_before + pad_w_after - effective_w
+    calc_w = 0 if numerator_w < 0 else numerator_w // (2 if stride_w_2 else 1) + 1
     canonical_scalar = (kh == 1 and kw == 1 and dilation_log2 == 0
                         and pad == PADS["VALID"]
                         and not stride_h_2 and not stride_w_2)
@@ -1625,6 +1678,8 @@ def generate_python(schema: dict[str, Any], digest: str) -> str:
         "SCHEMA_REVISION": schema["schema_revision"],
         "IMAGE_ABI_MAJOR": schema["versions"]["image_abi_major"],
         "IMAGE_ABI_MINOR": schema["versions"]["image_abi_minor"],
+        "IMAGE_ABI_LEGACY_MINOR": schema["versions"]["image_abi_legacy_minor"],
+        "IMAGE_FLAG_CAUSAL_W_REQUIRED": 1 << schema["image_header"]["flags"]["CAUSAL_W_REQUIRED"],
         "DESCRIPTOR_ABI_MAJOR": schema["versions"]["descriptor_abi_major"],
         "PARAMETER_ABI_MAJOR": schema["versions"]["parameter_abi_major"],
         "PARAMETER_RECORD_VERSION": schema["versions"]["parameter_record_version"],
@@ -1775,6 +1830,8 @@ def generate_c(schema: dict[str, Any], digest: str) -> str:
         f"#define KWS_NPU_ABI2_SCHEMA_REVISION {schema['schema_revision']}u",
         f"#define KWS_NPU_IMAGE_ABI_MAJOR {schema['versions']['image_abi_major']}u",
         f"#define KWS_NPU_IMAGE_ABI_MINOR {schema['versions']['image_abi_minor']}u",
+        f"#define KWS_NPU_IMAGE_ABI_LEGACY_MINOR {schema['versions']['image_abi_legacy_minor']}u",
+        f"#define KWS_NPU_IMAGE_FLAG_CAUSAL_W_REQUIRED {1 << schema['image_header']['flags']['CAUSAL_W_REQUIRED']}u",
         f"#define KWS_NPU_DESCRIPTOR_ABI_MAJOR {schema['versions']['descriptor_abi_major']}u",
         f"#define KWS_NPU_PARAMETER_ABI_MAJOR {schema['versions']['parameter_abi_major']}u",
         f"#define KWS_NPU_NUMERIC_PROFILE_W8A8_SYM_RNE 0x{profile['code']:02x}u",
@@ -2002,6 +2059,8 @@ def generate_sv(schema: dict[str, Any], digest: str) -> str:
         f"  localparam int unsigned ABI2_SCHEMA_REVISION = {schema['schema_revision']};",
         f"  localparam int unsigned IMAGE_ABI_MAJOR = {schema['versions']['image_abi_major']};",
         f"  localparam int unsigned IMAGE_ABI_MINOR = {schema['versions']['image_abi_minor']};",
+        f"  localparam int unsigned IMAGE_ABI_LEGACY_MINOR = {schema['versions']['image_abi_legacy_minor']};",
+        f"  localparam logic [7:0] IMAGE_FLAG_CAUSAL_W_REQUIRED = 8'd{1 << schema['image_header']['flags']['CAUSAL_W_REQUIRED']};",
         f"  localparam int unsigned DESCRIPTOR_ABI_MAJOR = {schema['versions']['descriptor_abi_major']};",
         f"  localparam int unsigned PARAMETER_ABI_MAJOR = {schema['versions']['parameter_abi_major']};",
         f"  localparam logic [7:0] NUMERIC_PROFILE_W8A8_SYM_RNE = 8'h{profile['code']:02x};",

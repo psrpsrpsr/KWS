@@ -434,9 +434,12 @@ class PackedReference:
             if pad_mode in ("SAME_ZERO", "VALID_H_SAME_W")
             else 0
         )
+        pad_left, pad_right = ((effective_w - 1, 0)
+                              if descriptor.get("causal_w", False)
+                              else (pad_w, pad_w))
         padded = np.pad(
             source.astype(np.int64),
-            ((0, 0), (0, 0), (pad_h, pad_h), (pad_w, pad_w)),
+            ((0, 0), (0, 0), (pad_h, pad_h), (pad_left, pad_right)),
             mode="constant",
         )
         windows = np.lib.stride_tricks.sliding_window_view(

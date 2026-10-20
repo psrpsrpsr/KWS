@@ -8,8 +8,9 @@
 
 | 内容 | 入口 |
 |---|---|
-| 当前 RTL 架构与功能 | [非因果基线记录](../architecture/kws_current_rtl_baseline_20261020.md) |
-| 待实施的全因果迁移 | [迁移计划 v1](../plans/kws_causal_rtl_migration_v1.md) |
+| 当前因果 RTL 架构与功能 | [因果实现](../architecture/kws_causal_rtl_v1.md) |
+| 迁移前非因果基线 | [历史基线记录](../architecture/kws_current_rtl_baseline_20261020.md) |
+| 全因果迁移门禁与进展 | [迁移计划 v1](../plans/kws_causal_rtl_migration_v1.md) |
 | 历次变更总账 | [CHANGELOG](CHANGELOG.md) |
 | 推荐恢复基线 | [kws-noncausal-baseline-r1-20261020](versions/kws-noncausal-baseline-r1-20261020.md) |
 | 首次代码冻结记录 | [kws-noncausal-baseline-20261020](versions/kws-noncausal-baseline-20261020.md) |
@@ -17,8 +18,10 @@
 | 下一次迭代记录模板 | [VERSION_TEMPLATE](VERSION_TEMPLATE.md) |
 | 默认远端、分支与目录映射 | [REMOTE_PUBLISH](REMOTE_PUBLISH.md) |
 | 模型与历史证据归档 | [release README](../../releases/kws-noncausal-baseline-20261020/README.md) |
+| 因果特征域实现与证据 | [characterization v0.1](versions/kws-causal-characterization-v0.1-20261020.md) |
+| 固定FE校准与音频适配 | [fixed-FE v0.2](versions/kws-causal-fixed-fe-v0.2-20261020.md) |
 
-当前三个版本含义不同：
+最初三个版本含义不同，保持其历史含义：
 
 - `kws-noncausal-baseline-20261020`：冻结迁移前的真实代码、模型与恢复工具。
   对应 commit `acd89c69c34a090307c4e341020157800fbb0e07`。首次恢复演练发现
@@ -30,9 +33,10 @@
   **这是规划与文档版本，不是已经实现因果 RTL。**用标签解析实际提交号，
   避免把一个提交自身的 hash 写回同一个提交形成循环。
 
-本次工作位于 `codex/causal-migration-plan`。原 `main` 和 `origin/main`
-停留在 `6d52906`；本次没有推送远端，也没有改写已有提交或移动旧标签。
-以实际 `git log`/`git status` 为准，后续分支状态可能变化。
+之后在 `codex/causal-rtl-v1` 实施因果RTL扩展与固定FE校准。v0.1保存初始因果
+characterization模型及特征域证据；v0.2使用独立CAF1/CFP1身份保存用户选定的
+固定FE校准路线。按各版记录区分已执行和待完成的门禁，不将计划或历史报告当作新证据。
+原分支、提交和标签保持不动；本轮没有远端发布授权。以实际`git log`/`git status`为准。
 
 ## 2. 三层保存机制
 

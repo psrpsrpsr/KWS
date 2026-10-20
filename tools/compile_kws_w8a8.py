@@ -1137,6 +1137,8 @@ def compile_program(
             "weight_base": weight_base,
             "param_base": param_base,
         }
+        if projection.get("causal_w", False):
+            values["causal_w"] = True
         try:
             encoded_descriptor = abi.pack_descriptor(values)
         except abi.AbiError as exc:
@@ -1243,7 +1245,10 @@ def compile_program(
             "schema_revision": abi.SCHEMA_REVISION,
             "schema_sha256": abi.SCHEMA_SHA256,
             "image_abi_major": abi.IMAGE_ABI_MAJOR,
-            "image_abi_minor": abi.IMAGE_ABI_MINOR,
+            "image_abi_minor": 1 if any(
+                item["abi_shape_projection"].get("causal_w", False)
+                for item in descriptors_ir
+            ) else 0,
             "numeric_profile": abi.NUMERIC_PROFILE,
             "output_math_version": abi.OUTPUT_MATH_VERSION,
         },

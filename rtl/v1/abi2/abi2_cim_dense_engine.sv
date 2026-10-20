@@ -451,7 +451,9 @@ module abi2_cim_dense_engine #(
                                5'(cmd_q.descriptor.cout[1:0] != 0);
             pad_h_q <= (cmd_q.descriptor.pad_mode == ABI2_PAD_MODE_SAME_ZERO) ?
               ((({4'd0,cmd_q.descriptor.kernel_h}-7'd1) << cmd_q.descriptor.dilation_log2) >> 1) : 7'd0;
-            pad_w_q <= ((cmd_q.descriptor.pad_mode == ABI2_PAD_MODE_SAME_ZERO) ||
+            pad_w_q <= cmd_q.descriptor.causal_w ?
+              (({4'd0,cmd_q.descriptor.kernel_w}-7'd1) << cmd_q.descriptor.dilation_log2) :
+              ((cmd_q.descriptor.pad_mode == ABI2_PAD_MODE_SAME_ZERO) ||
                         (cmd_q.descriptor.pad_mode == ABI2_PAD_MODE_VALID_H_SAME_W)) ?
               ((({4'd0,cmd_q.descriptor.kernel_w}-7'd1) << cmd_q.descriptor.dilation_log2) >> 1) : 7'd0;
             state_q <= ST_VALIDATE;

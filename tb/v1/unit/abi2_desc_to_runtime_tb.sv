@@ -48,6 +48,11 @@ module abi2_desc_to_runtime_tb;
           descriptor.dst_end == 8080 &&
           descriptor.expected_output_count == 32320,
           "descriptor 0 derived values");
+    raw[26] = 1'b1;
+    #1;
+    check(valid && descriptor.causal_w, "causal flag reaches frozen runtime command");
+    raw[26] = 1'b0;
+    #1;
 
     // Generic ABI compatibility permits dense-on-NFU, but this production
     // wrapper must reject that fallback even though the child decoder accepts.

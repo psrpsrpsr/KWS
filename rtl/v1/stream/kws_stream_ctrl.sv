@@ -37,7 +37,7 @@ module kws_stream_ctrl (
 );
   import kws_npu_abi2_pkg::*;
   import abi2_runtime_pkg::*;
-  `include "generated/stream/kws_stream_schedule.svh"
+  `include "rtl/v1/stream/kws_stream_profile.svh"
   typedef enum logic [5:0] {IDLE,PREFLIGHT_START,PREFLIGHT_WAIT,FRAME_WAIT,FRAME_RX,
     INPUT_WRITE,INPUT_ACK,NODE_PREP,NODE_CMD,NODE_WAIT,RESULT_READ,RESULT_WAIT,
     RESULT_LOW,RESULT_HIGH,FRAME_COMMIT,CANCEL_PULSE,DRAIN,DONE} state_t;
@@ -124,7 +124,7 @@ module kws_stream_ctrl (
   assign output_data_o=(state_q==RESULT_HIGH)?result_q[127:64]:result_q[63:0];
   assign output_last_o=state_q==RESULT_HIGH;
   assign output_window_end_o=frame_q-STREAM_LAG;
-  assign output_startup_context_o=frame_q<32'(2*STREAM_LAG+STREAM_WINDOW-1);
+  assign output_startup_context_o=frame_q<32'(STREAM_FIRST_FULL_CONTEXT_INPUT_FRAME);
   assign io_wr_valid_o=rst_ni&&!flush_i&&(state_q==INPUT_WRITE);
   assign io_wr_lanes_o=4'b0001;
   always_comb begin
@@ -198,7 +198,7 @@ module kws_stream_ctrl (
           if(abort_q||abort_i) fail(8'h02);
           else if(!decoded_valid) fail(8'h06);
           else if(frame_q<32'(stream_node_lag(int'(node_q))) ||
-                  (int'(node_q)==STREAM_FC_STEP&&frame_q<32'(STREAM_LAG+STREAM_WINDOW-1))) begin
+                  (int'(node_q)==STREAM_FC_STEP&&frame_q<32'(STREAM_FIRST_DECISION_INPUT_FRAME))) begin
             if(int'(node_q)==STREAM_FC_STEP) state_q<=FRAME_COMMIT;
             else node_q<=node_q+1;
           end else begin cmd_o<=next_cmd;context_o<=next_context;state_q<=NODE_CMD;end

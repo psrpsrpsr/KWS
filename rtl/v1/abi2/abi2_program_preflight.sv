@@ -15,7 +15,9 @@
 // response before another start is accepted. hard_flush_i instead cancels the
 // local transaction immediately; its memory endpoints must be cancelled in
 // the same recovery domain, so no stale response may survive it.
-module abi2_program_preflight (
+module abi2_program_preflight #(
+  parameter bit SUPPORT_CAUSAL_W = 1'b1
+) (
   input  logic                                        clk_i,
   input  logic                                        rst_ni,
   input  logic                                        flush_i,
@@ -145,7 +147,7 @@ module abi2_program_preflight (
   logic metadata_parameter_used_legal_c;
   logic metadata_lut_used_legal_c;
 
-  abi2_desc_to_runtime u_descriptor_decode (
+  abi2_desc_to_runtime #(.SUPPORT_CAUSAL_W(SUPPORT_CAUSAL_W)) u_descriptor_decode (
     .raw_i                    (descriptor_rsp_raw_i),
     .descriptor_index_i       (descriptor_index_q),
     .descriptor_count_i       (descriptor_count_q),

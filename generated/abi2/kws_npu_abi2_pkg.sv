@@ -1,10 +1,12 @@
 // Generated from spec/abi2/kws_npu_abi2.json; do not edit.
 package kws_npu_abi2_pkg;
 
-  localparam logic [255:0] ABI2_SCHEMA_SHA256 = 256'ha64e464e8a0a72b4a89eba0b7e6974821ebcdf8c9d297d6efaefbfa8cd582075;
-  localparam int unsigned ABI2_SCHEMA_REVISION = 7;
+  localparam logic [255:0] ABI2_SCHEMA_SHA256 = 256'ha42ce535663699895b324ba24a35d9a6fe212e72b58b3fa4bae2bbc101c2995b;
+  localparam int unsigned ABI2_SCHEMA_REVISION = 8;
   localparam int unsigned IMAGE_ABI_MAJOR = 2;
-  localparam int unsigned IMAGE_ABI_MINOR = 0;
+  localparam int unsigned IMAGE_ABI_MINOR = 1;
+  localparam int unsigned IMAGE_ABI_LEGACY_MINOR = 0;
+  localparam logic [7:0] IMAGE_FLAG_CAUSAL_W_REQUIRED = 8'd2;
   localparam int unsigned DESCRIPTOR_ABI_MAJOR = 2;
   localparam int unsigned PARAMETER_ABI_MAJOR = 2;
   localparam logic [7:0] NUMERIC_PROFILE_W8A8_SYM_RNE = 8'h02;
@@ -253,9 +255,12 @@ package kws_npu_abi2_pkg;
   localparam int unsigned DESC_KERNEL_W_CODE_WORD = 0;
   localparam int unsigned DESC_KERNEL_W_CODE_SHIFT = 24;
   localparam logic [31:0] DESC_KERNEL_W_CODE_MASK = 32'h03000000;
+  localparam int unsigned DESC_CAUSAL_W_WORD = 0;
+  localparam int unsigned DESC_CAUSAL_W_SHIFT = 26;
+  localparam logic [31:0] DESC_CAUSAL_W_MASK = 32'h04000000;
   localparam int unsigned DESC_RESERVED_W0_WORD = 0;
-  localparam int unsigned DESC_RESERVED_W0_SHIFT = 26;
-  localparam logic [31:0] DESC_RESERVED_W0_MASK = 32'hfc000000;
+  localparam int unsigned DESC_RESERVED_W0_SHIFT = 27;
+  localparam logic [31:0] DESC_RESERVED_W0_MASK = 32'hf8000000;
   localparam int unsigned DESC_CIN_WORD = 1;
   localparam int unsigned DESC_CIN_SHIFT = 0;
   localparam logic [31:0] DESC_CIN_MASK = 32'h0000003f;

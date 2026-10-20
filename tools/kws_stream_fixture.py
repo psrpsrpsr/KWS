@@ -52,11 +52,13 @@ def compare_continuous(schedule, features, results, bundle_dir=DEFAULT_BUNDLE):
     require(authenticated.manifest["bundle_sha256"] == schedule["source"]["canonical_bundle_sha256"],
             "checker bundle differs from stream companion")
     bundle = bc.load_bundle(bundle_dir)
-    reference_schedule = fm.schedule(bundle, "hold")
-    for tensor in schedule["tensors"]:
-        if not tensor["decision_level"]:
-            require(tensor["lag"] == reference_schedule["lag"][tensor["name"]], "independent lag differs")
-            require(tensor["depth"] == reference_schedule["depth"][tensor["name"]], "independent ring depth differs")
+    causal = authenticated.manifest.get("metadata", {}).get("temporal_profile") == "full_causal_v1"
+    if not causal:
+        reference_schedule = fm.schedule(bundle, "hold")
+        for tensor in schedule["tensors"]:
+            if not tensor["decision_level"]:
+                require(tensor["lag"] == reference_schedule["lag"][tensor["name"]], "independent lag differs")
+                require(tensor["depth"] == reference_schedule["depth"][tensor["name"]], "independent ring depth differs")
     # The existing graph also executes its ordinary classifier pool, so pad a
     # short feature array to its nominal width for shape validity. Those added
     # future values are never reached by any compared real-future output.
@@ -64,7 +66,14 @@ def compare_continuous(schedule, features, results, bundle_dir=DEFAULT_BUNDLE):
     width = schedule["model"]["window_frames"]
     if work.shape[1] < width:
         work = np.pad(work, ((0, 0), (0, width-work.shape[1])))
-    values, _ = bc.run_integer(bundle, work[None, None])
+    if causal:
+        from tools.kws_causal_graph_reference import CausalGraphReference
+        _, values = CausalGraphReference(authenticated).run(
+            work[None, None], stop_after="classifier_project")
+        require(all(t["lag"] == 0 for t in schedule["tensors"]),
+                "causal graph must have no future-frame lag")
+    else:
+        values, _ = bc.run_integer(bundle, work[None, None])
     src_name = schedule["tensors"][schedule["model"]["pool_src_tensor_id"]]["name"]
     projection = np.asarray(values[src_name][0, :, 0, :], np.int8)
     all_logits = se.logits_from_projection(bundle, projection)
@@ -121,7 +130,9 @@ def compare_continuous(schedule, features, results, bundle_dir=DEFAULT_BUNDLE):
     expected_pre_lut = sum(max(0, len(results)-s["lag"]) for s in schedule["steps"] if s["pre_lut_node"])
     require(counters["descriptor_columns"] == expected_columns, "missing descriptor captures")
     require(counters["pre_lut_columns"] == expected_pre_lut, "missing pre-LUT captures")
-    return dict(status="PASS", independent_path="canonical continuous integer graph plus prefix-sum pool",
+    return dict(status="PASS", independent_path=(
+        "independent causal ABI graph plus prefix-sum pool" if causal else
+        "canonical continuous integer graph plus prefix-sum pool"),
         implementation_path="packed image, physical C4 rings, single-column gather and running pool",
         **counters, differences=0, distinct_top_classes=sorted(observed_classes))
 

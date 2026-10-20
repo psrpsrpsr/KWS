@@ -1,0 +1,73 @@
+{
+  "stage": "G0",
+  "status": "PASS",
+  "initial_head": "b4e670edef343a4e3cd1f12a52eb59720c72bb72",
+  "baseline_tag": "kws-noncausal-baseline-r1-20261020",
+  "baseline_commit": "5c02e2def78311d01eae035d32b600bae3703b4b",
+  "preserved_untracked": [
+    "docs/plans/kws_stream_soc_wrapper_v1.md"
+  ],
+  "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+  "source_assets": {
+    "releases/kws-noncausal-baseline-20261020/assets_manifest.json": {
+      "bytes": 281720,
+      "sha256": "ef0c88f7280fbf2ad1f10487962b8efd17afb3a7f71781a566cb80623a1ac2ff"
+    },
+    "generated/stream/kws_stream_schedule.svh": {
+      "bytes": 142919,
+      "sha256": "f4959a58f4a3ba5fd8eecf714dbdd06c20191834133ec62a99146542414cdcc3"
+    },
+    "build/w8a8_program/model_image.bin": {
+      "bytes": 448732,
+      "sha256": "0968073eaf6bc61befb306953c574c52a15a8f78e57ae2c45e3ed21fc224bf6f"
+    },
+    "build/w8a8_program/manifest.json": {
+      "bytes": 2646,
+      "sha256": "70bc8105849feec8d37a8095ea33039d92dae5ef0717287762e2c56a5c0a9cab"
+    },
+    "build/kws_stream_v1/stream_schedule.json": {
+      "bytes": 117950,
+      "sha256": "9dc6fa50b4f32e32c38ad9b0c055679a299f168257bf287da375e46c7cb5690b"
+    },
+    "algorithm/causal_review_1019/runtime/runs/gscv2_causal_full_seed0/best.pth": {
+      "bytes": 200343,
+      "sha256": "74696afb9df4e457e16d8df24bc14ad7c008d35f2afef150bebbfdc05311fc11"
+    },
+    "algorithm/causal_review_1019/runtime/data/indexes_v2_seed0/train.json": {
+      "bytes": 4459746,
+      "sha256": "36934315881c3bca827f965a1cd767ee9efe6dd4a8cf717784fdd72f4e65b1ad"
+    },
+    "algorithm/causal_review_1019/runtime/data/indexes_v2_seed0/official_test.json": {
+      "bytes": 590523,
+      "sha256": "223ee12fe6d6d947e198b7165a31f559f5db83e4652a4ae2b5501ffc80896993"
+    }
+  },
+  "checks": [
+    {
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "releases/kws-noncausal-baseline-20261020"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 1216 asset hashes; worktree_checked=False\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "algorithm/causal_review_1019/review_check.py"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: all packaged file hashes 182\nPASS: reported counts/accuracy/confusion matrices 47\nPASS: all 8 training runs, best selection, hashes, fixed indexes, stage values and SE coverage\n",
+      "stderr": ""
+    }
+  ],
+  "limitations": [
+    "Original GSC v2 WAV not found; user provided GSC v0.01 for separate PCM testing. No v2 accuracy remeasurement claimed.",
+    "Schema, ABI and RTL changes are not covered by historical simulation evidence."
+  ]
+}

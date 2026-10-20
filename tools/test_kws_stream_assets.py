@@ -4,9 +4,12 @@ from __future__ import annotations
 from pathlib import Path
 import unittest
 import uuid
+import wave
+
+import numpy as np
 
 from tools.kws_stream_assets import (DEFAULT_MODEL_FIXTURE, DEFAULT_FE_TABLES,
-    copy_model_banks, export_columns)
+    copy_model_banks, export_columns, read_pcm_wav)
 from tools.kws_stream_common import DEFAULT_OUT, StreamError, read_json, sha256
 
 
@@ -14,6 +17,32 @@ def directory():
     path=DEFAULT_OUT/"test_runs"/uuid.uuid4().hex
     path.mkdir(parents=True)
     return path
+
+
+class ExplicitPcmTests(unittest.TestCase):
+    def write_wav(self, rate=16000, channels=1):
+        path=directory()/"input.wav"
+        values=np.array([-32768,-1,0,1,32767],dtype="<i2")
+        with wave.open(str(path),"wb") as output:
+            output.setparams((channels,2,rate,0,"NONE","not compressed"))
+            output.writeframes(values.tobytes()*channels)
+        return path,values
+
+    def test_signed_pcm_is_unmodified_and_hash_bound(self):
+        path,values=self.write_wav()
+        pcm,record=read_pcm_wav(path,5)
+        self.assertEqual(pcm,values.tolist())
+        self.assertEqual(record["sha256"],sha256(path.read_bytes()))
+        self.assertEqual(record["pcm16_payload_sha256"],sha256(values.tobytes()))
+
+    def test_rate_channels_and_length_mismatch_rejected(self):
+        for rate,channels in ((8000,1),(16000,2)):
+            path,_=self.write_wav(rate,channels)
+            with self.assertRaisesRegex(StreamError,"mono 16-bit 16000"):
+                read_pcm_wav(path,5)
+        path,_=self.write_wav()
+        with self.assertRaisesRegex(StreamError,"sample count"):
+            read_pcm_wav(path,4)
 
 
 @unittest.skipUnless((DEFAULT_MODEL_FIXTURE/"fixture_manifest.json").exists(), "source fixture absent")

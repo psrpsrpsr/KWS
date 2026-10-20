@@ -204,7 +204,9 @@ module abi2_cim_dense_engine_tb;
           for (ic = 0; ic < int'(active_cmd.descriptor.cin); ic = ic + 1) begin
             ih = h*(active_cmd.descriptor.stride_h_2 ? 2 : 1) +
                  th*dilation - pad_h;
-            iw = w*(active_cmd.descriptor.stride_w_2 ? 2 : 1) +
+            iw = active_cmd.descriptor.causal_w ?
+                 w - (int'(active_cmd.descriptor.kernel_w)-1-tw)*dilation :
+                 w*(active_cmd.descriptor.stride_w_2 ? 2 : 1) +
                  tw*dilation - pad_w;
             x = 0;
             if ((ih >= 0) && (ih < int'(active_cmd.descriptor.hin)) &&
@@ -262,7 +264,9 @@ module abi2_cim_dense_engine_tb;
         end
         ih = h*(active_cmd.descriptor.stride_h_2 ? 2 : 1) +
              th*dilation - pad_h;
-        iw = w*(active_cmd.descriptor.stride_w_2 ? 2 : 1) +
+        iw = active_cmd.descriptor.causal_w ?
+             w - (int'(active_cmd.descriptor.kernel_w)-1-tw)*dilation :
+             w*(active_cmd.descriptor.stride_w_2 ? 2 : 1) +
              tw*dilation - pad_w;
         if ((ih >= 0) && (ih < int'(active_cmd.descriptor.hin)) &&
             (iw >= 0) && (iw < int'(active_cmd.descriptor.width))) begin
@@ -303,7 +307,9 @@ module abi2_cim_dense_engine_tb;
             for (tw = 0; tw < int'(command.descriptor.kernel_w); tw = tw + 1) begin
               ih = h*(command.descriptor.stride_h_2 ? 2 : 1) +
                    th*dilation - pad_h;
-              iw = w*(command.descriptor.stride_w_2 ? 2 : 1) +
+              iw = command.descriptor.causal_w ?
+                   w - (int'(command.descriptor.kernel_w)-1-tw)*dilation :
+                   w*(command.descriptor.stride_w_2 ? 2 : 1) +
                    tw*dilation - pad_w;
               if ((ih >= 0) && (ih < int'(command.descriptor.hin)) &&
                   (iw >= 0) && (iw < int'(command.descriptor.width))) begin
@@ -859,6 +865,34 @@ module abi2_cim_dense_engine_tb;
     abort_on_spad_response(cmd);
     abort_on_macro_result(cmd);
     launch_and_wait(cmd, 36, 32, 12);
+    active_case = 20;
+    cmd.descriptor.causal_w = 1'b1;
+    launch_and_wait(cmd, 36, 32, 12);
+    $display("ABI2_CAUSAL_CIM_HEAD_PASS outputs=36 same_h_stride2=1");
+
+    // Temporal K3 at every production dilation, with asymmetric tap weights,
+    // explicitly exercises left history and the current/rightmost tap.
+    cmd.descriptor.kernel_h_code = ABI2_KERNEL_CODE_K1;
+    cmd.descriptor.kernel_w_code = ABI2_KERNEL_CODE_K3;
+    cmd.descriptor.kernel_h = 1;
+    cmd.descriptor.kernel_w = 3;
+    cmd.descriptor.stride_h_2 = 1'b0;
+    cmd.descriptor.hin = 1;
+    cmd.descriptor.hout = 1;
+    cmd.descriptor.width = 35;
+    cmd.descriptor.expected_output_count = 105;
+    cmd.descriptor.weight_end = 73;
+    for (w = 0; w < 35; w = w + 1)
+      spad_mem[0][500+w] = ((w*11)%71)-35;
+    for (oc = 0; oc < 3; oc = oc + 1)
+      for (k = 0; k < 3; k = k + 1)
+        logical_weight[64+oc*3+k] = ((oc*7+k*3)%9)-4;
+    for (integer dlog = 0; dlog <= 3; dlog = dlog + 1) begin
+      active_case = 30 + dlog;
+      cmd.descriptor.dilation_log2 = dlog;
+      launch_and_wait(cmd, 105, 32, 35);
+    end
+    $display("ABI2_CAUSAL_CIM_TEMPORAL_PASS cases=4 outputs=420");
 
     // K63 exercises the last even bank row and zeroes the final odd K tail.
     // Base offset 15 crosses a line immediately; Cout9 then reloads a second

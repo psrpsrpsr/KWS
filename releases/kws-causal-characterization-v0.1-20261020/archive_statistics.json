@@ -1,0 +1,96 @@
+{
+  "format": "kws_release_selection_plan",
+  "created_utc": "2026-10-20T14:23:13.770364+00:00",
+  "groups": [
+    {
+      "group": "v0.1 model, software, FE comparison, runners, STA, legacy campaign",
+      "path": "build/kws_causal_v1",
+      "new_files": 1278,
+      "bytes": 33031359
+    },
+    {
+      "group": "causal G4 campaign",
+      "path": "build/kws-causal-feature-validation-20261020-214032-ec29c9dc",
+      "new_files": 7,
+      "bytes": 26544
+    },
+    {
+      "group": "causal G4 engines",
+      "path": "build/kws-stream-rtl-20261020-214033-dcbbef02",
+      "new_files": 94,
+      "bytes": 16631702
+    },
+    {
+      "group": "causal G4 state_store",
+      "path": "build/kws-stream-rtl-20261020-214058-728f7cc5",
+      "new_files": 80,
+      "bytes": 16488978
+    },
+    {
+      "group": "causal G4 control",
+      "path": "build/kws-stream-rtl-20261020-214111-d3265f25",
+      "new_files": 87,
+      "bytes": 16876180
+    },
+    {
+      "group": "causal G4 feature_network",
+      "path": "build/kws-stream-rtl-20261020-214336-88b4c091",
+      "new_files": 110,
+      "bytes": 17334465
+    },
+    {
+      "group": "causal G4 negative_column",
+      "path": "build/kws-stream-rtl-20261020-215925-e4442c07",
+      "new_files": 114,
+      "bytes": 17380756
+    },
+    {
+      "group": "causal G4 negative_pre_lut",
+      "path": "build/kws-stream-rtl-20261020-215952-46c4cdd8",
+      "new_files": 114,
+      "bytes": 17380740
+    },
+    {
+      "group": "legacy prior_abi",
+      "path": "build/abi2-rtl-regression-01e437710ee641aebc4a60591b7f3af5",
+      "new_files": 56,
+      "bytes": 111350
+    },
+    {
+      "group": "legacy remaining_abi",
+      "path": "build/abi2-rtl-regression-12c3cba418d9466da4b326dcca7f6da8",
+      "new_files": 298,
+      "bytes": 594474
+    },
+    {
+      "group": "legacy control_timeout",
+      "path": "build/kws-stream-rtl-20261020-221108-d80e3be0",
+      "new_files": 116,
+      "bytes": 21049670
+    },
+    {
+      "group": "legacy control_pass",
+      "path": "build/kws-stream-rtl-20261020-221505-14b7b009",
+      "new_files": 118,
+      "bytes": 21051233
+    },
+    {
+      "group": "interrupted early ABI run text/metadata",
+      "path": "build/abi2-rtl-regression-fedc0a1984474dd98c6513e0b6f32785",
+      "new_files": 16,
+      "bytes": 17707
+    }
+  ],
+  "selected_files": 2488,
+  "selected_bytes": 177975158,
+  "excluded_files": 4220,
+  "excluded_bytes": 142925392,
+  "projection_log_files": 7,
+  "reconstructed_unit_source_files": 34,
+  "archive_bytes": 41257675,
+  "archive_sha256": "afbf359cb0ab7ece8deaf25c486bd50ab3a0722e190309d623e471df33eb1b89",
+  "selection_sha256": "f952afa166c5cef432d4bbbaf8721d743d5226a9845f58613130e18bcefb6aa0",
+  "manifest_sha256": "3530612bd5ab083d8c9abd00f4f3750a7e45176e0edfe0fb56c8bc562c7e456e",
+  "archive_tool_sha256": "2e277cc1ff40aef9c13f69b9ea7593e8a3fcabb74ead5d7a3ab25eecdd4949fa",
+  "scope": "v0.1 CAU1/CPG1 characterization only; excludes subsequent CAF1/CFP1 calibration and its ongoing EDA"
+}

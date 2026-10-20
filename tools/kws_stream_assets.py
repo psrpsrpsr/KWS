@@ -13,6 +13,7 @@ import argparse
 import json
 from pathlib import Path
 import sys
+import wave
 
 import numpy as np
 
@@ -83,6 +84,24 @@ def export_columns(fixture_dir=DEFAULT_OUT/"fixture"):
         payloads = {"column_data.mem": _mem_bytes(data), "column_meta.mem": _hex_words(metadata,128),
                     "column_counts.mem": _hex_words(counts,32),
                     "gap_sums.mem": _hex_words(gap_words,32)}
+        pre_data = _checked_file(root, prefix+"_pre_lut.bin", session["files"])
+        pre_index = _json_lines(_checked_file(root, prefix+"_pre_lut.jsonl", session["files"]))
+        pre_cursor, previous = 0, (-1, -1)
+        for row in pre_index:
+            identity = (row["input_frame"], row["descriptor_id"])
+            require(row["offset"] == pre_cursor and row["bytes"] > 0 and
+                    row["bytes"] == row["shape_cf"][0]*row["shape_cf"][1] and
+                    identity > previous, "invalid pre-LUT column records")
+            previous = identity
+            pre_cursor += row["bytes"]
+        require(pre_cursor == len(pre_data), "pre-LUT column size mismatch")
+        pre_metadata = [(r["input_frame"] << 96) | (r["descriptor_id"] << 64) |
+                        (r["offset"] << 32) | r["bytes"] for r in pre_index]
+        payloads.update({
+            "pre_lut_data.mem": _mem_bytes(pre_data),
+            "pre_lut_meta.mem": _hex_words(pre_metadata, 128),
+            "pre_lut_counts.mem": _hex_words((len(pre_index), len(pre_data)), 32),
+        })
         # Parallel 32-bit arrays make benches without packed metadata equally
         # simple; they encode exactly the same sequence, not a second ordering.
         for name, key in (("frame","input_frame"), ("step","descriptor_id"),
@@ -149,9 +168,26 @@ def copy_model_banks(source_dir=DEFAULT_MODEL_FIXTURE, out_dir=DEFAULT_OUT/"mode
     return report
 
 
+def read_pcm_wav(path, samples):
+    """Read exact PCM16 input; never resample, pad, normalize or trim a fixture."""
+    path = Path(path)
+    raw = path.read_bytes()
+    import io
+    with wave.open(io.BytesIO(raw), "rb") as audio:
+        require(audio.getnchannels() == 1 and audio.getsampwidth() == 2 and
+                audio.getframerate() == 16000 and audio.getcomptype() == "NONE",
+                "PCM WAV must be uncompressed mono 16-bit 16000 Hz")
+        require(audio.getnframes() == samples, "PCM WAV sample count differs from --samples")
+        payload = audio.readframes(samples)
+    require(len(payload) == samples * 2, "truncated PCM WAV payload")
+    return np.frombuffer(payload, dtype="<i2").astype(np.int64).tolist(), dict(
+        path=str(path.resolve()), sha256=sha256(raw),
+        pcm16_payload_sha256=sha256(payload), samples=samples)
+
+
 def export_pcm(samples=32000, tables_dir=DEFAULT_FE_TABLES, out_dir=DEFAULT_OUT/"pcm_fixture",
                bundle_dir=DEFAULT_BUNDLE, image_path=DEFAULT_IMAGE, manifest_path=DEFAULT_MANIFEST,
-               schedule_path=DEFAULT_OUT/"stream_schedule.json", salt=0):
+               schedule_path=DEFAULT_OUT/"stream_schedule.json", salt=0, pcm_wav=None):
     from tools.kws_continuous_fe_reference import (ContinuousFrontend, complete_frame_count,
         feature_beats, required_samples, stimulus)
     from tools.kws_fe_contract import load_tables
@@ -162,7 +198,8 @@ def export_pcm(samples=32000, tables_dir=DEFAULT_FE_TABLES, out_dir=DEFAULT_OUT/
     expected_scale = canonical.manifest["metadata"]["model"]["input"]["scale"]
     require(tables["metadata.network_input_scale"] == [expected_scale], "FE output scale differs from production NPU")
     frontend = ContinuousFrontend(tables)
-    pcm = stimulus(samples,salt)
+    pcm, wav_source = (read_pcm_wav(pcm_wav, samples) if pcm_wav is not None
+                       else (stimulus(samples,salt), None))
     codes = frontend.run(pcm)
     require(len(codes) == complete_frame_count(samples), "continuous FE frame count mismatch")
     features = np.asarray(codes,np.int8).T.copy()
@@ -177,6 +214,10 @@ def export_pcm(samples=32000, tables_dir=DEFAULT_FE_TABLES, out_dir=DEFAULT_OUT/
         frontend_table_sha256=hashes, network_input_scale=expected_scale,
         frontend_left_padding="reflect_excluding_edge_at_session_start",frontend_right_padding="none",
         network_end_of_stream="DROP_TAIL")
+    if wav_source is not None:
+        provenance.update(pcm_stimulus="explicit_PCM16_WAV_without_transform",
+                          wav_source=wav_source)
+        del provenance["salt"]
     session = export_session(out,0,features,results,terminal,provenance,comparison)
     payloads = {"pcm.mem":_hex_words(pcm,16),
         "feature.mem":_mem_bytes(features.T.tobytes()),
@@ -191,7 +232,8 @@ def export_pcm(samples=32000, tables_dir=DEFAULT_FE_TABLES, out_dir=DEFAULT_OUT/
         pcm=provenance, counts_order=["pcm_samples","feature_frames","feature_beats","decisions"],
         pcm_files={name:dict(bytes=len(raw),sha256=sha256(raw)) for name,raw in payloads.items()},
         limitations=["Functional PCM-to-logits fixture; no RTL/cycle result implied.",
-                     "Synthetic PCM, not speech-recognition accuracy evidence."])
+                     ("Synthetic PCM, not speech-recognition accuracy evidence." if wav_source is None
+                      else "Explicit WAV functional fixture, not a recognition-accuracy evaluation.")])
     write_json(out/"fixture_manifest.json",fixture)
     export_columns(out)
     return fixture
@@ -205,21 +247,31 @@ def main(argv=None):
     model=sub.add_parser("model")
     model.add_argument("--source",type=Path,default=DEFAULT_MODEL_FIXTURE)
     model.add_argument("--out-dir",type=Path,default=DEFAULT_OUT/"model")
+    model.add_argument("--image",type=Path,default=DEFAULT_IMAGE)
+    model.add_argument("--manifest",type=Path,default=DEFAULT_MANIFEST)
     pcm=sub.add_parser("pcm")
     pcm.add_argument("--samples",type=int,default=32000)
     pcm.add_argument("--salt",type=int,default=0)
+    pcm.add_argument("--pcm-wav",type=Path,
+                     help="exact mono PCM16/16kHz WAV with --samples samples; no padding or resampling")
     pcm.add_argument("--tables",type=Path,default=DEFAULT_FE_TABLES)
     pcm.add_argument("--out-dir",type=Path,default=DEFAULT_OUT/"pcm_fixture")
+    pcm.add_argument("--bundle",type=Path,default=DEFAULT_BUNDLE)
+    pcm.add_argument("--image",type=Path,default=DEFAULT_IMAGE)
+    pcm.add_argument("--manifest",type=Path,default=DEFAULT_MANIFEST)
+    pcm.add_argument("--schedule",type=Path,default=DEFAULT_OUT/"stream_schedule.json")
     args=parser.parse_args(argv)
     if args.command=="columns":
         reports=export_columns(args.fixture)
         print(json.dumps(dict(status="PASS",sessions=[dict(session=r["session_id"],columns=r["column_count"],
               bytes=r["data_bytes"]) for r in reports],output=str(args.fixture))))
     elif args.command=="model":
-        report=copy_model_banks(args.source,args.out_dir)
+        report=copy_model_banks(args.source,args.out_dir,args.image,args.manifest)
         print(json.dumps(dict(status=report["status"],files=len(report["files"]),output=str(args.out_dir))))
     else:
-        report=export_pcm(args.samples,args.tables,args.out_dir,salt=args.salt)
+        report=export_pcm(args.samples,args.tables,args.out_dir,
+                          args.bundle,args.image,args.manifest,args.schedule,salt=args.salt,
+                          pcm_wav=args.pcm_wav)
         print(json.dumps(dict(status=report["status"],samples=report["pcm"]["samples"],
             frames=report["pcm"]["feature_frames"],decisions=report["sessions"][0]["terminal"]["decisions"],
             output=str(args.out_dir))))

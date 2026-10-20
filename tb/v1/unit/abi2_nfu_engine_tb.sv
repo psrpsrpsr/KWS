@@ -180,7 +180,9 @@ module abi2_nfu_engine_tb;
             for (tw = 0; tw < int'(active_cmd.descriptor.kernel_w); tw = tw + 1) begin
               ih = h*(active_cmd.descriptor.stride_h_2 ? 2 : 1) +
                    th*dilation-pad_h;
-              iw = w*(active_cmd.descriptor.stride_w_2 ? 2 : 1) +
+              iw = active_cmd.descriptor.causal_w ?
+                   w - (int'(active_cmd.descriptor.kernel_w)-1-tw)*dilation :
+                   w*(active_cmd.descriptor.stride_w_2 ? 2 : 1) +
                    tw*dilation-pad_w;
               if ((ih >= 0) && (ih < int'(active_cmd.descriptor.hin)) &&
                   (iw >= 0) && (iw < int'(active_cmd.descriptor.width))) begin
@@ -856,6 +858,11 @@ module abi2_nfu_engine_tb;
       for (c = 0; c < 5; c = c + 1)
         weight_mem[64+t*5+c] = ((t*13+c*9)%17)-8;
     launch_and_wait(cmd, 35);
+    cmd.descriptor.causal_w = 1'b1;
+    active_case = 70;
+    launch_and_wait(cmd, 35);
+    cmd.descriptor.causal_w = 1'b0;
+    $display("ABI2_CAUSAL_NFU_CLASSIFIER_PASS outputs=35 valid_h=1");
 
     // Flush after an accepted weight request but before its delayed response.
     // cmd_ready must remain low until the stale response has been consumed.
@@ -993,6 +1000,47 @@ module abi2_nfu_engine_tb;
           accepted_values == 0 && accepted_packets == 0,
           "ACC32 overflow emitted wrapped output");
     wait_for_idle("ACC32 overflow completion");
+
+    // Independent direct dot-product oracle above indexes taps by age, while
+    // the DUT finite AGU uses the registered left padding. All dilations,
+    // negative startup history, late valid history and channel tails are used.
+    for (integer kw = 3; kw <= 5; kw = kw + 2) begin
+      for (integer dlog = 0; dlog <= 3; dlog = dlog + 1) begin
+        active_case = 100 + kw*4 + dlog;
+        cmd = '0;
+        cmd.job_id = 16'h2100 + active_case;
+        cmd.op_tag = 7'd5;
+        cmd.descriptor_index = 7'd5;
+        cmd.descriptor.opcode = ABI2_OPCODE_DWCONV;
+        cmd.descriptor.engine = ABI2_ENGINE_NFU;
+        cmd.descriptor.pad_mode = ABI2_PAD_MODE_SAME_ZERO;
+        cmd.descriptor.causal_w = 1'b1;
+        cmd.descriptor.dilation_log2 = dlog;
+        cmd.descriptor.kernel_h_code = ABI2_KERNEL_CODE_K1;
+        cmd.descriptor.kernel_w_code = (kw == 3) ? ABI2_KERNEL_CODE_K3 : ABI2_KERNEL_CODE_K5;
+        cmd.descriptor.kernel_h = 1;
+        cmd.descriptor.kernel_w = kw;
+        cmd.descriptor.cin = 5;
+        cmd.descriptor.cout = 5;
+        cmd.descriptor.hin = 1;
+        cmd.descriptor.hout = 1;
+        cmd.descriptor.width = 35;
+        cmd.descriptor.src_sel = ABI2_BUFFER_F1_P0;
+        cmd.descriptor.dst_sel = ABI2_BUFFER_F1_P1;
+        cmd.descriptor.src_base = 0;
+        cmd.descriptor.dst_base = 100;
+        cmd.descriptor.weight_base = 256;
+        cmd.descriptor.weight_end = 256 + kw*5;
+        cmd.descriptor.param_base = 3;
+        cmd.descriptor.expected_output_count = 175;
+        fill_tensor(ABI2_BUFFER_F1_P0, 0, 35, 1, 5, 71 + dlog);
+        for (t = 0; t < kw; t = t + 1)
+          for (c = 0; c < 5; c = c + 1)
+            weight_mem[256+t*5+c] = ((t*11+c*7)%13)-6;
+        launch_and_wait(cmd, 175);
+      end
+    end
+    $display("ABI2_CAUSAL_NFU_TEMPORAL_PASS cases=8 outputs=1400");
 
     check(packet_stall_cycles > 0,
           "packet ready/valid backpressure was exercised");

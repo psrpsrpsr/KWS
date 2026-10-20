@@ -14,6 +14,10 @@ import sys
 import time
 import uuid
 
+try:
+    from scripts.kws_subprocess import run_logged, ProcessTreeCleanupError
+except ModuleNotFoundError:
+    from kws_subprocess import run_logged, ProcessTreeCleanupError
 
 ROOT = Path(__file__).resolve().parents[1]
 FILELIST = ROOT / "rtl/v1/abi2/files.f"
@@ -347,15 +351,9 @@ def find_xsim_bin(requested: Path | None) -> Path | None:
 
 
 def run(command: list[str], cwd: Path, timeout: int = 180) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        command,
-        cwd=cwd,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        timeout=timeout,
-        check=False,
-    )
+    ordinal = len(list(cwd.glob("*.command.json"))) + 1
+    name = Path(command[0]).stem
+    return run_logged(command, cwd, timeout, cwd / f"{ordinal:02d}-{name}.log")
 
 
 def rtl_sources() -> list[str]:
@@ -433,6 +431,17 @@ def main() -> int:
 
     build_root = ROOT / "build" / f"abi2-rtl-regression-{uuid.uuid4().hex}"
     build_root.mkdir(parents=True)
+    source_paths = [Path(path) for path in sources]
+    source_paths.extend(tb for _, tb, _ in selected)
+    source_paths.extend((Path(__file__), ROOT / "scripts/kws_subprocess.py"))
+    source_paths.extend((ROOT / "generated/abi2").glob("*"))
+    report = {
+        "passed": False, "selected_tests": [top for top, _, _ in selected],
+        "source_hashes": {str(path.resolve().relative_to(ROOT)): sha256_file(path)
+                          for path in source_paths if path.is_file()},
+        "runs": [],
+    }
+    print(f"[INFO] work directory: {build_root}", flush=True)
     failures: list[str] = []
     try:
         for top, testbench, marker in selected:
@@ -476,6 +485,7 @@ def main() -> int:
                 continue
             if args.compile_only:
                 print(f"[PASS] {top}: compile/elaborate")
+                report["runs"].append({"top": top, "compiled": True, "executed": False})
                 continue
 
             try:
@@ -500,6 +510,9 @@ def main() -> int:
                     f"after {exc.timeout} seconds"
                 )
                 failures.append(top)
+                report["runs"].append({"top": top, "compiled": True,
+                                       "executed": True, "passed": False,
+                                       "timeout": exc.timeout})
                 continue
             simulator_error = re.search(
                 r"(?:^|\n)(?:Error:|Fatal:|FATAL_ERROR)",
@@ -512,11 +525,24 @@ def main() -> int:
                 and marker in simulate_result.stdout
             ):
                 print(f"[PASS] {top}")
+                report["runs"].append({"top": top, "compiled": True,
+                                       "executed": True, "passed": True})
             else:
                 print(f"[FAIL] {top}: simulation/self-check")
                 print(simulate_result.stdout)
                 failures.append(top)
+                report["runs"].append({"top": top, "compiled": True,
+                                       "executed": True, "passed": False})
     finally:
+        report["passed"] = (not failures and not args.compile_only and
+                            len(report["runs"]) == len(selected) and
+                            all(run.get("passed") for run in report["runs"]))
+        report["commands"] = [
+            json.loads(path.read_text(encoding="utf-8"))
+            for path in sorted(build_root.glob("*/*.command.json"))
+        ]
+        (build_root / "report.json").write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8")
         if args.keep:
             print(f"[INFO] kept work directory: {build_root}")
         else:

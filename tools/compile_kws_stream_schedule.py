@@ -20,13 +20,14 @@ from tools import lower_kws_w8a8 as lowering
 from tools import w8a8_bundle_reader as reader
 from tools.kws_abi2_reference import PackedProgram, abi, _enum_name
 from tools.kws_stream_common import (DEFAULT_BUNDLE, DEFAULT_IMAGE, DEFAULT_MANIFEST,
-    DEFAULT_LOWERING, DEFAULT_OUT, FORMAT, PROFILE, StreamError, canonical_bytes,
+    DEFAULT_LOWERING, DEFAULT_OUT, FORMAT, PROFILE, CAUSAL_PROFILE, PROFILES,
+    LEGACY_SCHEMA_SHA256, StreamError, canonical_bytes,
     read_json, require, seal_schedule, sha256, write_json)
 
 
 def compile_schedule(bundle_dir=DEFAULT_BUNDLE, image_path=DEFAULT_IMAGE,
                      manifest_path=DEFAULT_MANIFEST, lowering_path=DEFAULT_LOWERING,
-                     *, decision_period=1) -> dict:
+                     *, decision_period=1, profile=None) -> dict:
     require(type(decision_period) is int and decision_period > 0, "decision_period must be positive")
     bundle_dir = Path(bundle_dir)
     bundle = reader.load_bundle(bundle_dir)
@@ -36,6 +37,9 @@ def compile_schedule(bundle_dir=DEFAULT_BUNDLE, image_path=DEFAULT_IMAGE,
             "supplied lowering IR differs from authenticated canonical graph")
     image, manifest = Path(image_path).read_bytes(), Path(manifest_path).read_bytes()
     packed = PackedProgram.from_bytes(image, manifest)
+    actual_causal = any(d.get("causal_w", 0) for d in packed.descriptors)
+    actual_profile = CAUSAL_PROFILE if actual_causal else PROFILE
+    require(profile is None or profile == actual_profile, "requested profile differs from image temporal semantics")
     require(packed.model_metadata is not None, "production source metadata is required")
     source = packed.model_metadata["source"]
     identities = dict(canonical_bundle_sha256=bundle.manifest["bundle_sha256"],
@@ -53,6 +57,11 @@ def compile_schedule(bundle_dir=DEFAULT_BUNDLE, image_path=DEFAULT_IMAGE,
     steps = []
     pool_step = None
     for desc_id, (item, descriptor) in enumerate(zip(ir["descriptors"], packed.descriptors)):
+        descriptor = dict(descriptor)
+        # The omitted zero capability has the same binary encoding. Keep the
+        # immutable legacy schedule JSON identity unchanged after schema rev8.
+        if not actual_causal:
+            descriptor.pop("causal_w", None)
         opcode = _enum_name(abi.OPCODES, descriptor["opcode"], "opcode")
         require(opcode == item["opcode"], f"descriptor {desc_id} opcode mismatch")
         attrs = item["operator_components"][0]["attributes"]
@@ -60,6 +69,9 @@ def compile_schedule(bundle_dir=DEFAULT_BUNDLE, image_path=DEFAULT_IMAGE,
         if opcode in ("CONV2D", "PWCONV", "DWCONV", "FC"):
             require(attrs["stride"][1] == 1, "time stride is unsupported")
             kt, dt, pt = attrs["kernel_size"][1], attrs["dilation"][1], attrs["padding"][1]
+            if descriptor.get("causal_w", 0):
+                require(bool(attrs.get("causal_w", False)), "causal descriptor differs from graph padding")
+                pt = dt*(kt-1)
             taps = [dt * i - pt for i in range(kt)]
             lookahead = max(taps)
         else:
@@ -130,16 +142,16 @@ def compile_schedule(bundle_dir=DEFAULT_BUNDLE, image_path=DEFAULT_IMAGE,
     lag = tensors[src_id]["lag"]
     history_by_kind = {kind: sum(t["history_bytes"] for t in tensors if t["state_kind"] == kind)
                        for kind in ("line", "delay", "window")}
-    schedule = dict(format=FORMAT, version=1, profile=PROFILE,
+    schedule = dict(format=FORMAT, version=1, profile=actual_profile,
         source=dict(**identities, image_sha256=sha256(image), image_manifest_sha256=sha256(manifest),
             output_math_version=abi.OUTPUT_MATH_VERSION, model_id=packed.model_id,
-            program_id=packed.program_id, abi_schema_sha256=abi.SCHEMA_SHA256),
+            program_id=packed.program_id, abi_schema_sha256=packed.manifest["abi_schema_sha256"]),
         model=dict(input_tensor_id=0, pool_src_tensor_id=src_id, pool_descriptor_id=67,
             fc_descriptor_id=68, output_tensor_id=steps[68]["output_tensor_id"],
             window_frames=window, decision_lag=lag, pool_channels=tensors[src_id]["channels"],
             input_hop_samples=160, input_sample_rate_hz=16000, decision_period=decision_period,
             decision_phase=0, eos_policy="DROP_TAIL", first_decision_input_frame=lag+window-1,
-            first_full_context_input_frame=2*lag+window-1, gap_sum_bits=32,
+            first_full_context_input_frame=0, gap_sum_bits=32,
             gap_min_signed_bits=1+(128*window-1).bit_length(),
             parameter_records=packed.manifest["logical_used_bytes"]["parameters"]//16,
             lut_bytes=packed.manifest["logical_used_bytes"]["lut"],
@@ -154,7 +166,37 @@ def compile_schedule(bundle_dir=DEFAULT_BUNDLE, image_path=DEFAULT_IMAGE,
             abort="invalidate entire session; RTL must drain accepted requests before rearm",
             stop="publish only decisions with real future context; no zero-input flush"),
         tensors=tensors, steps=steps)
+    support = temporal_support(schedule)
+    past, future = support[src_id]
+    require(future == lag, "propagated future support differs from decision lag")
+    schedule["model"]["first_full_context_input_frame"] = past+lag+window-1
+    if actual_causal:
+        require(all(step["lag"] == 0 for step in steps), "causal profile still waits for future frames")
+        schedule["model"].update(past_context_frames=past, future_context_frames=future)
+        for tensor, (left, right) in zip(tensors, support):
+            tensor.update(past_context_frames=left, future_context_frames=right)
     return seal_schedule(schedule)
+
+
+def temporal_support(schedule: dict) -> list[tuple[int, int]]:
+    """Propagate input dependency intervals, independently of scheduled lag.
+
+    The GAP update reads its old projection to maintain a running sum; that
+    implementation read is not a feature-stack receptive-field extension.
+    """
+    support = [(0, 0)]
+    for index, step in enumerate(schedule["steps"]):
+        require(step["output_tensor_id"] == index+1, "RTL support requires dense producer order")
+        intervals = []
+        for read in step["reads"]:
+            require(0 <= read["tensor_id"] < len(support), "RTL support has unknown producer")
+            left, right = support[read["tensor_id"]]
+            taps = [0] if step["opcode"] == "GAP_W" else read["tap_offsets"]
+            require(taps, "RTL support requires temporal taps")
+            intervals.append((left-min(taps), right+max(taps)))
+        require(intervals, "RTL support requires inputs")
+        support.append((max(i[0] for i in intervals), max(i[1] for i in intervals)))
+    return support
 
 
 def _validate_rtl_schedule(schedule: dict) -> None:
@@ -165,7 +207,7 @@ def _validate_rtl_schedule(schedule: dict) -> None:
     whose geometry, identities or execution policy the fixed controller cannot
     represent. Descriptor encoding is checked by the existing ABI validator.
     """
-    require(schedule.get("format") == FORMAT and schedule.get("profile") == PROFILE,
+    require(schedule.get("format") == FORMAT and schedule.get("profile") in PROFILES,
             "unsupported RTL stream profile")
     require(type(schedule.get("version")) is int and schedule["version"] == 1,
             "unsupported RTL stream version")
@@ -199,7 +241,9 @@ def _validate_rtl_schedule(schedule: dict) -> None:
             model["fc_descriptor_id"] == 68 and len(schedule["steps"]) == 69 and
             len(schedule["tensors"]) == 70,
             "unsupported fixed production RTL topology")
-    fixed_model = dict(decision_lag=58, output_tensor_id=69, first_decision_input_frame=158,
+    causal = schedule["profile"] == CAUSAL_PROFILE
+    fixed_model = dict(decision_lag=0 if causal else 58, output_tensor_id=69,
+        first_decision_input_frame=100 if causal else 158,
         first_full_context_input_frame=216, gap_sum_bits=32, gap_min_signed_bits=15,
         input_hop_samples=160, input_sample_rate_hz=16000, parameter_records=1700, lut_bytes=3072,
         gap_ring_policy="DEPTH_W_PLUS_ONE_WRITE_NEW_BEFORE_READ_OLD")
@@ -210,7 +254,8 @@ def _validate_rtl_schedule(schedule: dict) -> None:
         value = source[key]
         require(isinstance(value, str) and len(value) == 64 and
                 all(c in "0123456789abcdef" for c in value), "invalid RTL source digest")
-    require(source["abi_schema_sha256"] == abi.SCHEMA_SHA256 and
+    allowed_schema = (abi.SCHEMA_SHA256,) if causal else (abi.SCHEMA_SHA256, LEGACY_SCHEMA_SHA256)
+    require(source["abi_schema_sha256"] in allowed_schema and
             type(source["output_math_version"]) is int and
             source["output_math_version"] == abi.OUTPUT_MATH_VERSION, "unsupported RTL numeric ABI")
     require(all(type(source[k]) is int and 0 <= source[k] < 1 << 32 for k in ("model_id", "program_id")),
@@ -273,6 +318,10 @@ def _validate_rtl_schedule(schedule: dict) -> None:
             require(desc["stride_w_2"] == 0, "RTL time stride is unsupported")
             kw, dilation = abi.KERNEL_SIZE_BY_CODE[desc["kernel_w_code"]], 1 << desc["dilation_log2"]
             pad = dilation*(kw-1)//2 if desc["pad_mode"] in (abi.PADS["SAME_ZERO"], abi.PADS["VALID_H_SAME_W"]) else 0
+            require(bool(desc.get("causal_w", 0)) == (causal and kw > 1),
+                    "RTL descriptor temporal capability differs from stream profile")
+            if desc.get("causal_w", 0):
+                pad = dilation*(kw-1)
             taps = [dilation*t-pad for t in range(kw)]
         else:
             taps = [0, -101] if opcode == "GAP_W" else [0]
@@ -298,10 +347,26 @@ def _validate_rtl_schedule(schedule: dict) -> None:
         if index >= 67:
             require(reads[0]["tensor_id"] == index, "RTL classifier source identity mismatch")
     require([t["depth"] for t in tensors] == required_depth, "RTL hold ring depth differs from reader requirements")
+    support = temporal_support(schedule)
+    past, future = support[model["pool_src_tensor_id"]]
+    require((past, future) == ((116, 0) if causal else (58, 58)),
+            "unsupported RTL graph temporal support")
+    require(model["first_decision_input_frame"] == future+model["window_frames"]-1 and
+            model["first_full_context_input_frame"] == past+future+model["window_frames"]-1,
+            "RTL startup thresholds differ from dependency support")
+    if causal:
+        require(type(model.get("past_context_frames")) is int and
+                type(model.get("future_context_frames")) is int and
+                (model["past_context_frames"], model["future_context_frames"]) == (past, future),
+                "RTL causal model context differs from dependency support")
+        for tensor, expected in zip(tensors, support):
+            require(type(tensor.get("past_context_frames")) is int and
+                    type(tensor.get("future_context_frames")) is int and
+                    (tensor["past_context_frames"], tensor["future_context_frames"]) == expected,
+                    "RTL tensor context differs from dependency support")
 
 
-def export_schedule(schedule: dict, out_dir=DEFAULT_OUT,
-                    generated_include=ROOT / "generated/stream/kws_stream_schedule.svh") -> None:
+def export_schedule(schedule: dict, out_dir=DEFAULT_OUT, generated_include=None) -> None:
     try:
         _validate_rtl_schedule(schedule)
     except (KeyError, TypeError, IndexError) as exc:
@@ -321,6 +386,16 @@ def export_schedule(schedule: dict, out_dir=DEFAULT_OUT,
         schedule_sha256=schedule["schedule_sha256"], allocation=schedule["allocation"],
         model=schedule["model"], descriptor_count=len(schedule["steps"]),
         note="Companion only; no production image or ABI descriptor was modified."))
+    text = schedule_rom_text(schedule)
+    (out / "kws_stream_schedule_rom.svh").write_text(text, encoding="ascii")
+    if generated_include is not None:
+        generated = Path(generated_include)
+        generated.parent.mkdir(parents=True, exist_ok=True)
+        generated.write_text(text, encoding="ascii")
+
+
+def schedule_rom_text(schedule: dict) -> str:
+    """Pure deterministic ROM rendering; callers validate the schedule first."""
     # Synthesizable constant functions, included inside a module/package. No
     # initialization or external readmem file is needed in production hardware.
     lines = ["// Generated by tools/compile_kws_stream_schedule.py; do not edit.",
@@ -374,6 +449,9 @@ def export_schedule(schedule: dict, out_dir=DEFAULT_OUT,
         STREAM_INPUT_TENSOR=model["input_tensor_id"], STREAM_POOL_TENSOR=model["pool_src_tensor_id"],
         STREAM_TOTAL_ENTRIES=schedule["allocation"]["entries_per_bank"],
         STREAM_PARAMETER_RECORDS=model["parameter_records"], STREAM_LUT_BYTES=model["lut_bytes"])
+    constants.update(STREAM_PAST_CONTEXT_FRAMES=temporal_support(schedule)[model["pool_src_tensor_id"]][0],
+        STREAM_FIRST_DECISION_INPUT_FRAME=model["first_decision_input_frame"],
+        STREAM_FIRST_FULL_CONTEXT_INPUT_FRAME=model["first_full_context_input_frame"])
     lines.extend(f"localparam integer {name} = {value};" for name, value in constants.items())
     lines.extend([f"localparam logic [255:0] STREAM_IMAGE_SHA256 = 256'h{schedule['source']['image_sha256']};",
         f"localparam logic [31:0] STREAM_MODEL_ID = 32'h{schedule['source']['model_id']:08x};",
@@ -395,11 +473,7 @@ def export_schedule(schedule: dict, out_dir=DEFAULT_OUT,
         "  stream_read_age = kws_stream_read_age((step*3+branch_id)*5+tap);", "endfunction",
         "function automatic logic [12:0] stream_read_delta(input integer step, input integer branch_id, input integer tap);",
         "  stream_read_delta = kws_stream_read_delta((step*3+branch_id)*5+tap);", "endfunction"])
-    (out / "kws_stream_schedule_rom.svh").write_text("\n".join(lines)+"\n", encoding="ascii")
-    if generated_include is not None:
-        generated = Path(generated_include)
-        generated.parent.mkdir(parents=True, exist_ok=True)
-        generated.write_text("\n".join(lines)+"\n", encoding="ascii")
+    return "\n".join(lines)+"\n"
 
 
 def main(argv=None):
@@ -410,10 +484,13 @@ def main(argv=None):
     parser.add_argument("--lowering", type=Path, default=DEFAULT_LOWERING)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--decision-period", type=int, default=1)
+    parser.add_argument("--profile", choices=PROFILES)
+    parser.add_argument("--generated-include", type=Path,
+                        help="Explicit optional RTL include output; omitted preserves checked-in legacy ROM")
     args = parser.parse_args(argv)
     schedule = compile_schedule(args.bundle, args.image, args.manifest, args.lowering,
-                                decision_period=args.decision_period)
-    export_schedule(schedule, args.out_dir)
+                                decision_period=args.decision_period, profile=args.profile)
+    export_schedule(schedule, args.out_dir, generated_include=args.generated_include)
     print(f"PASS schedule={schedule['schedule_sha256']} rings={schedule['allocation']['total_physical_bytes']}B "
           f"history={schedule['allocation']['history_bytes']}B output={args.out_dir}")
     return 0

@@ -438,6 +438,28 @@ module abi2_program_preflight_tb;
     end
     accept_result();
 
+    restore_valid_program();
+    descriptor_mem[0][26] = 1'b1;
+    start_job(7'd1, 12'd20, 13'd0);
+    wait_result();
+    check(result_approved_o && result_parameter_records_read_o == 17,
+          "causal head approved with unchanged affine program");
+    accept_result();
+
+    restore_valid_program();
+    descriptor_mem[0][26] = 1'b1;
+    descriptor_mem[0][25:24] = ABI2_KERNEL_CODE_K1;
+    param_before = parameter_request_count;
+    start_job(7'd1, 12'd20, 13'd0);
+    wait_result();
+    check(!result_approved_o &&
+          result_error_class_o == ABI2_RUNTIME_ERROR_BAD_DESCRIPTOR &&
+          result_error_detail_o == 8'h04 &&
+          parameter_request_count == param_before,
+          "illegal causal K1 rejected before parameter side effects");
+    accept_result();
+    $display("ABI2_CAUSAL_PREFLIGHT_PASS accepted=1 invalid_rejected=1");
+
     // Generic ABI compatibility routing is intentionally rejected here.
     restore_valid_program();
     descriptor_mem[0] = DESC0_LAST_NFU;

@@ -1,13 +1,15 @@
 `timescale 1ns/1ps
 
-// ABI 2.0 descriptor decode and structural contract.
+// ABI 2.0/2.1 descriptor decode and structural contract.
 //
 // This block is deliberately independent of the legacy v1 fetch/decode path.
 // It is combinational so it can be reused both by an image loader (validate a
 // whole inactive descriptor bank) and by the future ABI2 sequencer (defensive
 // validation at issue time).  All ABI encodings, capacities and alignments are
 // imported from the generated package; this file does not duplicate them.
-module abi2_desc_decode (
+module abi2_desc_decode #(
+  parameter bit SUPPORT_CAUSAL_W = 1'b1
+) (
   input  logic [127:0] raw_i,
   input  logic [6:0]   descriptor_index_i,
   input  logic [6:0]   descriptor_count_i,
@@ -28,6 +30,7 @@ module abi2_desc_decode (
   output logic                                  fuse_silu_o,
   output logic [1:0]                            dilation_log2_o,
   output kws_npu_abi2_pkg::abi2_pad_e         pad_mode_o,
+  output logic                                  causal_w_o,
   output logic                                  stride_h_2_o,
   output logic                                  stride_w_2_o,
   output kws_npu_abi2_pkg::abi2_kernel_code_e kernel_h_code_o,
@@ -74,6 +77,7 @@ module abi2_desc_decode (
   localparam logic [7:0] DETAIL_WEIGHT      = 8'h09;
   localparam logic [7:0] DETAIL_PARAMETER   = 8'h0a;
   localparam logic [7:0] DETAIL_OUT_COUNT   = 8'h0b;
+  localparam logic [7:0] DETAIL_CAPABILITY  = 8'h0d;
 
   abi2_descriptor_raw_t raw_c;
 
@@ -100,6 +104,7 @@ module abi2_desc_decode (
   int unsigned effective_w_c;
   int unsigned pad_h_c;
   int unsigned pad_w_c;
+  int unsigned pad_w_after_c;
   int unsigned calc_h_c;
   int unsigned calc_w_c;
   int unsigned cin_groups_c;
@@ -210,6 +215,7 @@ module abi2_desc_decode (
         raw_c.w0, DESC_DILATION_LOG2_MASK, DESC_DILATION_LOG2_SHIFT);
     pad_mode_o = abi2_pad_e'(field_value(
         raw_c.w0, DESC_PAD_MODE_MASK, DESC_PAD_MODE_SHIFT));
+    causal_w_o = field_value(raw_c.w0, DESC_CAUSAL_W_MASK, DESC_CAUSAL_W_SHIFT);
     stride_h_2_o = field_value(
         raw_c.w0, DESC_STRIDE_H_2_MASK, DESC_STRIDE_H_2_SHIFT);
     stride_w_2_o = field_value(
@@ -264,17 +270,19 @@ module abi2_desc_decode (
                     ((kernel_w_int_c == 0) ? 0 : (kernel_w_int_c - 1)) + 1;
     pad_h_c = (pad_mode_o == ABI2_PAD_MODE_SAME_ZERO) ?
               ((effective_h_c - 1) >> 1) : 0;
-    pad_w_c = ((pad_mode_o == ABI2_PAD_MODE_SAME_ZERO) ||
+    pad_w_c = causal_w_o ? (effective_w_c - 1) :
+              ((pad_mode_o == ABI2_PAD_MODE_SAME_ZERO) ||
                (pad_mode_o == ABI2_PAD_MODE_VALID_H_SAME_W)) ?
               ((effective_w_c - 1) >> 1) : 0;
+    pad_w_after_c = causal_w_o ? 0 : pad_w_c;
     calc_h_c = 0;
     calc_w_c = 0;
     if ((int'(hin_o) + (2 * pad_h_c)) >= effective_h_c) begin
       calc_h_c = (int'(hin_o) + (2 * pad_h_c) - effective_h_c) /
                  (stride_h_2_o ? 2 : 1) + 1;
     end
-    if ((int'(width_o) + (2 * pad_w_c)) >= effective_w_c) begin
-      calc_w_c = (int'(width_o) + (2 * pad_w_c) - effective_w_c) /
+    if ((int'(width_o) + pad_w_c + pad_w_after_c) >= effective_w_c) begin
+      calc_w_c = (int'(width_o) + pad_w_c + pad_w_after_c - effective_w_c) /
                  (stride_w_2_o ? 2 : 1) + 1;
     end
 
@@ -391,6 +399,13 @@ module abi2_desc_decode (
 
     flags_legal_c = (fuse_bn_o == DESC_FUSE_BN_REQUIRED_VALUE) &&
                     (stride_w_2_o == DESC_STRIDE_W_2_REQUIRED_VALUE) &&
+                    (!causal_w_o ||
+                     (((opcode_o == ABI2_OPCODE_CONV2D) ||
+                       (opcode_o == ABI2_OPCODE_DWCONV)) &&
+                      ((kernel_w_code_o == ABI2_KERNEL_CODE_K3) ||
+                       (kernel_w_code_o == ABI2_KERNEL_CODE_K5)) &&
+                      ((pad_mode_o == ABI2_PAD_MODE_SAME_ZERO) ||
+                       (pad_mode_o == ABI2_PAD_MODE_VALID_H_SAME_W)))) &&
                     !(swap_on_done_o && !phase_barrier_o) &&
                     !(has_shortcut_o &&
                       (opcode_o != ABI2_OPCODE_RESADD)) &&
@@ -461,6 +476,8 @@ module abi2_desc_decode (
       error_detail_o = DETAIL_RESERVED;
     end else if (!enum_legal_c) begin
       error_detail_o = DETAIL_ENUM_ENGINE;
+    end else if (causal_w_o && !SUPPORT_CAUSAL_W) begin
+      error_detail_o = DETAIL_CAPABILITY;
     end else if (!flags_legal_c) begin
       error_detail_o = DETAIL_FLAGS;
     end else if (!shape_legal_c) begin

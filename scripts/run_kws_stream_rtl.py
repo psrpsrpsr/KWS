@@ -4,23 +4,75 @@ from __future__ import annotations
 import argparse, hashlib, json, re, shutil, subprocess, time, uuid
 from pathlib import Path
 
+try:
+    from scripts.kws_subprocess import run_logged, freeze_files, tree_hashes
+except ModuleNotFoundError:
+    from kws_subprocess import run_logged, freeze_files, tree_hashes
 ROOT=Path(__file__).resolve().parents[1]
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def validate_schedule_selection(fixture, selected_include):
+    """Bind the selected ROM to the same schedule/model used by the testbench."""
+    import sys
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from tools.compile_kws_stream_schedule import _validate_rtl_schedule, schedule_rom_text
+    from tools.kws_stream_common import read_json, require, PROFILE
+    schedule_path = fixture/'stream_schedule.json'
+    if not schedule_path.exists():
+        require(selected_include is None, "selected RTL schedule requires a fixture stream_schedule.json")
+        return None
+    schedule = read_json(schedule_path)
+    _validate_rtl_schedule(schedule)
+    explicit = selected_include is not None
+    if not explicit:
+        require(schedule["profile"] == PROFILE, "causal fixture requires --schedule-include")
+        selected_include = ROOT/'generated/stream/kws_stream_schedule.svh'
+    text = selected_include.read_text(encoding='ascii')
+    if explicit:
+        require(text == schedule_rom_text(schedule), "selected ROM differs from regenerated fixture schedule")
+    else:
+        require(sha(selected_include) == "f4959a58f4a3ba5fd8eecf714dbdd06c20191834133ec62a99146542414cdcc3",
+                "legacy ROM changed; use an explicit generated schedule selection")
+    require(f"// Schedule SHA256: {schedule['schedule_sha256']}" in text,
+            "selected ROM differs from fixture schedule")
+    require(f"256'h{schedule['source']['image_sha256']}" in text,
+            "selected ROM differs from fixture model image")
+    if (fixture/'model/model_manifest.json').exists():
+        model = read_json(fixture/'model/model_manifest.json')
+        require(model["image_sha256"] == schedule["source"]["image_sha256"] and
+                model["image_manifest_sha256"] == schedule["source"]["image_manifest_sha256"],
+                "fixture model banks differ from selected schedule image")
+    return dict(profile=schedule["profile"], schedule_sha256=schedule["schedule_sha256"],
+                image_sha256=schedule["source"]["image_sha256"], include_sha256=sha(selected_include))
+
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--filelist',default='rtl/v1/stream/files.f')
     p.add_argument('--top',action='append',required=True)
     p.add_argument('--fixture',default='build/kws_stream_v1')
+    p.add_argument('--schedule-include',type=Path,
+                   help='Select a generated ROM explicitly; legacy ROM is otherwise retained')
     p.add_argument('--timeout',type=int,default=1800)
     p.add_argument('--seed',type=int,default=1)
     p.add_argument('--plusarg',action='append',default=[])
     p.add_argument('--xsim-bin',default='E:/vivado2021.1/Vivado/2021.1/bin')
     p.add_argument('--compile-only',action='store_true')
     args=p.parse_args()
+    fixture=(ROOT/args.fixture).resolve()
+    selected=(ROOT/args.schedule_include).resolve() if args.schedule_include else None
+    selection=validate_schedule_selection(fixture,selected)
     out=ROOT/'build'/('kws-stream-rtl-'+time.strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8])
     snap=out/'source';snap.mkdir(parents=True)
+    # Isolated engine/store benches may never include the profile selector.
+    # Still freeze the explicitly authenticated ROM before revalidating inputs.
+    if selected is not None:
+        chosen=snap/'generated/stream/kws_stream_selected_schedule.svh'
+        chosen.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(selected,chosen)
     sources=[]
     def freeze(rel):
         rel=rel.replace('\\','/')
@@ -29,6 +81,12 @@ def main():
         if target.exists(): return
         target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(path,target)
         for inc in re.findall(r'`include\s+"([^"]+)"',path.read_text(encoding='utf-8-sig')):
+            if inc == 'generated/stream/kws_stream_selected_schedule.svh':
+                # Conditional include exists only in an explicit profile build.
+                if selected is not None:
+                    chosen=snap/inc;chosen.parent.mkdir(parents=True,exist_ok=True)
+                    shutil.copy2(selected,chosen)
+                continue
             found=ROOT/inc
             if not found.exists(): found=path.parent/inc
             freeze(found.relative_to(ROOT).as_posix())
@@ -36,18 +94,31 @@ def main():
         rel=line.strip()
         if not rel or rel.startswith(('#','//')):continue
         if rel not in sources:sources.append(rel);freeze(rel)
-    fixture=(ROOT/args.fixture).resolve()
+    freeze_files(ROOT,snap,[
+        'scripts/run_kws_stream_rtl.py','scripts/kws_subprocess.py',
+        'scripts/run_kws_stream_validation.py',(ROOT/args.filelist).resolve().relative_to(ROOT).as_posix()])
     if fixture.is_dir(): shutil.copytree(fixture,out/'fixture')
-    commands=[];report={'source_hashes':{str(f.relative_to(snap)):sha(f) for f in snap.rglob('*') if f.is_file()},'seed':args.seed,'runs':[],'passed':False}
+    if selection != validate_schedule_selection(
+            out/'fixture',snap/'generated/stream/kws_stream_selected_schedule.svh' if selected else None):
+        raise ValueError('schedule selection changed while freezing inputs')
+    commands=[];report={'source_hashes':tree_hashes(snap),
+        'fixture_hashes':tree_hashes(out/'fixture'),
+        'schedule_selection':selection,'seed':args.seed,'runs':[],'passed':False,
+        'status':'running'}
+    report_path=out/'report.json'
+    def save_report():
+        report_path.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+    save_report()
     def run(tool,opts,timeout):
         command=[str(Path(args.xsim_bin)/(tool+'.bat')),*opts]
         commands.append(command)
-        result=subprocess.run(command,cwd=out,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors='replace',timeout=timeout)
-        log=out/(str(len(commands)).zfill(2)+'-'+tool+'.log');log.write_text(result.stdout,encoding='utf-8')
+        log=out/(str(len(commands)).zfill(2)+'-'+tool+'.log')
+        result=run_logged(command,out,timeout,log)
         if result.returncode: raise RuntimeError(f'{tool} exit {result.returncode}: {log}\n'+result.stdout[-3000:])
         return result.stdout
     try:
-        run('xvlog',['--sv','-i',str(snap),*[str(snap/s) for s in sources]],300)
+        defines=['-d','KWS_STREAM_PROFILE_SELECTED'] if selected is not None else []
+        run('xvlog',['--sv',*defines,'-i',str(snap),*[str(snap/s) for s in sources]],300)
         for top in args.top:
             run('xelab',[top,'-s',top+'_snapshot','--debug','typical','--timescale','1ns/1ps','--mt','2'],600)
             if args.compile_only:
@@ -59,12 +130,26 @@ def main():
             report['runs'].append({'top':top,'compiled':True,'executed':True,'pass_marker':marker})
             print('[PASS]',top,flush=True)
         report['passed']=True
-    except (OSError,RuntimeError,subprocess.TimeoutExpired) as exc:
-        report['error']=str(exc);print('[FAIL]',exc,flush=True)
-    report['commands']=commands
-    report['fixture_hashes']={str(f.relative_to(out/'fixture')):sha(f) for f in (out/'fixture').rglob('*') if f.is_file()}
-    (out/'report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
-    print('REPORT',out/'report.json',flush=True)
-    return 0 if report['passed'] else 1
+        report['status']='compiled' if args.compile_only else 'passed'
+        if args.compile_only: report['passed']=False
+    except KeyboardInterrupt:
+        report['status']='interrupted';report['error']='KeyboardInterrupt'
+    except (OSError,ValueError,RuntimeError,subprocess.TimeoutExpired) as exc:
+        report['status']='failed';report['error']=str(exc);print('[FAIL]',exc,flush=True)
+    finally:
+        report['commands']=commands
+        report['processes']=[json.loads(path.read_text(encoding='utf-8'))
+                             for path in sorted(out.glob('*.command.json'))]
+        try:
+            if tree_hashes(snap) != report['source_hashes'] or tree_hashes(out/'fixture') != report['fixture_hashes']:
+                raise ValueError('frozen source/model/fixture changed during run')
+        except OSError as exc:
+            report['error']=str(exc);report['status']='failed'
+        except ValueError as exc:
+            report['error']=str(exc);report['status']='failed'
+        if report['status'] not in ('passed','compiled'): report['passed']=False
+        save_report()
+        print('REPORT',report_path,flush=True)
+    return 130 if report['status']=='interrupted' else 0 if report['status'] in ('passed','compiled') else 1
 
 if __name__=='__main__':raise SystemExit(main())

@@ -97,6 +97,7 @@ package abi2_runtime_pkg;
     logic               fuse_silu;
     logic [ABI2_DILATION_LOG2_WIDTH-1:0] dilation_log2;
     abi2_pad_e          pad_mode;
+    logic               causal_w;
     logic               stride_h_2;
     logic               stride_w_2;
     abi2_kernel_code_e  kernel_h_code;

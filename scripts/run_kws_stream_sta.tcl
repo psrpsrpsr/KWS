@@ -1,7 +1,12 @@
 # Streaming KWS independent-top FPGA OOC synthesis evidence.
 # A completed run may have negative slack. No timing exception is manufactured.
-if {$argc != 6} { error "usage: run_kws_stream_sta.tcl snapshot reports top part period filelist" }
+if {$argc != 6 && $argc != 7} { error "usage: run_kws_stream_sta.tcl snapshot reports top part period filelist ?selected_profile?" }
 lassign $argv snapshot_root report_dir top part period_ns filelist
+set selected_profile 0
+if {$argc == 7} {
+  set selected_profile [lindex $argv 6]
+  if {$selected_profile ni {0 1}} { error "invalid selected_profile" }
+}
 set snapshot_root [file normalize $snapshot_root]
 set report_dir [file normalize $report_dir]
 if {![regexp {^[A-Za-z_][A-Za-z_0-9]*$} $top]} { error "invalid top" }
@@ -28,7 +33,7 @@ metric tool_version [version -short]
 metric initial_status running
 
 proc run_measurement {} {
-  global snapshot_root report_dir top part period_ns filelist
+  global snapshot_root report_dir top part period_ns filelist selected_profile
   if {[version -short] ne "2021.1"} { error "this reproducible baseline requires Vivado 2021.1" }
   set_param general.maxThreads 1
   cd $report_dir
@@ -44,6 +49,11 @@ proc run_measurement {} {
   close $handle
   if {![llength $sources]} { error "empty RTL filelist" }
   read_verilog -sv $sources
+  if {$selected_profile} {
+    # Vivado 2021.1 read_verilog -define requires compile-unit mode.
+    # A fileset define applies consistently to every synthesis source instead.
+    set_property verilog_define [list KWS_STREAM_PROFILE_SELECTED] [current_fileset]
+  }
   set_property include_dirs [list $snapshot_root] [current_fileset]
   # Real, visible provisional boundary constraints. Include reset recovery and
   # removal; do not exempt reset, Macro outputs, or inconvenient long paths.

@@ -6,10 +6,12 @@ import hashlib
 import json
 import struct
 
-SCHEMA_SHA256 = 'a64e464e8a0a72b4a89eba0b7e6974821ebcdf8c9d297d6efaefbfa8cd582075'
-SCHEMA_REVISION = 7
+SCHEMA_SHA256 = 'a42ce535663699895b324ba24a35d9a6fe212e72b58b3fa4bae2bbc101c2995b'
+SCHEMA_REVISION = 8
 IMAGE_ABI_MAJOR = 2
-IMAGE_ABI_MINOR = 0
+IMAGE_ABI_MINOR = 1
+IMAGE_ABI_LEGACY_MINOR = 0
+IMAGE_FLAG_CAUSAL_W_REQUIRED = 2
 DESCRIPTOR_ABI_MAJOR = 2
 PARAMETER_ABI_MAJOR = 2
 PARAMETER_RECORD_VERSION = 0
@@ -328,11 +330,11 @@ NUMERIC_OUTPUT_KAT = {'signed_rne': [{'name': 'positive_half_even', 'numerator':
 IMAGE_HEADER_FIELDS = [{'name': 'magic', 'offset': 0, 'bytes': 8, 'kind': 'bytes', 'constant_hex': '4b57534e50553200'},
  {'name': 'header_bytes', 'offset': 8, 'bytes': 2, 'kind': 'uint', 'constant': 64},
  {'name': 'image_abi_major', 'offset': 10, 'bytes': 1, 'kind': 'uint', 'constant': 2},
- {'name': 'image_abi_minor', 'offset': 11, 'bytes': 1, 'kind': 'uint', 'constant': 0},
+ {'name': 'image_abi_minor', 'offset': 11, 'bytes': 1, 'kind': 'uint', 'allowed_values': [0, 1]},
  {'name': 'descriptor_abi_major', 'offset': 12, 'bytes': 1, 'kind': 'uint', 'constant': 2},
  {'name': 'parameter_abi_major', 'offset': 13, 'bytes': 1, 'kind': 'uint', 'constant': 2},
  {'name': 'numeric_profile', 'offset': 14, 'bytes': 1, 'kind': 'uint', 'constant': 2},
- {'name': 'flags', 'offset': 15, 'bytes': 1, 'kind': 'uint', 'allowed_mask': 1},
+ {'name': 'flags', 'offset': 15, 'bytes': 1, 'kind': 'uint', 'allowed_mask': 3},
  {'name': 'model_id', 'offset': 16, 'bytes': 4, 'kind': 'uint'},
  {'name': 'program_id', 'offset': 20, 'bytes': 4, 'kind': 'uint'},
  {'name': 'descriptor_count',
@@ -368,7 +370,8 @@ DESCRIPTOR_FIELDS = [{'name': 'opcode', 'word': 0, 'lsb': 0, 'width': 5, 'kind':
  {'name': 'stride_w_2', 'word': 0, 'lsb': 21, 'width': 1, 'kind': 'bool', 'required_value': 0},
  {'name': 'kernel_h_code', 'word': 0, 'lsb': 22, 'width': 2, 'kind': 'uint', 'enum': 'kernel_code'},
  {'name': 'kernel_w_code', 'word': 0, 'lsb': 24, 'width': 2, 'kind': 'uint', 'enum': 'kernel_code'},
- {'name': 'reserved_w0', 'word': 0, 'lsb': 26, 'width': 6, 'kind': 'reserved'},
+ {'name': 'causal_w', 'word': 0, 'lsb': 26, 'width': 1, 'kind': 'bool', 'default': 0},
+ {'name': 'reserved_w0', 'word': 0, 'lsb': 27, 'width': 5, 'kind': 'reserved'},
  {'name': 'cin', 'word': 1, 'lsb': 0, 'width': 6, 'kind': 'uint', 'minimum': 1, 'maximum': 32},
  {'name': 'cout', 'word': 1, 'lsb': 6, 'width': 6, 'kind': 'uint', 'minimum': 1, 'maximum': 32},
  {'name': 'hin', 'word': 1, 'lsb': 12, 'width': 6, 'kind': 'uint', 'minimum': 1, 'maximum': 40},
@@ -681,8 +684,22 @@ def _get_uint(raw, offset, count):
     return int.from_bytes(raw[offset:offset + count], "little")
 
 
+def validate_image_capabilities(image_abi_minor, flags, *, has_causal_w=None):
+    """Fail closed before loading: causal descriptors require ABI 2.1."""
+    _require(image_abi_minor in (IMAGE_ABI_LEGACY_MINOR, IMAGE_ABI_MINOR),
+             "image header: incompatible image_abi_minor")
+    causal_required = bool(flags & IMAGE_FLAG_CAUSAL_W_REQUIRED)
+    _require(causal_required == (image_abi_minor == IMAGE_ABI_MINOR),
+             "image header: causal_w capability requires ABI 2.1 and its flag")
+    if has_causal_w is not None:
+        _require(causal_required == bool(has_causal_w),
+                 "image causal_w capability does not match descriptor program")
+
+
 def pack_image_header(*, model_id, program_id, descriptor_count, section_count,
-                      total_bytes, manifest_hash128, flags=0):
+                      total_bytes, manifest_hash128, flags=0,
+                      image_abi_minor=IMAGE_ABI_LEGACY_MINOR):
+    validate_image_capabilities(image_abi_minor, flags)
     values = {
         "model_id": model_id,
         "program_id": program_id,
@@ -691,6 +708,7 @@ def pack_image_header(*, model_id, program_id, descriptor_count, section_count,
         "total_bytes": total_bytes,
         "manifest_hash128": bytes(manifest_hash128),
         "flags": flags,
+        "image_abi_minor": image_abi_minor,
     }
     raw = bytearray(IMAGE_HEADER_BYTES)
     for field in IMAGE_HEADER_FIELDS:
@@ -716,6 +734,9 @@ def pack_image_header(*, model_id, program_id, descriptor_count, section_count,
             if "allowed_mask" in field:
                 _require((value & ~field["allowed_mask"]) == 0,
                          f"{name}: reserved flag bit set")
+            if "allowed_values" in field:
+                _require(value in field["allowed_values"],
+                         f"{name}: incompatible value")
             _put_uint(raw, offset, count, value, name)
     crc = crc32_iso_hdlc(raw[HEADER_CRC_COVERAGE_START:HEADER_CRC_COVERAGE_END])
     _put_uint(raw, IMAGE_HEADER_OFFSETS["header_crc32"], 4, crc, "header_crc32")
@@ -739,7 +760,11 @@ def unpack_image_header(raw):
         elif "allowed_mask" in field:
             _require((value & ~field["allowed_mask"]) == 0,
                      f"image header: {name} has reserved bits")
+        elif "allowed_values" in field:
+            _require(value in field["allowed_values"],
+                     f"image header: incompatible {name}")
         result[name] = value
+    validate_image_capabilities(result["image_abi_minor"], result["flags"])
     actual_crc = result["header_crc32"]
     expected_crc = crc32_iso_hdlc(
         raw[HEADER_CRC_COVERAGE_START:HEADER_CRC_COVERAGE_END])
@@ -938,6 +963,9 @@ def validate_image(image_bytes, *, manifest_bytes, used_lengths=None):
         _require(bool(desc["last"]) == (index == header["descriptor_count"] - 1),
                  f"descriptor[{index}] last must be set only on final descriptor")
         descriptors.append(desc)
+    validate_image_capabilities(
+        header["image_abi_minor"], header["flags"],
+        has_causal_w=any(desc["causal_w"] for desc in descriptors))
 
     parameter_payloads = [
         payload_by_code[SECTION_TYPES[f"PARAMETER_BANK{bank}"]]
@@ -988,10 +1016,11 @@ def _descriptor_value(field, values):
         value = values.get(name, 0)
         _require(value == 0, f"{name}: reserved field must be zero")
         return 0
-    _require(name in values, f"descriptor: missing {name}")
-    value = values[name]
+    _require(name in values or "default" in field, f"descriptor: missing {name}")
+    value = values.get(name, field.get("default"))
     if field["kind"] == "bool":
-        _require(value in (0, 1, False, True), f"{name}: expected boolean")
+        _require(type(value) in (int, bool) and value in (0, 1),
+                 f"{name}: expected boolean")
         value = int(value)
     elif "enum" in field:
         value = _enum_value(field["enum"], value, name)
@@ -1013,6 +1042,7 @@ def validate_descriptor_geometry(values):
     opcode_name = next(name for name, code in OPCODES.items() if code == opcode)
     engine = get("engine")
     pad = get("pad_mode")
+    causal_w = bool(get("causal_w"))
     kh, kw = KERNEL_SIZE_BY_CODE[get("kernel_h_code")], KERNEL_SIZE_BY_CODE[get("kernel_w_code")]
     dilation_log2 = get("dilation_log2")
     stride_h_2, stride_w_2 = bool(get("stride_h_2")), bool(get("stride_w_2"))
@@ -1027,6 +1057,11 @@ def validate_descriptor_geometry(values):
     if pad == PADS["VALID_H_SAME_W"]:
         _require(engine == ENGINES["NFU"] and opcode_name in ("CONV2D", "DWCONV"),
                  "descriptor: VALID_H_SAME_W is NFU CONV2D/DWCONV-only")
+    if causal_w:
+        _require(opcode_name in ("CONV2D", "DWCONV") and kw in (3, 5)
+                 and not stride_w_2
+                 and pad in (PADS["SAME_ZERO"], PADS["VALID_H_SAME_W"]),
+                 "descriptor: causal_w requires temporal K3/K5 CONV2D/DWCONV with SAME_W and stride W1")
     if opcode_name == "NOP":
         _require(not any(bool(get(name)) for name in (
             "last", "swap_on_done", "has_shortcut", "fuse_bias", "fuse_bn",
@@ -1041,15 +1076,18 @@ def validate_descriptor_geometry(values):
     effective_h = dilation * (kh - 1) + 1
     effective_w = dilation * (kw - 1) + 1
     pad_h = (effective_h - 1) // 2 if pad == PADS["SAME_ZERO"] else 0
-    pad_w = ((effective_w - 1) // 2
-             if pad in (PADS["SAME_ZERO"], PADS["VALID_H_SAME_W"]) else 0)
+    pad_w_before = ((effective_w - 1) if causal_w else
+                    (effective_w - 1) // 2
+                    if pad in (PADS["SAME_ZERO"], PADS["VALID_H_SAME_W"]) else 0)
+    pad_w_after = 0 if causal_w else pad_w_before
 
     def conv_out(size, effective, padding, stride2):
         numerator = size + 2 * padding - effective
         return 0 if numerator < 0 else numerator // (2 if stride2 else 1) + 1
 
     calc_h = conv_out(hin, effective_h, pad_h, stride_h_2)
-    calc_w = conv_out(width, effective_w, pad_w, stride_w_2)
+    numerator_w = width + pad_w_before + pad_w_after - effective_w
+    calc_w = 0 if numerator_w < 0 else numerator_w // (2 if stride_w_2 else 1) + 1
     canonical_scalar = (kh == 1 and kw == 1 and dilation_log2 == 0
                         and pad == PADS["VALID"]
                         and not stride_h_2 and not stride_w_2)

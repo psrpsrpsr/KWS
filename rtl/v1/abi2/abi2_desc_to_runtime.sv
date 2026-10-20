@@ -6,7 +6,9 @@
 // this NPU's frozen execution policy is stricter: CONV2D/PWCONV/FC must reach
 // Macro-CIM.  Keeping that policy in this wrapper lets image tooling continue
 // to understand the generic ABI while every hardware issue path fails closed.
-module abi2_desc_to_runtime (
+module abi2_desc_to_runtime #(
+  parameter bit SUPPORT_CAUSAL_W = 1'b1
+) (
   input  logic [127:0]                            raw_i,
   input  abi2_runtime_pkg::abi2_desc_index_t      descriptor_index_i,
   input  logic [abi2_runtime_pkg::ABI2_DESC_INDEX_WIDTH-1:0]
@@ -36,6 +38,7 @@ module abi2_desc_to_runtime (
   logic fuse_silu;
   logic [1:0] dilation_log2;
   abi2_pad_e pad_mode;
+  logic causal_w;
   logic stride_h_2;
   logic stride_w_2;
   abi2_kernel_code_e kernel_h_code;
@@ -61,7 +64,7 @@ module abi2_desc_to_runtime (
   logic [16:0] expected_output_count;
   logic policy_valid;
 
-  abi2_desc_decode u_decode (
+  abi2_desc_decode #(.SUPPORT_CAUSAL_W(SUPPORT_CAUSAL_W)) u_decode (
     .raw_i(raw_i),
     .descriptor_index_i(descriptor_index_i),
     .descriptor_count_i(descriptor_count_i),
@@ -80,6 +83,7 @@ module abi2_desc_to_runtime (
     .fuse_silu_o(fuse_silu),
     .dilation_log2_o(dilation_log2),
     .pad_mode_o(pad_mode),
+    .causal_w_o(causal_w),
     .stride_h_2_o(stride_h_2),
     .stride_w_2_o(stride_w_2),
     .kernel_h_code_o(kernel_h_code),
@@ -120,6 +124,7 @@ module abi2_desc_to_runtime (
     descriptor_o.fuse_silu = fuse_silu;
     descriptor_o.dilation_log2 = dilation_log2;
     descriptor_o.pad_mode = pad_mode;
+    descriptor_o.causal_w = causal_w;
     descriptor_o.stride_h_2 = stride_h_2;
     descriptor_o.stride_w_2 = stride_w_2;
     descriptor_o.kernel_h_code = kernel_h_code;

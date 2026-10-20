@@ -18,6 +18,9 @@ DEFAULT_LOWERING = ROOT / "build/w8a8_lowering_ir.json"
 DEFAULT_OUT = ROOT / "build/kws_stream_v1"
 FORMAT = "kws_npu_stream_schedule"
 PROFILE = "hold_whc_c4_depth_includes_newest"
+CAUSAL_PROFILE = "causal_hold_whc_c4_depth_includes_newest"
+PROFILES = (PROFILE, CAUSAL_PROFILE)
+LEGACY_SCHEMA_SHA256 = "a64e464e8a0a72b4a89eba0b7e6974821ebcdf8c9d297d6efaefbfa8cd582075"
 
 
 class StreamError(ValueError):
@@ -65,7 +68,7 @@ def seal_schedule(document: dict) -> dict:
 def authenticate_schedule(document: dict, image: bytes, manifest: bytes) -> None:
     require(document.get("format") == FORMAT and document.get("version") == 1,
             "unsupported stream schedule format/version")
-    require(document.get("profile") == PROFILE, "unsupported stream profile")
+    require(document.get("profile") in PROFILES, "unsupported stream profile")
     require(seal_schedule(document)["schedule_sha256"] == document.get("schedule_sha256"),
             "stream schedule digest mismatch")
     require(document["source"]["image_sha256"] == sha256(image), "image hash mismatch")

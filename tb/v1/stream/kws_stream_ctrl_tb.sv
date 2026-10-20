@@ -5,7 +5,7 @@
 module kws_stream_ctrl_tb;
   import kws_npu_abi2_pkg::*;
   import abi2_runtime_pkg::*;
-  `include "generated/stream/kws_stream_schedule.svh"
+  `include "rtl/v1/stream/kws_stream_profile.svh"
   localparam integer IDLE=0,PF_START=1,PF_WAIT=2,FRAME_WAIT=3,FRAME_RX=4,
     INPUT_WRITE=5,INPUT_ACK=6,NODE_PREP=7,NODE_CMD=8,NODE_WAIT=9,
     RESULT_READ=10,RESULT_WAIT=11,RESULT_LOW=12,RESULT_HIGH=13,
@@ -138,7 +138,8 @@ module kws_stream_ctrl_tb;
     expected_base=stream_tensor_base(tensor)+(q%stream_tensor_depth(tensor))*stream_tensor_stride(tensor);
   endfunction
   always @(posedge clk_i) begin : monitor
-    integer n,d,tid,q,src,age,b,el;
+    integer n,d,tid,q,src,age,b,el,kw,dilation,pad_w,pad_mode,tap_offset,branches;
+    logic [127:0] descriptor_raw;
     logic [97:0] ov;
     logic [103:0] dv;
     cycles=cycles+1;
@@ -174,25 +175,50 @@ module kws_stream_ctrl_tb;
       end
       if(cmd_valid_o&&cmd_ready_i)begin
         n=int'(trace_frame_o);d=int'(trace_node_o);tid=stream_output_tensor(d);q=n-stream_node_lag(d);
+        descriptor_raw=stream_descriptor(d);
         if(q<0||int'(cmd_o.descriptor_index)!=d||int'(cmd_o.op_tag)!=d||cmd_o.job_id!==session_id_o[15:0])
           $fatal(1,"command identity/lag mismatch");
-        if(d==STREAM_FC_STEP&&n<STREAM_LAG+STREAM_WINDOW-1)$fatal(1,"early FC");
-        if(cmd_o.descriptor.width!==((d==STREAM_POOL_STEP)?abi2_width_t'(101):abi2_width_t'(1))||
+        if(d==STREAM_FC_STEP&&n<STREAM_FIRST_DECISION_INPUT_FRAME)$fatal(1,"early FC");
+        if(cmd_o.descriptor.width!==((d==STREAM_POOL_STEP)?abi2_width_t'(STREAM_WINDOW):abi2_width_t'(1))||
           int'(cmd_o.descriptor.expected_output_count)!=stream_output_count(d)||
           int'(cmd_o.descriptor.dst_base)!=expected_base(tid,q)||
+          cmd_o.descriptor.causal_w!==descriptor_raw[DESC_CAUSAL_W_WORD*32+DESC_CAUSAL_W_SHIFT]||
           cmd_o.descriptor.src_sel!=ABI2_BUFFER_ACT_SRC||cmd_o.descriptor.dst_sel!=ABI2_BUFFER_ACT_SRC||
           cmd_o.descriptor.last||cmd_o.descriptor.phase_barrier||cmd_o.descriptor.swap_on_done||!context_o.enable||
           context_o.generation!==expected_generation)
           $fatal(1,"column command shape/base/flags mismatch n=%0d d=%0d",n,d);
         src=stream_read_tensor(d,0);
+        case((descriptor_raw>>(DESC_KERNEL_W_CODE_WORD*32+DESC_KERNEL_W_CODE_SHIFT))&3)
+          0:kw=1;1:kw=3;2:kw=5;default:kw=0;
+        endcase
+        dilation=1<<((descriptor_raw>>(DESC_DILATION_LOG2_WORD*32+DESC_DILATION_LOG2_SHIFT))&3);
+        pad_mode=(descriptor_raw>>(DESC_PAD_MODE_WORD*32+DESC_PAD_MODE_SHIFT))&3;
+        pad_w=(pad_mode==1||pad_mode==2)?dilation*(kw-1)/2:0;
+        if(descriptor_raw[DESC_CAUSAL_W_WORD*32+DESC_CAUSAL_W_SHIFT])pad_w=dilation*(kw-1);
         for(b=0;b<5;b=b+1)begin
           age=stream_read_age(d,0,b);q=n-stream_tensor_lag(src)-age;
+          // Decode temporal taps independently from descriptor geometry, not
+          // from the companion age ROM which also drives the controller.
+          if((cmd_o.descriptor.opcode==ABI2_OPCODE_CONV2D||
+              cmd_o.descriptor.opcode==ABI2_OPCODE_PWCONV||
+              cmd_o.descriptor.opcode==ABI2_OPCODE_DWCONV||
+              cmd_o.descriptor.opcode==ABI2_OPCODE_FC)&&b<kw)begin
+            tap_offset=b*dilation-pad_w;
+            if(age!=stream_node_lag(d)-stream_tensor_lag(src)-tap_offset||
+               q!=n-stream_node_lag(d)+tap_offset)$fatal(1,"independent temporal age mismatch");
+            if(cmd_o.descriptor.causal_w&&tap_offset>0)$fatal(1,"causal future read");
+          end
           if(context_o.time_zero[b]!==(q<0))$fatal(1,"startup mask mismatch");
+          if(q>=0&&(int'(context_o.time_base[b])<0||int'(context_o.time_base[b])>=STREAM_TOTAL_ENTRIES))
+            $fatal(1,"temporal address outside allocation");
           if(q>=0&&int'(context_o.time_base[b])!=expected_base(src,q))$fatal(1,"temporal ring address mismatch");
           addresses_checked++;
         end
         for(b=0;b<3;b=b+1)begin
           src=stream_read_tensor(d,b);age=stream_read_age(d,b,0);q=n-stream_tensor_lag(src)-age;
+          branches=2+int'(cmd_o.descriptor.has_shortcut);
+          if(cmd_o.descriptor.opcode==ABI2_OPCODE_RESADD&&b<branches&&q!=n-stream_node_lag(d))
+            $fatal(1,"residual branch logical frame mismatch");
           if(q>=0&&int'(context_o.branch_base[b])!=expected_base(src,q))$fatal(1,"branch ring address mismatch");
           addresses_checked++;
         end
@@ -207,8 +233,8 @@ module kws_stream_ctrl_tb;
       end
       if(output_valid_o&&output_ready_i)begin
         n=session_output_beats/2;
-        if(output_window_end_o!==32'(100+n)||output_last_o!==(session_output_beats%2==1)||
-          output_startup_context_o!==(n<58))$fatal(1,"window identity/startup mismatch");
+        if(output_window_end_o!==32'(STREAM_WINDOW-1+n)||output_last_o!==(session_output_beats%2==1)||
+          output_startup_context_o!==(n<STREAM_FIRST_FULL_CONTEXT_INPUT_FRAME-STREAM_FIRST_DECISION_INPUT_FRAME))$fatal(1,"window identity/startup mismatch");
         for(b=0;b<8;b=b+1)begin
           el=(session_output_beats%2)*8+b;
           if(output_data_o[b*8+:8]!==((el<12)?8'(128+el):8'h00))$fatal(1,"mock result packing mismatch");
@@ -219,7 +245,7 @@ module kws_stream_ctrl_tb;
       if(done_valid_o)begin
         if(execute_busy_i||!execute_quiescent_i||preflight_busy_i||memory_pending_i)$fatal(1,"terminal before drain");
         if(decisions_o!=session_output_beats/2||session_output_beats%2!=0)$fatal(1,"partial/unaccounted published result");
-        if(decisions_o>0&&frames_committed_o<158+decisions_o)$fatal(1,"published result lacks committed frame");
+        if(decisions_o>0&&frames_committed_o<STREAM_FIRST_DECISION_INPUT_FRAME+decisions_o)$fatal(1,"published result lacks committed frame");
       end
     end
   end
@@ -355,11 +381,11 @@ module kws_stream_ctrl_tb;
           if(target==CANCEL_PULSE||target==DRAIN)begin wait_phase(NODE_WAIT);pulse_abort();end
         end
         RESULT_READ,RESULT_WAIT,RESULT_LOW,RESULT_HIGH:begin
-          start_session();run_frames(158);
+          start_session();run_frames(STREAM_FIRST_DECISION_INPUT_FRAME);
           if(target==RESULT_READ)allow_rd_accept=0;
           if(target==RESULT_WAIT)allow_rd_response=0;
           if(target==RESULT_LOW)output_ready_i=0;
-          send_beats(158,0,5);
+          send_beats(STREAM_FIRST_DECISION_INPUT_FRAME,0,5);
         end
         DONE:begin start_session();wait_phase(FRAME_WAIT);stop_i=1;@(negedge clk_i);stop_i=0;end
         default:$fatal(1,"bad requested phase");
@@ -421,18 +447,19 @@ module kws_stream_ctrl_tb;
     hard_reset();start_session();wait_phase(FRAME_WAIT);
     input_valid_i=1;input_frame_i=0;input_last_i=1;@(negedge clk_i);input_valid_i=0;consume_done(4);negative_cases++;
     hard_reset();start_session();inject_wr_error=1;send_beats(0,0,5);consume_done(5);negative_cases++;
-    hard_reset();start_session();run_frames(158);inject_rd_error=1;send_beats(158,0,5);consume_done(5);negative_cases++;
+    hard_reset();start_session();run_frames(STREAM_FIRST_DECISION_INPUT_FRAME);inject_rd_error=1;send_beats(STREAM_FIRST_DECISION_INPUT_FRAME,0,5);consume_done(5);negative_cases++;
     // STOP after a complete accepted frame finishes it, including held output.
     enter_phase(NODE_WAIT);stop_i=1;@(negedge clk_i);stop_i=0;
     repeat(6)@(negedge clk_i);allow_retire=1;consume_done(0);
     if(frames_committed_o!=3)$fatal(1,"STOP discarded complete pending frame");stop_drain_cases++;
     enter_phase(RESULT_LOW);stop_i=1;@(negedge clk_i);stop_i=0;
     repeat(6)@(negedge clk_i);output_ready_i=1;consume_done(0);
-    if(frames_committed_o!=159||decisions_o!=1)$fatal(1,"STOP discarded published frame");stop_drain_cases++;
+    if(frames_committed_o!=STREAM_FIRST_DECISION_INPUT_FRAME+1||decisions_o!=1)$fatal(1,"STOP discarded published frame");stop_drain_cases++;
     // Normal run crosses all rings, q=100/101 GAP transition and startup end.
-    hard_reset();start_session();run_frames(218);
+    hard_reset();start_session();run_frames(STREAM_FIRST_FULL_CONTEXT_INPUT_FRAME+2);
     stop_i=1;@(negedge clk_i);stop_i=0;consume_done(0);
-    if(frames_committed_o!=218||decisions_o!=60)$fatal(1,"normal stream frontier mismatch");
+    if(frames_committed_o!=STREAM_FIRST_FULL_CONTEXT_INPUT_FRAME+2||
+       decisions_o!=STREAM_FIRST_FULL_CONTEXT_INPUT_FRAME+2-STREAM_FIRST_DECISION_INPUT_FRAME)$fatal(1,"normal stream frontier mismatch");
     for(integer s=0;s<18;s++)begin
       if(covered_states[s]==0||reached_cases[s]<2)$fatal(1,"unvisited/unreached phase %0d",s);
       $display("CTRL_PHASE phase=%0d cycles=%0d arrivals=%0d",s,covered_states[s],reached_cases[s]);

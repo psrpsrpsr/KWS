@@ -70,6 +70,10 @@ if _missing_api:  # pragma: no cover - generated binding drift is reported direc
 
 MANIFEST_FORMAT = "kws_npu_abi2_banked_image"
 MANIFEST_VERSION = 1
+# Exact immutable legacy schema identity; never accept arbitrary old revisions.
+LEGACY_SCHEMA_IDENTITY = (
+    7, "a64e464e8a0a72b4a89eba0b7e6974821ebcdf8c9d297d6efaefbfa8cd582075"
+)
 IMAGE_FILENAME = "model_image.bin"
 MANIFEST_FILENAME = "manifest.json"
 
@@ -322,6 +326,7 @@ def _build_manifest(
     model_id: int,
     program_id: int,
     flags: int,
+    image_abi_minor: int,
     descriptor_count: int,
     section_alignment: int,
     metadata_encoding: str,
@@ -338,7 +343,7 @@ def _build_manifest(
         "abi_schema_revision": abi.SCHEMA_REVISION,
         "abi_schema_sha256": abi.SCHEMA_SHA256,
         "image_abi_major": abi.IMAGE_ABI_MAJOR,
-        "image_abi_minor": abi.IMAGE_ABI_MINOR,
+        "image_abi_minor": image_abi_minor,
         "model_id": model_id,
         "program_id": program_id,
         "flags": flags,
@@ -398,7 +403,11 @@ def build_image(
         section_alignment = abi.IMAGE_HEADER_BYTES
     _align_up(0, section_alignment)
 
-    descriptors, _ = _decode_descriptors(descriptor_raw)
+    descriptors, decoded_descriptors = _decode_descriptors(descriptor_raw)
+    causal_required = any(item.get("causal_w", False) for item in decoded_descriptors)
+    image_abi_minor = 1 if causal_required else 0
+    if causal_required:
+        flags |= abi.IMAGE_FLAG_CAUSAL_W_REQUIRED
     # Mapping validates capacity and byte-level numeric restrictions.
     weight_banks = pack_weight_banks(weight_raw)
     parameter_banks = pack_parameter_banks(parameter_raw)
@@ -421,6 +430,7 @@ def build_image(
         model_id=model_id,
         program_id=program_id,
         flags=flags,
+        image_abi_minor=image_abi_minor,
         descriptor_count=len(descriptors),
         section_alignment=section_alignment,
         metadata_encoding=metadata_encoding,
@@ -442,6 +452,7 @@ def build_image(
         total_bytes=total_bytes,
         manifest_hash128=abi.manifest_hash128(manifest_bytes),
         flags=flags,
+        image_abi_minor=image_abi_minor,
     )
     for table_index, section in enumerate(sections):
         table_offset = abi.IMAGE_HEADER_BYTES + table_index * abi.SECTION_ENTRY_BYTES
@@ -498,14 +509,15 @@ def validate_image(
     header = validated["header"]
     if manifest.get("format") != MANIFEST_FORMAT or manifest.get("version") != MANIFEST_VERSION:
         raise ImagePackerError("unsupported banked-image sidecar format/version")
-    if manifest.get("abi_schema_sha256") != abi.SCHEMA_SHA256:
-        raise ImagePackerError("sidecar ABI schema SHA256 differs from generated helper")
-    if manifest.get("abi_schema_revision") != abi.SCHEMA_REVISION:
-        raise ImagePackerError("sidecar ABI schema revision differs from generated helper")
+    identity = (manifest.get("abi_schema_revision"), manifest.get("abi_schema_sha256"))
+    current_identity = (abi.SCHEMA_REVISION, abi.SCHEMA_SHA256)
+    legacy_allowed = identity == LEGACY_SCHEMA_IDENTITY and header["image_abi_minor"] == 0
+    if identity != current_identity and not legacy_allowed:
+        raise ImagePackerError("sidecar ABI schema revision/SHA256 is unsupported")
     if manifest.get("image_abi_major") != abi.IMAGE_ABI_MAJOR:
         raise ImagePackerError("sidecar image_abi_major differs from generated helper")
-    if manifest.get("image_abi_minor") != abi.IMAGE_ABI_MINOR:
-        raise ImagePackerError("sidecar image_abi_minor differs from generated helper")
+    if manifest.get("image_abi_minor") != header["image_abi_minor"]:
+        raise ImagePackerError("sidecar image_abi_minor differs from image header")
     for field in ("model_id", "program_id", "flags", "descriptor_count", "total_bytes"):
         if manifest.get(field) != header[field]:
             raise ImagePackerError(f"sidecar {field} differs from image header")

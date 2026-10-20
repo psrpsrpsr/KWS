@@ -23,6 +23,9 @@ module abi2_desc_decode_tb;
   logic fuse_silu;
   logic [1:0] dilation_log2;
   abi2_pad_e pad_mode;
+  logic causal_w;
+  logic legacy_descriptor_valid;
+  logic [7:0] legacy_error_detail;
   logic stride_h_2;
   logic stride_w_2;
   abi2_kernel_code_e kernel_h_code;
@@ -68,6 +71,7 @@ module abi2_desc_decode_tb;
     .fuse_silu_o             (fuse_silu),
     .dilation_log2_o         (dilation_log2),
     .pad_mode_o              (pad_mode),
+    .causal_w_o              (causal_w),
     .stride_h_2_o            (stride_h_2),
     .stride_w_2_o            (stride_w_2),
     .kernel_h_code_o         (kernel_h_code),
@@ -91,6 +95,13 @@ module abi2_desc_decode_tb;
     .aux_end_o               (aux_end),
     .weight_end_o            (weight_end),
     .expected_output_count_o (expected_output_count)
+  );
+  abi2_desc_decode #(.SUPPORT_CAUSAL_W(1'b0)) legacy_capability (
+    .raw_i(raw),
+    .descriptor_index_i(descriptor_index),
+    .descriptor_count_i(descriptor_count),
+    .descriptor_valid_o(legacy_descriptor_valid),
+    .error_detail_o(legacy_error_detail)
   );
 
   function automatic logic [31:0] put_field(
@@ -281,6 +292,55 @@ module abi2_desc_decode_tb;
     expect_result("synthetic COPY final", 1'b1, dut.DETAIL_NONE);
     set_w0_field(DESC_FUSE_RELU_MASK, DESC_FUSE_RELU_SHIFT, 1);
     expect_result("COPY arithmetic fuse", 1'b0, dut.DETAIL_FLAGS);
+
+    // Temporal K3/K5 at all production dilations preserve width with a full
+    // left pad and no right pad. The legacy-capability decoder fails closed.
+    for (int kernel = 1; kernel <= 2; kernel = kernel + 1) begin
+      for (int dlog = 0; dlog <= 3; dlog = dlog + 1) begin
+        make_valid_pw(1'b1);
+        set_w0_field(DESC_OPCODE_MASK, DESC_OPCODE_SHIFT, ABI2_OPCODE_DWCONV);
+        set_w0_field(DESC_KERNEL_W_CODE_MASK, DESC_KERNEL_W_CODE_SHIFT, kernel);
+        set_w0_field(DESC_PAD_MODE_MASK, DESC_PAD_MODE_SHIFT, ABI2_PAD_MODE_SAME_ZERO);
+        set_w0_field(DESC_DILATION_LOG2_MASK, DESC_DILATION_LOG2_SHIFT, dlog);
+        set_w0_field(DESC_CAUSAL_W_MASK, DESC_CAUSAL_W_SHIFT, 1);
+        set_w1_field(DESC_COUT_MASK, DESC_COUT_SHIFT, 4);
+        expect_result("causal temporal DW", 1'b1, dut.DETAIL_NONE);
+        if (!causal_w || dut.pad_w_c != ((kernel == 1 ? 2 : 4) << dlog) ||
+            dut.pad_w_after_c != 0 || legacy_descriptor_valid ||
+            legacy_error_detail != dut.DETAIL_CAPABILITY)
+          $fatal(1, "causal geometry/capability mismatch");
+      end
+    end
+    make_valid_pw(1'b1);
+    set_w0_field(DESC_CAUSAL_W_MASK, DESC_CAUSAL_W_SHIFT, 1);
+    expect_result("causal flag on PW", 1'b0, dut.DETAIL_FLAGS);
+    make_valid_pw(1'b1);
+    set_w0_field(DESC_OPCODE_MASK, DESC_OPCODE_SHIFT, ABI2_OPCODE_CONV2D);
+    set_w0_field(DESC_CAUSAL_W_MASK, DESC_CAUSAL_W_SHIFT, 1);
+    expect_result("causal flag on K1 VALID", 1'b0, dut.DETAIL_FLAGS);
+
+    // Causal classifier must keep H VALID; causal head must keep H SAME.
+    make_valid_pw(1'b1);
+    set_w0_field(DESC_OPCODE_MASK, DESC_OPCODE_SHIFT, ABI2_OPCODE_DWCONV);
+    set_w0_field(DESC_KERNEL_H_CODE_MASK, DESC_KERNEL_H_CODE_SHIFT, ABI2_KERNEL_CODE_K5);
+    set_w0_field(DESC_KERNEL_W_CODE_MASK, DESC_KERNEL_W_CODE_SHIFT, ABI2_KERNEL_CODE_K5);
+    set_w0_field(DESC_PAD_MODE_MASK, DESC_PAD_MODE_SHIFT, ABI2_PAD_MODE_VALID_H_SAME_W);
+    set_w0_field(DESC_CAUSAL_W_MASK, DESC_CAUSAL_W_SHIFT, 1);
+    set_w1_field(DESC_COUT_MASK, DESC_COUT_SHIFT, 4);
+    set_w1_field(DESC_HIN_MASK, DESC_HIN_SHIFT, 5);
+    set_w1_field(DESC_HOUT_MASK, DESC_HOUT_SHIFT, 1);
+    expect_result("causal classifier VALID_H", 1'b1, dut.DETAIL_NONE);
+    if (dut.pad_h_c != 0 || dut.pad_w_c != 4)
+      $fatal(1, "classifier causal padding altered frequency geometry");
+    set_w0_field(DESC_OPCODE_MASK, DESC_OPCODE_SHIFT, ABI2_OPCODE_CONV2D);
+    set_w0_field(DESC_ENGINE_MASK, DESC_ENGINE_SHIFT, ABI2_ENGINE_CIM);
+    set_w0_field(DESC_PAD_MODE_MASK, DESC_PAD_MODE_SHIFT, ABI2_PAD_MODE_SAME_ZERO);
+    set_w0_field(DESC_STRIDE_H_2_MASK, DESC_STRIDE_H_2_SHIFT, 1);
+    set_w1_field(DESC_HOUT_MASK, DESC_HOUT_SHIFT, 3);
+    expect_result("causal head SAME_H", 1'b1, dut.DETAIL_NONE);
+    if (dut.pad_h_c != 2 || dut.pad_w_c != 4)
+      $fatal(1, "head causal padding altered frequency geometry");
+    $display("ABI2_CAUSAL_DESCRIPTOR_PASS temporal=8 frequency=2 capability_reject=8");
 
     // Descriptor index/count contract and the unique LAST position.
     make_valid_pw(1'b1);

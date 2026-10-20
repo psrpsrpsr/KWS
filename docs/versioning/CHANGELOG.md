@@ -1,7 +1,25 @@
 # KWS 版本变更总账
 
 总账说明每次改动的目的与范围；Git commit/tag提供实际代码差异和恢复锚点。
-最后更新：2026-10-20。当前全因果RTL迁移尚未实施。
+最后更新：2026-10-20。因果RTL特征域已通过；固定FE校准版正在完成PCM验收。
+
+## 2026-10-20 — 固定FE校准 v0.2（PCM验收中）
+
+- 按用户选择保留现有Hamming固定FE，使用v0.01训练划分960条样本校准81个边界。
+- CAF1/CFP1使用独立模型、image与schedule身份；权重、BN及FE不变，本轮不微调。
+- 完整validation为2966/3093，冻结后的test为2969/3081；同FE浮点test为2970/3081。
+- 新参数的软件逐位与综合已完成；新模型实际RTL/三秒PCM验收继续推进。
+- 详见[固定FE v0.2记录](versions/kws-causal-fixed-fe-v0.2-20261020.md)。
+
+## 2026-10-20 — 全因果 characterization v0.1（特征域完成）
+
+- 新增显式 causal_w/ABI2.1 能力；修改时间寻址与流式上下文，并保留旧模型路径。
+- 新 full seed0 硬件 W8A8 characterization 镜像及独立图/packed 软件闭环已形成。
+- 360/173帧真实RTL分别输出260/73组结果；逐列/PRE_LUT/GAP/logits零差异，
+  背压、abort/restart及两个真实数值故障注入通过。旧ABI 32项与旧ROM控制器通过。
+- 新归档保存2,488文件及成功/失败运行，ZIP SHA和恢复命令见版本记录。
+- v0.1精度/PCM未验收，另建v0.2完成用户选定的固定FE适配；综合估计不构成物理签核。
+- 详见[阶段记录](versions/kws-causal-characterization-v0.1-20261020.md)。
 
 ## 2026-10-20 — 默认远端切换与 NebulaCore 发布
 

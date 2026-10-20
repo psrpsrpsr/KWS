@@ -678,6 +678,8 @@ module abi2_nfu_engine #(
             pad_w_q <= (dilation_q * (int'(cmd_q.descriptor.kernel_w)-1)) / 2;
           end else if (cmd_q.descriptor.pad_mode == ABI2_PAD_MODE_VALID_H_SAME_W)
             pad_w_q <= (dilation_q * (int'(cmd_q.descriptor.kernel_w)-1)) / 2;
+          if (cmd_q.descriptor.causal_w)
+            pad_w_q <= dilation_q * (int'(cmd_q.descriptor.kernel_w)-1);
           state_q <= ST_VALIDATE;
         end
 

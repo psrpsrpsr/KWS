@@ -163,6 +163,7 @@ def bind_manifest(image: bytes | bytearray, manifest_object: dict[str, object]) 
         descriptor_count=header["descriptor_count"],
         section_count=header["section_count"], total_bytes=header["total_bytes"],
         manifest_hash128=abi.manifest_hash128(manifest), flags=header["flags"],
+        image_abi_minor=header["image_abi_minor"],
     )
     return bytes(raw), manifest
 
@@ -208,6 +209,66 @@ class Abi2SchemaTest(unittest.TestCase):
 
 
 class ImageObjectTest(unittest.TestCase):
+    def test_causal_minor_capability_and_program_binding(self) -> None:
+        args = dict(model_id=1, program_id=2, descriptor_count=1, section_count=1,
+                    total_bytes=128, manifest_hash128=bytes(16))
+        legacy = abi.pack_image_header(**args)
+        self.assertEqual(abi.unpack_image_header(legacy)["image_abi_minor"], 0)
+        causal = abi.pack_image_header(
+            **args, image_abi_minor=1, flags=abi.IMAGE_FLAG_CAUSAL_W_REQUIRED)
+        self.assertEqual(abi.unpack_image_header(causal)["image_abi_minor"], 1)
+        for minor, flags in ((0, 2), (1, 0), (2, 2)):
+            with self.subTest(minor=minor, flags=flags):
+                with self.assertRaises(abi.AbiError):
+                    abi.pack_image_header(**args, image_abi_minor=minor, flags=flags)
+        for minor, flags in ((0, 2), (1, 0), (2, 2), (0, 4)):
+            altered = bytearray(legacy)
+            altered[11], altered[15] = minor, flags
+            altered[48:52] = abi.crc32_iso_hdlc(altered[:48]).to_bytes(4, "little")
+            with self.subTest(raw_minor=minor, raw_flags=flags):
+                with self.assertRaises(abi.AbiError):
+                    abi.unpack_image_header(altered)
+        abi.validate_image_capabilities(0, 0, has_causal_w=False)
+        abi.validate_image_capabilities(1, 2, has_causal_w=True)
+        for minor, flags, present in ((0, 0, True), (1, 2, False)):
+            with self.assertRaisesRegex(abi.AbiError, "does not match"):
+                abi.validate_image_capabilities(minor, flags, has_causal_w=present)
+        # A valid legacy program must also be rejected if falsely labelled causal,
+        # after all header CRC and section hashes remain valid.
+        image, manifest, _ = build_valid_image()
+        header = abi.unpack_image_header(image[:64])
+        altered = bytearray(image)
+        altered[:64] = abi.pack_image_header(
+            model_id=header["model_id"], program_id=header["program_id"],
+            descriptor_count=header["descriptor_count"],
+            section_count=header["section_count"], total_bytes=header["total_bytes"],
+            manifest_hash128=header["manifest_hash128"], image_abi_minor=1, flags=2)
+        with self.assertRaisesRegex(abi.AbiError, "does not match"):
+            abi.validate_image(altered, manifest_bytes=manifest)
+        image, manifest, metadata = build_valid_image()
+        altered = bytearray(image)
+        info = metadata["DESCRIPTOR"]
+        desc = abi.unpack_descriptor(altered[info["offset"]:info["offset"] + 16])
+        desc.update(opcode="CONV2D", pad_mode="SAME_ZERO", kernel_w_code="K3",
+                    causal_w=1)
+        altered[info["offset"]:info["offset"] + 16] = abi.pack_descriptor(desc)
+        altered = resign_section(altered, info)
+        manifest_object = json.loads(manifest)
+        for bank in range(4):
+            manifest_object["section_used_bytes"][f"WEIGHT_BANK{bank}"] = 136
+        altered, manifest = bind_manifest(altered, manifest_object)
+        with self.assertRaisesRegex(abi.AbiError, "does not match"):
+            abi.validate_image(altered, manifest_bytes=manifest)
+        header = abi.unpack_image_header(altered[:64])
+        altered = bytearray(altered)
+        altered[:64] = abi.pack_image_header(
+            model_id=header["model_id"], program_id=header["program_id"],
+            descriptor_count=header["descriptor_count"],
+            section_count=header["section_count"], total_bytes=header["total_bytes"],
+            manifest_hash128=header["manifest_hash128"], image_abi_minor=1, flags=2)
+        validated = abi.validate_image(altered, manifest_bytes=manifest)
+        self.assertEqual(sum(d["causal_w"] for d in validated["descriptors"]), 1)
+
     def test_crc_standard_check_vector(self) -> None:
         self.assertEqual(abi.crc32_iso_hdlc(b"123456789"), 0xCBF43926)
 
@@ -424,6 +485,53 @@ class ImageObjectTest(unittest.TestCase):
 
 
 class DescriptorTest(unittest.TestCase):
+    def test_causal_temporal_geometry_and_legacy_default(self) -> None:
+        omitted = abi.pack_descriptor(descriptor_template())
+        explicit = abi.pack_descriptor(descriptor_template(causal_w=0))
+        self.assertEqual(omitted, explicit)
+        self.assertEqual(abi.unpack_descriptor(omitted)["causal_w"], 0)
+        for kw in (3, 5):
+            for log_d in range(4):
+                with self.subTest(kw=kw, dilation=1 << log_d):
+                    values = descriptor_template(
+                        opcode="DWCONV", cout=8, hin=1, hout=1,
+                        pad_mode="SAME_ZERO", kernel_w_code=f"K{kw}",
+                        dilation_log2=log_d, causal_w=1)
+                    raw = abi.pack_descriptor(values)
+                    self.assertTrue(int.from_bytes(raw[:4], "little") & (1 << 26))
+                    self.assertEqual(abi.unpack_descriptor(raw)["causal_w"], 1)
+        # Head retains SAME frequency padding and stride H2.
+        abi.pack_descriptor(descriptor_template(
+            opcode="CONV2D", engine="CIM", cin=1, cout=16, hin=40, hout=20,
+            kernel_h_code="K5", kernel_w_code="K5", pad_mode="SAME_ZERO",
+            stride_h_2=True, causal_w=1, dst_base=0))
+        # Classifier retains VALID frequency padding.
+        abi.pack_descriptor(descriptor_template(
+            opcode="DWCONV", cin=16, cout=16, hin=5, hout=1,
+            kernel_h_code="K5", kernel_w_code="K5",
+            pad_mode="VALID_H_SAME_W", causal_w=1))
+        invalid = (
+            descriptor_template(causal_w=1),
+            descriptor_template(opcode="CONV2D", causal_w=1),
+            descriptor_template(opcode="CONV2D", kernel_w_code="K3",
+                                pad_mode="VALID", causal_w=1),
+            descriptor_template(opcode="CONV2D", kernel_w_code="K3",
+                                pad_mode="SAME_ZERO", stride_w_2=True, causal_w=1),
+            descriptor_template(opcode="CONV2D", engine="CIM", kernel_w_code="K3",
+                                pad_mode="VALID_H_SAME_W", causal_w=1),
+        )
+        for values in invalid:
+            with self.subTest(values=values):
+                with self.assertRaises(abi.AbiError):
+                    abi.pack_descriptor(values)
+        # The old illegal pad code is still illegal with the causal extension.
+        with self.assertRaises(abi.AbiError):
+            abi.pack_descriptor(descriptor_template(pad_mode=3, causal_w=1))
+        for bad in (2, -1, 1.0, 0.0, "1", None):
+            with self.subTest(causal_w=bad):
+                with self.assertRaisesRegex(abi.AbiError, "causal_w: expected boolean"):
+                    abi.pack_descriptor(descriptor_template(causal_w=bad))
+
     def test_known_word_layout_and_text_order(self) -> None:
         values = descriptor_template(
             opcode="CONV2D",

@@ -1,6 +1,6 @@
 # KWS 全因果网络迁移到现有 NPU RTL：实施与交接计划 v1
 
-日期：2026-10-20。文档状态：**实施前计划，未执行本计划中的 RTL 修改、重训、仿真或综合**。
+日期：2026-10-20。文档状态：**迁移实施中；原计划保留，最新阶段状态见第 15 节。完整迁移尚未验收。**
 
 本计划推荐的实施与恢复基线为 **`kws-noncausal-baseline-r1-20261020`**，对应 commit **`5c02e2def78311d01eae035d32b600bae3703b4b`**；本计划自身版本为 **`kws-causal-plan-v1.0-20261020`**。原历史 tag **`kws-noncausal-baseline-20261020`** 保持不动。r1 只补齐原基线 commit `acd89c6` 遗漏的 29 个被 ignore、但算法 manifest 需要的日志/证据文件，RTL、模型、schedule 和 release 资产均未变化，详见[r1 版本记录](../versioning/versions/kws-noncausal-baseline-r1-20261020.md)。新对话必须先执行第 2 节的检查，确认 tag、commit 与基线归档一致；后续阶段从 r1 比较，新增结果使用独立目录与模型身份。版本操作遵循[版本机制](../versioning/README.md)，阶段事实登记于[版本账本](../versioning/CHANGELOG.md)。
 
@@ -571,10 +571,52 @@ FE profile/table SHA：
 | [`kws-noncausal-baseline-20261020`](../versioning/versions/kws-noncausal-baseline-20261020.md) | 保持不动的原历史基线 | commit `acd89c6`；遗漏29个算法manifest所需证据文件，实施推荐使用r1 |
 | [`kws-noncausal-baseline-r1-20261020`](../versioning/versions/kws-noncausal-baseline-r1-20261020.md) | 推荐实施与恢复基线 | commit `5c02e2def78311d01eae035d32b600bae3703b4b`；仅补算法证据，RTL/model/schedule/release不变 |
 | [`kws-causal-plan-v1.0-20261020`](../versioning/versions/kws-causal-plan-v1.0-20261020.md) | 本文完成 | 已核对源算法、现有stream/compiler/ABI/FE/runner；没有实施RTL改动或运行仿真 |
-| G0 | 待实施 | 基线与资产冻结 |
-| G1 | 待实施 | 语义/ABI/数值决策 |
-| G2 | 待实施 | 导出与finite数值闭环 |
-| G3 | 待实施 | continuous软件调度闭环 |
-| G4 | 待实施 | RTL与旧回归 |
-| G5 | 待实施 | FE/PCM与准确率 |
-| G6 | 待实施 | 性能资源时序与发布 |
+| G0 | 已通过 | r1基线与资产冻结 |
+| G1 | 已实现并检查 | 显式causal_w、ABI2.1、数值合同 |
+| G2 | v0.1/v0.2软件通过 | 导出与finite逐边界数值闭环 |
+| G3 | v0.1/v0.2软件通过 | 零未来依赖、continuous调度与生命周期 |
+| G4 | v0.1与旧回归通过；v0.2进行中 | 详见两版实际RTL记录 |
+| G5 | 固定FE校准与v1精度已测量，PCM进行中 | 用户选择保持FE；不宣称复现v2成绩 |
+| G6 | 综合估计已形成，最终归档进行中 | 物理时序/功耗不签核，不推送 |
+
+## 15. 实施进展（2026-10-20，causal characterization v0.1）
+
+本节覆盖上文“尚不存在/未实施”的历史描述，不改写原基线验收记录。
+实施分支为 `codex/causal-rtl-v1`；新模型路径为 `build/kws_causal_v1/`。
+新 wrapper 草案不属于本次迁移的 RTL 实施范围。
+
+- G0 已通过：r1 tag/commit、1,216 项归档哈希、算法包 182 文件和 47 项报告计数验证通过，
+  见 [G0 记录](../versioning/evidence/causal_v1/g0.json)。
+- G1 已实现：schema revision 8、W0[26] `causal_w`、ABI2.1 capability，
+  head SAME_H/classifier VALID_H 分离。见 [ABI 决策](kws_causal_abi_v1.md)。
+- G2 已形成**精度未验收的 characterization 模型**：81→69，14 个时间卷积因果化。
+  新增 exporter、独立图 oracle、packed finite comparison。八条样例的架构数值闭环
+  不等于准确率验收；25 个缺少对应校准的 A8 边界暂用记录在 manifest 中的解析范围。
+- G3 已通过两条软件执行路径的逐层/逐 pre-LUT/GAP/logits 对比：
+  360 帧→260 判决、173 帧→73 判决；实际新图 lag=0、past=116、首判决100、
+  full-context216。新 allocation 为每 bank 2635 entries，共10540 B；
+  历史5712 B是此次新图生成值，不借用算法 Python 的缓存口径。
+- G4 v0.1实际6步通过，包含360/173帧、2,263,212个descriptor A8、
+  99,544个PRE_LUT值、17,312个GAP值、333组logits及两个数值故障注入；
+  旧模型32项ABI与旧ROM控制器回归通过。先前中断/工具失败记录保持不动。
+- G5用户选择保持现有FE。CAF1/CFP1 v0.2使用960条v0.01训练样本重新校准，
+  验证集2966/3093，冻结后测试集2969/3081；同FE浮点测试集2970/3081。
+  不微调，不借用缺失原WAV的v2成绩。新模型实际RTL/PCM验收进行中。
+- G6两版独立NPU top综合已执行：25MHz条件下setup WNS 17.995ns，
+  临时I/O预算的hold WHS -0.389ns；未布局布线或物理签核。
+  v0.1已归档2,488文件，v0.2最终证据归档待PCM完成。
+
+旧非因果 generated ROM 和默认构建入口保留。因果构建必须显式选择新 schedule ROM，
+并通过模型/fixture/ROM 身份检查。此选择用于同时保留回归基线和试验模型，
+不是把未经精度验收的参数静默设为生产默认。
+
+当前实际命令：
+
+```powershell
+python tools/export_kws_causal_w8a8_bundle.py --help
+python tools/validate_kws_causal_finite.py --help
+python scripts/run_kws_causal_feature_validation.py --help
+```
+
+具体产物、检查结果、失败记录及后续门禁见
+[阶段版本记录](../versioning/versions/kws-causal-characterization-v0.1-20261020.md)。
