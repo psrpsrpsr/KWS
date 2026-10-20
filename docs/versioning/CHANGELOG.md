@@ -3,6 +3,15 @@
 总账说明每次改动的目的与范围；Git commit/tag提供实际代码差异和恢复锚点。
 最后更新：2026-10-20。当前全因果RTL迁移尚未实施。
 
+## 2026-10-20 — 默认远端切换与 NebulaCore 发布
+
+- 用户指定 `CIM-Arch-Lab/NebulaCore` 的 `feature/nc-a0-abi2-w8a8-e2e`
+  为后续“提交远程仓库”的默认目的地；`origin`切换到该仓库，旧远端保留为`legacy-npu`。
+- 沿用远端 `targets/nc_a0_single_macro/` 布局；保留其他target、远端独有文件和历史。
+- 当前独立项目的代码、文档、算法证据及版本归档一起纳入发布；原3个版本tag保持不动。
+- 不改变RTL、ABI、模型或调度。发布流程与验收范围见
+  [远端发布记录](versions/kws-nebulacore-publication-20261020.md)及[操作说明](REMOTE_PUBLISH.md)。
+
 ## 2026-10-20 — 迁移计划与架构文档 v1.0
 
 - 标签：`kws-causal-plan-v1.0-20261020`；父基线：

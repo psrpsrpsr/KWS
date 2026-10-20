@@ -6,6 +6,20 @@
 - Current RTL baseline: `docs/architecture/kws_current_rtl_baseline_20261020.md`.
 - Causal migration plan: `docs/plans/kws_causal_rtl_migration_v1.md`.
 - Recovery/version workflow: `docs/versioning/README.md`.
+- Remote publication workflow: `docs/versioning/REMOTE_PUBLISH.md`.
+
+## Default remote destination
+
+The user selected `https://github.com/CIM-Arch-Lab/NebulaCore.git`, branch
+`feature/nc-a0-abi2-w8a8-e2e`, as the default destination when asking to
+commit/push to the remote repository. `origin` refers to this repository;
+`legacy-npu` retains the previous NPU remote for reference.
+In NebulaCore, this project's root is `targets/nc_a0_single_macro/`.
+Resolve the paths in this file relative to that project root. Preserve the
+other NebulaCore targets and its existing history; never force-push to replace
+the repository with the standalone project. Follow REMOTE_PUBLISH.md to map
+the standalone source into the target and preserve source commits/tags.
+The destination preference does not authorize unsolicited future pushes.
 
 The causal plan is not implemented merely because the document exists. Continue
 from the first incomplete stage within the user's requested scope. Production

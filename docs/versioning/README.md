@@ -15,6 +15,7 @@
 | 首次代码冻结记录 | [kws-noncausal-baseline-20261020](versions/kws-noncausal-baseline-20261020.md) |
 | 本次文档版本记录 | [kws-causal-plan-v1.0-20261020](versions/kws-causal-plan-v1.0-20261020.md) |
 | 下一次迭代记录模板 | [VERSION_TEMPLATE](VERSION_TEMPLATE.md) |
+| 默认远端、分支与目录映射 | [REMOTE_PUBLISH](REMOTE_PUBLISH.md) |
 | 模型与历史证据归档 | [release README](../../releases/kws-noncausal-baseline-20261020/README.md) |
 
 当前三个版本含义不同：
