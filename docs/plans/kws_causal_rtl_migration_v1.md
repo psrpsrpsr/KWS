@@ -1,6 +1,6 @@
 # KWS 全因果网络迁移到现有 NPU RTL：实施与交接计划 v1
 
-日期：2026-10-20。文档状态：**迁移实施中；原计划保留，最新阶段状态见第 15 节。完整迁移尚未验收。**
+日期：2026-10-20启动，2026-10-21收尾。文档状态：**因果RTL及固定FE PCM功能验收、检查器负例已通过；归档恢复收尾中。原计划保留，最新阶段状态见第15节。**
 
 本计划推荐的实施与恢复基线为 **`kws-noncausal-baseline-r1-20261020`**，对应 commit **`5c02e2def78311d01eae035d32b600bae3703b4b`**；本计划自身版本为 **`kws-causal-plan-v1.0-20261020`**。原历史 tag **`kws-noncausal-baseline-20261020`** 保持不动。r1 只补齐原基线 commit `acd89c6` 遗漏的 29 个被 ignore、但算法 manifest 需要的日志/证据文件，RTL、模型、schedule 和 release 资产均未变化，详见[r1 版本记录](../versioning/versions/kws-noncausal-baseline-r1-20261020.md)。新对话必须先执行第 2 节的检查，确认 tag、commit 与基线归档一致；后续阶段从 r1 比较，新增结果使用独立目录与模型身份。版本操作遵循[版本机制](../versioning/README.md)，阶段事实登记于[版本账本](../versioning/CHANGELOG.md)。
 
@@ -575,14 +575,15 @@ FE profile/table SHA：
 | G1 | 已实现并检查 | 显式causal_w、ABI2.1、数值合同 |
 | G2 | v0.1/v0.2软件通过 | 导出与finite逐边界数值闭环 |
 | G3 | v0.1/v0.2软件通过 | 零未来依赖、continuous调度与生命周期 |
-| G4 | v0.1与旧回归通过；v0.2进行中 | 详见两版实际RTL记录 |
-| G5 | 固定FE校准与v1精度已测量，PCM进行中 | 用户选择保持FE；不宣称复现v2成绩 |
-| G6 | 综合估计已形成，最终归档进行中 | 物理时序/功耗不签核，不推送 |
+| G4 | v0.1/v0.2与旧回归通过 | 两版均实际6步通过，含数值故障注入；旧ABI32项通过 |
+| G5 | 固定FE适配、离线评估与实际PCM功能通过 | 3秒25MHz/16kHz零deadline miss；连续触发指标另行定义，不宣称复现v2成绩 |
+| G6 | 实测吞吐、RAM/MAC账本和组合综合已形成，归档恢复进行中 | 物理时序/功耗不签核，不推送 |
 
-## 15. 实施进展（2026-10-20，causal characterization v0.1）
+## 15. 实施进展（2026-10-20至21，characterization v0.1 / fixed-FE v0.2）
 
 本节覆盖上文“尚不存在/未实施”的历史描述，不改写原基线验收记录。
-实施分支为 `codex/causal-rtl-v1`；新模型路径为 `build/kws_causal_v1/`。
+实施分支为 `codex/causal-rtl-v1`；v0.1路径为`build/kws_causal_v1/`，
+用户选定固定FE适配后的CAF1路径为`build/kws_causal_fe_v1/`。
 新 wrapper 草案不属于本次迁移的 RTL 实施范围。
 
 - G0 已通过：r1 tag/commit、1,216 项归档哈希、算法包 182 文件和 47 项报告计数验证通过，
@@ -601,14 +602,26 @@ FE profile/table SHA：
   旧模型32项ABI与旧ROM控制器回归通过。先前中断/工具失败记录保持不动。
 - G5用户选择保持现有FE。CAF1/CFP1 v0.2使用960条v0.01训练样本重新校准，
   验证集2966/3093，冻结后测试集2969/3081；同FE浮点测试集2970/3081。
-  不微调，不借用缺失原WAV的v2成绩。新模型实际RTL/PCM验收进行中。
-- G6两版独立NPU top综合已执行：25MHz条件下setup WNS 17.995ns，
+  不微调，不借用缺失原WAV的v2成绩。新模型实际G4六步、PCM三种模式通过：
+  25MHz/16kHz连续48,000采样→299帧→199组logits，116组startup、83组full-context，
+  零采样deadline miss。首PCM→首valid实测1.01920756 s，
+  结果包末拍间隔9.99992～10.00020 ms；完整历史首包于2.17920788 s完成。
+- G6已形成RAM数组62,364 B及稳态24,956 MAC/帧账本；3秒实际Macro program/compute
+  为395,456/49,733。总内部SRAM读写带宽未实测，文档只给明确口径的payload。
+  两版独立NPU及CAF1组合PCM top综合已执行；组合top为25,014 Slice LUT、
+  16,615 FF、95 DSP、28.5个36Kb等效BRAM。25MHz条件下setup WNS 17.995ns，
   临时I/O预算的hold WHS -0.389ns；未布局布线或物理签核。
-  v0.1已归档2,488文件，v0.2最终证据归档待PCM完成。
+  v0.1已归档2,488文件并完成隔离恢复，v0.2最终证据归档恢复进行中。
+
+本次PCM功能验收使用真实DUT FE输出进入DUT NPU；固定FE有限分类精度与连续
+服务能力分别测量。连续检测阈值、FAR/FRR、误唤醒/小时尚未定义，因此不将本轮
+“因果RTL和PCM功能闭环”扩大为完整唤醒产品签核。第11.3节的GAP/logit/窗口标签
+检查器负例已在独立测试wrapper与fixture中实际补齐，不改变生产DUT和原TB；
+FE负例则通过19份当前源码与历史真实负例逐SHA一致性核对复用，保留历史口径。
 
 旧非因果 generated ROM 和默认构建入口保留。因果构建必须显式选择新 schedule ROM，
 并通过模型/fixture/ROM 身份检查。此选择用于同时保留回归基线和试验模型，
-不是把未经精度验收的参数静默设为生产默认。
+已测量的CAF1精度、检测指标和物理资格分别记录，不静默改变历史默认模型身份。
 
 当前实际命令：
 
@@ -618,5 +631,7 @@ python tools/validate_kws_causal_finite.py --help
 python scripts/run_kws_causal_feature_validation.py --help
 ```
 
-具体产物、检查结果、失败记录及后续门禁见
-[阶段版本记录](../versioning/versions/kws-causal-characterization-v0.1-20261020.md)。
+具体产物、检查结果、失败记录、直接可复制的CAF1运行命令及后续范围见
+[固定FE版本记录](../versioning/versions/kws-causal-fixed-fe-v0.2-20261020.md)和
+[当前实现入口](../architecture/kws_causal_rtl_v1.md)。最初未校准模型的历史范围见
+[characterization记录](../versioning/versions/kws-causal-characterization-v0.1-20261020.md)。

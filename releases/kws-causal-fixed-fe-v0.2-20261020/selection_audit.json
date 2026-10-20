@@ -1,0 +1,167 @@
+{
+  "format": "kws_v02_final_selection_audit",
+  "status": "passed",
+  "created_utc": "2026-10-20T16:11:22.541531+00:00",
+  "old_inventory_verified": 2847,
+  "files": 3753,
+  "input_bytes": 617532829,
+  "parts": [
+    {
+      "name": "model-assets",
+      "files": 860,
+      "input_bytes": 158322979,
+      "measured_zip_bytes": 66824158,
+      "measured_zip_mib": 63.72848320007324
+    },
+    {
+      "name": "rtl-evidence",
+      "files": 1505,
+      "input_bytes": 247087036,
+      "measured_zip_bytes": 55833663,
+      "measured_zip_mib": 53.247130393981934
+    },
+    {
+      "name": "checker-evidence",
+      "files": 1388,
+      "input_bytes": 212122814,
+      "measured_zip_bytes": 48375271,
+      "measured_zip_mib": 46.13425350189209
+    }
+  ],
+  "partition_disjoint_complete": true,
+  "new_checker_groups": [
+    {
+      "path": "build/kws_causal_fe_v1/checker_negatives_r2",
+      "files": 471,
+      "bytes": 70636104
+    },
+    {
+      "path": "build/kws-stream-rtl-20261020-235958-cdf7de9c",
+      "files": 145,
+      "bytes": 23597521
+    },
+    {
+      "path": "build/kws-stream-rtl-20261021-000025-551f7d6c",
+      "files": 145,
+      "bytes": 23597828
+    },
+    {
+      "path": "build/kws-stream-rtl-20261021-000434-def50345",
+      "files": 145,
+      "bytes": 23598634
+    }
+  ],
+  "checker_source_files_verified": 147,
+  "checker_report": "build/kws_causal_fe_v1/checker_negatives_r2/report.json",
+  "checker_report_sha256": "f1fc6eb1b12a8d6214a9f438404f4e7a29494da70c77873b444dd80acdab2ad5",
+  "checker_children": [
+    {
+      "name": "gap",
+      "status": "passed_expected_checker_failure",
+      "report": "build/kws-stream-rtl-20261020-235958-cdf7de9c/report.json",
+      "report_sha256": "905cd2fbe24f276021795aace8ad62b0995c079d5f00b5976fdc796bba2dad87",
+      "source_files_verified": 37,
+      "fixture_files_verified": 93,
+      "diagnostics": [
+        "GAP INT32 mismatch frame=0 channel=0"
+      ],
+      "process_audit": "completed_clean_processes"
+    },
+    {
+      "name": "logits",
+      "status": "passed_expected_checker_failure",
+      "report": "build/kws-stream-rtl-20261021-000025-551f7d6c/report.json",
+      "report_sha256": "9c353c19291adb362e89fa962c71b130d2125659247d0bf1fda2bf4edac3ee5c",
+      "source_files_verified": 37,
+      "fixture_files_verified": 93,
+      "diagnostics": [
+        "LOGIT mismatch decision=0 byte=0"
+      ],
+      "process_audit": "completed_clean_processes"
+    },
+    {
+      "name": "window",
+      "status": "passed_expected_checker_failure",
+      "report": "build/kws-stream-rtl-20261021-000434-def50345/report.json",
+      "report_sha256": "1bb3273d0fa54f4661ca281415c2b05cc552859b84e7e7d2a2426ccbfd1b71e6",
+      "source_files_verified": 37,
+      "fixture_files_verified": 93,
+      "diagnostics": [
+        "output metadata mismatch beat=0 end=4294967295"
+      ],
+      "process_audit": "completed_clean_processes"
+    }
+  ],
+  "command_log_bindings_verified": 58,
+  "commands": [
+    "build/kws-stream-rtl-20261020-222806-695759f7/01-xvlog.command.json",
+    "build/kws-stream-rtl-20261020-222806-695759f7/02-xelab.command.json",
+    "build/kws-stream-rtl-20261020-222806-695759f7/03-xsim.command.json",
+    "build/kws-stream-rtl-20261020-222806-695759f7/04-xelab.command.json",
+    "build/kws-stream-rtl-20261020-222806-695759f7/05-xsim.command.json",
+    "build/kws-stream-rtl-20261020-222828-6d222bfa/01-xvlog.command.json",
+    "build/kws-stream-rtl-20261020-222828-6d222bfa/02-xelab.command.json",
+    "build/kws-stream-rtl-20261020-222828-6d222bfa/03-xsim.command.json",
+    "build/kws-stream-rtl-20261020-222839-119f8d85/01-xvlog.command.json",
+    "build/kws-stream-rtl-20261020-222839-119f8d85/02-xelab.command.json",
+    "build/kws-stream-rtl-20261020-222839-119f8d85/03-xsim.command.json",
+    "build/kws-stream-rtl-20261020-223125-d5b53ed2/01-xvlog.command.json",
+    "build/kws-stream-rtl-20261020-223125-d5b53ed2/02-xelab.command.json",
+    "build/kws-stream-rtl-20261020-223125-d5b53ed2/03-xsim.command.json",
+    "build/kws-stream-rtl-20261020-225452-74380d55/01-xvlog.command.json",
+    "build/kws-stream-rtl-20261020-225452-74380d55/02-xelab.command.json",
+    "build/kws-stream-rtl-20261020-225452-74380d55/03-xsim.command.json",
+    "build/kws-stream-rtl-20261020-225519-430c6276/01-xvlog.command.json",
+    "build/kws-stream-rtl-20261020-225519-430c6276/02-xelab.command.json",
+    "build/kws-stream-rtl-20261020-225519-430c6276/03-xsim.command.json",
+    "build/kws-stream-rtl-20261020-225545-6552fb20/01-xvlog.command.json",
+    "build/kws-stream-rtl-20261020-225545-6552fb20/02-xelab.command.json",
+    "build/kws-stream-rtl-20261020-225545-6552fb20/03-xsim.command.json",
+    "build/kws-stream-rtl-20261020-225743-b1be98e4/01-xvlog.command.json",
+    "build/kws-stream-rtl-20261020-225743-b1be98e4/02-xelab.command.json",
+    "build/kws-stream-rtl-20261020-225743-b1be98e4/03-xsim.command.json",
+    "build/kws-stream-rtl-20261020-230729-34b96346/01-xvlog.command.json",
+    "build/kws-stream-rtl-20261020-230729-34b96346/02-xelab.command.json",
+    "build/kws-stream-rtl-20261020-230729-34b96346/03-xsim.command.json",
+    "build/kws-stream-rtl-20261020-235958-cdf7de9c/01-xvlog.command.json",
+    "build/kws-stream-rtl-20261020-235958-cdf7de9c/02-xelab.command.json",
+    "build/kws-stream-rtl-20261020-235958-cdf7de9c/03-xsim.command.json",
+    "build/kws-stream-rtl-20261021-000025-551f7d6c/01-xvlog.command.json",
+    "build/kws-stream-rtl-20261021-000025-551f7d6c/02-xelab.command.json",
+    "build/kws-stream-rtl-20261021-000025-551f7d6c/03-xsim.command.json",
+    "build/kws-stream-rtl-20261021-000434-def50345/01-xvlog.command.json",
+    "build/kws-stream-rtl-20261021-000434-def50345/02-xelab.command.json",
+    "build/kws-stream-rtl-20261021-000434-def50345/03-xsim.command.json",
+    "build/kws_causal_fe_v1/checker_audit_tests_r1/9eccc35ad57f420fac12073e42c01943/process.command.json",
+    "build/kws_causal_fe_v1/checker_audit_tests_r1/ecaf868b298c46b69893208e66cae025/process.command.json",
+    "build/kws_causal_fe_v1/checker_audit_tests_r2/unit_tests.command.json",
+    "build/kws_causal_fe_v1/checker_audit_tests_r3/permissions_retest.command.json",
+    "build/kws_causal_fe_v1/checker_negatives_r2/gap.command.json",
+    "build/kws_causal_fe_v1/checker_negatives_r2/logits.command.json",
+    "build/kws_causal_fe_v1/checker_negatives_r2/window.command.json",
+    "build/kws_causal_fe_v1/fast_reference_tests_r1/unittest.command.json",
+    "build/kws_causal_fe_v1/pcm_rtl_r1/1-lifecycle.command.json",
+    "build/kws_causal_fe_v1/pcm_rtl_r1/2-published_logit_abort.command.json",
+    "build/kws_causal_fe_v1/pcm_rtl_r1/3-realtime_25MHz.command.json",
+    "build/kws_causal_fe_v1/rtl_feature_r1/01-engines.command.json",
+    "build/kws_causal_fe_v1/rtl_feature_r2/01-engines.command.json",
+    "build/kws_causal_fe_v1/rtl_feature_r2/02-state_store.command.json",
+    "build/kws_causal_fe_v1/rtl_feature_r2/03-control.command.json",
+    "build/kws_causal_fe_v1/rtl_feature_r2/04-feature_network.command.json",
+    "build/kws_causal_fe_v1/rtl_feature_r2/05-negative_column.command.json",
+    "build/kws_causal_fe_v1/rtl_feature_r2/06-negative_pre_lut.command.json",
+    "build/kws_causal_fe_v1/sta_npu_r1/reports/npu/launcher.command.json",
+    "build/kws_causal_fe_v1/sta_pcm_r1/reports/custom/launcher.command.json"
+  ],
+  "all_acceptance_summary_references_verified": true,
+  "acceptance_summary_sha256": "3b5a7f008f79abd968ef1bede86f1a663be5606b5c1f614ee9e96c8d8a3caff2",
+  "bound_pyc_files_retained": [
+    "build/kws_causal_fe_v1/checker_negatives_r1/source_snapshot/generated/abi2/__pycache__/kws_npu_abi2.cpython-312.pyc",
+    "build/kws_causal_fe_v1/checker_negatives_r1/source_snapshot/generated/abi2/__pycache__/kws_npu_abi2.cpython-313.pyc",
+    "build/kws_causal_fe_v1/checker_negatives_r2/source_snapshot/generated/abi2/__pycache__/kws_npu_abi2.cpython-312.pyc",
+    "build/kws_causal_fe_v1/checker_negatives_r2/source_snapshot/generated/abi2/__pycache__/kws_npu_abi2.cpython-313.pyc"
+  ],
+  "unaccounted_late_evidence": [],
+  "archive_tool_sha256": "2e277cc1ff40aef9c13f69b9ea7593e8a3fcabb74ead5d7a3ab25eecdd4949fa",
+  "no_eda_invoked": true
+}

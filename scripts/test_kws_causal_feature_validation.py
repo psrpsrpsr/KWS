@@ -62,6 +62,51 @@ class CausalFeatureCampaignTests(unittest.TestCase):
         log.write_text("Fatal: PRE_LUT mismatch f=0 d=4\n")
         self.assertEqual(audit_negative(path,report,"PRE_LUT mismatch")["expected_failure"],
                          "PRE_LUT mismatch")
+        self.assertEqual(audit_negative(path,report,"PRE_LUT mismatch")["process_audit"],
+                         "legacy_report_without_process_records")
+
+    def modern_negative(self):
+        folder = self.args().run_dir
+        folder.mkdir(parents=True)
+        payload = b"Fatal: PRE_LUT mismatch f=0 d=4\n"
+        (folder/"03-xsim.log").write_bytes(payload)
+        report = dict(passed=False, status="failed", source_hashes={"rtl/mock.sv":"0"*64},
+            processes=[dict(argv=[tool + ".bat"], timed_out=False, interrupted=False,
+                            returncode=0, tree_cleanup_confirmed=None)
+                       for tool in ("xvlog", "xelab", "xsim")])
+        report["processes"][-1].update(log_sha256=sha256(payload), log_bytes=len(payload))
+        return folder/"report.json", report
+
+    def test_negative_rejects_timeout_interrupt_crash_even_after_expected_fatal(self):
+        from copy import deepcopy
+        path, original = self.modern_negative()
+        self.assertEqual(audit_negative(path,original,"PRE_LUT mismatch")["process_audit"],
+                         "completed_clean_processes")
+        deliberate_fatal_exit = deepcopy(original)
+        deliberate_fatal_exit["processes"][-1]["returncode"] = 1
+        self.assertEqual(audit_negative(path,deliberate_fatal_exit,"PRE_LUT mismatch")["process_audit"],
+                         "completed_clean_processes")
+        for index, key, value in ((2, "timed_out", True), (2, "interrupted", True),
+                                  (2, "returncode", None), (2, "returncode", -1073741819),
+                                  (0, "returncode", 1), (1, "tree_cleanup_confirmed", False),
+                                  (2, "error", "TimeoutExpired")):
+            with self.subTest(process=index, field=key, value=value):
+                report = deepcopy(original)
+                report["processes"][index][key] = value
+                with self.assertRaisesRegex(ValueError, "process"):
+                    audit_negative(path,report,"PRE_LUT mismatch")
+
+    def test_negative_rejects_missing_simulator_record_and_changed_log(self):
+        from copy import deepcopy
+        path, original = self.modern_negative()
+        for processes in ([], original["processes"][:2], original["processes"] * 2):
+            report = deepcopy(original)
+            report["processes"] = processes
+            with self.assertRaises(ValueError):
+                audit_negative(path,report,"PRE_LUT mismatch")
+        (path.parent/"03-xsim.log").write_bytes(b"Fatal: PRE_LUT mismatch altered\n")
+        with self.assertRaisesRegex(ValueError, "log differs"):
+            audit_negative(path,original,"PRE_LUT mismatch")
 
     def test_evidence_uses_new_decision_count_and_requires_pre_lut(self):
         folder = self.args().run_dir

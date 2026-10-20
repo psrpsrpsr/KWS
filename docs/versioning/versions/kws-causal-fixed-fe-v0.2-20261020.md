@@ -1,6 +1,6 @@
 # kws-causal-fixed-fe-v0.2-20261020
 
-状态：**校准、完整验证/测试集测量及综合已完成，新模型RTL/PCM验收进行中**。
+状态：**校准、完整验证/测试集、RTL/实时PCM、检查器负例与综合测量已完成；归档恢复收尾中**。
 实施分支 `codex/causal-rtl-v1`；基于同轮v0.1因果RTL，未改旧release或源交付包。
 
 ## 1. 已批准路线和版本身份
@@ -93,6 +93,14 @@ DSP 91、15 RAMB36 +16 RAMB18。setup WNS 17.995ns，
 hold WHS -0.389ns（1,748端点），寄存器间hold slack 0.095ns。
 零latch/blackbox；这是临时I/O预算下的布局布线前估计，不宣称物理时序收敛。
 
+组合`kws_pcm_stream_top`同样使用CAF1 ROM和40ns约束完成综合：
+25,014 Slice LUT（29,644 LUT primitive）、16,615寄存器、95 DSP、
+18 RAMB36+21 RAMB18（28.5个36Kb等效块）。setup WNS 17.995ns，
+hold WHS -0.389ns（1,746端点），寄存器间hold slack 0.090ns。
+零latch/blackbox、零工具error/critical warning；输入源码执行期间未变。
+报告为`sta_pcm_r1/summary.json`，已含FE，不含外部Macro模拟阵列；
+临时I/O条件与未进行布局布线的限制同样适用，不能因setup为正就称物理时序通过。
+
 真实PCM选取验证集的原始16kHz、单声道PCM16文件，按down→go→yes直接拼接，
 各16,000采样，不重采样、不裁剪、不增益处理。`pcm_real_r2/source.json`记录来源与SHA；
 生成的48,000采样输入SHA为
@@ -107,6 +115,88 @@ runner漏冻结显式选择的ROM，随后身份复核发现文件缺失。修�
 profile均冻结已认证ROM；新增此情形回归用例。`final_runner_tests_r1/report.json`
 记录25项runner/campaign/PCM审计测试通过。原失败快照和日志保留，不计RTL成功或失败。
 
+CAF1完整特征域RTL已实际通过，子run
+`build/kws-stream-rtl-20261020-223125-d5b53ed2/report.json`：
+360帧输出260组、重启后173帧输出73组、另8帧重启无结果。
+比较2,263,212个descriptor A8、99,544个PRE_LUT值、17,312个GAP INT32及333组logits，
+零差异；输出背压873周期，总周期27,261,747，最长每帧50,866周期。
+第一段360帧实际Macro program=477,440、compute=59,920；
+第二段173帧分别226,112与28,691。这是新CAF1模型的实际运行，不继承CAU1报告。
+`rtl_feature_r2/campaign.json`六步全部通过：计算引擎、状态存储、控制器、
+完整网络，以及实际命中的`COLUMN mismatch`和`PRE_LUT mismatch`数值故障注入。
+PCM验收继续单独记录，特征域PASS不自动代替真实音频链路。
+
+PCM MODE1实际通过，子run
+`build/kws-stream-rtl-20261020-225545-6552fb20/report.json`：
+7项会话边界、部分特征包abort与3个discarded beats；两次7帧重启及一次1帧短会话
+合计比较62,640个列字节、480个GAP INT32。此模式有意没有logits，
+不当作完整音频分类验收；已发布logits的abort和25MHz连续采样另跑MODE2/3。
+
+MODE2也已通过，子run`build/kws-stream-rtl-20261020-225743-b1be98e4/report.json`：
+仅输入16,224个采样，实际提交101帧并产生1组12字节logits；
+在第一拍被背压保持时ABORT，再分别接受两拍，结果未撤回或改变。
+比较421,788个列字节及3,232个GAP INT32；实际Macro program=129,344、
+compute=16,667。该模式快速送样并主动施加背压，不能用其cycle时延替代16kHz实测。
+
+最终检查器审查修复了`audit_negative`的验收漏洞：仅出现目标Fatal不足以通过，
+还必须证明编译/展开正常、XSim完成且未超时/中断/崩溃、日志与进程记录SHA一致。
+故意Fatal允许XSim返回0或1；其他异常退出不计预期失败。
+原CAF1的COLUMN/PRE_LUT两条真实负例用新规则复核通过，原始冻结报告不改写。
+`checker_audit_tests_r2/`记录相关27项通过。更早的组合测试22项中20项通过，
+两项Windows进程清理因`taskkill`拒绝访问失败；只对这两项在允许清理测试自建PID
+的权限下复测，`checker_audit_tests_r3/`记录2/2通过。失败、源码及复测记录均保留。
+上述修订仅涉及测试工具，不改变DUT、已有TB或PCM运行的冻结源码。
+
+MODE3实际通过，子run`build/kws-stream-rtl-20261020-230729-34b96346/report.json`；
+外层`pcm_rtl_r1/report.json`三种模式全部通过。25MHz、绝对16kHz送样节拍，
+48,000个采样不分段、不重启，产生299帧特征和199组logits，比较1,251,012列字节、
+9,568个GAP INT32和2,388个logit字节，零差异。采样deadline miss=0，
+最大采样等待1周期；startup结果116组、完整历史83组。
+实际Macro program=395,456、compute=49,733，与逐descriptor静态计数一致。
+这证明本次三秒用例的连续服务和数值正确性，不把有限演示写成无限时长证明。
+
+| MODE3实测边沿（25MHz，40ns/cycle） | 周期 | 时间 |
+|---|---:|---:|
+| 首笔PCM接受→首组logits有效 | 25,480,189 | 1.01920756 s |
+| 首笔PCM→第16,224个必需采样接受，按下两项分解 | 25,348,438 | 1.01393752 s |
+| 必需采样前沿→第100帧最后feature beat接受 | 80,909 | 3.23636 ms |
+| 最后feature beat→首logits有效 | 50,842 | 2.03368 ms |
+| 首logits有效→首拍握手 | 1 | 40 ns |
+| 首拍握手→结果包末拍握手 | 1 | 40 ns |
+| 后续结果包末拍→末拍间隔范围 | 249,998～250,005 | 9.99992～10.00020 ms |
+| 首笔PCM→首个完整历史结果包完成 | 54,480,197 | 2.17920788 s |
+| NPU单帧最大执行周期 | 50,854 | 2.03416 ms |
+| 特征提交间隔最大值 | 250,000 | 10 ms |
+
+首PCM前的会话arming另为3,381周期；模型装载也不包含在首PCM延迟中。
+输出间隔含本用例的有界输出背压，不能将末拍握手时间改写成每组首次valid时间。
+完整可复查汇总为`acceptance_summary_r1/summary.json`，
+SHA=`3b5a7f008f79abd968ef1bede86f1a663be5606b5c1f614ee9e96c8d8a3caff2`。
+它核对原报告与日志SHA、48份共同STA/PCM DUT来源和当前源码；另有
+`review_r1/git_source_byte_audit.json`确认47份Git源码blob与仿真逐字节相同，
+第48份为独立冻结的CAF1 ROM。测试于北京时间2026-10-20 23:59:54结束，
+归档与恢复跨至2026-10-21；版本名保留本轮启动日期。
+
+第11.3节剩余检查器负例也已实际完成，`checker_negatives_r2/report.json`
+SHA=`f1fc6eb1b12a8d6214a9f438404f4e7a29494da70c77873b444dd80acdab2ad5`：
+
+| 故意破坏的观察值 | 实际命中的原检查器 | 子运行 |
+|---|---|---|
+| GAP首个预期INT32的bit0 | `GAP INT32 mismatch frame=0 channel=0` | `build/kws-stream-rtl-20261020-235958-cdf7de9c/` |
+| 首logit预期字节的bit0 | `LOGIT mismatch decision=0 byte=0` | `build/kws-stream-rtl-20261021-000025-551f7d6c/` |
+| 独立wrapper强制首输出window_end错误 | `output metadata mismatch beat=0 end=4294967295` | `build/kws-stream-rtl-20261021-000434-def50345/` |
+
+三例均编译/展开/仿真实际完成，无超时或中断；子run保留故意失败状态，
+外层只有在准确命中预期Fatal后才判通过。147份受保护源码和正常fixture末尾复核
+全部不变；未修改生产DUT或原TB。最初r1在EDA前因审计修订被替代，
+标记`superseded_before_simulation`并保留，不能计为真实失败/通过运行。
+
+FE检查器沿用历史真实负例，子run
+`build/kws-stream-rtl-20261015-023956-b2822c65/report.json`，
+其19份FE/TB源码与当前完全相同，19源码和5个fixture归档SHA核对通过。
+该证据明确是未改FE的历史同源码验证，不称本次CAF1重跑；
+本次COLUMN/PRE_LUT及新增GAP/logit/window五类则均实际在CAF1上执行。
+
 ## 4. 复现
 
 恢复对应release资产后，可用如下明确参数运行新模型：
@@ -119,8 +209,70 @@ python scripts/run_kws_causal_feature_validation.py --bundle build/kws_causal_fe
 完整导出和软件闭环命令、日志与87项资产哈希见`asset_pipeline_r1/`。
 所有重跑输出使用新目录；源音频在仓库外，不随模型release复制。
 
-## 5. 尚待记录
+## 5. 容量、计算量和带宽口径
 
-新模型的实际RTL、真实PCM、25MHz节拍及综合结果需要各自报告，不继承v0.1数值证明。
-最终精度门槛、连续检测策略和Macro/物理签核与网络逐位正确性分开记录。
-本条目会在本轮结束前补入实际结果与恢复信息，不预填完成。
+`review_r1/resource_ledger.json`逐项核对实例参数和25份来源文件SHA，
+不能用state store模块的缺省8192 entries代替本次top传入的2635 entries。
+
+| 项目 | 本版数值 |
+|---|---:|
+| NPU模型RAM banks容量 | 44,032 B，实际镜像有效数据37,136 B |
+| NPU state RAM | 4×2635=10,540 B |
+| 其中历史/最新列/C4补齐 | 5,712 / 4,228 / 600 B |
+| CIM/NFU局部权重缓存 | 512 / 816 B |
+| NPU RAM数组合计 | 55,900 B |
+| FE PCM ring/scratch/Mel累加RAM | 2,048 / 4,096 / 320 B |
+| FE+NPU RAM数组合计 | 62,364 B（60.9023 KiB） |
+| 稳态网络名义MAC | 24,956/帧，100帧/s时2,495,600/s |
+| 首判决前每帧网络名义MAC | 24,572（尚不执行384-MAC的FC） |
+| 稳态Macro接口命令 | program 1,344/帧、compute 167/帧 |
+| 稳态有效state写payload | 4,228 B/帧，422,800 B/s |
+
+RAM数组合计排除ROM、packet/control寄存器与外部Macro阵列；GAP sum/work
+各128 B寄存器另计。FPGA BRAM容量/粒度与逻辑数组字节不可互换。
+MAC是网络数学计算量，不包括FE FFT/Mel、标量后处理，也不等于Macro命令数或耗能。
+本版仍保留原网络通道和算子结构；不能把因果化等同于MAC数量减少。
+
+在100帧/s的稳态，Macro program总线16 B/命令，compute输入64 B/命令、
+结果24 B/命令，对应2,150,400 / 1,068,800 / 400,800 B/s；包含补齐lane。
+这属于由接口宽度和命令数推导的总线payload，不代表内部SRAM读取量或模拟阵列带宽。
+PCM输入32,000 B/s，FE→NPU有效特征4,000 B/s，输出有效logits1,200 B/s；
+两拍64-bit结果包占用1,600 B/s总线payload。
+尚无各state/model/parameter/LUT/FE SRAM端口的完整accepted byte计数，
+因此本版不提供虚构的“总内部读写带宽”或功耗数字。
+
+## 6. 完成范围和后续工作
+
+本轮目标是现有网络的因果执行与固定FE适配，不新增SoC接口或触发策略：
+
+- 明确选择CAF1 ROM、image和fixture后运行因果网络；仓库旧ROM默认路径继续支持回归。
+- 模型精度结果是有限101帧分类；连续PCM用于逐位、生命周期和输入服务能力验收。
+- 阈值、迟滞、冷却时间、FAR/FRR和误唤醒/小时需要后续独立检测协议及数据。
+- CPU可控的流式SoC wrapper、CSR/IRQ/DMA/队列按其独立设计推进，未在本轮实现。
+- SRAM/Macro物理接口、布局布线、hold修复和功耗测量仍需目标器件与实际边界条件。
+
+原v2音频/训练环境复现与本次用户选定的v0.01固定FE适配是不同任务；
+后者已经有完整validation/test，前者缺失的数据不会被这份成绩替代。
+最终产品精度门槛尚未由用户设定，不据此扩大本版准确率结论。
+
+## 7. 归档与恢复
+
+正式归档为
+[`releases/kws-causal-fixed-fe-v0.2-20261020/`](../../../releases/kws-causal-fixed-fe-v0.2-20261020/README.md)，
+共3,753文件、617,532,829 B原始数据、171,033,092 B ZIP；
+三份互斥清单的并集与顶层总清单一致，全部`verify --check-worktree`通过。
+
+| 子包 | 文件数 | ZIP字节 | ZIP SHA-256 |
+|---|---:|---:|---|
+| model-assets | 860 | 66,824,158 | `ccd92e6d25113b702cd9e20b8706168a746f52fb2e7c9e53db6f14baa0e43108` |
+| rtl-evidence | 1505 | 55,833,663 | `400c413399a2f00ae12275e9bd19cb6acd80f1e52fcb1461526f9c7570055876` |
+| checker-evidence | 1388 | 48,375,271 | `4c76213fff1c59dd94a7a8332e72c3aeb5a5e8d4f0cc392bb93e8f58611e7b96` |
+
+原始WAV集合在仓库外；校准/评估特征cache、两份生成PCM WAV、所有必要模型与
+成功/失败日志及冻结源码均在归档中。四个被snapshot manifest明确绑定的`.pyc`
+作为小量证据例外保留；模拟器缓存、波形和DCP不属于恢复输入。
+先恢复v0.1参数来源，再依次恢复本版三个子包；命令见release README及版本管理说明。
+v0.1历史归档及标签保持不动，CAF1使用独立release和新标签。
+
+独立checkout恢复演练待本归档提交后执行；完成后将在本节追加实际commit、结果及证据，
+不将当前工作区内的归档校验冒充独立恢复。

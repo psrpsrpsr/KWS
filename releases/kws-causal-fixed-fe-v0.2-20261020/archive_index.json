@@ -1,0 +1,116 @@
+{
+  "format": "kws_partitioned_build_release",
+  "version": 1,
+  "revision": "kws-causal-fixed-fe-v0.2-20261020",
+  "created_utc": "2026-10-20T16:14:30.905563+00:00",
+  "status": "verified_against_worktree",
+  "immutable": true,
+  "source_revision_policy": "Use the actual Git commit or tag containing this directory; no future commit is fabricated.",
+  "archive_tool": "tools/kws_revision_archive.py",
+  "archive_tool_sha256": "2e277cc1ff40aef9c13f69b9ea7593e8a3fcabb74ead5d7a3ab25eecdd4949fa",
+  "parts": [
+    {
+      "name": "model-assets",
+      "directory": "model-assets",
+      "files": 860,
+      "input_bytes": 158322979,
+      "zip_bytes": 66824158,
+      "zip_mib": 63.72848320007324,
+      "zip_sha256": "ccd92e6d25113b702cd9e20b8706168a746f52fb2e7c9e53db6f14baa0e43108",
+      "manifest_sha256": "f30acc477b185c72b0e6c89b398fd25c185bb3e2edd84bbe7294f74a3702b77e",
+      "selection_sha256": "d05351661fac9ca5bfa6c78ff964b92b51c6f6ce75d67d514eb85fccab5e6ea7",
+      "verification": {
+        "status": "passed",
+        "check_worktree": true,
+        "log": "model-assets/verification.log",
+        "log_sha256": "cd75f1dbf9c271d3074a2f0bafa66a709eb77ffcf1dd85d2be516aa298722195",
+        "command": "model-assets/verification.command.json",
+        "command_sha256": "dec44c9d97b9acae73e33206da62bc8103a4d405f872baaf34a0c10db68e3d29"
+      },
+      "create_command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "create",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\releases\\kws-causal-fixed-fe-v0.2-20261020\\model-assets",
+        "--selection",
+        "E:\\24212020150\\intern\\achieve_memory\\releases\\kws-causal-fixed-fe-v0.2-20261020\\model-assets\\asset_selection.json",
+        "--revision",
+        "kws-causal-fixed-fe-v0.2-20261020/model-assets"
+      ]
+    },
+    {
+      "name": "rtl-evidence",
+      "directory": "rtl-evidence",
+      "files": 1505,
+      "input_bytes": 247087036,
+      "zip_bytes": 55833663,
+      "zip_mib": 53.247130393981934,
+      "zip_sha256": "400c413399a2f00ae12275e9bd19cb6acd80f1e52fcb1461526f9c7570055876",
+      "manifest_sha256": "1a337cbcc4e536a0a68014e658de8e0265dcf7db61d68949c24d8addcd521a40",
+      "selection_sha256": "282a573bd89aad1675066e57d7719cea3023d8ae3e7bd393e8dee331f504cb1f",
+      "verification": {
+        "status": "passed",
+        "check_worktree": true,
+        "log": "rtl-evidence/verification.log",
+        "log_sha256": "97d2dc7eb70dc934671a4616f648156302f53b00a84404e09a82a8b5dcf969ab",
+        "command": "rtl-evidence/verification.command.json",
+        "command_sha256": "c4c735721ecffc9bb86a354696451ce41bc23d16a3fb0a2edfcf82d40157ad9b"
+      },
+      "create_command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "create",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\releases\\kws-causal-fixed-fe-v0.2-20261020\\rtl-evidence",
+        "--selection",
+        "E:\\24212020150\\intern\\achieve_memory\\releases\\kws-causal-fixed-fe-v0.2-20261020\\rtl-evidence\\asset_selection.json",
+        "--revision",
+        "kws-causal-fixed-fe-v0.2-20261020/rtl-evidence"
+      ]
+    },
+    {
+      "name": "checker-evidence",
+      "directory": "checker-evidence",
+      "files": 1388,
+      "input_bytes": 212122814,
+      "zip_bytes": 48375271,
+      "zip_mib": 46.13425350189209,
+      "zip_sha256": "4c76213fff1c59dd94a7a8332e72c3aeb5a5e8d4f0cc392bb93e8f58611e7b96",
+      "manifest_sha256": "5fedbe3b0a1e07edd52cdd541e1ae8e5b72ee6d1ec198554ee26bf560ada6926",
+      "selection_sha256": "6cc586062fd33de76f2218e14be529ed4124bb581552aacaeb3f0f1cbc766028",
+      "verification": {
+        "status": "passed",
+        "check_worktree": true,
+        "log": "checker-evidence/verification.log",
+        "log_sha256": "60eabf1321b24d412e96056e84affe283ddab76e1a504e0b5bee9be8a768a6f3",
+        "command": "checker-evidence/verification.command.json",
+        "command_sha256": "d3bada7179a20dd7c39f92617c6834790a04b849e09c5757008d8ec13b4b7149"
+      },
+      "create_command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "create",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\releases\\kws-causal-fixed-fe-v0.2-20261020\\checker-evidence",
+        "--selection",
+        "E:\\24212020150\\intern\\achieve_memory\\releases\\kws-causal-fixed-fe-v0.2-20261020\\checker-evidence\\asset_selection.json",
+        "--revision",
+        "kws-causal-fixed-fe-v0.2-20261020/checker-evidence"
+      ]
+    }
+  ],
+  "files": 3753,
+  "input_bytes": 617532829,
+  "zip_bytes": 171033092,
+  "partition_disjoint_complete": true,
+  "union_selection_sha256": "399d37bc758acc785b9268003114639e83de9ed86aa4200c87e065fdee41757e",
+  "inventory_sha256": "aee2b470b3133e84dbe1d6a6da127b9cec8e32d13dd11eae6165b9be3fe554b9",
+  "selection_audit_sha256": "d4484546e074f465f7cf2fda5dda6aa5de71290c214d9764a59bf995abb3260f",
+  "exclusions_sha256": "32eabf75fe31c2bde421eb89a56d43b8f60f6149fd5d3c5575bd7b3dfe0b4dca",
+  "restore_test_in_new_checkout": "Not performed by archive creation; parent will record separately.",
+  "no_eda_invoked_during_archiving": true
+}

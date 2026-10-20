@@ -1,0 +1,120 @@
+{
+  "format": "kws_causal_finite_comparison",
+  "version": 1,
+  "status": "PASS",
+  "timestamp_utc": "2026-10-20T14:47:13.601854+00:00",
+  "sample_count": 8,
+  "graph_node_boundaries": 648,
+  "packed_descriptor_boundaries": 552,
+  "packed_pre_lut_boundaries": 96,
+  "graph_golden_A8_values": 3497376,
+  "packed_descriptor_A8_values": 3348704,
+  "packed_pre_lut_A8_values": 148672,
+  "packed_logits_A8_values": 96,
+  "differences": 0,
+  "samples": [
+    {
+      "sample": 0,
+      "descriptor_boundaries": 69,
+      "pre_lut_boundaries": 12,
+      "descriptor_A8_values": 418588,
+      "pre_lut_A8_values": 18584,
+      "logits_sha256": "88153066a89105689d7650fb5d1aee568ab60090d897f6332a7dac040239e788"
+    },
+    {
+      "sample": 1,
+      "descriptor_boundaries": 69,
+      "pre_lut_boundaries": 12,
+      "descriptor_A8_values": 418588,
+      "pre_lut_A8_values": 18584,
+      "logits_sha256": "a1f8709f052bc9ebab6155f6c47bb5f0c82b7ec756769d5cb5cd4652c4b7c762"
+    },
+    {
+      "sample": 2,
+      "descriptor_boundaries": 69,
+      "pre_lut_boundaries": 12,
+      "descriptor_A8_values": 418588,
+      "pre_lut_A8_values": 18584,
+      "logits_sha256": "cb6376b9c737332db86824fc1738e26282a3dd48743de7de7176f8d3ece20793"
+    },
+    {
+      "sample": 3,
+      "descriptor_boundaries": 69,
+      "pre_lut_boundaries": 12,
+      "descriptor_A8_values": 418588,
+      "pre_lut_A8_values": 18584,
+      "logits_sha256": "51a531fb830c53561e6396d48a12e22b30d8894bc15bb0d293eb5c6798ed6064"
+    },
+    {
+      "sample": 4,
+      "descriptor_boundaries": 69,
+      "pre_lut_boundaries": 12,
+      "descriptor_A8_values": 418588,
+      "pre_lut_A8_values": 18584,
+      "logits_sha256": "3f61341eca17bdc3823f30ccda4072ba49ae33156ce8d2647041936f0ef3a724"
+    },
+    {
+      "sample": 5,
+      "descriptor_boundaries": 69,
+      "pre_lut_boundaries": 12,
+      "descriptor_A8_values": 418588,
+      "pre_lut_A8_values": 18584,
+      "logits_sha256": "e950ce9ccc53ad015aa2d81e78243f90c045a78dc33b988fd95e4ab043a1f1ff"
+    },
+    {
+      "sample": 6,
+      "descriptor_boundaries": 69,
+      "pre_lut_boundaries": 12,
+      "descriptor_A8_values": 418588,
+      "pre_lut_A8_values": 18584,
+      "logits_sha256": "30eb37fafb3620021858b928ca09e00d21a61962537c4bb619c7749cf1aac1e3"
+    },
+    {
+      "sample": 7,
+      "descriptor_boundaries": 69,
+      "pre_lut_boundaries": 12,
+      "descriptor_A8_values": 418588,
+      "pre_lut_A8_values": 18584,
+      "logits_sha256": "634b55455a59e166da288cadfcccecd222621ea0b91475fa7227ecd9f97c7935"
+    }
+  ],
+  "negative_probe": {
+    "status": "EXPECTED_FAILURE",
+    "diagnostic": "NEGATIVE_BYTE_FLIP: mismatch at (0, 0, 0, 0): 0 != 1"
+  },
+  "source_hashes": {
+    "tools/validate_kws_causal_finite.py": "f2e5419ce345835698cac2cfc5dfe964a5f32019b951706efc47ae02a8d6ec69",
+    "tools/kws_causal_graph_reference.py": "36fcedace6963e48c7e9d73a2db5ef9aa863ef08b06c3ba4e9e0710987a1df21",
+    "tools/kws_abi2_reference.py": "8030388860c993caf9b8c71bb63eae638793aea6ec968dece88e99b2f8e0214e",
+    "tools/gen_npu_image_v2.py": "ebbd74a74b114fb9e2a2387d3f330b022ada59a0d1515e048feaaf2fb78003ab",
+    "tools/w8a8_bundle_reader.py": "176d338c99ce57496cd0a8ad658f16b54d864cd573b375a722381e183e65e946",
+    "generated/abi2/kws_npu_abi2.py": "cfb7764b457259c737d778e0e1ab17de4e8e013cf5d73b2e6e3ce6fd00340e8d",
+    "spec/abi2/kws_npu_abi2.json": "a42ce535663699895b324ba24a35d9a6fe212e72b58b3fa4bae2bbc101c2995b"
+  },
+  "assets": {
+    "canonical_manifest_sha256": "88ba596985b327fba5aa5b709cc3345f741da2c055a441fb63fb79af40b08ad3",
+    "golden_manifest_sha256": "4d27185097455b3064c14c56c94e87cec8e1961b038abda626a5909debf85be4",
+    "image_sha256": "fb57a0f0784c13b5603b0a8ec734c3f2bd7c1afea8555b7e9b1232263bebcee8",
+    "image_manifest_sha256": "1da6dfb774b0cb0f42e1143f48275849163a359660e35bcc6207639904483a36"
+  },
+  "environment": {
+    "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+    "numpy": "2.4.2"
+  },
+  "limitations": [
+    "8 finite functional samples; not a statistical recognition-accuracy measurement.",
+    "Scale qualification is recorded by canonical metadata; this numerical comparison does not qualify accuracy.",
+    "Finite 101-frame reset semantics; not continuous sliding-window or RTL evidence."
+  ],
+  "argv": [
+    "tools/validate_kws_causal_finite.py",
+    "--bundle",
+    "build/kws_causal_v1/bundle",
+    "--image",
+    "build/kws_causal_v1/program/model_image.bin",
+    "--manifest",
+    "build/kws_causal_v1/program/manifest.json",
+    "--report",
+    "E:\\24212020150\\intern\\achieve_memory\\docs\\versioning\\evidence\\causal_v1\\recovery_v01_20261020_b9c1874f9483\\finite_comparison.json"
+  ]
+}

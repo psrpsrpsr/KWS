@@ -34,6 +34,10 @@ ABI2.1 image 必须携带 `CAUSAL_W_REQUIRED` capability；无因果 descriptor
 流式调度器分别传播过去与未来依赖，新 profile 的未来依赖为0，投影列依赖
 `[t-116,t]`。101帧 GAP 的完整支持区间为 `[t-216,t]`：
 
+116帧由head的4帧、12个temporal卷积的
+`2×(2×1+2×2+4×4+4×8)=108`帧，以及classifier depthwise的4帧组成。
+滑动GAP再增加100帧支持长度，因此完整历史阈值为216；不能由零lookahead推出零历史。
+
 | 连续输入计数（从0开始） | 行为 |
 |---|---|
 | n=0…99 | 接收并计算特征，无 logits |
@@ -47,6 +51,22 @@ STOP/ABORT 后重启使用新 generation，不要求清空全部 SRAM。
 102槽 GAP ring 维持先写新列、再减旧列的规则。独立软件依赖展开与实际 RTL
 生命周期测试分别记录，不能把软件原子帧测试当作任意 RTL 拍中止证明。
 
+网络零未来依赖以FE输出帧为单位，不表示PCM从采样到特征没有观测窗延迟。
+固定FE连续模式在首次257个采样后才能形成第0帧；后续按160采样hop推进。
+对本次正常STOP会话，N≥257时有效特征帧数为`floor((N-224)/160)+1`。
+首组logits因此需要16,224个真实采样和后续FE/NPU计算时间；3秒48,000采样得到
+299帧及199组结果。仅送入16,000采样便STOP会得到99帧、无logits。
+离线精度测量的101帧有限输入包含其既定边界扩展，不能将该准确率或处理时延
+直接当作持续PCM/STOP行为；本轮保持FE协议，不添加未来PCM尾部flush。
+
+CAF1实际25MHz/16kHz连续PCM测试已通过：48,000采样→299帧→199组logits，
+采样deadline miss=0，含116组startup和83组完整历史结果。
+从第一笔PCM被接受到第一组logits有效为1.01920756 s；
+其中必需PCM采集前沿约1.01394 s，前沿到最后feature beat为3.23636 ms，
+feature到logits有效为2.03368 ms。模型装载及首PCM前arming不在此延迟内。
+结果包末拍间隔9.99992～10.00020 ms（含本用例有界背压）；
+首个完整历史结果包于2.17920788 s完成。原始周期与观察边沿见v0.2版本记录。
+
 ## 3. 构建选择和硬件容量
 
 `rtl/v1/stream/kws_stream_profile.svh` 默认包含历史 ROM；定义
@@ -59,7 +79,7 @@ v0.1 characterization的模型ID是`0x43415531`，program ID是`0x43504731`。
 固定FE校准v0.2使用`0x43414631`（CAF1）和`0x43465031`（CFP1）。
 image、schedule和fixture的SHA见版本记录，不能互换使用。两版几何与下表allocation相同。
 
-| 存储口径 | v0.1 新调度 |
+| 存储口径 | v0.1/v0.2因果调度 |
 |---|---:|
 | 状态实际 allocation | 每 bank 2635 entries，4 banks 合计10540 B |
 | 其中历史状态 | 5712 B（line2480、window3232、delay0） |
@@ -93,19 +113,28 @@ GAP sum与work各128 B寄存器另计。数组逻辑位数不等于目标SRAM宏
 按100帧/s为422,800 B/s。这只是有效写数据，不是全部内部总线读写带宽；
 没有各端口读事务实测时不报告“总内部带宽”。
 
-本次 FPGA 独立 NPU top 综合在 xc7a100tcsg324-1、40ns 时钟下得到：
-20376 Slice LUT、11944寄存器、91 DSP、15 RAMB36 +16 RAMB18（23个36Kb等效块）。
+CAF1 FPGA 独立 NPU top 综合在 xc7a100tcsg324-1、40ns 时钟下得到：
+20377 Slice LUT、11944寄存器、91 DSP、15 RAMB36 +16 RAMB18（23个36Kb等效块）。
 setup WNS为17.995ns；临时 I/O 边界下 hold WHS为-0.389ns，1748端点违反。
 这是布局布线前的估计，未包含 Macro 模拟阵列，不构成时序或 ASIC 物理签核。
 
+CAF1组合`kws_pcm_stream_top`在相同器件/40ns条件下也已综合完成：
+25,014 Slice LUT、16,615寄存器、95 DSP、18 RAMB36+21 RAMB18
+（28.5个36Kb等效块）。setup WNS 17.995ns；hold WHS -0.389ns，
+1,746端点违反，寄存器间hold slack 0.090ns；零latch/blackbox。
+完整来源为`build/kws_causal_fe_v1/sta_pcm_r1/summary.json`及其冻结源码manifest。
+这份结果覆盖FE+NPU数字顶层，仍不包括外部Macro阵列，也不是布局布线后签核。
+
 ## 4. 复现入口
 
-先按版本记录恢复同版本 release 中的 `build/` 资产，然后执行：
+先按v0.2版本记录恢复同版本 release 中的 `build/` 资产，然后执行。
+以下命令显式选择CAF1；不能省略模型/fixture/ROM参数后把旧默认模型的PASS记为本版结果：
 
 ```powershell
-python tools/validate_kws_causal_finite.py --bundle build/kws_causal_v1/bundle --image build/kws_causal_v1/program/model_image.bin --manifest build/kws_causal_v1/program/manifest.json --report build/causal-finite-rerun.json
-python scripts/run_kws_causal_feature_validation.py --bundle build/kws_causal_v1/bundle --image build/kws_causal_v1/program/model_image.bin --manifest build/kws_causal_v1/program/manifest.json --lowering build/kws_causal_v1/lowering.json --model-fixture build/kws_causal_v1/model_fixture --stream-dir build/kws_causal_v1/stream --stage G4
-python scripts/run_kws_stream_sta.py --targets npu --period-ns 40 --schedule-include build/kws_causal_v1/stream/kws_stream_schedule_rom.svh --fixture build/kws_causal_v1/stream --run-dir build/causal-sta-rerun
+python tools/validate_kws_causal_finite.py --bundle build/kws_causal_fe_v1/bundle_r1 --image build/kws_causal_fe_v1/program_r1/model_image.bin --manifest build/kws_causal_fe_v1/program_r1/manifest.json --report build/causal-fixed-fe-finite-rerun.json
+python scripts/run_kws_causal_feature_validation.py --bundle build/kws_causal_fe_v1/bundle_r1 --image build/kws_causal_fe_v1/program_r1/model_image.bin --manifest build/kws_causal_fe_v1/program_r1/manifest.json --lowering build/kws_causal_fe_v1/lowering_r1.json --model-fixture build/kws_causal_fe_v1/model_fixture_r1 --stream-dir build/kws_causal_fe_v1/stream_r1 --stage G4
+python scripts/run_kws_stream_rtl.py --filelist tb/v1/stream/pcm_files.f --top kws_pcm_stream_tb --fixture build/kws_causal_fe_v1/stream_pcm_r2 --schedule-include build/kws_causal_fe_v1/stream_pcm_r2/kws_stream_schedule_rom.svh --plusarg MODE=3 --seed 1 --timeout 14400
+python scripts/run_kws_stream_sta.py --top kws_pcm_stream_top --filelist tb/v1/stream/pcm_files.f --period-ns 40 --schedule-include build/kws_causal_fe_v1/stream_pcm_r2/kws_stream_schedule_rom.svh --fixture build/kws_causal_fe_v1/stream_pcm_r2 --run-dir build/causal-fixed-fe-pcm-sta-rerun
 ```
 
 输出目录必须是新目录。完整数值验收包括 descriptor 输出、PRE_LUT 输入、GAP 和

@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "E:\\miniconda\\python.exe",
+    "-B",
+    "tools/validate_kws_causal_finite.py",
+    "--bundle",
+    "build/kws_causal_v1/bundle",
+    "--image",
+    "build/kws_causal_v1/program/model_image.bin",
+    "--manifest",
+    "build/kws_causal_v1/program/manifest.json",
+    "--report",
+    "E:\\24212020150\\intern\\achieve_memory\\docs\\versioning\\evidence\\causal_v1\\recovery_v01_20261020_b9c1874f9483\\finite_comparison.json"
+  ],
+  "cwd": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.1-20261020",
+  "timeout_seconds": 1800,
+  "started_utc": "2026-10-20T14:47:10.962325+00:00",
+  "timed_out": false,
+  "interrupted": false,
+  "returncode": 0,
+  "tree_cleanup_confirmed": null,
+  "launcher_pid": 14628,
+  "elapsed_seconds": 2.6611761999993178,
+  "log_bytes": 227,
+  "log_sha256": "d24ce1b833677d8d3921c8854e311c5c80647d6634242615a79e77141b019933"
+}

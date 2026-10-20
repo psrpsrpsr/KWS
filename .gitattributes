@@ -14,6 +14,7 @@ generated/stream/** -text
 # Version recovery evidence also records original-byte SHA-256 identities.
 docs/versioning/evidence/**/*.txt -text whitespace=cr-at-eol
 docs/versioning/evidence/**/*.json -text whitespace=cr-at-eol
+docs/versioning/evidence/**/*.log -text whitespace=cr-at-eol
 releases/**/verification.log -text whitespace=cr-at-eol
 *.zip binary
 *.pth binary

@@ -1,0 +1,236 @@
+{
+  "format": "kws_causal_v01_independent_restore_v1",
+  "status": "PASS",
+  "started_utc": "2026-10-20T14:46:36.610419+00:00",
+  "checkout": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.1-20261020",
+  "expected_commit": "27461975576afd4527a83a100e94781ab9f28afd",
+  "evidence_directory": "E:\\24212020150\\intern\\achieve_memory\\docs\\versioning\\evidence\\causal_v1\\recovery_v01_20261020_b9c1874f9483",
+  "archive_directory": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.1-20261020\\releases\\kws-causal-characterization-v0.1-20261020",
+  "archive_sha256": "afbf359cb0ab7ece8deaf25c486bd50ab3a0722e190309d623e471df33eb1b89",
+  "release_files_before": {
+    "archive_statistics.json": "8a1e3667f04232c0cfae804a10d87c9b002b185d23f0d8a0c184d14b74a99122",
+    "asset_selection.json": "f952afa166c5cef432d4bbbaf8721d743d5226a9845f58613130e18bcefb6aa0",
+    "assets.zip": "afbf359cb0ab7ece8deaf25c486bd50ab3a0722e190309d623e471df33eb1b89",
+    "assets_manifest.json": "3530612bd5ab083d8c9abd00f4f3750a7e45176e0edfe0fb56c8bc562c7e456e",
+    "excluded_files.json": "32a5d9050de5a13744e31e5917ce0d3cfd2aae2f437543cb864c3751bd38967e",
+    "README.md": "f3ccc2648b9a7c17d7c1826079b9a2a7cd6f05ae82e416fa8112a94e3769a196",
+    "verification.json": "4f7ee5a2fff45f676ce028db9aeb5bd8a68f9c1441a6f14e9277d07a4eba2538",
+    "verification.log": "044daa460f7bcea69bc2cbd2dda7972689a58a67a379386af6385e2f769edaaf"
+  },
+  "source_hashes": {
+    "tools/kws_revision_archive.py": "2e277cc1ff40aef9c13f69b9ea7593e8a3fcabb74ead5d7a3ab25eecdd4949fa",
+    "tools/abi2/gen_abi2.py": "d55d0bcb22d4d11646bcd75991e2a71b22f69054c1943a79fca2a2929a17e3ca",
+    "tools/validate_kws_causal_finite.py": "f2e5419ce345835698cac2cfc5dfe964a5f32019b951706efc47ae02a8d6ec69",
+    "tools/kws_causal_graph_reference.py": "36fcedace6963e48c7e9d73a2db5ef9aa863ef08b06c3ba4e9e0710987a1df21",
+    "tools/kws_abi2_reference.py": "8030388860c993caf9b8c71bb63eae638793aea6ec968dece88e99b2f8e0214e",
+    "tools/gen_npu_image_v2.py": "ebbd74a74b114fb9e2a2387d3f330b022ada59a0d1515e048feaaf2fb78003ab",
+    "tools/w8a8_bundle_reader.py": "176d338c99ce57496cd0a8ad658f16b54d864cd573b375a722381e183e65e946",
+    "spec/abi2/kws_npu_abi2.json": "a42ce535663699895b324ba24a35d9a6fe212e72b58b3fa4bae2bbc101c2995b",
+    "generated/abi2/kws_npu_abi2.py": "cfb7764b457259c737d778e0e1ab17de4e8e013cf5d73b2e6e3ce6fd00340e8d",
+    "generated/abi2/kws_npu_abi2.h": "9211b03286582df08b111bcbca04786c5d2a3c2fbf9e4208c5caab4f3a2f6663",
+    "generated/abi2/kws_npu_abi2_pkg.sv": "f41d75b27676ee9696b78ba647895997b592eb5605a0d974b9973eba16b5ac54"
+  },
+  "process_helper_sha256": "b2e72a89c32fd073ed757728a5f8f7324e14fb4d210e594f69f26ded4b6d06e8",
+  "steps": [
+    {
+      "name": "01-git-head",
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "02-git-status-before",
+      "argv": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "03-verify-zip",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "releases/kws-causal-characterization-v0.1-20261020"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "04-restore",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "releases/kws-causal-characterization-v0.1-20261020"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "05-verify-restored",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "releases/kws-causal-characterization-v0.1-20261020",
+        "--check-worktree"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "06-abi-generated-check",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/abi2/gen_abi2.py",
+        "--check"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "07-finite-comparison",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/validate_kws_causal_finite.py",
+        "--bundle",
+        "build/kws_causal_v1/bundle",
+        "--image",
+        "build/kws_causal_v1/program/model_image.bin",
+        "--manifest",
+        "build/kws_causal_v1/program/manifest.json",
+        "--report",
+        "E:\\24212020150\\intern\\achieve_memory\\docs\\versioning\\evidence\\causal_v1\\recovery_v01_20261020_b9c1874f9483\\finite_comparison.json"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "08-git-status-after",
+      "argv": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    }
+  ],
+  "limitations": [
+    "No EDA process launched or terminated.",
+    "Eight finite samples check numerical execution only; no recognition accuracy, streaming, or physical signoff claim.",
+    "This fresh checkout restores the immutable v0.1 characterization package only."
+  ],
+  "actual_commit": "27461975576afd4527a83a100e94781ab9f28afd",
+  "finite_summary": {
+    "sample_count": 8,
+    "graph_node_boundaries": 648,
+    "packed_descriptor_boundaries": 552,
+    "packed_pre_lut_boundaries": 96,
+    "graph_golden_A8_values": 3497376,
+    "packed_descriptor_A8_values": 3348704,
+    "packed_pre_lut_A8_values": 148672,
+    "packed_logits_A8_values": 96,
+    "differences": 0,
+    "negative_probe": {
+      "status": "EXPECTED_FAILURE",
+      "diagnostic": "NEGATIVE_BYTE_FLIP: mismatch at (0, 0, 0, 0): 0 != 1"
+    },
+    "assets": {
+      "canonical_manifest_sha256": "88ba596985b327fba5aa5b709cc3345f741da2c055a441fb63fb79af40b08ad3",
+      "golden_manifest_sha256": "4d27185097455b3064c14c56c94e87cec8e1961b038abda626a5909debf85be4",
+      "image_sha256": "fb57a0f0784c13b5603b0a8ec734c3f2bd7c1afea8555b7e9b1232263bebcee8",
+      "image_manifest_sha256": "1da6dfb774b0cb0f42e1143f48275849163a359660e35bcc6207639904483a36"
+    }
+  },
+  "finite_report_sha256": "21a2710483a4a60c2237e74112011494c2da8613aa65868519917ed873844798",
+  "release_unchanged": true,
+  "source_unchanged": true,
+  "finished_utc": "2026-10-20T14:47:13.836360+00:00",
+  "evidence_files": {
+    "01-git-head.command.json": {
+      "bytes": 514,
+      "sha256": "89b6f883cedc2b4e05d16272fae9b9a5a52be709f0a2a283707e8b8320af6d79"
+    },
+    "01-git-head.log": {
+      "bytes": 41,
+      "sha256": "221d0f1c88967ba0119ea576d0b08732535651ee64e3b4ffbcf86b60761ba84d"
+    },
+    "02-git-status-before.command.json": {
+      "bytes": 514,
+      "sha256": "04d3003d9aa2f7c2a1028ab084d85a011e585feb1cdf1f1aecac7fd55c0c2bd1"
+    },
+    "02-git-status-before.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "03-verify-zip.command.json": {
+      "bytes": 648,
+      "sha256": "349123b4b1dc0a26ea2c4f6b5d04a184e0008002c16f24516d45b8aa1cbfd118"
+    },
+    "03-verify-zip.log": {
+      "bytes": 48,
+      "sha256": "ee4646202f197ca530bfc367fa2f7a1ae19f401ecd652a44fc74379745c6b7ab"
+    },
+    "04-restore.command.json": {
+      "bytes": 651,
+      "sha256": "3378454c18ef38d34e6f39d47f17f30c1d696391a36f6f0e13799dc57599b380"
+    },
+    "04-restore.log": {
+      "bytes": 35,
+      "sha256": "6a2d236af85fc2c2b20c5534a41e30eaf90184affcba5c3d53c06c5bc5a1cd77"
+    },
+    "05-verify-restored.command.json": {
+      "bytes": 674,
+      "sha256": "377155a24ce1adfa403d2f2bbd2187d416a0b39062ae8c87712d15f8d148645a"
+    },
+    "05-verify-restored.log": {
+      "bytes": 47,
+      "sha256": "8d9877d0c620dbca647a8c8fba5670cc3bc2f10f7031efc0bd64cc07c13f31c4"
+    },
+    "06-abi-generated-check.command.json": {
+      "bytes": 564,
+      "sha256": "70b6f09999ac4911bf3f4e6abfa3b335f62031b2fd5799db76a5e856c5835fd9"
+    },
+    "06-abi-generated-check.log": {
+      "bytes": 99,
+      "sha256": "02153b7b549e96e5ecc462e58f5a724c242aceaf56c9facd595b15587e3897b8"
+    },
+    "07-finite-comparison.command.json": {
+      "bytes": 915,
+      "sha256": "0b84086f6f6b783eedad3579f453b2e9b853743479e63484cbf098a58aa3cd2f"
+    },
+    "07-finite-comparison.log": {
+      "bytes": 227,
+      "sha256": "d24ce1b833677d8d3921c8854e311c5c80647d6634242615a79e77141b019933"
+    },
+    "08-git-status-after.command.json": {
+      "bytes": 514,
+      "sha256": "2d51842f533d593d3f08a94133b1f6a28bc5fafc0f85f028eb842a35b9706c50"
+    },
+    "08-git-status-after.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "finite_comparison.json": {
+      "bytes": 4717,
+      "sha256": "21a2710483a4a60c2237e74112011494c2da8613aa65868519917ed873844798"
+    }
+  }
+}

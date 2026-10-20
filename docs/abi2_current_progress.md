@@ -1,6 +1,6 @@
 # ABI2/W8A8 NPU：架构讲解与当前实现进展
 
-2026-10-20 记录与版本冻结：[当前RTL完整架构](architecture/kws_current_rtl_baseline_20261020.md)已覆盖2026-10-15完成的持续PCM/特征流实现；[因果迁移计划](plans/kws_causal_rtl_migration_v1.md)给出下一轮逐文件修改与验收步骤。当前推荐恢复基线为`kws-noncausal-baseline-r1-20261020`（r1仅补齐算法证据日志），仍保留58-hop前视，尚未实施因果RTL。每轮变更与恢复入口见[版本总账](versioning/CHANGELOG.md)及[版本管理](versioning/README.md)。下文日期条目保留各自历史范围。
+2026-10-20 因果迁移增量：[因果RTL实现](architecture/kws_causal_rtl_v1.md)已支持显式causal_w、ABI2.1及零未来依赖的持续调度；用户选择保留固定FE后，CAF1模型已重新校准并测量完整v0.01验证/测试集。[v0.2记录](versioning/versions/kws-causal-fixed-fe-v0.2-20261020.md)保存本次实际RTL/PCM、资源与恢复证据，[迁移计划](plans/kws_causal_rtl_migration_v1.md)第15节给出最新门禁状态。[非因果架构快照](architecture/kws_current_rtl_baseline_20261020.md)和`kws-noncausal-baseline-r1-20261020`仍保留迁移前58-hop前视的历史含义；默认旧ROM保留，因果运行须显式选择CAF1资产。每轮变更与恢复入口见[版本总账](versioning/CHANGELOG.md)及[版本管理](versioning/README.md)。下文日期条目保留各自历史范围。
 
 同日 KWS 增量（2026-10-13）：[独立执行覆盖报告](../output/abi2_kws_execution_coverage_20261013.md)确认真实 DUT 的 69 条 descriptor 接受/成功退休 **138/138 bins（100%）**；19 CIM/50 NFU、完整作业数值检查和独立审计通过。这是新增的 1 个 covergroup、2 个 coverpoint、1 个 cross，与下述 ABI2 129-bin 指标分开。17 个网络边界只标记对应指令退休，不是中间 tensor 数值签核，也未关闭完整数值 corner case 或 100 音频覆盖。
 

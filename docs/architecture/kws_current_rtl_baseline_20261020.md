@@ -3,9 +3,9 @@
 **状态：迁移前的历史非因果代码基线记录。**
 
 更新索引：本文保留的是 r1 **历史非因果基线**。2026-10-20 已在
-`codex/causal-rtl-v1` 开始增加可显式选择的因果 profile，尚未完成迁移验收；
+`codex/causal-rtl-v1` 增加了可显式选择的因果 profile，已通过固定FE校准版的RTL/PCM功能验收；
 新行为见[因果 RTL 实现](kws_causal_rtl_v1.md)，实际验证见
-[阶段记录](../versioning/versions/kws-causal-characterization-v0.1-20261020.md)。
+[CAF1版本记录](../versioning/versions/kws-causal-fixed-fe-v0.2-20261020.md)。
 下文历史数字不自动成为修改后 RTL 的证明。
 
 本文记录根仓库中已经实现的 ABI2/W8A8 整窗 NPU、持续特征流 NPU 和连续 PCM 前端，作为后续全因果模型迁移的对照。内容依据当前 RTL、生成调度、数值契约和已有验收记录；编写本文不代表重新执行了全部仿真、综合或物理签核。

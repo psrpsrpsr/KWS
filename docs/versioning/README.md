@@ -12,7 +12,8 @@
 | 迁移前非因果基线 | [历史基线记录](../architecture/kws_current_rtl_baseline_20261020.md) |
 | 全因果迁移门禁与进展 | [迁移计划 v1](../plans/kws_causal_rtl_migration_v1.md) |
 | 历次变更总账 | [CHANGELOG](CHANGELOG.md) |
-| 推荐恢复基线 | [kws-noncausal-baseline-r1-20261020](versions/kws-noncausal-baseline-r1-20261020.md) |
+| 当前因果恢复版本 | [kws-causal-fixed-fe-v0.2-20261020](versions/kws-causal-fixed-fe-v0.2-20261020.md) |
+| 历史非因果恢复基线 | [kws-noncausal-baseline-r1-20261020](versions/kws-noncausal-baseline-r1-20261020.md) |
 | 首次代码冻结记录 | [kws-noncausal-baseline-20261020](versions/kws-noncausal-baseline-20261020.md) |
 | 本次文档版本记录 | [kws-causal-plan-v1.0-20261020](versions/kws-causal-plan-v1.0-20261020.md) |
 | 下一次迭代记录模板 | [VERSION_TEMPLATE](VERSION_TEMPLATE.md) |
@@ -27,7 +28,7 @@
   对应 commit `acd89c69c34a090307c4e341020157800fbb0e07`。首次恢复演练发现
   该版本缺少29个被忽略的研究日志；保留此版本，不移动标签。
 - `kws-noncausal-baseline-r1-20261020`：补齐上述29个原始日志，commit
-  `5c02e2def78311d01eae035d32b600bae3703b4b`。**推荐以此版本恢复和启动迁移**；
+  `5c02e2def78311d01eae035d32b600bae3703b4b`。**迁移前非因果基线的恢复使用此版本**；
   RTL、模型、调度与release内容和首次冻结完全相同。
 - `kws-causal-plan-v1.0-20261020`：在r1上补充架构、迁移计划与版本制度。
   **这是规划与文档版本，不是已经实现因果 RTL。**用标签解析实际提交号，
@@ -37,6 +38,9 @@
 characterization模型及特征域证据；v0.2使用独立CAF1/CFP1身份保存用户选定的
 固定FE校准路线。按各版记录区分已执行和待完成的门禁，不将计划或历史报告当作新证据。
 原分支、提交和标签保持不动；本轮没有远端发布授权。以实际`git log`/`git status`为准。
+CAF1完整资产分为`model-assets`、`rtl-evidence`、`checker-evidence`三个标准子归档；
+完整并集与恢复顺序见[CAF1 release README](../../releases/kws-causal-fixed-fe-v0.2-20261020/README.md)。
+版本名保留2026-10-20启动日期，最终验证/归档跨至2026-10-21。
 
 ## 2. 三层保存机制
 
@@ -63,6 +67,9 @@ commit 是代码事实；标签是长期定位名。已经发布的版本标签�
 - `assets.zip`：原始字节；
 - `assets_manifest.json`：逐文件大小/SHA-256及压缩包SHA-256；
 - `README.md`：用途、恢复命令及未包括的外部依赖。
+
+较大的版本可分为多个互斥子归档，各自使用相同格式；顶层manifest列明并集、
+每包大小/SHA及恢复顺序。不要只恢复其中一包就声称证据完整。
 
 本基线归档 1,216 个文件，原始 68,907,485 B，压缩后 8,713,724 B。
 包含生产 image/manifest、lowering、full69认证 fixture、stream和连续FE
@@ -119,6 +126,33 @@ git show --stat kws-causal-plan-v1.0-20261020
 ## 4. 如何恢复以前的代码
 
 ### 4.1 推荐：在另一目录恢复，不改动当前工作区
+
+当前CAF1版本：
+
+```powershell
+git worktree add --detach build/recovery-caf1-user kws-causal-fixed-fe-v0.2-20261020
+Set-Location build/recovery-caf1-user
+$restoreParts = @(
+    'releases/kws-causal-characterization-v0.1-20261020',
+    'releases/kws-causal-fixed-fe-v0.2-20261020/model-assets',
+    'releases/kws-causal-fixed-fe-v0.2-20261020/rtl-evidence',
+    'releases/kws-causal-fixed-fe-v0.2-20261020/checker-evidence'
+)
+foreach ($restorePart in $restoreParts) {
+    python -B tools/kws_revision_archive.py verify --archive-dir $restorePart
+    if ($LASTEXITCODE -ne 0) { throw "Archive verification failed: $restorePart" }
+    python -B tools/kws_revision_archive.py restore --archive-dir $restorePart
+    if ($LASTEXITCODE -ne 0) { throw "Archive restore failed: $restorePart" }
+    python -B tools/kws_revision_archive.py verify --archive-dir $restorePart --check-worktree
+    if ($LASTEXITCODE -ne 0) { throw "Restored file verification failed: $restorePart" }
+}
+```
+
+先恢复v0.1是为了保留本版校准比较的历史参数来源；实际CAF1运行参数始终指向
+`build/kws_causal_fe_v1/`，不以CAU1代替CAF1。目标目录必须不存在，已有版本不覆盖。
+更详细的独立恢复结果、finite复验和真实PCM命令见v0.2记录。
+
+以下是历史非因果r1恢复示例：
 
 在现有仓库根目录执行，目标目录必须尚不存在：
 

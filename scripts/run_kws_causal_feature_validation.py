@@ -143,11 +143,36 @@ def audit_negative(report_path, report, expected):
     logs = sorted(report_path.parent.glob("*-xsim.log"))
     text = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in logs)
     fatals = re.findall(r"(?m)^\s*Fatal:\s*(.*)$", text)
+    process_audit = "legacy_report_without_process_records"
+    if "processes" in report:
+        processes = report["processes"]
+        require(report.get("status") == "failed" and isinstance(processes, list) and processes,
+                "negative test has no completed failed-run process evidence")
+        require(all(isinstance(p, dict) and p.get("timed_out") is False and
+                    p.get("interrupted") is False and type(p.get("returncode")) is int and
+                    p.get("tree_cleanup_confirmed") is not False and not p.get("error")
+                    for p in processes),
+                "negative test process timed out, was interrupted, or did not exit cleanly")
+        simulators = [p for p in processes if p.get("argv") and
+                      Path(p["argv"][0].replace("\\", "/")).stem.lower() == "xsim"]
+        require(len(simulators) == 1 and len(logs) == 1,
+                "negative test must contain exactly one completed simulator run")
+        # XSim releases may return either 0 (quit) or 1 for a deliberate $fatal.
+        # Compilation/elaboration must still succeed; crash codes never qualify.
+        require(simulators[0]["returncode"] in (0, 1) and
+                all(p["returncode"] == 0 for p in processes if p is not simulators[0]),
+                "negative test process exited abnormally or compilation failed")
+        raw = logs[0].read_bytes()
+        require(simulators[0].get("log_sha256") == sha256(raw) and
+                simulators[0].get("log_bytes") == len(raw),
+                "negative test simulator log differs from its process record")
+        process_audit = "completed_clean_processes"
     require(report.get("passed") is False and report.get("source_hashes") and fatals and
             all(expected in value for value in fatals) and
             not re.search(r"(?im)^\s*ERROR:", text),
             "negative test did not reach its intended numerical checker")
     return dict(expected_failure=expected, fatal_messages=fatals,
+                process_audit=process_audit,
                 logs=[record_file(p) for p in logs])
 
 

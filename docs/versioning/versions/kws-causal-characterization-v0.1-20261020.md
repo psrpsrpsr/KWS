@@ -99,3 +99,11 @@ SHA-256 `afbf359cb0ab7ece8deaf25c486bd50ab3a0722e190309d623e471df33eb1b89`。
 `verify --check-worktree`通过；包括6个G4子run的实际源码和fixture、
 完整结果及失败记录，排除模拟器缓存、波形和DCP。恢复命令及外部依赖见
 [release README](../../../releases/kws-causal-characterization-v0.1-20261020/README.md)。
+
+独立恢复演练已在`build/recovery-causal-v0.1-20261020`完成，HEAD为
+`27461975576afd4527a83a100e94781ab9f28afd`：
+2,488个文件全新恢复、逐SHA检查、三份ABI生成绑定检查全部通过；
+重新运行8条finite样例，3,348,704个descriptor A8、148,672个PRE_LUT值、
+96个logits逐位一致，故障注入按预期失败。checkout前后保持干净，未重跑EDA。
+原始命令、日志及检查器输出见
+[恢复报告](../evidence/causal_v1/recovery_v01_20261020_b9c1874f9483/report.json)。
