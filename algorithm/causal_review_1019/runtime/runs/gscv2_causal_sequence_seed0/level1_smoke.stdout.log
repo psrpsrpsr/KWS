@@ -1,0 +1,4 @@
+labels:	 {'_silence_': 0, '_unknown_': 1, 'down': 2, 'go': 3, 'left': 4, 'no': 5, 'off': 6, 'on': 7, 'right': 8, 'stop': 9, 'up': 10, 'yes': 11}
+{"status": "START", "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU", "mode": "smoke", "train_samples": 240, "valid_samples": 60, "start_epoch": 0, "end_epoch": 1, "run": "E:\\bcresnet_runtime\\runs\\gscv2_causal8_smoke_seed0"}
+{"state": "training", "epoch": 1, "step": 3, "steps": 3, "samples": 240, "lr": 0.020000000000000004, "train_loss": 2.4970804254213967, "elapsed_seconds": 4.802672199904919}
+{"epoch": 1, "validation_accuracy_pct": 8.333333333333334, "train_loss": 2.4970804254213967, "seconds": 5.113913199864328}

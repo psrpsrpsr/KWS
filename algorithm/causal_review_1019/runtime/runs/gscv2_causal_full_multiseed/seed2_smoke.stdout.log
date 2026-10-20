@@ -1,0 +1,7 @@
+labels:	 {'_silence_': 0, '_unknown_': 1, 'down': 2, 'go': 3, 'left': 4, 'no': 5, 'off': 6, 'on': 7, 'right': 8, 'stop': 9, 'up': 10, 'yes': 11}
+Cached 36923 waveforms losslessly (~1.10 GiB)
+Cached 4445 waveforms losslessly (~0.13 GiB)
+Cached 4890 waveforms losslessly (~0.15 GiB)
+{"status": "START", "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU", "mode": "smoke", "train_samples": 240, "valid_samples": 60, "start_epoch": 0, "end_epoch": 1, "run": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed2_multiseed_smoke"}
+{"state": "training", "epoch": 1, "step": 3, "steps": 3, "samples": 240, "lr": 0.020000000000000004, "train_loss": 2.5090812842051187, "elapsed_seconds": 3.208180000074208}
+{"epoch": 1, "validation_accuracy_pct": 8.333333333333334, "train_loss": 2.5090812842051187, "seconds": 3.33357540005818}
