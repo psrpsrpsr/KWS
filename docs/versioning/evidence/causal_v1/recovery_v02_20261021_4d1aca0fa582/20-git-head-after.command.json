@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "git",
+    "rev-parse",
+    "HEAD"
+  ],
+  "cwd": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.2-20261020",
+  "timeout_seconds": 300,
+  "started_utc": "2026-10-20T16:23:34.999086+00:00",
+  "timed_out": false,
+  "interrupted": false,
+  "returncode": 0,
+  "tree_cleanup_confirmed": null,
+  "launcher_pid": 14284,
+  "elapsed_seconds": 0.12326190000021597,
+  "log_bytes": 41,
+  "log_sha256": "f76336d7b07a7a89831a3337485cbd399fa2ae8fe35269ec11f8f956187cce37"
+}

@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "E:\24212020150\intern\achieve_memory\docs\versioning\evidence\causal_v1\recovery_v02_20261021_4d1aca0fa582\run_recovery_v02.py", line 317, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "E:\24212020150\intern\achieve_memory\docs\versioning\evidence\causal_v1\recovery_v02_20261021_4d1aca0fa582\run_recovery_v02.py", line 204, in main
+    audit_restored(checkout, origin, evidence, args.commit)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\24212020150\intern\achieve_memory\docs\versioning\evidence\causal_v1\recovery_v02_20261021_4d1aca0fa582\run_recovery_v02.py", line 107, in audit_restored
+    require(digest(current) == expected, "current restored source differs: " + relative)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\24212020150\intern\achieve_memory\docs\versioning\evidence\causal_v1\recovery_v02_20261021_4d1aca0fa582\run_recovery_v02.py", line 36, in require
+    raise ValueError(message)
+ValueError: current restored source differs: tb/v1/stream/pcm_files.f

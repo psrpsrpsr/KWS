@@ -16,6 +16,8 @@ docs/versioning/evidence/**/*.txt -text whitespace=cr-at-eol
 docs/versioning/evidence/**/*.json -text whitespace=cr-at-eol
 docs/versioning/evidence/**/*.log -text whitespace=cr-at-eol
 releases/**/verification.log -text whitespace=cr-at-eol
+# Preserve the exact filelist bytes bound to the CAF1 PCM source manifest.
+tb/v1/stream/pcm_files.f -text whitespace=cr-at-eol
 *.zip binary
 *.pth binary
 *.npz binary

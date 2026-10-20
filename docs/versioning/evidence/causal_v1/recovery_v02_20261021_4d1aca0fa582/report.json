@@ -1,0 +1,525 @@
+{
+  "format": "kws_causal_v02_independent_restore_v1",
+  "status": "FAIL",
+  "started_utc": "2026-10-20T16:20:35.803304+00:00",
+  "checkout": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.2-20261020",
+  "expected_commit": "e1f43a39860bb8b2a2867f9b1bed414195aeb8ba",
+  "origin_root": "E:\\24212020150\\intern\\achieve_memory",
+  "evidence_directory": "E:\\24212020150\\intern\\achieve_memory\\docs\\versioning\\evidence\\causal_v1\\recovery_v02_20261021_4d1aca0fa582",
+  "archives": [
+    "releases/kws-causal-characterization-v0.1-20261020",
+    "releases/kws-causal-fixed-fe-v0.2-20261020/model-assets",
+    "releases/kws-causal-fixed-fe-v0.2-20261020/rtl-evidence",
+    "releases/kws-causal-fixed-fe-v0.2-20261020/checker-evidence"
+  ],
+  "driver_sha256": "6b8dec7d83f110421751f4284f2c8919a8b6c673ae791919b9154bcaa24e76b4",
+  "process_helper_sha256": "b2e72a89c32fd073ed757728a5f8f7324e14fb4d210e594f69f26ded4b6d06e8",
+  "steps": [
+    {
+      "name": "01-git-head-before",
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "02-git-status-before",
+      "argv": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "03-git-tracked-paths",
+      "argv": [
+        "git",
+        "ls-files",
+        "-z"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "04-archive-0-verify",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "releases/kws-causal-characterization-v0.1-20261020"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "05-archive-0-restore",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "releases/kws-causal-characterization-v0.1-20261020"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "06-archive-0-verify-restored",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "releases/kws-causal-characterization-v0.1-20261020",
+        "--check-worktree"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "07-archive-1-verify",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "releases/kws-causal-fixed-fe-v0.2-20261020/model-assets"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "08-archive-1-restore",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "releases/kws-causal-fixed-fe-v0.2-20261020/model-assets"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "09-archive-1-verify-restored",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "releases/kws-causal-fixed-fe-v0.2-20261020/model-assets",
+        "--check-worktree"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "10-archive-2-verify",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "releases/kws-causal-fixed-fe-v0.2-20261020/rtl-evidence"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "11-archive-2-restore",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "releases/kws-causal-fixed-fe-v0.2-20261020/rtl-evidence"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "12-archive-2-verify-restored",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "releases/kws-causal-fixed-fe-v0.2-20261020/rtl-evidence",
+        "--check-worktree"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "13-archive-3-verify",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "releases/kws-causal-fixed-fe-v0.2-20261020/checker-evidence"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "14-archive-3-restore",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "releases/kws-causal-fixed-fe-v0.2-20261020/checker-evidence"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "15-archive-3-verify-restored",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "releases/kws-causal-fixed-fe-v0.2-20261020/checker-evidence",
+        "--check-worktree"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "16-abi-generated-check",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/abi2/gen_abi2.py",
+        "--check"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "17-CAF1-finite-comparison",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/validate_kws_causal_finite.py",
+        "--bundle",
+        "build/kws_causal_fe_v1/bundle_r1",
+        "--image",
+        "build/kws_causal_fe_v1/program_r1/model_image.bin",
+        "--manifest",
+        "build/kws_causal_fe_v1/program_r1/manifest.json",
+        "--report",
+        "E:\\24212020150\\intern\\achieve_memory\\docs\\versioning\\evidence\\causal_v1\\recovery_v02_20261021_4d1aca0fa582\\finite_comparison.json"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "18-finite-comparator-negative-tests",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "tools.test_validate_kws_causal_finite",
+        "-v"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "19-restored-MODE3-and-checker-identity-audit",
+      "argv": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "E:\\24212020150\\intern\\achieve_memory\\docs\\versioning\\evidence\\causal_v1\\recovery_v02_20261021_4d1aca0fa582\\run_recovery_v02.py",
+        "--audit-only",
+        "--checkout",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.2-20261020",
+        "--origin-root",
+        "E:\\24212020150\\intern\\achieve_memory",
+        "--commit",
+        "e1f43a39860bb8b2a2867f9b1bed414195aeb8ba",
+        "--evidence",
+        "E:\\24212020150\\intern\\achieve_memory\\docs\\versioning\\evidence\\causal_v1\\recovery_v02_20261021_4d1aca0fa582"
+      ],
+      "status": "FAIL",
+      "returncode": 1
+    },
+    {
+      "name": "20-git-head-after",
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "21-git-status-after",
+      "argv": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "status": "PASS",
+      "returncode": 0
+    }
+  ],
+  "limitations": [
+    "No EDA process launched or terminated.",
+    "Finite numerical checks do not repeat accuracy/continuous/physical acceptance.",
+    "Historical MODE3/checker evidence is audited after restoration, not rerun.",
+    "External WAV files and licensed EDA installations are not required by this drill."
+  ],
+  "actual_commit": "e1f43a39860bb8b2a2867f9b1bed414195aeb8ba",
+  "finite_summary": {
+    "format": "kws_causal_finite_comparison",
+    "version": 1,
+    "status": "PASS",
+    "timestamp_utc": "2026-10-20T16:23:33.864195+00:00",
+    "sample_count": 12,
+    "graph_node_boundaries": 972,
+    "packed_descriptor_boundaries": 828,
+    "packed_pre_lut_boundaries": 144,
+    "graph_golden_A8_values": 5246064,
+    "packed_descriptor_A8_values": 5023056,
+    "packed_pre_lut_A8_values": 223008,
+    "packed_logits_A8_values": 144,
+    "differences": 0,
+    "negative_probe": {
+      "status": "EXPECTED_FAILURE",
+      "diagnostic": "NEGATIVE_BYTE_FLIP: mismatch at (0, 0, 0, 0): 0 != 1"
+    },
+    "assets": {
+      "canonical_manifest_sha256": "0a08ced66af652da63d5cfa58b5e909d2057f7e46df3333be3454003ded6a77c",
+      "golden_manifest_sha256": "34b922c00bb15e9feac4121d695dd0cd29faf063868b4d968270007e0be850a1",
+      "image_sha256": "471da8c85136cfe378605ca193ec355638417b87976414cd76b085f0c76af41f",
+      "image_manifest_sha256": "6f796aa1ba65d871411f6aca8af8fe79bfa35262334868aecb4a483f7d943cc0"
+    },
+    "environment": {
+      "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+      "numpy": "2.4.2"
+    },
+    "limitations": [
+      "12 finite functional samples; not a statistical recognition-accuracy measurement.",
+      "Scale qualification is recorded by canonical metadata; this numerical comparison does not qualify accuracy.",
+      "Finite 101-frame reset semantics; not continuous sliding-window or RTL evidence."
+    ]
+  },
+  "finite_report_sha256": "da9978554b62d793932bc20f322c54aaa5d42be75bda7a07d3168d1e6d7577ae",
+  "error": "ValueError('19-restored-MODE3-and-checker-identity-audit failed')",
+  "traceback": "Traceback (most recent call last):\n  File \"E:\\24212020150\\intern\\achieve_memory\\build\\recovery-prep-v02-20261021\\run_recovery_v02.py\", line 279, in main\n    step(\"restored-MODE3-and-checker-identity-audit\", [\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        sys.executable, \"-B\", str(driver_copy), \"--audit-only\", \"--checkout\", str(checkout),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"--origin-root\", str(origin), \"--commit\", args.commit, \"--evidence\", str(evidence)], 1800)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\24212020150\\intern\\achieve_memory\\build\\recovery-prep-v02-20261021\\run_recovery_v02.py\", line 232, in step\n    require(result.returncode == 0, label + \" failed\")\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\24212020150\\intern\\achieve_memory\\build\\recovery-prep-v02-20261021\\run_recovery_v02.py\", line 36, in require\n    raise ValueError(message)\nValueError: 19-restored-MODE3-and-checker-identity-audit failed\n",
+  "head_unchanged": true,
+  "worktree_clean_after": true,
+  "release_unchanged": true,
+  "tracked_files_unchanged": true,
+  "finished_utc": "2026-10-20T16:23:35.942225+00:00",
+  "evidence_files": {
+    "01-git-head-before.command.json": {
+      "bytes": 515,
+      "sha256": "e2b1bbc389404c595d4496ff57938d15a18f164daf5eeccc80026204b7ae2b6a"
+    },
+    "01-git-head-before.log": {
+      "bytes": 41,
+      "sha256": "f76336d7b07a7a89831a3337485cbd399fa2ae8fe35269ec11f8f956187cce37"
+    },
+    "02-git-status-before.command.json": {
+      "bytes": 512,
+      "sha256": "77a5fc8417a6c7287de4fcfa7fc1441d03a114fb80c6093345c379a1d7b63ca0"
+    },
+    "02-git-status-before.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "03-git-tracked-paths.command.json": {
+      "bytes": 516,
+      "sha256": "b28552c2d4c8c5e8072794495522888bd23852198e7a7f9a3e151649d7a44020"
+    },
+    "03-git-tracked-paths.log": {
+      "bytes": 240749,
+      "sha256": "bdf7cfecdfd54200112df5c03451676e143dbe6263a0713dd2c7ea1a782e3f4d"
+    },
+    "04-archive-0-verify.command.json": {
+      "bytes": 651,
+      "sha256": "d88582da8ab3101e4562e2f4f74b589fbcc80b4fe536019d8ea9d0749291b4f4"
+    },
+    "04-archive-0-verify.log": {
+      "bytes": 48,
+      "sha256": "ee4646202f197ca530bfc367fa2f7a1ae19f401ecd652a44fc74379745c6b7ab"
+    },
+    "05-archive-0-restore.command.json": {
+      "bytes": 651,
+      "sha256": "ed57e9e520d83d4637843481b6be5677ab1f655c17b4f849c935a76884aef6c2"
+    },
+    "05-archive-0-restore.log": {
+      "bytes": 35,
+      "sha256": "6a2d236af85fc2c2b20c5534a41e30eaf90184affcba5c3d53c06c5bc5a1cd77"
+    },
+    "06-archive-0-verify-restored.command.json": {
+      "bytes": 675,
+      "sha256": "dac64480cb31dfc101604609a821422021d60517dd6b362e18d389c5369d7e01"
+    },
+    "06-archive-0-verify-restored.log": {
+      "bytes": 47,
+      "sha256": "8d9877d0c620dbca647a8c8fba5670cc3bc2f10f7031efc0bd64cc07c13f31c4"
+    },
+    "07-archive-1-verify.command.json": {
+      "bytes": 654,
+      "sha256": "ccab1eaf09219803491d60827e9556bbe71b2191b8f6e614701042ec5f867e21"
+    },
+    "07-archive-1-verify.log": {
+      "bytes": 47,
+      "sha256": "70ecc675f151cb4607a3acbd2e9639fb8230be9cfdb0b3fa704a586c458757ee"
+    },
+    "08-archive-1-restore.command.json": {
+      "bytes": 657,
+      "sha256": "0bdc131cee7f7451978c59b9daf6473bd2c56c8eb3ba5a9f4959c633652c8242"
+    },
+    "08-archive-1-restore.log": {
+      "bytes": 34,
+      "sha256": "66a98a9bd687a4737b1fce38432b55e4687a641fba6f3254ffeb694639ebaf7a"
+    },
+    "09-archive-1-verify-restored.command.json": {
+      "bytes": 681,
+      "sha256": "e978dbf8af97380bf5e5ce3866daf488e357d75e8f90369e93ea07d1519626ce"
+    },
+    "09-archive-1-verify-restored.log": {
+      "bytes": 46,
+      "sha256": "cd75f1dbf9c271d3074a2f0bafa66a709eb77ffcf1dd85d2be516aa298722195"
+    },
+    "10-archive-2-verify.command.json": {
+      "bytes": 654,
+      "sha256": "85134a365d29809f480da91ac8340e6146c534f6920d243c44d98c39688c7b7d"
+    },
+    "10-archive-2-verify.log": {
+      "bytes": 48,
+      "sha256": "d072c7754afbafc80109f46e94a944ad6ff76a091c82183b12324ce75622106a"
+    },
+    "11-archive-2-restore.command.json": {
+      "bytes": 656,
+      "sha256": "943fe593507d9d7cfb6ab24f4cf6090be1d056861af5138a54424b9365ed1708"
+    },
+    "11-archive-2-restore.log": {
+      "bytes": 35,
+      "sha256": "980e982a2126201accdfe0ff0d74c76a82d213d78e54c3f1082137e3d9a6d7f0"
+    },
+    "12-archive-2-verify-restored.command.json": {
+      "bytes": 681,
+      "sha256": "9f5937ec9d0bf2004f07efb6b8d003c8dfe06efecc1aca74b556d2bdbaf7fe63"
+    },
+    "12-archive-2-verify-restored.log": {
+      "bytes": 47,
+      "sha256": "97d2dc7eb70dc934671a4616f648156302f53b00a84404e09a82a8b5dcf969ab"
+    },
+    "13-archive-3-verify.command.json": {
+      "bytes": 660,
+      "sha256": "819185d7e5145ad2706b3287f5841326b7edf40974836dd97813681d623532ae"
+    },
+    "13-archive-3-verify.log": {
+      "bytes": 48,
+      "sha256": "92aca1049526835801cb14d61598a0c8ff5fc0c6560add41d75cb6a0ff4447eb"
+    },
+    "14-archive-3-restore.command.json": {
+      "bytes": 660,
+      "sha256": "284fcad9826b76e237b5513f5d44b32341ff40551d435b9f7a465b7eeac9910d"
+    },
+    "14-archive-3-restore.log": {
+      "bytes": 35,
+      "sha256": "4b6b85e20f93c0045e61d085eee7bd378b8201ac8e5eb1416fe604bbd5707381"
+    },
+    "15-archive-3-verify-restored.command.json": {
+      "bytes": 684,
+      "sha256": "2f75e6011257f3d41d72afb309bc484216c89a495b62335e2ecd6daac2256ac2"
+    },
+    "15-archive-3-verify-restored.log": {
+      "bytes": 47,
+      "sha256": "60eabf1321b24d412e96056e84affe283ddab76e1a504e0b5bee9be8a768a6f3"
+    },
+    "16-abi-generated-check.command.json": {
+      "bytes": 563,
+      "sha256": "3563c7fae4115edb6642550f859ebb4bdca742ab89aef32adb61ef838ad65133"
+    },
+    "16-abi-generated-check.log": {
+      "bytes": 99,
+      "sha256": "02153b7b549e96e5ecc462e58f5a724c242aceaf56c9facd595b15587e3897b8"
+    },
+    "17-CAF1-finite-comparison.command.json": {
+      "bytes": 933,
+      "sha256": "9cff09852318d3a7e431be49abc0ac453b67708423a6815be867b878f347769b"
+    },
+    "17-CAF1-finite-comparison.log": {
+      "bytes": 228,
+      "sha256": "8754ef6e7be7ddd84ac0913b186198420d1dff3ffe373310077ad8da894e318e"
+    },
+    "18-finite-comparator-negative-tests.command.json": {
+      "bytes": 600,
+      "sha256": "e6f0d93955e19f7ffc9aef0fc101f5e12d1fffdfe1886bc53cc7bfcb7bbc30c2"
+    },
+    "18-finite-comparator-negative-tests.log": {
+      "bytes": 595,
+      "sha256": "f80255177dd26ab0085484225760ff7b4fdede65649b1caa1e2efce4898459ac"
+    },
+    "19-restored-MODE3-and-checker-identity-audit.command.json": {
+      "bytes": 1067,
+      "sha256": "8d672b8ad2aa82e4ccb71e09b20de7d7e4abd4f879b4cb2fdb56fc4274082313"
+    },
+    "19-restored-MODE3-and-checker-identity-audit.log": {
+      "bytes": 1139,
+      "sha256": "70858abc8bb11c8daa4eac74c93f82bce7767851ace48458625bfd4a1fd4210e"
+    },
+    "20-git-head-after.command.json": {
+      "bytes": 515,
+      "sha256": "4b0c4e6f24070c70456b6a493f44bbd55ea5f404a457367ebfe7811450176147"
+    },
+    "20-git-head-after.log": {
+      "bytes": 41,
+      "sha256": "f76336d7b07a7a89831a3337485cbd399fa2ae8fe35269ec11f8f956187cce37"
+    },
+    "21-git-status-after.command.json": {
+      "bytes": 514,
+      "sha256": "eefd4b11017fdc9ff03e637e6c1236a1014237cf9bba8de240562a8524c521bd"
+    },
+    "21-git-status-after.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "finite_comparison.json": {
+      "bytes": 5785,
+      "sha256": "da9978554b62d793932bc20f322c54aaa5d42be75bda7a07d3168d1e6d7577ae"
+    },
+    "release_files_before.json": {
+      "bytes": 2680,
+      "sha256": "41594512fa5c39ffc3a8233f319f896d625c5941f8c70ed35c630a9db542fe31"
+    },
+    "run_recovery_v02.py": {
+      "bytes": 16822,
+      "sha256": "6b8dec7d83f110421751f4284f2c8919a8b6c673ae791919b9154bcaa24e76b4"
+    },
+    "tracked_files_before.json": {
+      "bytes": 476980,
+      "sha256": "c3cc7515bfd9796fda8de913681c9e5bb1005362af337c2be72c2cb8722e0345"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "E:\\miniconda\\python.exe",
+    "-B",
+    "E:\\24212020150\\intern\\achieve_memory\\docs\\versioning\\evidence\\causal_v1\\recovery_v02_20261021_4d1aca0fa582\\run_recovery_v02.py",
+    "--audit-only",
+    "--checkout",
+    "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.2-20261020",
+    "--origin-root",
+    "E:\\24212020150\\intern\\achieve_memory",
+    "--commit",
+    "e1f43a39860bb8b2a2867f9b1bed414195aeb8ba",
+    "--evidence",
+    "E:\\24212020150\\intern\\achieve_memory\\docs\\versioning\\evidence\\causal_v1\\recovery_v02_20261021_4d1aca0fa582"
+  ],
+  "cwd": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.2-20261020",
+  "timeout_seconds": 1800,
+  "started_utc": "2026-10-20T16:23:34.409347+00:00",
+  "timed_out": false,
+  "interrupted": false,
+  "returncode": 1,
+  "tree_cleanup_confirmed": null,
+  "launcher_pid": 38600,
+  "elapsed_seconds": 0.5669300000008661,
+  "log_bytes": 1139,
+  "log_sha256": "70858abc8bb11c8daa4eac74c93f82bce7767851ace48458625bfd4a1fd4210e"
+}

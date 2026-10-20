@@ -14,6 +14,8 @@
   保留负hold slack及未进行物理签核的限制，不用有效写payload假充总内部带宽。
 - 增加独立GAP/logit/窗口标签checker负例；修复负例审核的超时误通过风险，
   相关27项测试通过，Windows进程清理两项沙箱失败与权限复测均保留。
+- 首次独立恢复数值检查通过，但发现PCM filelist的Git换行转换导致原字节身份不符；
+  保留失败和54项诊断，仅为该文件增加原字节保留属性，再从新提交独立复验。
 - 详见[固定FE v0.2记录](versions/kws-causal-fixed-fe-v0.2-20261020.md)。
 
 ## 2026-10-20 — 全因果 characterization v0.1（特征域完成）

@@ -274,5 +274,13 @@ PCM输入32,000 B/s，FE→NPU有效特征4,000 B/s，输出有效logits1,200 B/
 先恢复v0.1参数来源，再依次恢复本版三个子包；命令见release README及版本管理说明。
 v0.1历史归档及标签保持不动，CAF1使用独立release和新标签。
 
-独立checkout恢复演练待本归档提交后执行；完成后将在本节追加实际commit、结果及证据，
-不将当前工作区内的归档校验冒充独立恢复。
+首次独立恢复基于`e1f43a39860bb8b2a2867f9b1bed414195aeb8ba`，四包
+verify/restore/check-worktree、ABI生成检查、12条finite及3项比较器测试均通过；
+历史源码身份审核发现`tb/v1/stream/pcm_files.f`被Git从CRLF转换为LF。
+54项来源中仅此文件的原字节不同；47份DUT及CAF1 ROM均保持逐字节一致，
+54项规范化LF后的内容也全部相同。首次[失败报告](../evidence/causal_v1/recovery_v02_20261021_4d1aca0fa582/report.json)
+与[逐项诊断](../evidence/causal_v1/recovery_v02_line_endings_20261021.json)保留。
+
+修复仅为该filelist增加精确的Git原字节保留属性，并将已经用于仿真的原始CRLF字节
+纳入新提交；不修改文件内容语义、DUT、release或原报告，也不放宽恢复审核条件。
+修复后的独立checkout复验完成后追加实际提交及结果。

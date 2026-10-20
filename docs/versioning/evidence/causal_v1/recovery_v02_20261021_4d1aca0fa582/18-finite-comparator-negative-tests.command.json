@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "E:\\miniconda\\python.exe",
+    "-B",
+    "-m",
+    "unittest",
+    "tools.test_validate_kws_causal_finite",
+    "-v"
+  ],
+  "cwd": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.2-20261020",
+  "timeout_seconds": 300,
+  "started_utc": "2026-10-20T16:23:33.922361+00:00",
+  "timed_out": false,
+  "interrupted": false,
+  "returncode": 0,
+  "tree_cleanup_confirmed": null,
+  "launcher_pid": 8244,
+  "elapsed_seconds": 0.457029600000169,
+  "log_bytes": 595,
+  "log_sha256": "f80255177dd26ab0085484225760ff7b4fdede65649b1caa1e2efce4898459ac"
+}
