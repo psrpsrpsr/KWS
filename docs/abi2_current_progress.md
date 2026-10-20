@@ -1,5 +1,17 @@
 # ABI2/W8A8 NPU：架构讲解与当前实现进展
 
+同日 KWS 增量（2026-10-13）：[独立执行覆盖报告](../output/abi2_kws_execution_coverage_20261013.md)确认真实 DUT 的 69 条 descriptor 接受/成功退休 **138/138 bins（100%）**；19 CIM/50 NFU、完整作业数值检查和独立审计通过。这是新增的 1 个 covergroup、2 个 coverpoint、1 个 cross，与下述 ABI2 129-bin 指标分开。17 个网络边界只标记对应指令退休，不是中间 tensor 数值签核，也未关闭完整数值 corner case 或 100 音频覆盖。
+
+最新（2026-10-13）：[功能覆盖闭合报告](../output/abi2_functional_coverage_progress_20261013.md)记录 76/76 次真实 UVM 通过运行，独立审计确认当前声明的 **129/129 项功能义务全命中（100%）**，超过本轮 95% 目标。新增定向错误位置、abort/reset/config 恢复、跨 epoch job ID 同/异和真实 generation 变化；mixed 背压使用 seed 1/7/19/73，并补 zero/short/medium/long/edge 五种 profile。单独的背压 60 项观察投影也全命中，不与 129 项相加。
+
+当前采集器含 15 个原生 covergroup（含 `checkpoints` 总账）、25 个 coverpoint、8 个 cross；命名组是相同义务的属性/交叉投影，不能按数量累加为更大分母。76 次运行均核对原生覆盖与观察计数，跨运行结果按稳定 bin ID 取并集，不是原生数据库合并。一次工具中断的 FAIL 保留，原 case 在冻结源码下真实重跑通过后才计入。生产 RTL 未改；statement/branch/toggle/FSM 原生代码覆盖率仍为 N/A。该 100% 仅覆盖声明的接口、任务及恢复义务，不表示全 NPU/KWS 算子/数值边界覆盖，也未在本轮重跑 100 条语音或完成整体 M3/M4 签核。以下旧日期条目保留历史范围。
+
+最新（2026-10-12）：[功能覆盖采集推进报告](../output/abi2_functional_coverage_progress_20261012.md)完成 9/9 项固定快照真实 UVM、23 项 host 和独立审计；新增 129 项计划投影命中 63 项，CSR/START/DMA 三组本轮投影全命中，其余未闭合。生产 RTL 未改。statement/branch 已做原生库探测，但 xcrg 报告生成及一次 native 退出存在访问冲突，百分比 N/A；本机 toggle/FSM 选项实测不可用。默认功能覆盖回归已与该工具故障隔离；不是全部 KWS 功能覆盖或 M3/M4 签核。
+
+最新（2026-09-22）：[多语音 AXI/UVM 回归](../output/abi2_uvm_audio100_report_20260922.md)已完成并通过联合审计：100/100 任务、1200/1200 logits bytes、400/400 padding bytes 正确；模型分类为 97/100。50 个两任务批次均包含普通/跨页地址和五通道有界随机延迟，每批只装载一次。数据重认证、参考模型 6 项正负测、65 项 host 和两任务零背压 smoke 通过。生产 RTL/规则未改；这关闭本轮 TP-AUDIO-02 固定集合，不证明单次连续 100-job，也不代替 TP-AUDIO-01 或整个 M3/M4 签核。以下旧日期条目保留历史范围。
+
+最新增量（2026-09-21）：[有界随机背压与实际命中报告](../output/abi2_bounded_backpressure_report_20260921.md)已联合验收。60/60 必需命中、新增 19/19 次真实 DUT 仿真、12 项 UVC/checker 自测、重跑 59 项定向回归与 45 项 host 通过；五通道独立性及同 seed 重放通过。本轮未修改生产 RTL 或 D01–D12。使用固定 sample0 验证总线与任务生命周期，不代表最新版 AXI/UVM 100-audio 或整个 M3/M4 完成；下一节点建议多语音端到端回归。下列同日定向报告属于上一节点，旧日期状态保留历史范围。
+
 最新（2026-09-21）：[定向异常／恢复矩阵闭环报告](../output/abi2_exception_matrix_report_20260920.md)已完成 59/59 项真实 DUT UVM、23 项 RTL 单测、58 组 DMA-only、21 项 checker 自测、28 项 host 测试和联合源码／日志审计。修复共同 hard flush 在 loader、preflight 和执行子模块中等待已取消响应而永久 busy 的问题；相对 D12 修改八个内部 RTL 文件，数值 ABI、顶层接口和 D01–D12 不变。[Testplan](verification/abi2_w8a8_testplan.md)与[用例索引](verification/abi2_exception_matrix_cases.md)已回填。这是有界定向节点完成，不是随机交叉、最终全量 RTL suite 或最新版 AXI/UVM 100-audio 签核。以下条目保留历史日期范围。
 
 同日继续推进：[配置与 preflight 报告](../output/abi2_uvm_config_preflight_report_20260920.md)已完成 11 类 COMMIT 拒绝、原 active/修复后两次推理，及三个非法 opcode 的 accepted START 失败、第四项修复后完整推理。两组 DUT suite、12 项组件正负自测、81 项 host 和联合审计通过；该扩展不修改 RTL，仍不关闭全部 M3/M4。

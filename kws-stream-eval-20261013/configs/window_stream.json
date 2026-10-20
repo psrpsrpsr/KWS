@@ -1,0 +1,26 @@
+{
+  "_about": "Whole-window recomputation against per-frame streaming (scripts/window_stream.py). Every number of the result is carried from the result files below or derived from them by src/kwsnpu/winstream.py; this file holds no result. The uW are a first-order model on the placeholder constants of configs/memcim.json as results/kws_patterns prices them.",
+  "sources": {
+    "exec_plane": "results/exec_plane/exec_plane.json",
+    "probe": "results/hw/nc_probe/descriptors.csv",
+    "access_trace": "results/access_trace/access_trace.json",
+    "stream_eval": "results/stream/stream_eval.json",
+    "kws_patterns": "results/kws_patterns/kws_patterns.json",
+    "stream_chain": "results/stream_chain/stream_chain.json",
+    "patterns_config": "configs/kws_patterns.json"
+  },
+  "network": "bcresnet1_table",
+  "variant": "as published",
+  "price_set": "scheme",
+  "probe_run": "cimp",
+  "once_kinds": ["GAP_W", "FC"],
+  "lean_build": "lean",
+  "intervals_hops": {
+    "value": [1, 2, 5, 10, 20, 25, 32, 50, 75, 86, 101, 150, 200, 300],
+    "note": "decision intervals of the tables; the reach is that of the stream form and is measured only at the intervals of results/stream (1, 5, 10, 20, 25, 32, 50), the other rows carry none"
+  },
+  "offsets_hops": {
+    "value": [0, 25],
+    "note": "window positions of results/stream `aligned`: 0 = the window is the clip, 25 = the window ends 25 frames after the clip"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "evaluation_status.json": "c74d631fef8c444c0fbfc00327d767ede0d3adccfccf963dbda5aacc11abd90b",
+  "full_test_agreement.json": "f11e6a6912e19a5aa4ad6d35110d06568854f249f8d580f63d8a75442c4a32b5",
+  "golden_io.npz": "4e489e50188dd7ec94796079f3431c18564ef076281f4445dc466c6b60405947",
+  "integer_reference.py": "d5aea2132d2eb5b9296f4df2c24bd7f2c2f497de757c041e9e5c96476e3ff615",
+  "integer_test_report.json": "55611f8c4037dd7ac6fedb7285ce3d301a15ea77fd6de070297d453030dbdee7",
+  "integer_verification.json": "13c460b85e607dd18a279d97c0ccd02f74ffef1f4dd87041519bf226de06458f",
+  "LICENSE": "03e50df8fb0aea35fd3b473cc272d74a0d6033b3aa3aa6f8217bab44731e80f2",
+  "network.json": "3d1398f75b0bcff31be1bcc5d75655b06ceed036cb109106e23bde43a993fc55",
+  "README.md": "5a5bcb028067601544f0a91626160aaa21d8010e47b6cdd94092e71d35013d5e",
+  "reloaded_logits.npy": "6edf7ec5d0c671cbedc0e31e8eb51a43cc17a65e863a8c175b2a382f10029fc0",
+  "RESULTS.md": "4b63445a25d70cffbe8d807f8f29b38b74181c952cdfac7e56e12ede80e5051e",
+  "run_integer.py": "7e097aa4f08895f73ea4e9a4a1fad29503cc0fffc48f1b4545a1ea135fe456f0",
+  "smoke_report.json": "615f12384c307e9830b8d335b1556f96e58fafc0aee649716d6dd2733f83b887",
+  "tensors.npz": "bd0dd7be181522bf66d433c7770ea08cc53366f4d43ce8b2852bf38a0efc17c5",
+  "test_predictions.json": "0c0b0ae31705f39106d187de706e3e00662a49ee1950372569116985770be382"
+}

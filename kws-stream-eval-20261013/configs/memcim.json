@@ -1,0 +1,1723 @@
+{
+ "_about": "Inputs for scripts/memcim_compare.py (T17: four storage / compute-in-memory forms at the always-on KWS operating point, 22 nm target). Model: src/kwsnpu/memcim.py; method and conclusions: docs/design/memory_cim_forms.md. Workload structures are literature values with `source` + `mark` (V verified against the local PDF / VA abstract / S secondary / U unverified / assumed = project choice). EVERY energy, leakage and area constant is under `assumed` with a `range` [low, high]: none of them is a measured 22 nm number yet (phase A). `anchor` names the literature point that motivated the base value; transferring it to 22 nm is itself an assumption. Replace values from research replies in phase B (keep `range`, add `source` + `mark`). This file is the only source of truth: edit it directly (the one-time phase B transform that added `sources` / `evidence` is retired).",
+ "clock_mhz": {
+  "value": 3.072,
+  "source": "shared 3.072 MHz audio clock of the recommended AON scenario R (configs/aon_npu.json `shared_audio_3m`; results/aon/aon_budget.md §3)",
+  "mark": "assumed",
+  "note": "project choice (shared audio clock), not a literature value; range 1.024 MHz (16 kHz x 64, the lowest audio-derived clock) to 12.288 MHz (4 x 3.072). It sets the duty, and the duty sets how long the storage sits at active leakage; searched and in the tornado",
+  "range": [
+   1.024,
+   12.288
+  ],
+  "search_values": [
+   1.024,
+   1.536,
+   2.048,
+   3.072,
+   4.096,
+   6.144,
+   12.288
+  ],
+  "search_note": "audio-derived clocks (multiples of 512 kHz) the corner search tries: the duty mechanism makes the ratio non-monotone in the clock"
+ },
+ "fabrics": {
+  "near_mem": {
+   "rows": 16,
+   "cols": 16,
+   "note": "digital weight-stationary MAC array next to the weight SRAM bank; rows = reduction lanes with private inputs, cols = output lanes (same geometry as the project baseline 16x16)"
+  },
+  "cim": {
+   "rows": 64,
+   "cols": 16,
+   "depth": 4,
+   "note": "one CIM plane = rows x cols INT8 weights (cols x 8 bit-columns); `depth` planes share one set of multipliers/adder trees (or ADCs) in a macro, so a macro stores rows*cols*depth weights and computes on one plane at a time"
+  },
+  "source": "project choice: near_mem = the project baseline 16x16 array (configs/npu_baseline.json); cim = 64x16 planes, 4 per macro, chosen for phase A; other plane geometries in cim_geometry_scan",
+  "mark": "R (project choice)"
+ },
+ "cim_geometry_scan": {
+  "rows": [
+   16,
+   32,
+   64,
+   128,
+   256
+  ],
+  "cols": [
+   4,
+   8,
+   16,
+   32,
+   64
+  ],
+  "mark": "R (scan spec)",
+  "note": "rows x cols of the CIM plane scanned by the geometry table (a scan specification, not a design value)"
+ },
+ "workloads": {
+  "dscnn_s": {
+   "label": "DS-CNN-S (Hello Edge), 49x10 MFCC, 20 ms hop",
+   "model": "configs/dscnn_s.json",
+   "hop_ms": 20,
+   "modes": [
+    "stream",
+    "full"
+   ],
+   "source": "configs/dscnn_s.json (Hello Edge Table 7, verified in docs/research/hello_edge_check.md)",
+   "mark": "V",
+   "note": "stream = causal row-by-row evaluation as in src/kwsnpu/aon.py (one new output row per 2 frames, FC per decision); full = whole 49-frame window per decision at the same decision rate (aon scenario A2)"
+  },
+  "dscnn_m": {
+   "label": "DS-CNN-M (Hello Edge), capacity proxy, 49x10 MFCC, 20 ms hop",
+   "model": "configs/dscnn_m.json",
+   "hop_ms": 20,
+   "modes": [
+    "stream",
+    "full"
+   ],
+   "proxy": "capacity",
+   "source": "configs/dscnn_m.json (Hello Edge Table 7 p.13, verified in docs/research/hello_edge_check.md §4)",
+   "mark": "V",
+   "note": "capacity proxy only: 12-class GSC model (Hello Edge), not a command-word model; FC cout 12 inferred from the class count (unverified, as for DS-CNN-S). The first DSC has time stride 2, so from dw1 on a row is evaluated every 4 frames and a decision is taken at 12.5/s (80 ms; DS-CNN-S: 25/s). stream = causal row-by-row evaluation; full = whole 49-frame window per decision at the same rate"
+  },
+  "dscnn_l": {
+   "label": "DS-CNN-L (Hello Edge), capacity proxy, 49x10 MFCC, 20 ms hop",
+   "model": "configs/dscnn_l.json",
+   "hop_ms": 20,
+   "modes": [
+    "stream",
+    "full"
+   ],
+   "proxy": "capacity",
+   "source": "configs/dscnn_l.json (Hello Edge Table 7 p.13, verified in docs/research/hello_edge_check.md §4)",
+   "mark": "V",
+   "note": "capacity proxy only: 12-class GSC model (Hello Edge), not a command-word model; FC cout 12 inferred from the class count (unverified, as for DS-CNN-S). The first DSC has time stride 2, so from dw1 on a row is evaluated every 4 frames and a decision is taken at 12.5/s (80 ms; DS-CNN-S: 25/s). stream = causal row-by-row evaluation; full = whole 49-frame window per decision at the same rate"
+  },
+  "dscnn_s_r12": {
+   "label": "DS-CNN-S (Hello Edge), full window at 12.5 decisions/s (rate control for the proxies)",
+   "model": "configs/dscnn_s.json",
+   "hop_ms": 20,
+   "modes": [
+    "full"
+   ],
+   "full_decisions_per_s": 12.5,
+   "proxy": "rate_control",
+   "source": "configs/dscnn_s.json (Hello Edge Table 7, verified in docs/research/hello_edge_check.md)",
+   "mark": "V",
+   "note": "DS-CNN-S at the DS-CNN-M / -L decision rate, so full-window S / M / L compare at one rate (capacity separated from decision rate); stream cannot be aligned this way (a row rate follows the time strides), so stream S vs M / L mixes capacity with decision rate (25 vs 12.5/s)"
+  },
+  "tcresnet8": {
+   "label": "TC-ResNet8 (1-D temporal conv), 98x40 MFCC as channels, 10 ms hop",
+   "hop_ms": 10,
+   "modes": [
+    "stream",
+    "full"
+   ],
+   "input": [
+    98,
+    1,
+    40
+   ],
+   "layers": [
+    {
+     "name": "conv1",
+     "kind": "conv",
+     "kernel": [
+      3,
+      1
+     ],
+     "stride": [
+      1,
+      1
+     ],
+     "cout": 16
+    },
+    {
+     "name": "b1a",
+     "kind": "conv",
+     "kernel": [
+      9,
+      1
+     ],
+     "stride": [
+      2,
+      1
+     ],
+     "cout": 24
+    },
+    {
+     "name": "b1b",
+     "kind": "conv",
+     "kernel": [
+      9,
+      1
+     ],
+     "stride": [
+      1,
+      1
+     ],
+     "cout": 24
+    },
+    {
+     "name": "b1sc",
+     "kind": "conv",
+     "kernel": [
+      1,
+      1
+     ],
+     "stride": [
+      2,
+      1
+     ],
+     "cout": 24,
+     "input_of": "b1a",
+     "add_with": "b1b"
+    },
+    {
+     "name": "b2a",
+     "kind": "conv",
+     "kernel": [
+      9,
+      1
+     ],
+     "stride": [
+      2,
+      1
+     ],
+     "cout": 32
+    },
+    {
+     "name": "b2b",
+     "kind": "conv",
+     "kernel": [
+      9,
+      1
+     ],
+     "stride": [
+      1,
+      1
+     ],
+     "cout": 32
+    },
+    {
+     "name": "b2sc",
+     "kind": "conv",
+     "kernel": [
+      1,
+      1
+     ],
+     "stride": [
+      2,
+      1
+     ],
+     "cout": 32,
+     "input_of": "b2a",
+     "add_with": "b2b"
+    },
+    {
+     "name": "b3a",
+     "kind": "conv",
+     "kernel": [
+      9,
+      1
+     ],
+     "stride": [
+      2,
+      1
+     ],
+     "cout": 48
+    },
+    {
+     "name": "b3b",
+     "kind": "conv",
+     "kernel": [
+      9,
+      1
+     ],
+     "stride": [
+      1,
+      1
+     ],
+     "cout": 48
+    },
+    {
+     "name": "b3sc",
+     "kind": "conv",
+     "kernel": [
+      1,
+      1
+     ],
+     "stride": [
+      2,
+      1
+     ],
+     "cout": 48,
+     "input_of": "b3a",
+     "add_with": "b3b"
+    },
+    {
+     "name": "pool",
+     "kind": "avgpool"
+    },
+    {
+     "name": "fc",
+     "kind": "fc",
+     "cout": 12
+    }
+   ],
+   "source": "Choi et al., Interspeech 2019, arXiv:1904.03814 (docs/literature/pdf/tcresnet.pdf): §2.2 m x 1 kernels (m=3 first layer, 9 others), {16,24,32,48} channels, Fig. 2b/2c block with stride 2 and 1x1 stride-2 shortcut conv, no conv/FC bias (BN folded -> one bias per output channel in this project); §3.1 40 MFCC, 30 ms window, 10 ms stride; Table 1 66K params, 3.0M FLOPs (docs/research/survey_models_sw.md)",
+   "mark": "V",
+   "note": "98 frames = 1 + (16000 - 480) // 160 for a 1-s clip (project derivation, not printed in the paper). Hand check: 64,512 weights + 340 biases (BN folded into one bias per conv output channel, plus 12 for the FC under the project's bias convention) = 64,852 vs paper 66K (BN counted as 2 params per channel there); 1,522,560 MAC vs 3.0M FLOPs / 2. Residual adds and ReLU are not counted (no MAC)."
+  },
+  "gru_s": {
+   "label": "GRU-S (Hello Edge), GRU(154) over 10 MFCC, 40 ms stride",
+   "hop_ms": 40,
+   "modes": [
+    "stream"
+   ],
+   "layers": [
+    {
+     "name": "gru_zr",
+     "kind": "fc",
+     "in_shape": [
+      1,
+      1,
+      164
+     ],
+     "cout": 308
+    },
+    {
+     "name": "gru_n",
+     "kind": "fc",
+     "in_shape": [
+      1,
+      1,
+      164
+     ],
+     "cout": 154
+    },
+    {
+     "name": "fc",
+     "kind": "fc",
+     "in_shape": [
+      1,
+      1,
+      154
+     ],
+     "cout": 12
+    }
+   ],
+   "state_bytes": {
+    "value": 790,
+    "mark": "assumed",
+    "note": "h (154) + x (10) + z,r (308) + candidate (154) + FC in (154) + logits (10), INT8 (project assumption)",
+    "range": [
+     710,
+     1100
+    ],
+    "range_note": "710 B = Table 5 78.8 KB minus weights + biases (the activations per Hello Edge Table 5 note); 1,100 B allows a double-buffered h (154) and int16 gate pre-activations; in the GRU tornado and search"
+   },
+   "source": "Hello Edge (Zhang et al., arXiv:1711.07128, docs/literature/pdf/helloedge.pdf) Table 7 p.13 (hyperparameters): 'GRU 40 GRU(154) 78.8KB 3.8M'; Table 5: 'GRU 93.5% 78.8KB 3.8M', note 'The memory required for storing the 8-bit weights and activations is shown in the table'. S = 40 ms, 10 MFCC with 40 ms frame length",
+   "mark": "V",
+   "note": "Expressed with existing layers (no model.py change): one step = FC [x_t(10), h_{t-1}(154)] -> z,r (308) then FC [x_t, r*h] -> candidate (154); elementwise gate math not counted. The FC layers run every step; the classifier FC is assumed to run every step as well (one decision per 40 ms, same 25/s as DS-CNN-S streaming). 25 steps per 1-s window = (1000 - 40) / 40 + 1. Hand check: 3 x 164 x 154 = 75,768 MAC per step, x 25 = 1.89M MAC = 3.8M ops. 78.8 KB (Table 5, weights + activations) vs 78,090 B of weights + biases here: the 710 B difference is the activations (Table 5 note)."
+  }
+ },
+ "common_ip": {
+  "buffer_bytes": 21376,
+  "buffer_source": "pre-roll ring buffer 16,000 B (0.5 s AVS) + MFCC window/FFT buffers 5,376 B from results/aon/aon_budget.md §1/§6 (project derivation); kept in compiled SRAM in every form",
+  "note": "Form-independent part of an IP that also contains the front end: added only in the `ip` boundary columns, never in the NN-core comparison.",
+  "mark": "assumed",
+  "buffer_bytes_range": [
+   13376,
+   37376
+  ],
+  "buffer_range_note": "pre-roll 0.25-1.0 s at 16 kB/s (8,000-32,000 B) + the 5,376 B MFCC buffers; IP boundary only (never in the NN-core comparison)"
+ },
+ "sources": {
+  "kneip_tcasi23": {
+   "cite": "Kneip and Bol, \"A 7T-NDR Dual-Supply 28-nm FD-SOI Ultra-Low Power SRAM With 0.23-nW/kB Sleep Retention and 0.8 pJ/32b Access at 64 MHz With Forward Back Bias,\" IEEE TCAS-I 70(3):1311-1323, 2023 (abstract)",
+   "doi": "10.1109/TCSI.2022.3230984",
+   "mark": "VA",
+   "basis": "access energy measured; the leakage sentence does not say measured or simulated",
+   "scope": "16 kB macro, 28 nm FD-SOI, custom 7T NDR bitcell, dual supply; temperature not given",
+   "quote": [
+    "Measurement results showcase a minimum energy point of 0.78pJ per 32b access (assuming 50% read/write) at 0.5V and 64MHz.",
+    "Moreover, leakage power drops from 296nW/kB at 0.5V in idle conditions to 0.23nW/kB in sleep at the 0.46V data retention voltage (DRV), yielding more than 1000x leakage reduction."
+   ]
+  },
+  "wang_jssc25": {
+   "cite": "Wang et al., \"A 0.5-V 125-MHz 256-Kb 22-nm SRAM With 10-aJ/bit Active Energy and 10-pW/bit Shutdown Power,\" IEEE JSSC 60(8):3043-3052, 2025 (abstract)",
+   "doi": "10.1109/JSSC.2024.3520631",
+   "mark": "VA",
+   "basis": "0.5 V only; corner, temperature and measured or simulated not given for the sleep numbers",
+   "scope": "22 nm 256 Kb SRAM, process flavour not given; modes read-write-hold-retention-shutdown are listed separately; whether deep sleep and SD keep data is not given",
+   "quote": [
+    "The SRAM has a 12 pW/bit deep-sleep power and a 10 pW/bit SD power at 0.5 V."
+   ]
+  },
+  "asthana_iscas20": {
+   "cite": "Asthana et al., \"0.25pA/Bit Ultra-Low-Leakage 6T Single-Port SRAM on 22nm Bulk Process for IoT Applications,\" ISCAS 2020 pp. 1-5 (abstract)",
+   "doi": "10.1109/ISCAS45731.2020.9181007",
+   "mark": "VA",
+   "basis": "voltage, temperature, corner and measured or simulated not given for 0.25 pA/bit",
+   "scope": "22 nm bulk 6T single-port memory instance; deep sleep, standby and retention are separate modes; whether deep sleep keeps data is not given. Inference: the instance figure includes periphery (\"The scheme targets reduction of leakage of both the SRAM cell and the periphery logic.\")",
+   "quote": [
+    "We are able to achieve 0.25pA/bit of leakage in deep sleep mode.",
+    "The deep sleep mode memory instance leakage power at TT/0.8V/25°C improves by 100× with respect to standby mode and 25× with respect to the conventional power gating schemes."
+   ]
+  },
+  "jan_iedm12": {
+   "cite": "C.-H. Jan et al., \"A 22nm SoC Platform Technology Featuring 3-D Tri-Gate and High-k/Metal Gate, Optimized for Ultra Low Power, High Performance and High Density SoC Applications,\" IEDM 2012 pp. 3.1.1-3.1.4 (full text, abstract sentence)",
+   "doi": "10.1109/IEDM.2012.6478969",
+   "mark": "V",
+   "basis": "voltage and temperature of the 10 pA/cell not given, nor whether it is measured or simulated; the sentence's 0.75 V is the transistor Idsat / Ioff condition, not given for the 10 pA/cell",
+   "scope": "Intel 22 nm tri-gate SoC process (not a TSMC / GF / Samsung 22 nm process), 380 Mb low standby power SRAM, bitcell type not given in the sentence; \"standby\" is not said to be the active or the retention state. A separate sentence gives a >4x improvement \"at 1 V standby benchmark conditions for HDC LP SRAM\"; that 1 V is not given for the 10 pA/cell",
+   "quote": [
+    "NMOS/PMOS Idsat=0.41/0.37mA/um at 30pA/um Ioff, 0.75V, were used to build a low standby power 380Mb SRAM capable of operating at 2.6GHz with 10pA/cell standby leakages."
+   ]
+  },
+  "wang_apccas21": {
+   "cite": "Wang et al., \"A 22nm CMOS 0.2V 13.3nW 16T SRAM Using Dynamic Leakage Suppression and Half-Selected Free Technique,\" APCCAS 2021 pp. 29-32 (abstract)",
+   "doi": "10.1109/APCCAS51387.2021.9687693",
+   "mark": "VA",
+   "basis": "SPICE simulation",
+   "scope": "4 kb macro, 16T custom cell, 22 nm ULL PDK (foundry not given), 0.2 V minimum operating voltage, 8.5 kHz; temperature not given",
+   "quote": [
+    "... the 4kb SRAM macro designed in 22nm ultra-low leakage (ULL) CMOS technology process design kit (PDK) achieved the leakage current of 66.5 nA and the maximum operating frequency of 8.5 kHz at the minimum operating voltage of 0.2 V."
+   ]
+  },
+  "bauer_isocc23": {
+   "cite": "Bauer et al., \"A RISC-V MCU with adaptive reverse body bias and ultra-low-power retention mode in 22 nm FD-SOI,\" ISOCC 2023 pp. 67-68; full text arXiv:2310.09094",
+   "doi": "10.1109/ISOCC59558.2023.10396509",
+   "mark": "V",
+   "basis": "Table 1 retention power: inference: measured (\"We used a TP4500 thermostreamer, an on-chip temperature sensor, and a B2902A power supply with precision current sensing for our lab measurements.\"; Fig. 3 \"Sleep and retention power\"); Table 2 SRAM leakage: power analysis (\"Based on a power analysis with CoreMark activity traces from timing annotated netlists\"), corner / T / V not given",
+   "scope": "GF 22 nm FD-SOI, four 32-KiB SRAM banks (128 KiB), ULV dual-well 6T bitcell (VT class not given), VDD logic / SRAM 0.55 / 0.55 V (Table 1), adaptive body bias; retention mode powers off only the SRAM periphery",
+   "quote": [
+    "Table 2: SRAM leakage 4.2 uW",
+    "Table 1: SRAM 128 KiB, 468 KiB/mm2; Retention power 3.2 uW @25 C, 142 uW @125 C",
+    "A configurable wake-up controller is responsible for switching the PE between active and two low-power modes. Sleep mode clock gates the processor, while retention mode also puts all SRAM banks into a low-power state. Additional power can be saved by reducing the performance target of the ABB regulation during retention and operating the wake-up circuit with only 5 MHz.",
+    "Switching from active into retention mode with a lowered ABB performance target reduces power consumption by 75x to only 3.2 uW.",
+    "In retention mode only the SRAM periphery is powered off while the bitcell state is kept."
+   ]
+  },
+  "sleeprunner_jssc21": {
+   "cite": "SleepRunner, IEEE JSSC 56(7):2256-2269, 2021 (abstract); ISSCC 2019 19.6 pp. 322-324 (DOI 10.1109/ISSCC.2019.8662293)",
+   "doi": "10.1109/JSSC.2021.3056219",
+   "mark": "VA",
+   "basis": "measured; voltage and temperature not given",
+   "scope": "28 nm FD-SOI MCU; deep sleep with CPU state retention. Inference: an MCU-level power normalised per kB, not SRAM alone",
+   "quote": [
+    "The measured 40-MHz 2.6-uW/DMIPS (3.3 uW/MHz) active and 131-nW/kB deep-sleep power consumptions with CPU state retention are respectively 3x and 2.5x lower than for a conventional MCU design in this technology."
+   ]
+  },
+  "maeda_vlsic12": {
+   "cite": "Maeda et al., VLSIC 2012 pp. 58-59 (abstract) and IEEE JSSC 48(4):917-923, 2013 (DOI 10.1109/JSSC.2012.2237571, abstract)",
+   "doi": "10.1109/VLSIC.2012.6243788",
+   "mark": "VA",
+   "basis": "test chip; voltage, temperature, which of the two standby modes, and whether the periphery is included are not given",
+   "scope": "28 nm HKMG 32 Kb SRAM",
+   "quote": [
+    "The proposed 32 Kb SRAM achives 0.41 uA standby leakage which is half of the conventional value, with 420 ps access."
+   ]
+  },
+  "regate_micro25": {
+   "cite": "ReGate, MICRO 2025 pp. 1160-1177 (full text), Table 3 and Sec. 6.1",
+   "doi": "10.1145/3725843.3756038",
+   "mark": "V",
+   "basis": "Sec. 6.1 leakage fractions are simulator defaults (assumption, citing Flautner ISCA 2002 and Powell ISLPED 2000); Table 3 is from a prototype placed and routed on the ASAP7 predictive 7 nm PDK",
+   "scope": "4 KB SRAM segments; Table 3 cycles have no clock given",
+   "quote": [
+    "By default, we set the leakage power of power-gated logic, sleep-mode SRAM, and powered-off SRAM to be 3%, 25%, and 0.2% of the static power in active (ON) mode, respectively [27, 65].",
+    "SRAM (sleep/off): power on/off delay 4 / 10 cycles, BET 41 / 82 cycles (Table 3)"
+   ]
+  },
+  "seol_jssc24": {
+   "cite": "H. Yang, J.-H. Seol et al., \"A 1.5-uW Fully-Integrated KWS SoC in 28-nm CMOS With Skip-RNN ...,\" IEEE JSSC 59(1), 2024 (ISSCC 2023, DOI 10.1109/ISSCC42615.2023.10067808); docs/research/survey_academic_asic.md §1 and §3",
+   "doi": "",
+   "mark": "V",
+   "basis": "author estimate of foundry-SRAM leakage vs the fabricated latch WMEM; measured or simulated not stated in the project note",
+   "scope": "28 nm (TSMC); custom latch-based high-Vth weight memory, 18 KB, always on",
+   "quote": [
+    "Without a custom latch-based high-Vth WMEM (20x lower leakage at 4.7x area), leakage alone would be about 8 uW. (survey_academic_asic.md §1, V)"
+   ]
+  },
+  "kim_jssc22": {
+   "cite": "Kim et al., ISSCC 2022 pp. 370-371; JSSC 2022, arXiv:2208.00693 §IV; docs/research/aon_memory_wake_clock.md §2.2",
+   "doi": "",
+   "mark": "V",
+   "basis": "measured accelerator power and leakage split",
+   "scope": "65 nm LP, foundry 6T WMEM 24 KB + 1.3 KB buffer, 0.75 V, 250 kHz, 25 C",
+   "quote": [
+    "Accelerator 9.96 uW = 75% dynamic + 25% leakage; leakage dominated by the SRAM block (78%)"
+   ]
+  },
+  "horowitz_isscc14": {
+   "cite": "M. Horowitz, \"Computing's Energy Problem (and what we can do about it),\" ISSCC 2014 pp. 10-14; docs/research/design_context.md §1a",
+   "doi": "",
+   "mark": "V",
+   "basis": "published reference energies",
+   "scope": "45 nm, 0.9 V",
+   "quote": [
+    "8-bit multiply 0.2 pJ, 8-bit add 0.03 pJ, 32-bit add 0.1 pJ; cache (64 bit) 8 KB 10 pJ, 32 KB 20 pJ, 1 MB 100 pJ"
+   ]
+  },
+  "stm32u585_ds": {
+   "cite": "STMicroelectronics STM32U585 datasheet DS13086 Rev 10 (Jul 2024), Tables 57 and 60; docs/research/aon_memory_wake_clock.md §2.1",
+   "doi": "",
+   "mark": "V",
+   "basis": "datasheet typical",
+   "scope": "40 nm MCU (node U), Stop 2, VDD 3.0 V, current per 64-KB SRAM1 page at the supply pin",
+   "quote": [
+    "SRAM1 64-KB page, SMPS: 0.4 / 0.9 / 2.6 / 5.5 / 12.7 uA at 25/55/85/105/125 C",
+    "LDO: 0.8 / 2.0 / 6.0 / 13.2 / 28.6 uA"
+   ]
+  },
+  "stm32u385_ds": {
+   "cite": "STMicroelectronics STM32U385 datasheet DS14830 Rev 4 (Sep 2026), Tables 50 and 53; docs/research/aon_memory_wake_clock.md §2.1",
+   "doi": "",
+   "mark": "V",
+   "basis": "datasheet typical",
+   "scope": "40 nm near-threshold MCU (node U), Stop 2, VDD 3 V, current per 32-KB SRAM1 page at the supply pin",
+   "quote": [
+    "SRAM1 32-KB page, SMPS: 0.10 / 0.26 / 0.91 / 2.15 uA at 25/55/85/105 C",
+    "LDO: 0.38 / 0.86 / 3.25 / 7.40 uA"
+   ]
+  },
+  "nrf54l15_ds": {
+   "cite": "Nordic nRF54L15 datasheet v1.0 (4503_018) §11.1.2.1; docs/research/aon_memory_wake_clock.md §2.1",
+   "doi": "",
+   "mark": "V",
+   "basis": "datasheet typical",
+   "scope": "TSMC 22ULL + eRRAM MCU (node S), System ON IDLE, DC/DC, 3 V, 25 C, current at the supply pin",
+   "quote": [
+    "0 KB 0.8, 64 KB 1.3, 96 KB 1.5, 128 KB 1.8, 192 KB 2.3, 256 KB 2.7 uA"
+   ]
+  },
+  "deltakws": {
+   "cite": "Q. Chen et al., \"DeltaKWS: A 65nm 36nJ/Decision Bio-inspired Temporal-Sparsity-Aware Digital Keyword Spotting IC with 0.6V Near-Threshold SRAM,\" IEEE TCAS-AI (arXiv:2405.03905v2) §III-D; docs/research/design_context.md §3",
+   "doi": "",
+   "mark": "V",
+   "basis": "measured, active vs active at the same operating point",
+   "scope": "65 nm, full-custom near-threshold SRAM vs the foundry-provided SRAM",
+   "quote": [
+    "achieves 6.6x lower power ... than the foundry-provided SRAM"
+   ]
+  },
+  "chih_isscc21": {
+   "cite": "Y.-D. Chih, P.-H. Lee, H. Fujiwara et al., \"16.4 An 89TOPS/W and 16.3TOPS/mm2 All-Digital SRAM-Based Full-Precision Compute-In-Memory Macro in 22nm for Machine-Learning Edge Applications,\" ISSCC 2021 pp. 252-254 (title; the abstract has no numbers)",
+   "doi": "10.1109/ISSCC42613.2021.9365766",
+   "mark": "VA",
+   "basis": "headline figure from the title; precision, voltage and energy boundary not confirmed; op counting not confirmed",
+   "scope": "TSMC 22 nm all-digital SRAM CIM macro",
+   "quote": [
+    "An 89TOPS/W and 16.3TOPS/mm2 All-Digital SRAM-Based Full-Precision Compute-In-Memory Macro in 22nm"
+   ]
+  },
+  "zigzag_imc": {
+   "cite": "\"Analog or Digital In-memory Computing? Benchmarking through Quantitative Modeling,\" arXiv:2405.14978, §III-A Eq. (1), Table I (full text read by node research)",
+   "doi": "",
+   "mark": "V",
+   "basis": "analytical model",
+   "scope": "cell-array energy C_cell*V^2*B_w*D_i*D_o counts only the used input / output dimensions; no idle and no leakage term, i.e. a = 0 for the cell array",
+   "quote": [
+    "cell-array energy C_cell*V^2*B_w*D_i*D_o (Eq. 1)"
+   ]
+  },
+  "murmann_adc": {
+   "cite": "B. Murmann, \"ADC Performance Survey,\" github.com/bmurmann/ADC-survey, 22/28 nm rows with ENOB 5-7.3; docs/research/survey_memory_cim.md §9",
+   "doi": "",
+   "mark": "V",
+   "basis": "survey rows (published ADCs)",
+   "scope": "high-speed link SAR / subranging ADCs, not low-speed CIM column ADCs; the survey has no CIM entries",
+   "quote": [
+    "1.11-5.0 pJ/conversion; 4,300-29,000 um2"
+   ]
+  },
+  "tsmc_22ull": {
+   "cite": "TSMC 22ULL vendor claim as recorded in docs/research/survey_tapeout_feasibility.md §1",
+   "doi": "",
+   "mark": "V",
+   "basis": "vendor claim, no number",
+   "scope": "22ULL adds ultra-low-leakage devices and ultra-low-leakage SRAM",
+   "quote": [
+    "low single-digit Id_off and retention current"
+   ]
+  },
+  "project_estimate": {
+   "cite": "this project: order-of-magnitude estimate with assumed inputs (not a source)",
+   "doi": "",
+   "mark": "assumed",
+   "basis": "every argument assumed",
+   "scope": "",
+   "quote": []
+  },
+  "aon_scenario_r": {
+   "cite": "this project: scripts/aon_budget.py scenario R (streaming, 4x16 array, shared audio clock, banked low-leakage retention SRAM), 45 nm; results/aon/aon_scenarios.csv row R (printed to 6 significant digits), results/aon/aon_budget.md §5",
+   "doi": "",
+   "mark": "assumed",
+   "basis": "output of this project's aon model: Horowitz 45 nm energies (configs/energy_horowitz45.json) and the literature and assumed inputs of configs/aon_npu.json; not a published number",
+   "scope": "front end (MFCC arithmetic, front-end buffers, ring-buffer writes) and duty of the recommended aon scenario at 3.072 MHz, front end at 1 op/cycle",
+   "quote": []
+  }
+ },
+ "scenarios": {
+  "_about": "Retention scenarios evaluated in addition to the base (memcim_scenarios.csv). `set`: field -> source; the field takes that source's converted evidence number. Scope and conditions stay with the evidence.",
+  "ret_periphery_off": {
+   "scope": "retention with the periphery off; the array voltage is set by the product's retention mode, which none of the upper-bound checks of sram_leak_ret_pw_per_bit gives. Bauer ISOCC'23: \"In retention mode only the SRAM periphery is powered off while the bitcell state is kept.\" Inference: the array voltage is not lowered there. In the same retention mode Bauer also lowers the ABB performance target (\"Additional power can be saved by reducing the performance target of the ABB regulation during retention\"). No SRAM-only published pair of active and retention leakage exists; the base (assumed) values are used and Bauer's PE-level retention power is not converted into a ratio.",
+   "set": {}
+  },
+  "ret_drv_ull": {
+   "scope": "DRV-style retention for the ULL class: idle and sleep-at-DRV leakage of one macro (Kneip TCAS-I'23, 28 nm FD-SOI custom 7T NDR, 0.5 V idle, 0.46 V DRV, temperature and measured or simulated not given). HD fields stay at base.",
+   "set": {
+    "ull_leak_active_pw_per_bit": "kneip_tcasi23",
+    "ull_leak_ret_pw_per_bit": "kneip_tcasi23"
+   }
+  }
+ },
+ "assumed": {
+  "temp_leak_factor": {
+   "value": 1.0,
+   "range": [
+    1.0,
+    null
+   ],
+   "unit": "x",
+   "note": "multiplies every leakage term by the same factor: compiled HD / ULL / custom storage, CIM cells and logic (explicit assumption Q2: the evidence is MCU SRAM pages; HVT latch, ULL and CIM cells may scale differently). 1.0 = 25 C; the high end = 85 C",
+   "evidence": [
+    {
+     "source": "stm32u585_ds",
+     "raw": "SRAM1 64-KB page, Stop 2 SMPS: 0.4 uA @25 C, 2.6 uA @85 C",
+     "calc": "ratio",
+     "args": {
+      "num": 2.6,
+      "den": 0.4
+     },
+     "role": "hi",
+     "mismatch": "MCU supply-pin current per page at 3 V (includes regulator loss); 40 nm; SRAM page, not a 22 nm macro"
+    },
+    {
+     "source": "stm32u585_ds",
+     "raw": "SRAM1 64-KB page, Stop 2 LDO: 0.8 uA @25 C, 6.0 uA @85 C",
+     "calc": "ratio",
+     "args": {
+      "num": 6.0,
+      "den": 0.8
+     },
+     "role": "bracket",
+     "mismatch": "MCU supply-pin current per page at 3 V (includes regulator loss); 40 nm; SRAM page, not a 22 nm macro"
+    },
+    {
+     "source": "stm32u385_ds",
+     "raw": "SRAM1 32-KB page, Stop 2 SMPS: 0.10 uA @25 C, 0.91 uA @85 C",
+     "calc": "ratio",
+     "args": {
+      "num": 0.91,
+      "den": 0.1
+     },
+     "role": "bracket",
+     "mismatch": "MCU supply-pin current per page at 3 V (includes regulator loss); 40 nm; SRAM page, not a 22 nm macro; the 25 C value 0.10 uA is printed with two significant digits"
+    },
+    {
+     "source": "stm32u385_ds",
+     "raw": "SRAM1 32-KB page, Stop 2 LDO: 0.38 uA @25 C, 3.25 uA @85 C",
+     "calc": "ratio",
+     "args": {
+      "num": 3.25,
+      "den": 0.38
+     },
+     "role": "bracket",
+     "mismatch": "MCU supply-pin current per page at 3 V (includes regulator loss); 40 nm; SRAM page, not a 22 nm macro"
+    },
+    {
+     "source": "bauer_isocc23",
+     "raw": "Table 1 retention power 3.2 uW @25 C, 142 uW @125 C",
+     "calc": "ratio_exp_interp",
+     "args": {
+      "num": 142.0,
+      "den": 3.2,
+      "t0_c": 25.0,
+      "t1_c": 125.0,
+      "t_c": 85.0
+     },
+     "role": "check",
+     "mismatch": "numerator 142 uW and denominator 3.2 uW are both PE level: Inference: whole-PE retention power (logic + SRAM + 5 MHz wake-up circuit), not SRAM alone (basis: \"A configurable wake-up controller is responsible for switching the PE between active and two low-power modes. Sleep mode clock gates the processor, while retention mode also puts all SRAM banks into a low-power state. Additional power can be saved by reducing the performance target of the ABB regulation during retention and operating the wake-up circuit with only 5 MHz.\"; \"Switching from active into retention mode with a lowered ABB performance target reduces power consumption by 75x to only 3.2 uW.\"); the ratio mixes SRAM and logic leakage; 22 nm FD-SOI with adaptive body bias; span 25-125 C, not 25-85 C. Inference: exponential in T between the two printed points (the source gives no 85 C value)",
+     "assumed_args": [
+      "t_c"
+     ]
+    }
+   ]
+  },
+  "sram_leak_active_pw_per_bit": {
+   "value": 20.0,
+   "range": [
+    5.0,
+    100.0
+   ],
+   "unit": "pW/bit",
+   "note": "compiled HD SRAM, 22 nm, nominal V, periphery on",
+   "evidence": [
+    {
+     "source": "seol_jssc24",
+     "raw": "foundry SRAM for the 18 KB WMEM would leak about 8 uW",
+     "calc": "uw_over_kib_to_pw_per_bit",
+     "args": {
+      "uw": 8.0,
+      "kib": 18.0
+     },
+     "role": "bracket",
+     "mismatch": "28 nm; author estimate for a foundry SRAM at the chip's operating voltage; macro level"
+    },
+    {
+     "source": "bauer_isocc23",
+     "raw": "Table 2 SRAM leakage 4.2 uW (128 KiB)",
+     "calc": "uw_over_kib_to_pw_per_bit",
+     "args": {
+      "uw": 4.2,
+      "kib": 128.0
+     },
+     "role": "bracket",
+     "mismatch": "used as the range low end; Table 2 basis \"Based on a power analysis with CoreMark activity traces from timing annotated netlists\", voltage / temperature / corner not given for this figure; ULV dual-well 6T bitcell, VT class not given; 22 nm FD-SOI with body bias; the 128 KiB divisor is from \"connected to four 32-KiB SRAM banks\""
+    },
+    {
+     "source": "kim_jssc22",
+     "raw": "accelerator 9.96 uW, 25 % leakage, 78 % of leakage in the 24 KB + 1.3 KB SRAM",
+     "calc": "uw_times_fracs_over_kib_to_pw_per_bit",
+     "args": {
+      "uw": 9.96,
+      "terms_frac": [
+       0.25,
+       0.78
+      ],
+      "terms_kib": [
+       24.0,
+       1.3
+      ]
+     },
+     "role": "check",
+     "mismatch": "65 nm LP at 0.75 V; 1.3 KB buffer counted with the 24 KB WMEM"
+    },
+    {
+     "source": "jan_iedm12",
+     "raw": "10 pA/cell standby leakage",
+     "calc": "pa_per_cell_times_v_over_bits_per_cell",
+     "args": {
+      "pa_per_cell": 10.0,
+      "bits_per_cell": 1,
+      "v": 0.8
+     },
+     "role": "check",
+     "mismatch": "Intel 22 nm tri-gate process (not TSMC / GF / Samsung 22 nm); 380 Mb array; bitcell type not given; \"standby\": not said to be the active or the retention state; voltage and temperature of the 10 pA/cell not given (the 0.75 V in the same sentence is the transistor Idsat / Ioff condition); assumed: 1 bit per cell and 0.8 V for the conversion (same V as asthana_iscas20); alt: 0.5-1.0 V, the interval assumed for maeda_vlsic12",
+     "assumed_args": [
+      "bits_per_cell",
+      "v"
+     ],
+     "alt_args": {
+      "v": [
+       0.5,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  "sram_leak_ret_pw_per_bit": {
+   "value": 2.0,
+   "range": [
+    1.0,
+    20.0
+   ],
+   "unit": "pW/bit",
+   "note": "compiled HD SRAM in retention mode: periphery off; the array voltage is set by the product's retention mode, which none of the upper-bound checks gives",
+   "anchor": "assumed; must not exceed any same-mode upper bound in the evidence (enforced by resolve_assumed) and stays above the 22 nm 6T SRAM deep-sleep instance-level figure (lower bound, inference)",
+   "evidence": [
+    {
+     "source": "asthana_iscas20",
+     "raw": "0.25 pA/bit leakage in deep sleep mode",
+     "calc": "pa_per_bit_times_v",
+     "args": {
+      "pa_per_bit": 0.25,
+      "v": 0.8
+     },
+     "role": "bracket",
+     "mismatch": "22 nm bulk 6T instance; deep sleep is not confirmed to keep data; V not given for this figure (0.8 V assumed from the TT/0.8V/25C condition of another sentence); a 22 nm 6T SRAM deep-sleep instance-level figure (includes the periphery, inference from the source scope); used as a low end, and as a lower bound for the base (inference), which it does not constrain at the current base; standby is not the active state, so the 100x of quote 2 is not an active / retention ratio",
+     "assumed_args": [
+      "v"
+     ],
+     "bound": "lower"
+    },
+    {
+     "source": "wang_jssc25",
+     "raw": "12 pW/bit deep-sleep power at 0.5 V",
+     "calc": "identity",
+     "args": {
+      "x": 12.0
+     },
+     "role": "bracket",
+     "mismatch": "22 nm, process flavour not given; mapping deep sleep to retention is an inference from the mode names only (deep sleep is not confirmed to keep data); corner / T / measured or simulated not given"
+    },
+    {
+     "source": "maeda_vlsic12",
+     "raw": "0.41 uA standby leakage, 32 Kb",
+     "calc": "ua_times_v_over_kbit_to_pw_per_bit",
+     "args": {
+      "ua": 0.41,
+      "kbit": 32.0,
+      "v": [
+       0.5,
+       1.0
+      ]
+     },
+     "role": "bracket",
+     "mismatch": "28 nm HKMG; standby mode, voltage, temperature and periphery not given; 0.5-1.0 V is an assumed conversion interval",
+     "assumed_args": [
+      "v"
+     ]
+    },
+    {
+     "source": "nrf54l15_ds",
+     "raw": "System ON IDLE 0 KB 0.8 uA, 256 KB 2.7 uA at 3 V",
+     "calc": "delta_ua_times_v_over_kib_to_pw_per_bit",
+     "args": {
+      "ua_hi": 2.7,
+      "ua_lo": 0.8,
+      "v": 3.0,
+      "kib": 256.0
+     },
+     "role": "check",
+     "mismatch": "chip supply pin through DC/DC (includes converter loss), 22ULL MCU retention SRAM, 25 C; chip level: an upper bound for SRAM-alone retention leakage (inference)",
+     "bound": "upper"
+    },
+    {
+     "source": "stm32u585_ds",
+     "raw": "Stop 2 SMPS SRAM1 64-KB page 0.4 uA @25 C, 3.0 V",
+     "calc": "ua_times_v_over_kib_to_pw_per_bit",
+     "args": {
+      "ua": 0.4,
+      "v": 3.0,
+      "kib": 64.0
+     },
+     "role": "check",
+     "mismatch": "MCU supply-pin current per page at 3 V (includes regulator loss); 40 nm; SRAM page, not a 22 nm macro; through SMPS, 25 C: an upper bound for SRAM-alone retention leakage (inference)",
+     "bound": "upper"
+    },
+    {
+     "source": "bauer_isocc23",
+     "raw": "Table 1 retention power 3.2 uW @25 C (128 KiB)",
+     "calc": "uw_over_kib_to_pw_per_bit",
+     "args": {
+      "uw": 3.2,
+      "kib": 128.0
+     },
+     "role": "check",
+     "mismatch": "Inference: whole-PE retention power (logic + SRAM + 5 MHz wake-up circuit), not SRAM alone (basis: \"A configurable wake-up controller is responsible for switching the PE between active and two low-power modes. Sleep mode clock gates the processor, while retention mode also puts all SRAM banks into a low-power state. Additional power can be saved by reducing the performance target of the ABB regulation during retention and operating the wake-up circuit with only 5 MHz.\"; \"Switching from active into retention mode with a lowered ABB performance target reduces power consumption by 75x to only 3.2 uW.\"); measured at 25 C (inference, source basis): an upper bound for the 22 nm FD-SOI SRAM alone (inference: the SRAM share of the PE power is at most the whole); 22 nm FD-SOI, retention with the periphery off",
+     "bound": "upper"
+    },
+    {
+     "source": "sleeprunner_jssc21",
+     "raw": "131 nW/kB deep-sleep power with CPU state retention",
+     "calc": "nw_per_kb_to_pw_per_bit",
+     "args": {
+      "nw_per_kb": 131.0
+     },
+     "role": "check",
+     "mismatch": "MCU-level deep-sleep power normalised per kB (inference), 28 nm FD-SOI; temperature not given, so not used as a bound; the converted number (converted column) is below the range high end; the range is not changed on this basis"
+    },
+    {
+     "source": "regate_micro25",
+     "raw": "sleep-mode SRAM leakage = 25 % of active static power (simulator default)",
+     "calc": "pct_of_field",
+     "args": {
+      "pct": 25.0,
+      "of_field": "sram_leak_active_pw_per_bit"
+     },
+     "role": "check",
+     "mismatch": "an assumption of another model (7 nm predictive), not a measurement; times this config's active value"
+    },
+    {
+     "source": "jan_iedm12",
+     "raw": "10 pA/cell standby leakage",
+     "calc": "pa_per_cell_times_v_over_bits_per_cell",
+     "args": {
+      "pa_per_cell": 10.0,
+      "bits_per_cell": 1,
+      "v": 0.8
+     },
+     "role": "check",
+     "mismatch": "Intel 22 nm tri-gate process (not TSMC / GF / Samsung 22 nm); 380 Mb array; bitcell type not given; \"standby\": not said to be the active or the retention state; voltage and temperature of the 10 pA/cell not given (the 0.75 V in the same sentence is the transistor Idsat / Ioff condition); assumed: 1 bit per cell and 0.8 V for the conversion (same V as asthana_iscas20); alt: 0.5-1.0 V, the interval assumed for maeda_vlsic12",
+     "assumed_args": [
+      "bits_per_cell",
+      "v"
+     ],
+     "alt_args": {
+      "v": [
+       0.5,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  "ull_leak_ret_pw_per_bit": {
+   "value": 1.0,
+   "range": [
+    0.3,
+    5.0
+   ],
+   "unit": "pW/bit",
+   "note": "foundry ultra-low-leakage compiled SRAM in retention; used by the `nm_ull` form (the bar custom storage has to beat)",
+   "evidence": [
+    {
+     "source": "kneip_tcasi23",
+     "raw": "0.23 nW/kB in sleep at the 0.46 V DRV",
+     "calc": "nw_per_kb_to_pw_per_bit",
+     "args": {
+      "nw_per_kb": 0.23
+     },
+     "role": "bracket",
+     "mismatch": "28 nm FD-SOI custom 7T NDR cell at its data-retention voltage (DRV-style retention); temperature and measured or simulated not given; used as a low end"
+    },
+    {
+     "source": "wang_apccas21",
+     "raw": "66.5 nA leakage at 0.2 V, 4 kb",
+     "calc": "na_times_v_over_kbit_to_pw_per_bit",
+     "args": {
+      "na": 66.5,
+      "v": 0.2,
+      "kbit": 4.0
+     },
+     "role": "check",
+     "mismatch": "SPICE simulation; 16T custom cell; leakage at the minimum operating voltage, not a retention mode"
+    },
+    {
+     "source": "tsmc_22ull",
+     "raw": "\"low single-digit Id_off and retention current\"",
+     "calc": null,
+     "args": {},
+     "role": "check",
+     "mismatch": "vendor claim without a number"
+    }
+   ]
+  },
+  "ull_leak_active_pw_per_bit": {
+   "range": [
+    null,
+    null
+   ],
+   "unit": "pW/bit",
+   "note": "foundry ULL-class cells (nm_ull, dcim_ull, dcim_bypass_ull, ULL buffer lever) in the active state, periphery on, nominal V",
+   "anchor": "Base and high end = the base of sram_leak_active_pw_per_bit, i.e. no ULL advantage while active (assumed); low end = the base of ull_leak_ret_pw_per_bit (active is never below retention: the model uses max(active, retention)). Linked in code (`link`): only the bases are linked, a sweep of those fields does not move this one",
+   "evidence": [
+    {
+     "source": "kneip_tcasi23",
+     "raw": "296 nW/kB at 0.5 V in idle conditions",
+     "calc": "nw_per_kb_to_pw_per_bit",
+     "args": {
+      "nw_per_kb": 296.0
+     },
+     "role": "bracket",
+     "mismatch": "28 nm FD-SOI custom 7T NDR cell, idle at 0.5 V (forward back bias design); temperature and measured or simulated not given; used as a high end"
+    }
+   ],
+   "link": {
+    "value": "sram_leak_active_pw_per_bit",
+    "lo": "ull_leak_ret_pw_per_bit",
+    "hi": "sram_leak_active_pw_per_bit"
+   }
+  },
+  "sram_read_pj_per_bit_8kb": {
+   "value": 0.05,
+   "range": [
+    0.02,
+    0.15
+   ],
+   "unit": "pJ/bit",
+   "note": "read energy of an 8 KB compiled bank at 22 nm; other bank sizes scale with (kb/8)^sram_size_exp",
+   "evidence": [
+    {
+     "source": "horowitz_isscc14",
+     "raw": "8 KB cache, 10 pJ per 64-bit access",
+     "calc": "pj_over_bits",
+     "args": {
+      "pj": 10.0,
+      "bits": 64
+     },
+     "role": "check",
+     "mismatch": "45 nm, 0.9 V cache (not a 22 nm compiled macro)"
+    },
+    {
+     "source": "kneip_tcasi23",
+     "raw": "0.78 pJ per 32b access (50 % read / write) at 0.5 V, 64 MHz",
+     "calc": "pj_over_bits",
+     "args": {
+      "pj": 0.78,
+      "bits": 32
+     },
+     "role": "bracket",
+     "mismatch": "read / write mix, not pure read; 16 kB custom 7T at 0.5 V, 28 nm FD-SOI; measured"
+    }
+   ]
+  },
+  "sram_size_exp": {
+   "range": [
+    0.3,
+    0.6
+   ],
+   "unit": "-",
+   "note": "log-log slope of access energy vs bank size",
+   "evidence": [
+    {
+     "source": "horowitz_isscc14",
+     "raw": "cache 8 KB 10 pJ, 32 KB 20 pJ (64-bit access)",
+     "calc": "log_slope",
+     "args": {
+      "e1": 10.0,
+      "e2": 20.0,
+      "s1": 8.0,
+      "s2": 32.0
+     },
+     "role": "value",
+     "mismatch": "45 nm cache; the slope is used as node independent (assumed)"
+    },
+    {
+     "source": "horowitz_isscc14",
+     "raw": "cache 32 KB 20 pJ, 1 MB 100 pJ",
+     "calc": "log_slope",
+     "args": {
+      "e1": 20.0,
+      "e2": 100.0,
+      "s1": 32.0,
+      "s2": 1024.0
+     },
+     "role": "bracket",
+     "mismatch": "45 nm; larger banks than this model uses"
+    }
+   ]
+  },
+  "sram_min_bank_kb": {
+   "value": 1.0,
+   "range": [
+    0.5,
+    2.0
+   ],
+   "unit": "KB",
+   "anchor": "none",
+   "note": "access energy is not scaled below this bank size"
+  },
+  "bank_kb": {
+   "value": 8.0,
+   "range": [
+    2.0,
+    64.0
+   ],
+   "unit": "KB",
+   "anchor": "none",
+   "note": "a weight / activation store larger than this is split into banks of this size next to the PE (near-memory) and priced per bank; backing and bias stores likewise"
+  },
+  "banked_retention": {
+   "value": 1,
+   "range": [
+    0,
+    1
+   ],
+   "unit": "0/1",
+   "anchor": "none (policy choice; per-bank retention of compiled SRAM macros is assumed available, not confirmed for the 22 nm libraries)",
+   "note": "1 = during the NN duty only the accessed bank (bank_kb) of each NN-core compiled store, or the one CIM macro computing, is at active leakage; the rest stays in retention. 0 = the whole store / all macros are active for the duty. Front-end buffers are always banked (buffer_leak_uw). Retention entry/exit energy is not modelled; its break-even is a script output (retention threshold table)"
+  },
+  "sram_write_over_read": {
+   "value": 1.2,
+   "range": [
+    1.0,
+    1.5
+   ],
+   "unit": "x",
+   "anchor": "none",
+   "note": "write energy / read energy for the same bank"
+  },
+  "sram_area_um2_per_bit": {
+   "range": [
+    0.15,
+    0.5
+   ],
+   "unit": "um2/bit",
+   "note": "compiled macro area per bit incl. periphery",
+   "evidence": [
+    {
+     "source": "bauer_isocc23",
+     "raw": "Table 1 SRAM density 468 KiB/mm2",
+     "calc": "kib_per_mm2_to_um2_per_bit",
+     "args": {
+      "kib_per_mm2": 468.0
+     },
+     "role": "value",
+     "mismatch": "22 nm FD-SOI, 32-KiB banks (this model's banks are smaller, so more periphery per bit); area scope (periphery, inter-bank routing) not given"
+    }
+   ]
+  },
+  "custom_leak_over_sram_active": {
+   "range": [
+    0.02,
+    0.2
+   ],
+   "unit": "x",
+   "note": "form 2 storage leakage per bit / compiled HD active leakage; custom storage has no separate retention mode in this model",
+   "anchor": "unverified lead (abstract not reached): Shen et al. 'Ultra8T', Integration vol.98 102233 (2024), DOI 10.1016/j.vlsi.2024.102233",
+   "evidence": [
+    {
+     "source": "seol_jssc24",
+     "raw": "latch-based high-Vth WMEM: 20x lower leakage than foundry SRAM",
+     "calc": "ratio",
+     "args": {
+      "num": 1.0,
+      "den": 20.0
+     },
+     "role": "value",
+     "mismatch": "28 nm, latch-based HVT cell"
+    }
+   ]
+  },
+  "custom_area_over_sram": {
+   "range": [
+    1.3,
+    6.0
+   ],
+   "unit": "x",
+   "note": "form 2 area per bit / compiled",
+   "evidence": [
+    {
+     "source": "seol_jssc24",
+     "raw": "latch WMEM at 4.7x area",
+     "calc": "identity",
+     "args": {
+      "x": 4.7
+     },
+     "role": "value",
+     "mismatch": "28 nm, latch-based HVT cell"
+    }
+   ]
+  },
+  "custom_read_over_sram": {
+   "value": 0.5,
+   "range": [
+    null,
+    1.0
+   ],
+   "unit": "x",
+   "note": "form 2 read energy per bit / compiled",
+   "evidence": [
+    {
+     "source": "deltakws",
+     "raw": "6.6x lower power than the foundry-provided SRAM",
+     "calc": "ratio",
+     "args": {
+      "num": 1.0,
+      "den": 6.6
+     },
+     "role": "lo",
+     "mismatch": "65 nm; power at one operating point (active vs active), not read energy per bit; near-threshold full-custom SRAM"
+    }
+   ]
+  },
+  "custom_scope_act": {
+   "value": 1.0,
+   "range": [
+    0.0,
+    1.0
+   ],
+   "unit": "0/1",
+   "anchor": "none",
+   "note": "1 = activations/state also in custom storage in form 2, 0 = only weights"
+  },
+  "mac_pj": {
+   "value": 0.06,
+   "range": [
+    0.03,
+    0.15
+   ],
+   "unit": "pJ/MAC",
+   "note": "INT8 MAC incl. 32-bit accumulate in a digital PE",
+   "evidence": [
+    {
+     "source": "horowitz_isscc14",
+     "raw": "8-bit multiply 0.2 pJ + 8-bit add 0.03 pJ",
+     "calc": "sum_pj",
+     "args": {
+      "terms_pj": [
+       0.2,
+       0.03
+      ]
+     },
+     "role": "check",
+     "mismatch": "45 nm, 0.9 V; an 8-bit add, not the 32-bit accumulate of this field"
+    },
+    {
+     "source": "horowitz_isscc14",
+     "raw": "8-bit multiply 0.2 pJ + 32-bit add 0.1 pJ",
+     "calc": "sum_pj",
+     "args": {
+      "terms_pj": [
+       0.2,
+       0.1
+      ]
+     },
+     "role": "check",
+     "mismatch": "45 nm, 0.9 V; 22 nm scaling is assumed"
+    }
+   ]
+  },
+  "pe_idle_frac": {
+   "value": 0.1,
+   "range": [
+    0.0,
+    0.3
+   ],
+   "unit": "-",
+   "anchor": "none",
+   "note": "alpha for the digital near-memory array: fraction of a lane's energy spent when it holds no useful weight (clock-gated lanes)"
+  },
+  "reg_pj_per_bit": {
+   "value": 0.005,
+   "range": [
+    0.002,
+    0.02
+   ],
+   "unit": "pJ/bit",
+   "anchor": "none",
+   "note": "loading one weight bit into a PE register"
+  },
+  "mac_area_um2": {
+   "value": 250.0,
+   "range": [
+    120.0,
+    500.0
+   ],
+   "unit": "um2",
+   "anchor": "none",
+   "note": "one INT8 MAC lane + 8-bit weight register + accumulator share, 22 nm"
+  },
+  "dcim_mac_pj": {
+   "value": 0.05,
+   "range": [
+    0.02,
+    0.12
+   ],
+   "unit": "pJ/MAC",
+   "note": "INT8 x INT8 MAC in a fully used DCIM plane incl. bit-serial input drive, in-array multiply, adder tree, shift-accumulate",
+   "anchor": "follow-ups not read: TSMC VLSI'22 12 nm 121 TOPS/W (DOI 10.1109/vlsitechnologyandcir46769.2022.9830438), DATE'25 101 TOPS/W 6T DCIM (DOI 10.23919/date64628.2025.10992830)",
+   "evidence": [
+    {
+     "source": "chih_isscc21",
+     "raw": "89 TOPS/W",
+     "calc": "tops_per_w_to_pj_per_mac",
+     "args": {
+      "tops_per_w": 89.0,
+      "ops_per_mac": 2
+     },
+     "role": "check",
+     "mismatch": "headline number; precision, voltage and boundary not confirmed; 1 MAC = 2 ops is the project convention (AGENTS.md), the paper's op count not confirmed",
+     "assumed_args": [
+      "ops_per_mac"
+     ]
+    }
+   ]
+  },
+  "dcim_idle_frac": {
+   "value": 0.5,
+   "range": [
+    null,
+    0.8
+   ],
+   "unit": "-",
+   "note": "a for DCIM: fraction of per-plane energy that does not scale with useful MACs. Range includes the ZigZag-IMC cell-array value a = 0; the base 0.5 is a placeholder for periphery only (U)",
+   "evidence": [
+    {
+     "source": "zigzag_imc",
+     "raw": "cell-array energy has no idle term (a = 0 for the cell array)",
+     "calc": "identity",
+     "args": {
+      "x": 0.0
+     },
+     "role": "lo",
+     "mismatch": "cell array only; a > 0 stands for periphery that does not scale with used rows / columns (input / word-line drivers, adder-tree clocking, accumulators), which has no source (U)"
+    }
+   ]
+  },
+  "dcim_leak_over_sram": {
+   "value": 1.5,
+   "range": [
+    1.0,
+    4.0
+   ],
+   "unit": "x",
+   "anchor": "none (DCIM macros rarely report standby leakage, survey_memory_cim.md §2)",
+   "note": "DCIM bit leakage / compiled bit leakage of the same cell class (HD for dcim, dcim_bypass; ULL for dcim_ull, dcim_bypass_ull) in the same mode (active, or retention when cim_retention = 1)"
+  },
+  "dcim_area_over_sram": {
+   "value": 1.5,
+   "range": [
+    1.2,
+    3.0
+   ],
+   "unit": "x",
+   "anchor": "none",
+   "note": "DCIM storage bitcell area / compiled per bit (compute logic counted separately)"
+  },
+  "dcim_unit_area_um2": {
+   "value": 40.0,
+   "range": [
+    20.0,
+    100.0
+   ],
+   "unit": "um2",
+   "anchor": "none",
+   "note": "per weight position of a plane (rows x cols): 8 bit-multipliers + adder-tree share"
+  },
+  "cim_write_pj_per_bit": {
+   "value": 0.1,
+   "range": [
+    0.05,
+    0.3
+   ],
+   "unit": "pJ/bit",
+   "anchor": "none",
+   "note": "writing one weight bit into a CIM macro (reload)"
+  },
+  "cim_resident_frac": {
+   "value": 1.0,
+   "range": [
+    0.0,
+    1.0
+   ],
+   "unit": "-",
+   "anchor": "none",
+   "note": "fraction of the CIM-mapped weights resident in CIM macros; the rest waits in a compiled backing SRAM and is rewritten once per evaluation"
+  },
+  "acim_array_pj_per_mac": {
+   "value": 0.005,
+   "range": [
+    0.001,
+    0.02
+   ],
+   "unit": "pJ/MAC",
+   "anchor": "none",
+   "note": "analog array energy per 1b x 1b slice summed to INT8 (excl. ADC)"
+  },
+  "acim_idle_frac": {
+   "value": 0.5,
+   "range": [
+    null,
+    0.8
+   ],
+   "unit": "-",
+   "note": "a for the analog array (periphery share, U); range includes the ZigZag-IMC cell-array value a = 0",
+   "evidence": [
+    {
+     "source": "zigzag_imc",
+     "raw": "cell-array energy has no idle term (a = 0 for the cell array)",
+     "calc": "identity",
+     "args": {
+      "x": 0.0
+     },
+     "role": "lo",
+     "mismatch": "cell array only; a > 0 stands for periphery that does not scale with used rows / columns (input / word-line drivers, adder-tree clocking, accumulators), which has no source (U)"
+    }
+   ]
+  },
+  "adc_pj_per_conv": {
+   "value": 0.3,
+   "range": [
+    0.05,
+    2.0
+   ],
+   "unit": "pJ/conversion",
+   "note": "one column ADC conversion at `adc_bits`",
+   "anchor": "no ACIM column-ADC number",
+   "evidence": [
+    {
+     "source": "murmann_adc",
+     "raw": "22/28 nm ADCs with ENOB 5-7.3: 1.11-5.0 pJ/conversion",
+     "calc": "identity",
+     "args": {
+      "x": [
+       1.11,
+       5.0
+      ]
+     },
+     "role": "check",
+     "mismatch": "high-speed link ADCs, not low-speed column ADCs"
+    }
+   ]
+  },
+  "adc_bits": {
+   "value": 5,
+   "range": [
+    4,
+    8
+   ],
+   "unit": "bit",
+   "anchor": "none",
+   "note": "column ADC resolution; compared with the bits a lossless read-out would need"
+  },
+  "acim_bits_per_cell": {
+   "value": 1,
+   "range": [
+    1,
+    2
+   ],
+   "unit": "bit",
+   "anchor": "none",
+   "note": "weight bits per cell (bit slices = ceil(8 / this))"
+  },
+  "acim_bits_per_input": {
+   "value": 1,
+   "range": [
+    1,
+    2
+   ],
+   "unit": "bit",
+   "anchor": "none",
+   "note": "input bits applied per cycle (DAC-less bit-serial = 1)"
+  },
+  "acim_leak_over_sram": {
+   "value": 1.5,
+   "range": [
+    1.0,
+    4.0
+   ],
+   "unit": "x",
+   "anchor": "none",
+   "note": "ACIM bit leakage / compiled HD bit leakage in the same mode"
+  },
+  "acim_area_over_sram": {
+   "value": 1.5,
+   "range": [
+    1.2,
+    3.0
+   ],
+   "unit": "x",
+   "anchor": "none",
+   "note": "ACIM bitcell area / compiled per bit"
+  },
+  "adc_area_um2": {
+   "value": 800.0,
+   "range": [
+    200.0,
+    3000.0
+   ],
+   "unit": "um2",
+   "note": "one column ADC",
+   "anchor": "no ACIM column-ADC number",
+   "evidence": [
+    {
+     "source": "murmann_adc",
+     "raw": "22/28 nm ADCs with ENOB 5-7.3: 4,300-29,000 um2",
+     "calc": "identity",
+     "args": {
+      "x": [
+       4300.0,
+       29000.0
+      ]
+     },
+     "role": "check",
+     "mismatch": "link ADCs, not column ADCs: the assumed range may be low for area"
+    }
+   ]
+  },
+  "adc_share": {
+   "value": 4,
+   "range": [
+    1,
+    8
+   ],
+   "unit": "bit-columns/ADC",
+   "anchor": "none",
+   "note": "bit-columns time-sharing one ADC (area only; conversions are counted per bit-column)"
+  },
+  "logic_leak_pw_per_um2": {
+   "value": 10.0,
+   "range": [
+    1.0,
+    100.0
+   ],
+   "unit": "pW/um2",
+   "anchor": "none",
+   "note": "compute logic / ADC leakage while powered (10 pW/um2 = 10 uW/mm2); logic is power-gated outside its path's duty (and, per cim_logic_gating, in the CIM macros not computing) and then leaks gated_logic_residual x this"
+  },
+  "common_dyn_uw": {
+   "range": [
+    1.5,
+    null
+   ],
+   "unit": "uW",
+   "anchor": "value = aon front end scaled to 22 nm: arith_uw x mac_pj / mac_pj_aon + (front-end SRAM + ring writes) x 8 x sram_read_pj_per_bit_8kb / pj_per_byte_aon, from aon scenario R (evidence; computed in code, value in the aon reconciliation table of results/memcim/memcim.md). High end = the same three terms unscaled (45 nm). Low end 1.5 uW: assumed",
+   "note": "front end + ring-buffer writes at 22 nm, same for all forms (IP boundary only)",
+   "evidence": [
+    {
+     "source": "aon_scenario_r",
+     "raw": "aon scenario R, 45 nm: front-end arithmetic 2.29696 uW, front-end SRAM 6.20975 uW, ring-buffer writes 0.0559017 uW; aon MAC energy 0.23 pJ, front-end SRAM 1.25 pJ/B",
+     "calc": "aon_front_end_scaled_uw",
+     "args": {
+      "arith_uw": 2.29696,
+      "terms_sram_uw": [
+       6.20975,
+       0.0559017
+      ],
+      "mac_pj_aon": 0.23,
+      "pj_per_byte_aon": 1.25,
+      "mac_pj": {
+       "field": "mac_pj"
+      },
+      "sram_pj_per_bit": {
+       "field": "sram_read_pj_per_bit_8kb"
+      }
+     },
+     "role": "value",
+     "mismatch": "45 nm output of this project's aon model, not re-modelled at 22 nm: arithmetic scaled by mac_pj / 0.23, SRAM and ring writes by 8 x sram_read_pj_per_bit_8kb / 1.25 (the same factors as the NN-core constants; base values of those fields, a sweep of them does not move this one)"
+    },
+    {
+     "source": "aon_scenario_r",
+     "raw": "aon scenario R, 45 nm: front-end arithmetic 2.29696 uW, front-end SRAM 6.20975 uW, ring-buffer writes 0.0559017 uW",
+     "calc": "sum_uw",
+     "args": {
+      "terms_uw": [
+       2.29696,
+       6.20975,
+       0.0559017
+      ]
+     },
+     "role": "hi",
+     "mismatch": "45 nm, not scaled to 22 nm: used as the range high end"
+    }
+   ]
+  },
+  "common_storage_frac": {
+   "range": [
+    0.3,
+    0.8
+   ],
+   "unit": "-",
+   "anchor": "value = SRAM part of the scaled front end over the scaled total, same terms and factors as common_dyn_uw (evidence; computed in code, value in the aon reconciliation table of results/memcim/memcim.md). Range 0.3–0.8: assumed",
+   "note": "share of common_dyn_uw that is SRAM traffic (front-end buffers, ring writes); only enters the IP storage share (H6), not any form comparison",
+   "evidence": [
+    {
+     "source": "aon_scenario_r",
+     "raw": "aon scenario R, 45 nm: front-end arithmetic 2.29696 uW, front-end SRAM 6.20975 uW, ring-buffer writes 0.0559017 uW; aon MAC energy 0.23 pJ, front-end SRAM 1.25 pJ/B",
+     "calc": "aon_front_end_sram_frac",
+     "args": {
+      "arith_uw": 2.29696,
+      "terms_sram_uw": [
+       6.20975,
+       0.0559017
+      ],
+      "mac_pj_aon": 0.23,
+      "pj_per_byte_aon": 1.25,
+      "mac_pj": {
+       "field": "mac_pj"
+      },
+      "sram_pj_per_bit": {
+       "field": "sram_read_pj_per_bit_8kb"
+      }
+     },
+     "role": "value",
+     "mismatch": "45 nm output of this project's aon model, not re-modelled at 22 nm: arithmetic scaled by mac_pj / 0.23, SRAM and ring writes by 8 x sram_read_pj_per_bit_8kb / 1.25 (the same factors as the NN-core constants; base values of those fields, a sweep of them does not move this one)"
+    }
+   ]
+  },
+  "nn_retention": {
+   "value": 1,
+   "range": [
+    0,
+    1
+   ],
+   "unit": "0/1",
+   "anchor": "none (policy choice; a retention mode of the 22 nm compiled macros is assumed available, not confirmed)",
+   "note": "1 = NN-core compiled stores and CIM cells sit in retention between evaluations; 0 = no retention mode, always at active leakage (front-end buffers unaffected)"
+  },
+  "cim_retention": {
+   "value": 1,
+   "range": [
+    0,
+    1
+   ],
+   "unit": "0/1",
+   "anchor": "none; whether DCIM/ACIM macros have a retention mode at the compiled-SRAM leakage ratio is research question P3 (Q3)",
+   "note": "1 = CIM cells follow the same retention rule as compiled SRAM of their class (explicit assumption, favours CIM); 0 = CIM macros have no retention mode (bound)"
+  },
+  "retention_switch_nj": {
+   "value": 0.0,
+   "range": [
+    0.0,
+    1.0
+   ],
+   "unit": "nJ per unit per wake",
+   "note": "energy to enter + leave retention once, per retention unit (compiled-SRAM bank of bank_kb, or CIM macro) that has a retention mode, charged once per NN wake (max layer rate); 0 = free switching (the premise of the phase A base)",
+   "anchor": "none (no published entry + exit energy found). Q1 break-even thresholds are in memcim_retention.csv",
+   "evidence": [
+    {
+     "source": "project_estimate",
+     "raw": "8 KB array rail ~100 pF moved between ~0.8 V and a ~0.5 V retention level",
+     "calc": "c_v2_diff_to_nj",
+     "args": {
+      "c_pf": 100.0,
+      "v1": 0.8,
+      "v2": 0.5
+     },
+     "role": "check",
+     "mismatch": "order of magnitude only; the top of the range allows ~10x for periphery restore and control",
+     "assumed_args": [
+      "c_pf",
+      "v1",
+      "v2"
+     ]
+    },
+    {
+     "source": "regate_micro25",
+     "raw": "SRAM sleep: 4-cycle wake-up, BET 41 cycles (Table 3)",
+     "calc": null,
+     "args": {},
+     "role": "check",
+     "mismatch": "no energy: converting a BET needs the clock and the static power under the same condition, neither given"
+    },
+    {
+     "source": "bauer_isocc23",
+     "raw": "\"The wakeup procedure with in-rush current limiting takes 200 ns.\"",
+     "calc": null,
+     "args": {},
+     "role": "check",
+     "mismatch": "time only; scope (macro / bank / PE) and start state not given"
+    }
+   ]
+  },
+  "nm_colgroup_gating": {
+   "value": 0,
+   "range": [
+    0,
+    1
+   ],
+   "unit": "0-1",
+   "anchor": "none; per-column clock gating of a digital weight-stationary PE array is standard digital practice (clock-gating cells), but no gated near-memory KWS array was checked",
+   "note": "near-memory path: share of the multiplies in unread column groups (column-group / stacked depthwise mappings on the PE array) that is gated away; 0 = paid at (1-a)*e each"
+  },
+  "cim_colgroup_gating": {
+   "value": 0,
+   "range": [
+    0,
+    1
+   ],
+   "unit": "0-1",
+   "anchor": "none; per-column-group gating of adder trees / accumulators is not reported for any DCIM macro we checked (circuit assumption)",
+   "note": "CIM path (DCIM / ACIM): share of the multiplies in unread column groups that is gated away; 0 = paid at (1-a)*e each"
+  },
+  "cim_logic_gating": {
+   "value": 1,
+   "range": [
+    0,
+    1
+   ],
+   "unit": "0-1",
+   "anchor": "none (method choice). Base 1 is a review ruling (the user has not decided this); whether a DCIM macro's adder tree / an ACIM macro's ADCs can be powered off per macro is not known for the team's macros (asked of the user). 0 is the pessimistic end",
+   "note": "share of the CIM logic (DCIM adder trees, ACIM ADCs) of the macros not computing that is powered off during the CIM duty. 0 = the whole CIM path's logic is on for the duty (all M macros); 1 = only the one macro computing, the same granularity as the CIM cells under banked_retention = 1. Powered-off logic leaks gated_logic_residual x its active leakage. Not modelled for g > 0: the energy and time to switch a macro's logic on and off, and the power-switch area (memcim_logic_switch.csv gives the switching-energy break-even)"
+  },
+  "gated_logic_residual": {
+   "value": 0.03,
+   "range": [
+    0,
+    0.1
+   ],
+   "unit": "fraction of active leakage",
+   "anchor": "regate_micro25 quote 1 (ReGate MICRO'25 Sec. 6.1: power-gated logic leaks 3 % of its active static power); a simulator default citing Flautner ISCA 2002 and Powell ISLPED 2000, not a measurement and not 22 nm, so recorded as assumed. Upper end 0.1: assumed, no anchor",
+   "note": "leakage of power-gated logic as a share of its leakage when on, applied to every gated logic block: the near-memory PE outside duty_nm, the CIM logic outside duty_cim, and (g > 0) the logic of the CIM macros not computing during duty_cim. 0 = gated logic does not leak"
+  },
+  "sram_bank_rounding": {
+   "value": 0,
+   "range": [
+    0,
+    1
+   ],
+   "unit": "0/1",
+   "anchor": "none",
+   "note": "1 = every non-CIM NN-core store (weights, activations, bias, backing) is charged in whole bank_kb banks for leakage and area, as CIM is charged in whole macros; granularity sensitivity"
+  },
+  "frontend_duty": {
+   "range": [
+    0.1,
+    0.5
+   ],
+   "unit": "-",
+   "anchor": "value = aon scenario R frame duty (NN + front end) - NN duty, at 3.072 MHz with the front end at 1 op/cycle (evidence; computed in code, value in the aon reconciliation table of results/memcim/memcim.md). Range 0.1–0.5: assumed",
+   "note": "fraction of time the front end accesses its buffers; only the accessed bank of the pre-roll/MFCC buffer is at active leakage then (same in every form)",
+   "evidence": [
+    {
+     "source": "aon_scenario_r",
+     "raw": "aon scenario R: frame duty 0.269141, NN duty 0.0354818 (3.072 MHz)",
+     "calc": "frame_minus_nn_duty",
+     "args": {
+      "frame_duty": 0.269141,
+      "nn_duty": 0.0354818
+     },
+     "role": "value",
+     "mismatch": "duty of the 45 nm aon schedule at the same 3.072 MHz clock; the front-end cycle count does not depend on the node"
+    }
+   ]
+  }
+ },
+ "tornado_outputs": [
+  [
+   "dcim",
+   "nm_compiled"
+  ],
+  [
+   "dcim_bypass",
+   "nm_compiled"
+  ],
+  [
+   "dcim_bypass_ull",
+   "nm_ull"
+  ],
+  [
+   "dcim_ull",
+   "nm_ull"
+  ],
+  [
+   "nm_custom",
+   "nm_ull"
+  ],
+  [
+   "acim",
+   "dcim"
+  ]
+ ],
+ "breakeven": {
+  "dcim_vs_nm": [
+   "dcim_leak_over_sram",
+   "dcim_mac_pj",
+   "cim_resident_frac",
+   "sram_leak_ret_pw_per_bit",
+   "dcim_idle_frac",
+   "retention_switch_nj"
+  ],
+  "bypass_vs_nm": [
+   "dcim_leak_over_sram",
+   "mac_pj",
+   "temp_leak_factor",
+   "retention_switch_nj"
+  ],
+  "dcim_ull_vs_ull": [
+   "dcim_leak_over_sram",
+   "temp_leak_factor",
+   "retention_switch_nj"
+  ],
+  "bypass_ull_vs_ull": [
+   "dcim_leak_over_sram",
+   "temp_leak_factor",
+   "retention_switch_nj"
+  ],
+  "custom_vs_ull": [
+   "custom_leak_over_sram_active",
+   "custom_read_over_sram",
+   "retention_switch_nj"
+  ],
+  "acim_vs_dcim": [
+   "adc_pj_per_conv",
+   "retention_switch_nj"
+  ]
+ }
+}

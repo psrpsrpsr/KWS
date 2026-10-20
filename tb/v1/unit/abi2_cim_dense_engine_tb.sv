@@ -679,6 +679,33 @@ module abi2_cim_dense_engine_tb;
     end
   endtask
 
+  // A captured weight line has no external owner while its bytes are being
+  // transposed into the private banks. Cancellation must discard partial bank
+  // contents without waiting for another response or publishing a completion.
+  task automatic abort_during_weight_scatter(input abi2_op_command_t command);
+    begin
+      active_cmd = command;
+      accepted_values = 0;accepted_packets = 0;observed_programs = 0;
+      observed_computes = 0;observed_spad_requests = 0;
+      drive_command(command);
+      // The first line starts at offset 15 in this case. Wait for line two so
+      // the four following cycles transpose real bytes, not just head padding.
+      for(integer line_number=0;line_number<2;line_number=line_number+1)
+        do @(posedge clk_i);while(!(weight_rsp_valid && weight_rsp_ready));
+      repeat(4) @(negedge clk_i);
+      check(busy && !weight_req_valid && !weight_rsp_valid &&
+            observed_programs == 0 && observed_spad_requests == 0,
+            "weight transpose has only private state before abort");
+      flush_i = 1'b1;
+      repeat(2) @(negedge clk_i);
+      flush_i = 1'b0;
+      #1;
+      check(cmd_ready && !busy && !completion_valid && !packet_valid &&
+            !weight_rsp_valid && !spad_rsp_valid,
+            "partial weight transpose abort leaves no response owner");
+    end
+  endtask
+
   task automatic abort_on_macro_result(input abi2_op_command_t command);
     begin
       active_cmd = command;
@@ -832,6 +859,32 @@ module abi2_cim_dense_engine_tb;
     abort_on_spad_response(cmd);
     abort_on_macro_result(cmd);
     launch_and_wait(cmd, 36, 32, 12);
+
+    // K63 exercises the last even bank row and zeroes the final odd K tail.
+    // Base offset 15 crosses a line immediately; Cout9 then reloads a second
+    // group with seven invalid OC banks after the first group's 504 bytes.
+    active_case = 4;
+    cmd = '0;
+    cmd.job_id = 16'h1004;cmd.op_tag = 7'd11;cmd.descriptor_index = 7'd11;
+    cmd.descriptor.opcode = ABI2_OPCODE_CONV2D;
+    cmd.descriptor.engine = ABI2_ENGINE_CIM;
+    cmd.descriptor.pad_mode = ABI2_PAD_MODE_SAME_ZERO;
+    cmd.descriptor.kernel_h_code = ABI2_KERNEL_CODE_K3;
+    cmd.descriptor.kernel_w_code = ABI2_KERNEL_CODE_K3;
+    cmd.descriptor.kernel_h = 3;cmd.descriptor.kernel_w = 3;
+    cmd.descriptor.cin = 7;cmd.descriptor.cout = 9;
+    cmd.descriptor.hin = 3;cmd.descriptor.hout = 3;cmd.descriptor.width = 3;
+    cmd.descriptor.src_sel = ABI2_BUFFER_ACT_SRC;cmd.descriptor.dst_sel = ABI2_BUFFER_ACT_DST;
+    cmd.descriptor.src_base = 1200;cmd.descriptor.dst_base = 1800;
+    cmd.descriptor.weight_base = 4095;cmd.descriptor.weight_end = 4662;
+    cmd.descriptor.param_base = 192;cmd.descriptor.expected_output_count = 81;
+    for(w=0;w<3;w=w+1)for(h=0;h<3;h=h+1)for(c=0;c<7;c=c+1)
+      spad_mem[c%4][1200+(w*3+h)*2+c/4] = (w*23+h*11+c*7)-51;
+    for(oc=0;oc<9;oc=oc+1)for(k=0;k<63;k=k+1)
+      logical_weight[4095+oc*63+k] = ((oc*17+k*7)%31)-15;
+    abort_during_weight_scatter(cmd);
+    launch_and_wait(cmd,81,64,18);
+    $display("ABI2_CIM_BANKED_WEIGHT_PASS K=63 base=4095 outputs=9 abort_recovery=1");
 
     // The current direct-A8 architecture has one K64 tile.  A valid-looking
     // dense command whose K=5*5*3=75 must fail before any memory/Macro effect.

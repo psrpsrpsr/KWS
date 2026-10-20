@@ -1,0 +1,90 @@
+{
+  "candidate": "w3_continue stage channels [4, 4, 8, 8], explicit transition projections retained",
+  "original_stage_channels": [
+    8,
+    12,
+    16,
+    20
+  ],
+  "stage_channels": [
+    4,
+    4,
+    8,
+    8
+  ],
+  "narrowed_stages": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "selected_indices": {
+    "0": [
+      0,
+      3,
+      4,
+      5
+    ],
+    "1": [
+      0,
+      4,
+      7,
+      11
+    ],
+    "2": [
+      3,
+      5,
+      9,
+      10,
+      11,
+      12,
+      14,
+      15
+    ],
+    "3": [
+      0,
+      1,
+      2,
+      5,
+      8,
+      13,
+      17,
+      18
+    ]
+  },
+  "source_checkpoint_sha256": "7c7513c1471500d8f0b9221732b4b978750e5ab5e54ecf7fb829cafde1e562d7",
+  "source_epoch": 190,
+  "calibration_samples": 960,
+  "calibration_per_class": 80,
+  "calibration_seed": 0,
+  "channel_selection": "mean absolute stage output over balanced training calibration samples",
+  "model_stats": {
+    "trainable_params": 3588,
+    "conv_kernel_elements": 2472,
+    "conv_w8_bytes": 2472,
+    "conv_mac": 1332776
+  },
+  "epochs": 40,
+  "batch_size": 100,
+  "optimizer": "SGD",
+  "learning_rate": 0.0005,
+  "momentum": 0.9,
+  "weight_decay": 0.0001,
+  "training": "CE fine-tune; official train augmentation; validation only, no test evaluation",
+  "data_index_sha256": {
+    "train": "14b2b1ee8fa3b0c50a2d69dc9db82934148e5a154d8f3c7cedf70461e0d9cd0b",
+    "valid": "ba28e2ad519311718c1cf5c4d8a141a15412aba459b1ac9823d8fffe06d8efef"
+  },
+  "teacher_source_sha256": {
+    "bcresnet.py": "c12e1135c2672421db47d8b4b43220c740515638fa1922418c6bab9c41865b21",
+    "subspectralnorm.py": "183ae7653216fdf0a180f5470379569cb5fea3e1cdc863a4cf5dce4b9ec54446"
+  },
+  "official_test_used": false,
+  "resume_from": {
+    "checkpoint": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_channels_seed0\\best.pth",
+    "sha256": "9cf5954232e878f1173d53b69c2cbdb7da9248b5842719b60160b03f6e9cc0d3",
+    "epoch": 14,
+    "optimizer_and_scheduler": "reset for additional fine-tuning"
+  },
+  "target_accuracy_pct": 90.0
+}

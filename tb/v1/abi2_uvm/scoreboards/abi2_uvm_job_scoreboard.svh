@@ -4,12 +4,15 @@ class abi2_uvm_job_scoreboard extends uvm_scoreboard;
   `uvm_component_utils(abi2_uvm_job_scoreboard)
   uvm_analysis_imp_expected_job#(abi2_uvm_job_result,abi2_uvm_job_scoreboard) expected_imp;
   uvm_analysis_imp_actual_job#(abi2_uvm_job_result,abi2_uvm_job_scoreboard) actual_imp;
+  // Passive observation tap; coverage never replaces matching or verdict checks.
+  uvm_analysis_port#(abi2_uvm_job_result) observed_actual_ap;
   protected abi2_uvm_job_result expected_jobs[string],actual_jobs[string];
   protected bit retired[string];
   int unsigned epoch,checks,expected_count,actual_count,matched,actual_first;
   int unsigned cancelled_expected,cancelled_actual;
   function new(string name,uvm_component parent);
     super.new(name,parent); expected_imp=new("expected_imp",this); actual_imp=new("actual_imp",this);
+    observed_actual_ap=new("observed_actual_ap",this);
   endfunction
   function void verify(logic condition,string id,string message);
     checks++; if(condition!==1'b1) `uvm_error(id,message)
@@ -68,7 +71,10 @@ class abi2_uvm_job_scoreboard extends uvm_scoreboard;
     match_job(key);
   endfunction
   function void write_expected_job(abi2_uvm_job_result item); receive(item,1); endfunction
-  function void write_actual_job(abi2_uvm_job_result item); receive(item,0); endfunction
+  function void write_actual_job(abi2_uvm_job_result item);
+    receive(item,0);
+    if(item!=null && item.request!=null) observed_actual_ap.write(item);
+  endfunction
   function void finish_checks();
     verify(matched>0,"W2_JOB_NONEMPTY","no jobs compared");
     verify(pending_count()==0,"W2_JOB_PENDING","unmatched expected/actual remains");

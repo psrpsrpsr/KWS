@@ -1,0 +1,95 @@
+{
+  "updated": "2026-10-18T10:53:55.446348",
+  "results": [
+    {
+      "level": 0,
+      "variant": "baseline",
+      "run": "E:\\bcresnet_runtime\\runs\\gscv2_tau1_seed0",
+      "state": "complete",
+      "lookahead_frames": 58,
+      "fp32_state_bytes": 46080,
+      "test_accuracy_pct": 96.7280163599182,
+      "correct": 4730,
+      "samples": 4890,
+      "best_epoch": 199,
+      "checkpoint_sha256": "54cc96aa05c3aecc4cbfd3c843afef824fab37d2d977762ddd6dc52fcbd704ab",
+      "streaming_tensor_state_bytes": 46216
+    },
+    {
+      "level": 1,
+      "variant": "8",
+      "run": "E:\\bcresnet_runtime\\runs\\gscv2_causal_8_seed0",
+      "state": "complete",
+      "lookahead_frames": 26,
+      "fp32_state_bytes": 23680,
+      "test_accuracy_pct": 95.93047034764827,
+      "correct": 4691,
+      "samples": 4890,
+      "best_epoch": 177,
+      "checkpoint_sha256": "0b3fe1bdf11ee528fff8ceaa3fe77979f8a7878d884a24b93d337f67aa42ba39",
+      "streaming_tensor_state_bytes": 23816
+    },
+    {
+      "level": 2,
+      "variant": "8_4",
+      "run": "E:\\bcresnet_runtime\\runs\\gscv2_causal_8_4_seed0",
+      "state": "complete",
+      "lookahead_frames": 10,
+      "fp32_state_bytes": 14720,
+      "test_accuracy_pct": 96.56441717791411,
+      "correct": 4722,
+      "samples": 4890,
+      "best_epoch": 194,
+      "checkpoint_sha256": "f3dfe66b1257ca4f8db8502f83bc039406a1f633933bb406f068980bb350773f",
+      "streaming_tensor_state_bytes": 14856
+    },
+    {
+      "level": 3,
+      "variant": "8_4_2",
+      "run": "E:\\bcresnet_runtime\\runs\\gscv2_causal_8_4_2_seed0",
+      "state": "complete",
+      "lookahead_frames": 6,
+      "fp32_state_bytes": 11840,
+      "test_accuracy_pct": 96.44171779141104,
+      "correct": 4716,
+      "samples": 4890,
+      "best_epoch": 200,
+      "checkpoint_sha256": "6397f39377e8ac4488c863be14ade4442692564b15cacc035d7cf7baca88edd4",
+      "streaming_tensor_state_bytes": 11976
+    },
+    {
+      "level": 4,
+      "variant": "8_4_2_1",
+      "run": "E:\\bcresnet_runtime\\runs\\gscv2_causal_8_4_2_1_seed0",
+      "state": "complete",
+      "lookahead_frames": 4,
+      "fp32_state_bytes": 9920,
+      "test_accuracy_pct": 96.09406952965236,
+      "correct": 4699,
+      "samples": 4890,
+      "best_epoch": 180,
+      "checkpoint_sha256": "7e6af61b80b948c9458c68cb60b6b03064244f03b4ef3a7e28590d88a68eb792",
+      "streaming_tensor_state_bytes": 10056
+    },
+    {
+      "level": 5,
+      "variant": "full",
+      "run": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed0",
+      "state": "complete",
+      "lookahead_frames": 0,
+      "fp32_state_bytes": 9920,
+      "test_accuracy_pct": 96.23721881390593,
+      "correct": 4706,
+      "samples": 4890,
+      "best_epoch": 197,
+      "checkpoint_sha256": "74696afb9df4e457e16d8df24bc14ad7c008d35f2afef150bebbfdc05311fc11",
+      "streaming_tensor_state_bytes": 10056
+    }
+  ],
+  "state_scope": "FP32 conv history + separate residual alignment buffers; excludes frontend, pooling, temporary workspace and weights; analytical estimate, not measured memory",
+  "requested_state_bytes": [
+    14752,
+    5712
+  ],
+  "requested_state_reproduced": false
+}

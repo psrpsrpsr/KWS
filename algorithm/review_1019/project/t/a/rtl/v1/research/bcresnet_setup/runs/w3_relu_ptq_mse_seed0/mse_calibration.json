@@ -1,0 +1,355 @@
+{
+  "training_samples": 960,
+  "per_class": 80,
+  "seed": 0,
+  "method": "Deterministic 16384 evenly spaced elements per boundary/batch; MSE threshold grid 0.5..1.0 of original absmax, step 0.025",
+  "scales": {
+    "input_features": 0.10878354921115665,
+    "cnn_head.2": 0.020671807874844766,
+    "BCBlocks.0.0": 0.013184212324187511,
+    "BCBlocks.0.0.f2.0.block.2": 0.04761020930733268,
+    "BCBlocks.0.0.f2.1.block.1": 0.013174335412153109,
+    "BCBlocks.0.0.f1.0.block.2": 0.011518917872211126,
+    "BCBlocks.0.1": 0.017817424038263755,
+    "BCBlocks.0.1.f2.0.block.1": 0.01701000520563501,
+    "BCBlocks.0.1.f1.0.block.2": 0.02018474626728869,
+    "BCBlocks.1.0": 0.02529083236934632,
+    "BCBlocks.1.0.f2.0.block.2": 0.01115188786363977,
+    "BCBlocks.1.0.f2.1.block.1": 0.024063488723724845,
+    "BCBlocks.1.0.f1.0.block.2": 0.014566925473100558,
+    "BCBlocks.1.1": 0.023934961303951233,
+    "BCBlocks.1.1.f2.0.block.1": 0.01089070561363941,
+    "BCBlocks.1.1.f1.0.block.2": 0.01108991461476003,
+    "BCBlocks.2.0": 0.011496743630236528,
+    "BCBlocks.2.0.f2.0.block.2": 0.013938853121179293,
+    "BCBlocks.2.0.f2.1.block.1": 0.011191166526689306,
+    "BCBlocks.2.0.f1.0.block.2": 0.0126507521614315,
+    "BCBlocks.2.1": 0.01455816537376464,
+    "BCBlocks.2.1.f2.0.block.1": 0.010782624980596107,
+    "BCBlocks.2.1.f1.0.block.2": 0.017759012425039696,
+    "BCBlocks.2.2": 0.01762605539457066,
+    "BCBlocks.2.2.f2.0.block.1": 0.01380211199362447,
+    "BCBlocks.2.2.f1.0.block.2": 0.020143238953718053,
+    "BCBlocks.2.3": 0.025733232404303367,
+    "BCBlocks.2.3.f2.0.block.1": 0.01867900683185247,
+    "BCBlocks.2.3.f1.0.block.2": 0.03001435018899872,
+    "BCBlocks.3.0": 0.007893449678195745,
+    "BCBlocks.3.0.f2.0.block.2": 0.011040801373053723,
+    "BCBlocks.3.0.f2.1.block.1": 0.009948740066505793,
+    "BCBlocks.3.0.f1.0.block.2": 0.015632420027349877,
+    "BCBlocks.3.1": 0.018007243899848518,
+    "BCBlocks.3.1.f2.0.block.1": 0.015287510475774452,
+    "BCBlocks.3.1.f1.0.block.2": 0.015430011007729479,
+    "BCBlocks.3.2": 0.023902686843721887,
+    "BCBlocks.3.2.f2.0.block.1": 0.012888228236220952,
+    "BCBlocks.3.2.f1.0.block.2": 0.017320517902299173,
+    "BCBlocks.3.3": 0.02617400762603039,
+    "BCBlocks.3.3.f2.0.block.1": 0.011426631484444687,
+    "BCBlocks.3.3.f1.0.block.2": 0.02505358748548613,
+    "classifier.3": 0.1095538526069461
+  },
+  "fits": {
+    "input_features": {
+      "sampled_elements": 163840,
+      "ratio": 1.0,
+      "mse": 0.000885011802893132,
+      "absmax_mse": 0.000885011802893132,
+      "scale": 0.10878354921115665
+    },
+    "cnn_head.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.7,
+      "mse": 1.549803710076958e-05,
+      "absmax_mse": 2.5239743990823627e-05,
+      "scale": 0.020671807874844766
+    },
+    "BCBlocks.0.0": {
+      "sampled_elements": 163840,
+      "ratio": 0.7,
+      "mse": 1.471308041800512e-05,
+      "absmax_mse": 2.486741686880123e-05,
+      "scale": 0.013184212324187511
+    },
+    "BCBlocks.0.0.f2.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.8,
+      "mse": 0.0001583549747010693,
+      "absmax_mse": 0.0002592513046693057,
+      "scale": 0.04761020930733268
+    },
+    "BCBlocks.0.0.f2.1.block.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.7,
+      "mse": 1.7013016986311413e-05,
+      "absmax_mse": 2.9612152502522804e-05,
+      "scale": 0.013174335412153109
+    },
+    "BCBlocks.0.0.f1.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.95,
+      "mse": 3.494941211101832e-06,
+      "absmax_mse": 3.85163775717956e-06,
+      "scale": 0.011518917872211126
+    },
+    "BCBlocks.0.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.625,
+      "mse": 2.9112812626408413e-05,
+      "absmax_mse": 6.705113628413528e-05,
+      "scale": 0.017817424038263755
+    },
+    "BCBlocks.0.1.f2.0.block.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.625,
+      "mse": 2.7748887077905238e-05,
+      "absmax_mse": 6.162126373965293e-05,
+      "scale": 0.01701000520563501
+    },
+    "BCBlocks.0.1.f1.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.9750000000000001,
+      "mse": 1.3119458344590385e-05,
+      "absmax_mse": 1.3426969417196233e-05,
+      "scale": 0.02018474626728869
+    },
+    "BCBlocks.1.0": {
+      "sampled_elements": 163840,
+      "ratio": 0.6,
+      "mse": 4.713303496828303e-05,
+      "absmax_mse": 0.00012655412137974054,
+      "scale": 0.02529083236934632
+    },
+    "BCBlocks.1.0.f2.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.7,
+      "mse": 4.363400876172818e-06,
+      "absmax_mse": 7.806523171893787e-06,
+      "scale": 0.01115188786363977
+    },
+    "BCBlocks.1.0.f2.1.block.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.575,
+      "mse": 4.774472472490743e-05,
+      "absmax_mse": 0.00014576190733350813,
+      "scale": 0.024063488723724845
+    },
+    "BCBlocks.1.0.f1.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.8500000000000001,
+      "mse": 7.8182265497162e-06,
+      "absmax_mse": 1.1444506526459008e-05,
+      "scale": 0.014566925473100558
+    },
+    "BCBlocks.1.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.55,
+      "mse": 4.6936809667386115e-05,
+      "absmax_mse": 0.00014613669191021472,
+      "scale": 0.023934961303951233
+    },
+    "BCBlocks.1.1.f2.0.block.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.75,
+      "mse": 1.1395607543818187e-05,
+      "absmax_mse": 1.615018118172884e-05,
+      "scale": 0.01089070561363941
+    },
+    "BCBlocks.1.1.f1.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.9,
+      "mse": 2.1591604308923706e-06,
+      "absmax_mse": 2.6099221486219903e-06,
+      "scale": 0.01108991461476003
+    },
+    "BCBlocks.2.0": {
+      "sampled_elements": 163840,
+      "ratio": 0.8,
+      "mse": 7.836983968445566e-06,
+      "absmax_mse": 1.1155477295687888e-05,
+      "scale": 0.011496743630236528
+    },
+    "BCBlocks.2.0.f2.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.75,
+      "mse": 1.539298136776779e-05,
+      "absmax_mse": 2.592788041511085e-05,
+      "scale": 0.013938853121179293
+    },
+    "BCBlocks.2.0.f2.1.block.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.675,
+      "mse": 1.2453213457774837e-05,
+      "absmax_mse": 2.373935240029823e-05,
+      "scale": 0.011191166526689306
+    },
+    "BCBlocks.2.0.f1.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.75,
+      "mse": 8.30107273941394e-06,
+      "absmax_mse": 1.317246824328322e-05,
+      "scale": 0.0126507521614315
+    },
+    "BCBlocks.2.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.775,
+      "mse": 1.4290516446635593e-05,
+      "absmax_mse": 2.025270623562392e-05,
+      "scale": 0.01455816537376464
+    },
+    "BCBlocks.2.1.f2.0.block.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.775,
+      "mse": 1.1115422239527106e-05,
+      "absmax_mse": 1.5858609913266264e-05,
+      "scale": 0.010782624980596107
+    },
+    "BCBlocks.2.1.f1.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.875,
+      "mse": 1.0643323548720218e-05,
+      "absmax_mse": 1.2614354091056157e-05,
+      "scale": 0.017759012425039696
+    },
+    "BCBlocks.2.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.65,
+      "mse": 2.1822273993166164e-05,
+      "absmax_mse": 4.587584044202231e-05,
+      "scale": 0.01762605539457066
+    },
+    "BCBlocks.2.2.f2.0.block.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.525,
+      "mse": 2.050234797934536e-05,
+      "absmax_mse": 5.636197965941392e-05,
+      "scale": 0.01380211199362447
+    },
+    "BCBlocks.2.2.f1.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.8500000000000001,
+      "mse": 2.235393549199216e-05,
+      "absmax_mse": 2.8352233130135573e-05,
+      "scale": 0.020143238953718053
+    },
+    "BCBlocks.2.3": {
+      "sampled_elements": 163840,
+      "ratio": 0.675,
+      "mse": 5.459142994368449e-05,
+      "absmax_mse": 9.686405974207446e-05,
+      "scale": 0.025733232404303367
+    },
+    "BCBlocks.2.3.f2.0.block.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.625,
+      "mse": 3.863018719130196e-05,
+      "absmax_mse": 7.439206819981337e-05,
+      "scale": 0.01867900683185247
+    },
+    "BCBlocks.2.3.f1.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.875,
+      "mse": 4.06131730414927e-05,
+      "absmax_mse": 5.26100120623596e-05,
+      "scale": 0.03001435018899872
+    },
+    "BCBlocks.3.0": {
+      "sampled_elements": 163840,
+      "ratio": 0.675,
+      "mse": 2.714230276978924e-06,
+      "absmax_mse": 5.55908445676323e-06,
+      "scale": 0.007893449678195745
+    },
+    "BCBlocks.3.0.f2.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.775,
+      "mse": 7.961977644299623e-06,
+      "absmax_mse": 1.2326180694799405e-05,
+      "scale": 0.011040801373053723
+    },
+    "BCBlocks.3.0.f2.1.block.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.675,
+      "mse": 1.0661405212886166e-05,
+      "absmax_mse": 1.73492753674509e-05,
+      "scale": 0.009948740066505793
+    },
+    "BCBlocks.3.0.f1.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.825,
+      "mse": 1.2080214219167829e-05,
+      "absmax_mse": 1.651943603064865e-05,
+      "scale": 0.015632420027349877
+    },
+    "BCBlocks.3.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.8,
+      "mse": 1.678109219938051e-05,
+      "absmax_mse": 2.278086139995139e-05,
+      "scale": 0.018007243899848518
+    },
+    "BCBlocks.3.1.f2.0.block.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.675,
+      "mse": 2.677111842785962e-05,
+      "absmax_mse": 4.193084896542132e-05,
+      "scale": 0.015287510475774452
+    },
+    "BCBlocks.3.1.f1.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.775,
+      "mse": 1.153312678070506e-05,
+      "absmax_mse": 1.7405553080607206e-05,
+      "scale": 0.015430011007729479
+    },
+    "BCBlocks.3.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.675,
+      "mse": 2.6547268134891056e-05,
+      "absmax_mse": 5.0763290346367285e-05,
+      "scale": 0.023902686843721887
+    },
+    "BCBlocks.3.2.f2.0.block.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.7,
+      "mse": 1.5596719094901346e-05,
+      "absmax_mse": 2.715883601922542e-05,
+      "scale": 0.012888228236220952
+    },
+    "BCBlocks.3.2.f1.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.775,
+      "mse": 2.100996789522469e-05,
+      "absmax_mse": 2.9842120056855492e-05,
+      "scale": 0.017320517902299173
+    },
+    "BCBlocks.3.3": {
+      "sampled_elements": 163840,
+      "ratio": 0.65,
+      "mse": 3.027867387572769e-05,
+      "absmax_mse": 6.006154217175208e-05,
+      "scale": 0.02617400762603039
+    },
+    "BCBlocks.3.3.f2.0.block.1": {
+      "sampled_elements": 163840,
+      "ratio": 0.55,
+      "mse": 1.3545574802265037e-05,
+      "absmax_mse": 3.233537063351832e-05,
+      "scale": 0.011426631484444687
+    },
+    "BCBlocks.3.3.f1.0.block.2": {
+      "sampled_elements": 163840,
+      "ratio": 0.8,
+      "mse": 2.9851033104932867e-05,
+      "absmax_mse": 3.987703530583531e-05,
+      "scale": 0.02505358748548613
+    },
+    "classifier.3": {
+      "sampled_elements": 163840,
+      "ratio": 0.775,
+      "mse": 0.0005086826276965439,
+      "absmax_mse": 0.000758750771638006,
+      "scale": 0.1095538526069461
+    }
+  },
+  "official_test_used": false
+}

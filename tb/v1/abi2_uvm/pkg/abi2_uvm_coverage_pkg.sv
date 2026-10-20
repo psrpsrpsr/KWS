@@ -1,0 +1,23 @@
+`timescale 1ns/1ps
+package abi2_uvm_coverage_pkg;
+  import uvm_pkg::*;
+  import abi2_uvm_axil_pkg::*;
+  import abi2_uvm_memory_pkg::*;
+  import abi2_uvm_csr_pkg::*;
+  import abi2_uvm_w2_pkg::*;
+  import abi2_uvm_w2_csr_pkg::*;
+  import abi2_uvm_w2b_pkg::*;
+  import abi2_uvm_w3_pkg::*;
+  import abi2_uvm_resetmatrix_pkg::*;
+  import abi2_uvm_lastmatrix_pkg::*;
+  import abi2_uvm_write_abort_pkg::*;
+  import abi2_uvm_config_flush_pkg::*;
+  import abi2_uvm_configreset_pkg::*;
+  `include "uvm_macros.svh"
+  `include "../tests/w3/abi2_uvm_coverage_recovery_test.svh"
+  `include "../tests/w3/abi2_uvm_coverage_early_test.svh"
+  `include "../tests/w3/abi2_uvm_coverage_reload_test.svh"
+  `include "../tests/w3/abi2_uvm_coverage_b_abort_test.svh"
+  `include "../tests/w3/abi2_uvm_coverage_rid_test.svh"
+  `include "../tests/w3/abi2_uvm_coverage_config_test.svh"
+endpackage

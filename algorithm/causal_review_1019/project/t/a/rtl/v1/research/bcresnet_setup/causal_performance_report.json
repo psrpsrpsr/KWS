@@ -1,0 +1,46 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "training": true,
+      "augment": true,
+      "exact_features_and_rng": true
+    },
+    {
+      "training": false,
+      "augment": true,
+      "exact_features_and_rng": true
+    },
+    {
+      "training": false,
+      "augment": false,
+      "exact_features_and_rng": true
+    }
+  ],
+  "timings_seconds_per_batch": {
+    "original": {
+      "load": 0.2465703499969095,
+      "transfer": 0.0028479499742388725,
+      "frontend": 0.18718500004615635,
+      "train": 0.057124839955940844,
+      "total": 0.49372813997324555
+    },
+    "cached_noise_cpu_labels": {
+      "load": 0.24616812001913785,
+      "transfer": 0.00266952000092715,
+      "frontend": 0.07180604999884962,
+      "train": 0.05597463997546583,
+      "total": 0.3766183299943805
+    },
+    "cached_audio_noise_cpu_labels": {
+      "load": 0.016963770030997694,
+      "transfer": 0.0021034000208601357,
+      "frontend": 0.07860662995371967,
+      "train": 0.06427372000180184,
+      "total": 0.16194752000737936
+    }
+  },
+  "speedup": 3.048692193315144,
+  "audio_cache": "1400 samples lossless PCM16 roundtrip exact; no model quantization",
+  "scope": "14 real batches per variant; 4 warmup + 10 measured; no production weights modified"
+}

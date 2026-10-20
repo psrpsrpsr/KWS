@@ -7,7 +7,9 @@
 // graph order and forwards them to abi2_shared_postop, where the required
 // common-shift INT64 reduction is performed without an intermediate A8 loss.
 // COPY remains a dedicated overlap-safe engine and is selected by the top.
-module abi2_nfu_engine (
+module abi2_nfu_engine #(
+  parameter bit STREAM_SUPPORT = 1'b0
+) (
   input  logic                                      clk_i,
   input  logic                                      rst_ni,
   input  logic                                      flush_i,
@@ -17,6 +19,7 @@ module abi2_nfu_engine (
   input  logic                                      cmd_valid_i,
   output logic                                      cmd_ready_o,
   input  abi2_runtime_pkg::abi2_op_command_t        cmd_i,
+  input  abi2_runtime_pkg::abi2_stream_context_t    stream_context_i = '0,
 
   output logic                                      packet_valid_o,
   input  logic                                      packet_ready_i,
@@ -104,6 +107,21 @@ module abi2_nfu_engine (
 
   state_e state_q;
   abi2_op_command_t cmd_q;
+  abi2_stream_context_t stream_context_q;
+  logic stream_c;
+  logic stream_gap_c;
+  assign stream_c = STREAM_SUPPORT && stream_context_q.enable;
+  assign stream_gap_c = stream_c &&
+      (cmd_q.descriptor.opcode == ABI2_OPCODE_GAP_W);
+  // A GAP command stages all channel sums. Only its final accepted packet
+  // publishes the next private sum. The single-command fabric cannot issue
+  // another command until post-op/SPAD retirement; any later failure flushes
+  // this validity before a subsequent frame can consume speculative state.
+  logic signed [31:0] gap_sum_q [0:DESC_COUT_MAX-1];
+  logic signed [31:0] gap_work_q [0:DESC_COUT_MAX-1];
+  logic gap_valid_q;
+  logic [31:0] gap_generation_q;
+  abi2_channel_t gap_channels_q;
   abi2_engine_completion_t completion_q;
   // One synchronous read/write port; no reset on the memory array or read
   // data. Every command completes its preload before any DW cache read.
@@ -219,6 +237,7 @@ module abi2_nfu_engine (
 
   task automatic fail_command(input logic [7:0] detail);
     begin
+      if (stream_c) gap_valid_q <= 1'b0;
       completion_q.job_id           <= cmd_q.job_id;
       completion_q.op_tag           <= cmd_q.op_tag;
       completion_q.descriptor_index <= cmd_q.descriptor_index;
@@ -308,6 +327,23 @@ module abi2_nfu_engine (
   always_comb begin : p_address_sums
     request_addr_sum_c = (agu_w_product_q + agu_h_product_q) +
         (int'(cmd_q.descriptor.src_base) + int'(channel_group_q));
+    if (stream_c) begin
+      case (cmd_q.descriptor.opcode)
+        ABI2_OPCODE_DWCONV:
+          request_addr_sum_c = int'(stream_context_q.time_base[tap_w_q]) +
+              agu_h_product_q + int'(channel_group_q);
+        ABI2_OPCODE_AVGPOOL_H:
+          request_addr_sum_c = int'(stream_context_q.time_base[0]) +
+              agu_h_product_q + int'(channel_group_q);
+        ABI2_OPCODE_RESADD:
+          request_addr_sum_c = int'(stream_context_q.branch_base[0]) +
+              int'(channel_group_q);
+        ABI2_OPCODE_GAP_W:
+          request_addr_sum_c = int'(stream_context_q.gap_new_base) +
+              int'(channel_group_q);
+        default: request_addr_sum_c = 0;
+      endcase
+    end
     destination_addr_sum_c = agu_destination_product_q +
         (int'(cmd_q.descriptor.dst_base) + int'(channel_group_q));
   end
@@ -425,6 +461,11 @@ module abi2_nfu_engine (
           $signed({accumulator_q[lane][31], accumulator_q[lane]}) +
           $signed({{25{spad_rd_rsp_data_i[lane][7]}},
                     spad_rd_rsp_data_i[lane]});
+      if (stream_gap_c && (reduction_index_q != 0))
+        reduce_acc_next_c[lane] =
+            $signed({accumulator_q[lane][31], accumulator_q[lane]}) -
+            $signed({{25{spad_rd_rsp_data_i[lane][7]}},
+                      spad_rd_rsp_data_i[lane]});
     end
   end
 
@@ -482,10 +523,15 @@ module abi2_nfu_engine (
 
   always_ff @(posedge clk_i or negedge rst_ni) begin : p_engine
     integer lane;
+    integer channel;
     integer produced_after;
     if (!rst_ni) begin
       state_q               <= ST_IDLE;
       cmd_q                 <= '0;
+      stream_context_q      <= '0;
+      gap_valid_q           <= 1'b0;
+      gap_generation_q      <= '0;
+      gap_channels_q        <= '0;
       completion_q          <= '0;
       weight_line_q         <= '0;
       weight_last_line_q    <= '0;
@@ -554,6 +600,7 @@ module abi2_nfu_engine (
         branch2_q[lane] <= '0;
       end
     end else if (cancel_c) begin
+      gap_valid_q <= 1'b0;
       if (hard_flush_i) state_q <= ST_IDLE;
       else unique case (state_q)
         ST_WEIGHT_RSP:
@@ -587,6 +634,7 @@ module abi2_nfu_engine (
         ST_IDLE: begin
           if (cmd_valid_i && cmd_ready_o) begin
             cmd_q            <= cmd_i;
+            stream_context_q <= STREAM_SUPPORT ? stream_context_i : '0;
             completion_q     <= '0;
             produced_count_q <= '0;
             state_q          <= ST_CMD_GEOMETRY;
@@ -638,7 +686,14 @@ module abi2_nfu_engine (
           // Hin*Gsrc multiply with dilation in that same preparation stage.
           dw_h_step_q <= dilation_q * source_groups_q;
           dw_w_step_q <= dilation_q * source_w_stride_q;
-          if ((cmd_q.descriptor.engine != ABI2_ENGINE_NFU) ||
+          if ((stream_c && !abi2_stream_context_legal(cmd_q, stream_context_q)) ||
+              (stream_gap_c &&
+               ((!gap_valid_q || (gap_generation_q != stream_context_q.generation)) &&
+                !stream_context_q.gap_old_zero)) ||
+              (stream_gap_c && gap_valid_q &&
+               (gap_generation_q == stream_context_q.generation) &&
+               (gap_channels_q != cmd_q.descriptor.cout)) ||
+              (cmd_q.descriptor.engine != ABI2_ENGINE_NFU) ||
               (setup_positions_q == 0) ||
               (setup_expected_q != int'(cmd_q.descriptor.expected_output_count)) ||
               !((cmd_q.descriptor.opcode == ABI2_OPCODE_DWCONV) ||
@@ -706,7 +761,12 @@ module abi2_nfu_engine (
           reduction_index_q <= '0;
           resadd_branch_q <= '0;
           for (lane = 0; lane < SPAD_BANK_COUNT; lane = lane + 1) begin
-            accumulator_q[lane] <= '0;
+            if (stream_gap_c && gap_valid_q &&
+                (gap_generation_q == stream_context_q.generation) &&
+                ((int'(channel_group_q)*SPAD_BANK_COUNT + lane) < DESC_COUT_MAX))
+              accumulator_q[lane] <= gap_sum_q[int'(channel_group_q)*SPAD_BANK_COUNT + lane];
+            else
+              accumulator_q[lane] <= '0;
             branch0_q[lane] <= '0;
             branch1_q[lane] <= '0;
             branch2_q[lane] <= '0;
@@ -733,7 +793,7 @@ module abi2_nfu_engine (
           agu_w_q <= address_w_c;
           agu_h_stride_q <= address_h_stride_c;
           agu_tap_index_q <= current_tap_index_c;
-          request_buffer_q <= address_buffer_c;
+          request_buffer_q <= stream_c ? ABI2_BUFFER_ACT_SRC : address_buffer_c;
           request_lanes_q <= lane_mask_c;
           state_q <= ST_ADDR_PRODUCT;
         end
@@ -768,7 +828,8 @@ module abi2_nfu_engine (
           resadd_spatial_addr_q <= agu_destination_product_q +
               (int'(cmd_q.descriptor.src_base) + int'(channel_group_q));
           dw_padding_q <= (agu_h_q < 0) || (agu_h_q >= int'(cmd_q.descriptor.hin)) ||
-                          (agu_w_q < 0) || (agu_w_q >= int'(cmd_q.descriptor.width));
+                          (stream_c ? stream_context_q.time_zero[tap_w_q] :
+                           ((agu_w_q < 0) || (agu_w_q >= int'(cmd_q.descriptor.width))));
           weight_read_row_q <= weight_window_start_c >> 4;
           weight_byte_offset_q <= weight_window_start_c[3:0];
           weight_cross_row_q <= (int'(weight_window_start_c[3:0]) +
@@ -853,7 +914,10 @@ module abi2_nfu_engine (
             // request-valid is low, so prepare the next address without the
             // reduction-overflow chain on its enable. Only a good response
             // can return to REQ. Low-13-bit truncation commutes with addition.
-            request_addr_q <= request_addr_q + source_groups_q;
+            if (stream_gap_c)
+              request_addr_q <= stream_context_q.gap_old_base + channel_group_q;
+            else
+              request_addr_q <= request_addr_q + source_groups_q;
             state_q <= ST_REDUCE_RSP;
           end
         end
@@ -872,6 +936,13 @@ module abi2_nfu_engine (
                 accumulator_q[lane] <= acc_candidate_q[lane][31:0];
             if (cmd_q.descriptor.opcode == ABI2_OPCODE_DWCONV) begin
               advance_dw_tap();
+            end else if (stream_gap_c) begin
+              if ((reduction_index_q != 0) || stream_context_q.gap_old_zero)
+                state_q <= ST_EMIT;
+              else begin
+                reduction_index_q <= 1;
+                state_q <= ST_REDUCE_REQ;
+              end
             end else begin
               if (((cmd_q.descriptor.opcode == ABI2_OPCODE_AVGPOOL_H) &&
                    (reduction_index_q + 1'b1 == cmd_q.descriptor.hin)) ||
@@ -890,9 +961,16 @@ module abi2_nfu_engine (
           if (spad_rd_req_valid_o && spad_rd_req_ready_i) begin
             // Prepare next branch metadata after the current request has
             // been accepted; resadd_branch_q still tags the current response.
-            request_addr_q <= resadd_spatial_addr_q;
-            request_buffer_q <= (resadd_branch_q == 2'd0) ?
-                cmd_q.descriptor.src_sel : ABI2_BUFFER_ACT_SRC;
+            if (stream_c) begin
+              request_addr_q <= stream_context_q.branch_base[
+                  (resadd_branch_q == 0) ? 1 : 2] +
+                  int'(position_h_q) * destination_groups_q + int'(channel_group_q);
+              request_buffer_q <= ABI2_BUFFER_ACT_SRC;
+            end else begin
+              request_addr_q <= resadd_spatial_addr_q;
+              request_buffer_q <= (resadd_branch_q == 2'd0) ?
+                  cmd_q.descriptor.src_sel : ABI2_BUFFER_ACT_SRC;
+            end
             state_q <= ST_RESADD_RSP;
           end
         end
@@ -929,6 +1007,10 @@ module abi2_nfu_engine (
             produced_after = int'(produced_count_q) +
                              int'(packet_lane_count_c);
             produced_count_q <= produced_after;
+            if (stream_gap_c)
+              for (lane = 0; lane < SPAD_BANK_COUNT; lane = lane + 1)
+                if (lane_mask_c[lane])
+                  gap_work_q[int'(channel_group_q)*SPAD_BANK_COUNT + lane] <= accumulator_q[lane];
             if (packet_final_c) begin
               completion_q.job_id           <= cmd_q.job_id;
               completion_q.op_tag           <= cmd_q.op_tag;
@@ -941,6 +1023,18 @@ module abi2_nfu_engine (
               end else begin
                 completion_q.error_class  <= ABI2_RUNTIME_ERROR_NONE;
                 completion_q.error_detail <= 8'h00;
+                if (stream_gap_c) begin
+                  for (channel = 0; channel < DESC_COUT_MAX; channel = channel + 1)
+                    if (channel < int'(cmd_q.descriptor.cout)) begin
+                      if ((channel / SPAD_BANK_COUNT) == int'(channel_group_q))
+                        gap_sum_q[channel] <= accumulator_q[channel % SPAD_BANK_COUNT];
+                      else
+                        gap_sum_q[channel] <= gap_work_q[channel];
+                    end
+                  gap_valid_q <= 1'b1;
+                  gap_generation_q <= stream_context_q.generation;
+                  gap_channels_q <= cmd_q.descriptor.cout;
+                end
               end
               state_q <= ST_COMPLETE;
             end else begin

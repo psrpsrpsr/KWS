@@ -1,0 +1,28 @@
+{
+ "_about": "Inputs for scripts/frame_plane.py: the candidate PE geometries and the builds the frame machine (src/kwsnpu/framemachine.py) is costed under. Every field of a build is a design assumption for discussion (mark assumed), not a measured or synthesised property; `cost` in the module docstring says what each one does.",
+ "candidates": [[16, 2], [12, 4], [16, 4], [32, 8], [64, 8]],
+ "default": [16, 4],
+ "frame_ms": 10,
+ "stream_frames": 360,
+ "builds": {
+  "lean": {
+   "mark": "assumed",
+   "note": "Minimal hardware: a 32-bit activation memory, one re-quantisation unit, read / compute / re-quantise / write one after the other.",
+   "word": 4, "layout": "cf", "units": 1, "pipelined": false, "ctl": 1
+  },
+  "matched": {
+   "mark": "assumed",
+   "note": "Ports sized to the PE: one memory access moves N bytes, one re-quantisation unit per column, the four stages overlap.",
+   "word": "N", "layout": "cf", "units": "M", "pipelined": true, "ctl": 1
+  }
+ },
+ "sweep": {
+  "mark": "assumed",
+  "note": "Grid between the builds: bytes one memory access moves, re-quantisation units, stages one after the other or overlapped.",
+  "word": [4, 8, 16, 32, 64], "units": [1, 2, 4, 8]
+ },
+ "residency": {
+  "rows": {"mark": "assumed", "note": "Every row image is resident; a visit costs its RELOAD beat only.", "row_load": 0},
+  "direct": {"mark": "assumed", "note": "The weights of a row come from a packed store, one memory word per cycle, before the visit.", "row_load": "cells"}
+ }
+}

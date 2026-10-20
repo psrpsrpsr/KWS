@@ -1,0 +1,1214 @@
+{
+  "original_files": [
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/verify_integer_export.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\verify_integer_export.py",
+      "sha256": "dfc161d98d133c9a55b98690d189c6151b8e272e593f957a041d44885e072568",
+      "bytes": 4084
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/ptq_causal_streaming.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\ptq_causal_streaming.py",
+      "sha256": "6160a2ef99d69d4ef1cf1b9e9479192b32d663d15164c6abe2d4cbd96da328d1",
+      "bytes": 11266
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/verify_streaming_state.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\verify_streaming_state.py",
+      "sha256": "529421fe5cd48dc93b4c5c6a243715593deabbeb671cc2ab87d77c0784bf27d7",
+      "bytes": 8011
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/causal_bcresnet.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\causal_bcresnet.py",
+      "sha256": "c75a1277de21a72e1f64f24bd97782ad63a6feefcc871cf93815e2b767a7eaeb",
+      "bytes": 5226
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/performance_preprocess.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\performance_preprocess.py",
+      "sha256": "7f9c66b8c5f492774126eb3f7c04a0a9c79f78f10c261a6544412e0be38f42e6",
+      "bytes": 2530
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/ptq_int8.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\ptq_int8.py",
+      "sha256": "2aec697d413840203692ee8a7d97de22bd638d612d6de5eb06162026afaa9bd4",
+      "bytes": 12838
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/train_w1_channel_candidate.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\train_w1_channel_candidate.py",
+      "sha256": "fd0ff54c7e9c508dbbcbb5d0b237f63707e6d20dfe22f8cc739a62ffc8cb4bcd",
+      "bytes": 18540
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/train_fp32.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\train_fp32.py",
+      "sha256": "238be0ef4033c77e288dd72885894a4e53143658d5119a99540cbc0d0cd3eaaf",
+      "bytes": 14040
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/train_a1_activation.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\train_a1_activation.py",
+      "sha256": "8ed64a105a3d916a9c13bd91934ded1b4ea455fb6bef7a5d1da62d22309ceaf4",
+      "bytes": 8835
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/train_slim_channels.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\train_slim_channels.py",
+      "sha256": "aa1d055dc8690becbe784d6d263930fb3347d7d7cf591b04f6235f5654a0ac53",
+      "bytes": 18827
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/evaluate_integer_export.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\evaluate_integer_export.py",
+      "sha256": "9cd545ad4a0f8317b8037335955f5b2dbe470862758f06d88cc5afcc3ef9df7b",
+      "bytes": 3429
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/integer_reference.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\integer_reference.py",
+      "sha256": "d5aea2132d2eb5b9296f4df2c24bd7f2c2f497de757c041e9e5c96476e3ff615",
+      "bytes": 5243
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/export_integer_network.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\export_integer_network.py",
+      "sha256": "5834a56bf9b638ea55c54775d21003252a49e70b7a232a45e2bc2cf3eea9cb4d",
+      "bytes": 5924
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/run_full_multiseed.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\run_full_multiseed.py",
+      "sha256": "e7a301462ec40437c96cd6c316c9d74ac18f6843776016e01796cf31591472c1",
+      "bytes": 4708
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/full_multiseed_worker.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\full_multiseed_worker.py",
+      "sha256": "fb89ed459bac15e7164e78893f12ce60c6191c56183188e9232000fa330dc444",
+      "bytes": 359
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/train_causal.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\train_causal.py",
+      "sha256": "2d1d3126791e33c83edfd595caffa45f590b033677075f072c69ef04db1acaf3",
+      "bytes": 15219
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/verify_slim_checkpoint.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\verify_slim_checkpoint.py",
+      "sha256": "7874819b82a710ebc0a00cdc87e198b0273d9c549fa994fbf081b4114683454c",
+      "bytes": 3229
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/train_slim_qat.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\train_slim_qat.py",
+      "sha256": "048ca84b5ed87d23afe1107927ea36e0d0050fa7ab19a0e3698578835011be50",
+      "bytes": 12724
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/train_w1_distillation.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\train_w1_distillation.py",
+      "sha256": "d6261f726cf9ebcdefd183f9b5b187151554515594d771aea7d0115f1fb3dab7",
+      "bytes": 9527
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/test_hardware_screening.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\test_hardware_screening.py",
+      "sha256": "acf4dfb8521a9be081909a8d43b63bd720135015a86429dc14a962cf88e6f6fa",
+      "bytes": 3134
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/screen_hardware_candidates.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\screen_hardware_candidates.py",
+      "sha256": "d76668e10ad09dd87c9fc9d5c814323ceb7b6ef8074347d012b4b867a57d4643",
+      "bytes": 14833
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/package_optimization_review.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\package_optimization_review.py",
+      "sha256": "27ecd7a319e17b384854c9bb887d88336a9365a9cbae52196b1cb477acd2ccdb",
+      "bytes": 10409
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/build_optimization_delivery.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\build_optimization_delivery.py",
+      "sha256": "b6d4f6ef12640d7af6a302a9ede67ac5cc3f686df76c24e8a6613d9f85e39d1b",
+      "bytes": 4362
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/visualize_optimization_decision.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\visualize_optimization_decision.py",
+      "sha256": "da43d1e713ad8e10ebb6305a5e5955da7356ff13a43dc629ac869bddffdd3162",
+      "bytes": 6964
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/build_optimization_decision.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\build_optimization_decision.py",
+      "sha256": "827decdda5bf6bb6261b865cc556d6ea7bf8cfc9502619afbfd3c21b60aad58e",
+      "bytes": 11713
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/optimization_decision/accuracy_evidence.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\optimization_decision\\accuracy_evidence.json",
+      "sha256": "05e7361ef305eec9ba162c46ceccf44caaa7a800d673ae6138c5addcbaafafee",
+      "bytes": 20533
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/optimization_decision/DECISION_OVERVIEW.pdf",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\optimization_decision\\DECISION_OVERVIEW.pdf",
+      "sha256": "1b4579f665b3702971de7e95818ea0a9461f8104a8e16dc033a9bf7aedaea4b7",
+      "bytes": 156762
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/optimization_decision/DECISION_OVERVIEW.png",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\optimization_decision\\DECISION_OVERVIEW.png",
+      "sha256": "5dfac400a0c076aafebceb3ac6f43d1e8ae669572e4636379fef8b45cf333641",
+      "bytes": 592774
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/optimization_decision/DECISION_OVERVIEW.svg",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\optimization_decision\\DECISION_OVERVIEW.svg",
+      "sha256": "25f212e5fbe2040ead7597dfd880f75b643e72ee6005f79c860051141263efb3",
+      "bytes": 368118
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/optimization_decision/DECISION_TABLE.md",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\optimization_decision\\DECISION_TABLE.md",
+      "sha256": "88ec617066f6b62e29bd0ad88ea2804dccc305e2bcd1031f281915259566402a",
+      "bytes": 8769
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/optimization_decision/hardware_costs.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\optimization_decision\\hardware_costs.json",
+      "sha256": "cdfb91abddcff0117f85f1b3c3557fc137040f2caf39062d70c8282273740de5",
+      "bytes": 322549
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/qualcomm_bcresnet/bcresnet.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\qualcomm_bcresnet\\bcresnet.py",
+      "sha256": "c12e1135c2672421db47d8b4b43220c740515638fa1922418c6bab9c41865b21",
+      "bytes": 5545
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/qualcomm_bcresnet/LICENSE",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\qualcomm_bcresnet\\LICENSE",
+      "sha256": "03e50df8fb0aea35fd3b473cc272d74a0d6033b3aa3aa6f8217bab44731e80f2",
+      "bytes": 1659
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/qualcomm_bcresnet/main.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\qualcomm_bcresnet\\main.py",
+      "sha256": "535babe53f6c6d2f8dfa1b759484de204b4205ba11aa1085bd9926a29c293937",
+      "bytes": 7685
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/qualcomm_bcresnet/README.md",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\qualcomm_bcresnet\\README.md",
+      "sha256": "c8eac7319ee3ff74b7a576d5df8885b81f9df9404cdf4eb9c5ac32832ea8eb27",
+      "bytes": 3002
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/qualcomm_bcresnet/resources/method.png",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\qualcomm_bcresnet\\resources\\method.png",
+      "sha256": "42544831915f231dbfc04a7588f83073f9e3e92ba2e3ed0d931a621e9f86b6b7",
+      "bytes": 231958
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/qualcomm_bcresnet/subspectralnorm.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\qualcomm_bcresnet\\subspectralnorm.py",
+      "sha256": "183ae7653216fdf0a180f5470379569cb5fea3e1cdc863a4cf5dce4b9ec54446",
+      "bytes": 1566
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/qualcomm_bcresnet/utils.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\qualcomm_bcresnet\\utils.py",
+      "sha256": "b6edb3f22659b79dd42a32f74e1756f229663196c5ea02f2116a2c6919c6175d",
+      "bytes": 10890
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/EXPERIMENT_LOG_2026-10-12.md",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\EXPERIMENT_LOG_2026-10-12.md",
+      "sha256": "1e1b0deb9028580106b8cc8ad34a0195bf4a93ed26f5e473ad72ca9112860fa3",
+      "bytes": 19295
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/SLIM_FOLLOWUP_2026-10-12.md",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\SLIM_FOLLOWUP_2026-10-12.md",
+      "sha256": "90c587d43c3831b42881174cec53d84f71ba1fe3e79165912eb9ab0418d00702",
+      "bytes": 8308
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/causal_performance_report.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\causal_performance_report.json",
+      "sha256": "354b983afcba09d9dbfd327dca59785fc7588d3192b056734f1d974d304f805c",
+      "bytes": 1300
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/config.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\config.json",
+      "sha256": "e7b14bf3f1a5cf370bca5e0dd2082000731373043538cdcb99d259b3238909d0",
+      "bytes": 1600
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/identity_audit.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\identity_audit.json",
+      "sha256": "3e681dc5bb17f1c4d9a1538024d25a0a1fc5e251eccab091cca9f2060c0194a7",
+      "bytes": 32998
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/metrics.jsonl",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\metrics.jsonl",
+      "sha256": "5f47de28561ebae0210b5421b786340390fae14d12c9e4a39fe2026ab944e2d1",
+      "bytes": 31414
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/README.md",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\README.md",
+      "sha256": "8a4bc0b92773b84d1bba08833a3ba0ed3ccb13bfd1d339ddbb54aa59686a0682",
+      "bytes": 2226
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/relu/best.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\relu\\best.pth",
+      "sha256": "b930676183a2e166c062c64191551943b5d7d15fcfd9e0343e72cceacd6dfe81",
+      "bytes": 186841
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/relu/config.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\relu\\config.json",
+      "sha256": "cb525c9d4e7e4205abfa79edf313890aaf498792c60593c8815b4aafe8a4125a",
+      "bytes": 1634
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/relu/last.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\relu\\last.pth",
+      "sha256": "e71b7c3616c585d4366d703e0a095e41aee9979fc6ce788f624f4029af8c9ac2",
+      "bytes": 186841
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/relu_model_structure.txt",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\relu_model_structure.txt",
+      "sha256": "3e050c3589044f23d1d3ed2341c7e4839f4a262bd8d8237ab8608fd7e0ac028b",
+      "bytes": 10140
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/relu_mse/diagnostics.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\relu_mse\\diagnostics.json",
+      "sha256": "09be502657a2ca317b23d2a6ce18286d84c6dbd16457dd519128885deb162037",
+      "bytes": 14170
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/relu_mse/mse_all_fakequant_state.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\relu_mse\\mse_all_fakequant_state.pth",
+      "sha256": "7266d6339699274b2c2ea5cf0637f8a59b3053d14b61fb86ba8d98eeffef7766",
+      "bytes": 126281
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/relu_mse/mse_calibration.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\relu_mse\\mse_calibration.json",
+      "sha256": "bf9b3b2b8ea0cd7ccf9e7563d9210980c342ac8af16c929c39337ed50018c807",
+      "bytes": 11740
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/relu_mse/official_test_report.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\relu_mse\\official_test_report.json",
+      "sha256": "a94aaaf974beefab1b08cafe35e4d9c6fbf9d594469b162129e910f10f5e1977",
+      "bytes": 8182
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/relu_ptq/conv_weights_int8.npz",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\relu_ptq\\conv_weights_int8.npz",
+      "sha256": "d6a817a295e0a226b3a5360a495ea1de757e43284fb185e5fe96951a611fe2c3",
+      "bytes": 18934
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/relu_ptq/ptq_fakequant_state.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\relu_ptq\\ptq_fakequant_state.pth",
+      "sha256": "79523190728a29f59fb98da77b7afe5e4426338a51c73ac702627f2ff6f4fe48",
+      "bytes": 129509
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/relu_ptq/ptq_report.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\relu_ptq\\ptq_report.json",
+      "sha256": "36dc9812d753449adc5c0184c68b3b939eb3667bbcf8f81f10f04ed52b07fde4",
+      "bytes": 11662
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/silu/best.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\silu\\best.pth",
+      "sha256": "1805e5bcc8502076b4b82e4c2b61fe2280c55d34458c46d8e43b50d5efa166ed",
+      "bytes": 186841
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/silu/config.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\silu\\config.json",
+      "sha256": "ec0abffc680268673029b397d6ed760fa1949882fb538b947ed6327ee40f47ec",
+      "bytes": 1634
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/silu/last.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\silu\\last.pth",
+      "sha256": "f2b1dee86232cd3c3db6726c06f512f48dde1590d68bdbbdd918a05495e6a15a",
+      "bytes": 186841
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/silu_model_structure.txt",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\silu_model_structure.txt",
+      "sha256": "873b8b12b906c4c493665e9b75a7c4878fb41ac17a913a19e10436f2519c2998",
+      "bytes": 10140
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/silu_mse/diagnostics.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\silu_mse\\diagnostics.json",
+      "sha256": "809fb18b80450113c6f403fa891efb19d3989bcfe82adff93f4184e8d24dc2e7",
+      "bytes": 14177
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/silu_mse/mse_all_fakequant_state.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\silu_mse\\mse_all_fakequant_state.pth",
+      "sha256": "ddaf6964d548319490ec053ecbec5a9d98f8e89df020eec2a84cb5cad83afca7",
+      "bytes": 126281
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/silu_mse/mse_calibration.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\silu_mse\\mse_calibration.json",
+      "sha256": "2c3806d44433d3dfc74afea8cd8d68775147c730abc4ae423c5e27899303a7a6",
+      "bytes": 11740
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/silu_mse/official_test_report.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\silu_mse\\official_test_report.json",
+      "sha256": "86c432243a35f293ce20e872af3357d0fded98c335a7eead33757ae2d1e54006",
+      "bytes": 8182
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/silu_ptq/conv_weights_int8.npz",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\silu_ptq\\conv_weights_int8.npz",
+      "sha256": "b9899e4c30396851af082112cb3097f88367605838d6d8fa0b4708e872f7051a",
+      "bytes": 18934
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/silu_ptq/ptq_fakequant_state.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\silu_ptq\\ptq_fakequant_state.pth",
+      "sha256": "d3effae90bd9c937d4ed07ac3d5de63f3f43f1d2e5c322bd6dd0b0255ac9cb35",
+      "bytes": 129509
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/silu_ptq/ptq_report.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\silu_ptq\\ptq_report.json",
+      "sha256": "2a9abcd1e8f17ca79f7bc981a6616a54c36b852915eaba53702d658ecf5304b6",
+      "bytes": 11645
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/status.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\status.json",
+      "sha256": "277761853157badbb7391daa8a9b5f909313f0516f8ff747c6534abe63832939",
+      "bytes": 11846
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/a1_activation_seed0/summary.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\a1_activation_seed0\\summary.json",
+      "sha256": "277761853157badbb7391daa8a9b5f909313f0516f8ff747c6534abe63832939",
+      "bytes": 11846
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/ce/best.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\ce\\best.pth",
+      "sha256": "b1ad320794ee493ba8c88f7e79478222077217142963286574d9efe9c227c128",
+      "bytes": 161553
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/ce/config.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\ce\\config.json",
+      "sha256": "a0cf5e4b6626420e7dd828833d04349c911395496043c74d3a7d8afa9df0392e",
+      "bytes": 1792
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/ce/last.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\ce\\last.pth",
+      "sha256": "e28d58ed353a4568f892f88b51fbe25fdfb0392d871cc71c7e51abb6d958dfef",
+      "bytes": 161553
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/ce_ptq/conv_weights_int8.npz",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\ce_ptq\\conv_weights_int8.npz",
+      "sha256": "f372492867d26bf347f4676cf79e6908e2fdf7694aa6ef7aadb43ee5513a1d88",
+      "bytes": 17666
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/ce_ptq/ptq_fakequant_state.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\ce_ptq\\ptq_fakequant_state.pth",
+      "sha256": "a940a556d3a97738880c72fb21c7787cbb57960a59f38b05fd7aaa5e35acd002",
+      "bytes": 122469
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/ce_ptq/ptq_report.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\ce_ptq\\ptq_report.json",
+      "sha256": "ad2056af48b0f7161b9cbc7da0bcd0fa6af5220e48b32f19ec955ed7674387ed",
+      "bytes": 11616
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/ce_ptq_diagnostics/diagnostics.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\ce_ptq_diagnostics\\diagnostics.json",
+      "sha256": "50282a93ca9d717b38f879ab37847c536a45da158d6528503fd35dec4b01076a",
+      "bytes": 45259
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/ce_ptq_mse/diagnostics.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\ce_ptq_mse\\diagnostics.json",
+      "sha256": "b7814d56f05e28fc6781ca8132ba48d9171230e14587306d4709b99d7aa70621",
+      "bytes": 21006
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/ce_ptq_mse/mse_all_fakequant_state.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\ce_ptq_mse\\mse_all_fakequant_state.pth",
+      "sha256": "6440918377391d3541a37f4e93a45c0415e9a8406d4cc717bcef119964b4b383",
+      "bytes": 120905
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/ce_ptq_mse/mse_calibration.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\ce_ptq_mse\\mse_calibration.json",
+      "sha256": "2be0cb6cb246fac39152b94f4f38c60f551df05161b5e3d098b9ff50edd5cbac",
+      "bytes": 11711
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/ce_ptq_mse/official_test_report.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\ce_ptq_mse\\official_test_report.json",
+      "sha256": "7453cb602f82589b0a9d33be808fc71b9f81f0af3863c3cfeff75f402d824590",
+      "bytes": 8165
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/config.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\config.json",
+      "sha256": "58a016afe49fe075f3666d47c1df123fe4fc99c12e9db2f707d385d9cff17d1b",
+      "bytes": 1776
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/initial_ptq/conv_weights_int8.npz",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\initial_ptq\\conv_weights_int8.npz",
+      "sha256": "dc65187c836924d6ffd5296225808e3329e5831600d735542670f29e75a116a6",
+      "bytes": 17666
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/initial_ptq/ptq_fakequant_state.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\initial_ptq\\ptq_fakequant_state.pth",
+      "sha256": "1ac4b8b2f4cdbfaaae5ec03bf03f39dd309f96c33f87395a3eb9733260c9d8b2",
+      "bytes": 122469
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/initial_ptq/ptq_report.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\initial_ptq\\ptq_report.json",
+      "sha256": "fd8b2b15567274ec0b9985c713619ee8f1143379cd86a66bc997840a75646e75",
+      "bytes": 11625
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/kd/best.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\kd\\best.pth",
+      "sha256": "8e7891efbc49f2ff916938c781e07f6ce1c920fbe5e7840c96c31ed49e81161d",
+      "bytes": 161553
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/kd/config.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\kd\\config.json",
+      "sha256": "c08533c8c04ce3c93fa1efe4c9f9f31bbef35c937d74a72ba2f0dcc652569440",
+      "bytes": 1792
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/kd/last.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\kd\\last.pth",
+      "sha256": "60a0035bcfa62b36e062706763e6a0adbcf8d77bd324601f9af872c885048db2",
+      "bytes": 161553
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/metrics.jsonl",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\metrics.jsonl",
+      "sha256": "7dc576941f795c629d49a2f7aa4c31b2d59314dbd930696b6c88f2469ff139d8",
+      "bytes": 21958
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w1_distillation_seed0/status.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_distillation_seed0\\status.json",
+      "sha256": "75e148614bc3ceb5e561e49f60f24791dd0bcedd43f7b678654432e22d9af3b5",
+      "bytes": 29241
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w2_channels_seed0/best.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w2_channels_seed0\\best.pth",
+      "sha256": "254016cab57bef80a049e48e5fea602182b17b73dadf50395236fea1b8218519",
+      "bytes": 92226
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w2_channels_seed0/config.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w2_channels_seed0\\config.json",
+      "sha256": "3eb41550e7b51fe0a5d78847fedf53a61e1feba03f29de122d343144ac4e505a",
+      "bytes": 1709
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w2_channels_seed0/last.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w2_channels_seed0\\last.pth",
+      "sha256": "09cde624c0d97d43f0be67b5d2ae58f9270adfbf7321f9ea7a11d625fa20f59e",
+      "bytes": 137049
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w2_channels_seed0/metrics.jsonl",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w2_channels_seed0\\metrics.jsonl",
+      "sha256": "544829b2377af4ac705ef45249ec830b08d0523a2f72e1080c47aff85f2d6583",
+      "bytes": 15580
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w2_channels_seed0/status.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w2_channels_seed0\\status.json",
+      "sha256": "455a510f3104ae23a6221bdf062848d8ff9bcd269182c3cf7004b2a13ebdb12d",
+      "bytes": 2658
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_channels_seed0/best.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_channels_seed0\\best.pth",
+      "sha256": "9cf5954232e878f1173d53b69c2cbdb7da9248b5842719b60160b03f6e9cc0d3",
+      "bytes": 90818
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_channels_seed0/config.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_channels_seed0\\config.json",
+      "sha256": "4ab40b6d9cd8c91b344c07ba96505e5c25907466d2fc1cb1ae9ee0150203a046",
+      "bytes": 1777
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_channels_seed0/last.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_channels_seed0\\last.pth",
+      "sha256": "a00e7620711cc4c78e5718719ccdf31cc013d685db32c8e3149b351e5c687b7e",
+      "bytes": 134361
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_channels_seed0/metrics.jsonl",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_channels_seed0\\metrics.jsonl",
+      "sha256": "61175aea8d86273505c8b2e446921ed5b30a7c38fe5d263203f2cca0b3c52cf6",
+      "bytes": 15621
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_channels_seed0/status.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_channels_seed0\\status.json",
+      "sha256": "9a6bff6885fd2bae155217276fe053223ffc8ff5b680bf653356eed12fbbcf7c",
+      "bytes": 2652
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w4_channels_seed0/best.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w4_channels_seed0\\best.pth",
+      "sha256": "7ba16e135d6ae4a61458c6f5cd6f2d303694e086259e02855ea2116df1b2eb0e",
+      "bytes": 100674
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w4_channels_seed0/config.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w4_channels_seed0\\config.json",
+      "sha256": "cb0b885e47f8d9554f7ac5f2c8bf6e1857b4d01ba36325b9dc4197c82021d68b",
+      "bytes": 1839
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w4_channels_seed0/last.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w4_channels_seed0\\last.pth",
+      "sha256": "66659f74b4b0a59ecda7cf7669a7f285d7583d5e9605c61193f8f881f534d9ee",
+      "bytes": 152601
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w4_channels_seed0/metrics.jsonl",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w4_channels_seed0\\metrics.jsonl",
+      "sha256": "240641df00e3a0925c32f0c78e49c62cb2007a4eeb62e378676c35afb5e421c9",
+      "bytes": 15460
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w4_channels_seed0/status.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w4_channels_seed0\\status.json",
+      "sha256": "4318a0b40deecd551e5365ed69dbaea283760f4e3f5e0bbbe678bff16252071e",
+      "bytes": 2674
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_continue_channels_seed0/best.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_continue_channels_seed0\\best.pth",
+      "sha256": "2e14437c39033896ac7acfbf2f420dce6962f610ce2773af7cdd0eb9abb918db",
+      "bytes": 91266
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_continue_channels_seed0/checkpoint_verification.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_continue_channels_seed0\\checkpoint_verification.json",
+      "sha256": "b49b5b42a4effc9579c2f380bb043c0d4b289ca894c7425e3bdf26aa62b7e553",
+      "bytes": 2538
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_continue_channels_seed0/config.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_continue_channels_seed0\\config.json",
+      "sha256": "1fccd1e055777bf621b78bc9bc1ba0253743c3bf187578e9111e312e3d8178d5",
+      "bytes": 2225
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_continue_channels_seed0/last.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_continue_channels_seed0\\last.pth",
+      "sha256": "4e71797e49e2ca11b88918b3056446052283ade293652a38afd95cecccde97ec",
+      "bytes": 134873
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_continue_channels_seed0/metrics.jsonl",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_continue_channels_seed0\\metrics.jsonl",
+      "sha256": "6c488db593fe337a4082bcd4b1e07159a2535e9da7d513d2b1b689c101a2d4e3",
+      "bytes": 17145
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_continue_channels_seed0/status.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_continue_channels_seed0\\status.json",
+      "sha256": "d153963290678d862ac8d53e8af0a4063824f3a3899ec6500ac51ac02a0d096b",
+      "bytes": 2694
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_refine_channels_seed0/best.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_refine_channels_seed0\\best.pth",
+      "sha256": "d2891e319a10cbe76c2595f52ef40ffb3fa74d29d24f6ad23bc708d1b8a47518",
+      "bytes": 91266
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_refine_channels_seed0/checkpoint_verification.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_refine_channels_seed0\\checkpoint_verification.json",
+      "sha256": "2e863dad2b0222fd23cdc68f82d34e3ffa878d01f46f5c78bb1bb21b8d42cf01",
+      "bytes": 2538
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_refine_channels_seed0/config.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_refine_channels_seed0\\config.json",
+      "sha256": "25421506b1441c6975621996b8b9f6a2ba531491e52d9b9a9716b2148651001b",
+      "bytes": 2232
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_refine_channels_seed0/last.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_refine_channels_seed0\\last.pth",
+      "sha256": "b53629fc6af04c532bf36940cf194268166448331b72a9ec0d1c520d587e1eff",
+      "bytes": 134873
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_refine_channels_seed0/metrics.jsonl",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_refine_channels_seed0\\metrics.jsonl",
+      "sha256": "52f4f7d16e207bcd5b69f93d79883a4906bf1ad6e819c0a4074a77de3b5440f0",
+      "bytes": 15524
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_refine_channels_seed0/status.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_refine_channels_seed0\\status.json",
+      "sha256": "952b640c39541ffe5152e0afc2b2874884195f7e36e63a7bf2c0032afe9c8578",
+      "bytes": 2689
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_channels_seed0/best.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_channels_seed0\\best.pth",
+      "sha256": "d32bf565f236d301eebc3e4c0cbd60bfe57c6bb3154dc3b5cbbb5542c0c33563",
+      "bytes": 91778
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_channels_seed0/checkpoint_verification.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_channels_seed0\\checkpoint_verification.json",
+      "sha256": "3e34e57982d6f4ba5400d8bb6127a5086bbf551a2d2875ab48856ba29eccad59",
+      "bytes": 2570
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_channels_seed0/config.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_channels_seed0\\config.json",
+      "sha256": "cd2a9729b99046503cf4c3f21753c61b576d5edc2a4fb7803b6da267e7a77b74",
+      "bytes": 2710
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_channels_seed0/last.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_channels_seed0\\last.pth",
+      "sha256": "a48dc7adce7270638c1e670ff3c1c3315643ca729907b10c82bdda208d37468c",
+      "bytes": 135321
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_channels_seed0/metrics.jsonl",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_channels_seed0\\metrics.jsonl",
+      "sha256": "4db64b6148cfdca56defd82ac781c1846737af1242743e61e35a1d7b5976c4fc",
+      "bytes": 15544
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_channels_seed0/status.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_channels_seed0\\status.json",
+      "sha256": "2f2bfcefb12e2d0ef3b74eb67fc92625912fa778dc36f644db84b43707986a76",
+      "bytes": 2701
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_ptq_mse_seed0/diagnostics.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_ptq_mse_seed0\\diagnostics.json",
+      "sha256": "66129ae789def86540983fdd39b94f119216085c17b265b39383e9551d144981",
+      "bytes": 21065
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_ptq_mse_seed0/mse_all_fakequant_state.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_ptq_mse_seed0\\mse_all_fakequant_state.pth",
+      "sha256": "a7a5707afc3640964fa2a895ad22f9860284f7d4648c63c8e5aaa4b5189f58f5",
+      "bytes": 96841
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_ptq_mse_seed0/mse_calibration.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_ptq_mse_seed0\\mse_calibration.json",
+      "sha256": "f3839257ffdf3fc1a276d489bbd66395e0289c4e646386ef28cf9b83deb31cbc",
+      "bytes": 11745
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_qat_seed0/best.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_qat_seed0\\best.pth",
+      "sha256": "029cc8ba6a89701e4d229465e984f9d1d6b9ecc486a22a965fc2431af9abed93",
+      "bytes": 94786
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_qat_seed0/checkpoint_verification.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_qat_seed0\\checkpoint_verification.json",
+      "sha256": "0f46cbd0bab599fd70c4e9b3be7409aea5729ff774e48c0e2c24523076f708b9",
+      "bytes": 2644
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_qat_seed0/config.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_qat_seed0\\config.json",
+      "sha256": "6b26df4e6fbc34e3c24791148ae023bd71f9c1cfc5496ad594dfbd16ec4063d4",
+      "bytes": 3907
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_qat_seed0/conv_weights_int8.npz",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_qat_seed0\\conv_weights_int8.npz",
+      "sha256": "acaf48df0b1157aa87820937c6b81cf944b60fa5527a8ef8d685e7905d7cfe84",
+      "bytes": 14602
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_qat_seed0/last.pth",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_qat_seed0\\last.pth",
+      "sha256": "35f6b83cac57ad38a8d5956e637b6853a0d141d9966842f85cc2ece763f82fdf",
+      "bytes": 138457
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_qat_seed0/metrics.jsonl",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_qat_seed0\\metrics.jsonl",
+      "sha256": "bc17d5566aaa01c557fe451093c932fc85127a7722841210f31d42d4c5696913",
+      "bytes": 15537
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_qat_seed0/quantization_scales.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_qat_seed0\\quantization_scales.json",
+      "sha256": "201e0227a64180fd4c4abc6c7db972c2e6eb4d3869f1821ee88cf2bde0901795",
+      "bytes": 13844
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_qat_seed0/status.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_qat_seed0\\status.json",
+      "sha256": "af0405df396466fa8c5bbef0b415d6b57de807b4ad7cffccbc47d77187c5547e",
+      "bytes": 2348
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/runs/w3_relu_frozen_official_test/test_report.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w3_relu_frozen_official_test\\test_report.json",
+      "sha256": "3431bae122d1bcf449b62ff0ebc17582b89de226dc4b62beff171b9f9d203e37",
+      "bytes": 8329
+    },
+    {
+      "path": "project/t/a/generated/abi2/kws_npu_abi2.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\generated\\abi2\\kws_npu_abi2.py",
+      "sha256": "b40c4f0566d5514807534ff803b2d7f2e5e4e7d8db4f7b6fda6978cf410f681d",
+      "bytes": 71236
+    },
+    {
+      "path": "project/t/a/tools/compile_kws_w8a8.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\tools\\compile_kws_w8a8.py",
+      "sha256": "42806642e40638d22234fd7862c18f06e4ecf97246a1ed5ef3cbbf88e0c2fa04",
+      "bytes": 67229
+    },
+    {
+      "path": "project/t/a/tools/export_kws_qat_specs.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\tools\\export_kws_qat_specs.py",
+      "sha256": "e48cda1bbf409af78cd9be4f5d848188fb4f213d69af2e1239106ae5764a9caf",
+      "bytes": 49147
+    },
+    {
+      "path": "project/t/a/rtl/v1/abi2/abi2_cim_dense_engine.sv",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\abi2\\abi2_cim_dense_engine.sv",
+      "sha256": "02c064be5b1138e6eeaa525660f978316a65bdc5fc0293263f590dd4af61a27f",
+      "bytes": 27204
+    },
+    {
+      "path": "project/t/a/rtl/v1/abi2/abi2_nfu_engine.sv",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\abi2\\abi2_nfu_engine.sv",
+      "sha256": "840ee5b934725a5bc13378a14ae165888f6cef0a71acea78eedc0d246edb0bf3",
+      "bytes": 41829
+    },
+    {
+      "path": "project/t/a/rtl/v1/abi2/abi2_shared_postop.sv",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\abi2\\abi2_shared_postop.sv",
+      "sha256": "1f2f29ee0b76ba23bc8e5b3ca76ccfbf0faa10f8b3170bf9610ce02b222e731f",
+      "bytes": 46465
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/evaluation_status.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\evaluation_status.json",
+      "sha256": "c74d631fef8c444c0fbfc00327d767ede0d3adccfccf963dbda5aacc11abd90b",
+      "bytes": 85
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/full_test_agreement.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\full_test_agreement.json",
+      "sha256": "f11e6a6912e19a5aa4ad6d35110d06568854f249f8d580f63d8a75442c4a32b5",
+      "bytes": 491
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/golden_io.npz",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\golden_io.npz",
+      "sha256": "4e489e50188dd7ec94796079f3431c18564ef076281f4445dc466c6b60405947",
+      "bytes": 33244
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/integer_reference.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\integer_reference.py",
+      "sha256": "d5aea2132d2eb5b9296f4df2c24bd7f2c2f497de757c041e9e5c96476e3ff615",
+      "bytes": 5243
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/integer_test_report.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\integer_test_report.json",
+      "sha256": "55611f8c4037dd7ac6fedb7285ce3d301a15ea77fd6de070297d453030dbdee7",
+      "bytes": 2107
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/integer_verification.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\integer_verification.json",
+      "sha256": "13c460b85e607dd18a279d97c0ccd02f74ffef1f4dd87041519bf226de06458f",
+      "bytes": 5911
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/LICENSE",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\LICENSE",
+      "sha256": "03e50df8fb0aea35fd3b473cc272d74a0d6033b3aa3aa6f8217bab44731e80f2",
+      "bytes": 1659
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/network.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\network.json",
+      "sha256": "3d1398f75b0bcff31be1bcc5d75655b06ceed036cb109106e23bde43a993fc55",
+      "bytes": 25851
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/README.md",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\README.md",
+      "sha256": "5a5bcb028067601544f0a91626160aaa21d8010e47b6cdd94092e71d35013d5e",
+      "bytes": 1701
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/reloaded_logits.npy",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\reloaded_logits.npy",
+      "sha256": "6edf7ec5d0c671cbedc0e31e8eb51a43cc17a65e863a8c175b2a382f10029fc0",
+      "bytes": 512
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/RESULTS.md",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\RESULTS.md",
+      "sha256": "4b63445a25d70cffbe8d807f8f29b38b74181c952cdfac7e56e12ede80e5051e",
+      "bytes": 1568
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/run_integer.py",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\run_integer.py",
+      "sha256": "7e097aa4f08895f73ea4e9a4a1fad29503cc0fffc48f1b4545a1ea135fe456f0",
+      "bytes": 876
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/SHA256SUMS.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\SHA256SUMS.json",
+      "sha256": "4644d4638fe915d8f386f02cbdb994e054f594f383f369564ea6684424396146",
+      "bytes": 1376
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/smoke_report.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\smoke_report.json",
+      "sha256": "615f12384c307e9830b8d335b1556f96e58fafc0aee649716d6dd2733f83b887",
+      "bytes": 2068
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/tensors.npz",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\tensors.npz",
+      "sha256": "bd0dd7be181522bf66d433c7770ea08cc53366f4d43ce8b2852bf38a0efc17c5",
+      "bytes": 748730
+    },
+    {
+      "path": "project/t/a/rtl/v1/research/bcresnet_setup/exports/v2_full_integer_seed0/test_predictions.json",
+      "source": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\exports\\v2_full_integer_seed0\\test_predictions.json",
+      "sha256": "0c0b0ae31705f39106d187de706e3e00662a49ee1950372569116985770be382",
+      "bytes": 30182
+    },
+    {
+      "path": "runtime/runs/gscv1_tau1_seed0/best.pth",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv1_tau1_seed0\\best.pth",
+      "sha256": "7c7513c1471500d8f0b9221732b4b978750e5ab5e54ecf7fb829cafde1e562d7",
+      "bytes": 200087
+    },
+    {
+      "path": "runtime/runs/gscv1_tau1_seed0/config.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv1_tau1_seed0\\config.json",
+      "sha256": "264822c934ab0a8bcabfb289b2a866818cee6398a4f7f10735de1921cd4c1e68",
+      "bytes": 1829
+    },
+    {
+      "path": "runtime/runs/gscv1_tau1_seed0/final_test.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv1_tau1_seed0\\final_test.json",
+      "sha256": "fb38a50903d725330a2a18950393394ea3256ffb32c493e798a45e5926e0b295",
+      "bytes": 5247
+    },
+    {
+      "path": "runtime/runs/gscv1_tau1_seed0/last.pth",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv1_tau1_seed0\\last.pth",
+      "sha256": "228af2313e5bd1985c0c57030797804c202136f0bbb69660552e03f8fd61986b",
+      "bytes": 200151
+    },
+    {
+      "path": "runtime/runs/gscv1_tau1_seed0/metrics.jsonl",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv1_tau1_seed0\\metrics.jsonl",
+      "sha256": "ac1c7ef8c35db712f427d3af181dc2121a6e5cfbdd3dd4407f5fe461dee3f1cf",
+      "bytes": 164509
+    },
+    {
+      "path": "runtime/runs/gscv1_tau1_seed0/process.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv1_tau1_seed0\\process.json",
+      "sha256": "99c7cd1310ed6395767020e9d424a9c0f9abe51dfbd482a451dfa8270d85c55b",
+      "bytes": 456
+    },
+    {
+      "path": "runtime/runs/gscv1_tau1_seed0/status.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv1_tau1_seed0\\status.json",
+      "sha256": "1c8b9f8c9a8ee0f7c9e5992f29ec81d36a4b57eb7d46d5285d8fffade75b3a5a",
+      "bytes": 6027
+    },
+    {
+      "path": "runtime/runs/gscv1_tau1_seed0_ptq_int8/ptq_report.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv1_tau1_seed0_ptq_int8\\ptq_report.json",
+      "sha256": "2953d255110de6f933844fd4a4f7d163fa0cfbd77ed082abc8c93b24437c9c59",
+      "bytes": 15814
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed0/best.pth",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed0\\best.pth",
+      "sha256": "74696afb9df4e457e16d8df24bc14ad7c008d35f2afef150bebbfdc05311fc11",
+      "bytes": 200343
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed0/config.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed0\\config.json",
+      "sha256": "28018db0b507fd3fa9ea606a6cd4b9d11507fccc0b2d621eb0f2fb2c225c43bc",
+      "bytes": 2117
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed0/final_test.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed0\\final_test.json",
+      "sha256": "4d0aa36db4300361c93a302f66b184b598201f8d1aafc524242333ba77380fb0",
+      "bytes": 5251
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed0/last.pth",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed0\\last.pth",
+      "sha256": "4cb71976c1ec37cc7b457ed5fa7b222f1720abb172e5fa39a95462314c30326b",
+      "bytes": 200471
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed0/metrics.jsonl",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed0\\metrics.jsonl",
+      "sha256": "93a6b4bee087aca3f12ff1d3a8c4d952d7044311f53e4ee6d7369e7d7558950d",
+      "bytes": 165398
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed0/state_estimate.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed0\\state_estimate.json",
+      "sha256": "515f13aea1fdc664252cc3b8a49b1fd53dc4b1daaa12cceded99fe4add54d17d",
+      "bytes": 2393
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed0/status.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed0\\status.json",
+      "sha256": "ad8897cf19371d6a43a97dceb438e6c78c56c6e3fa3493d006b2436f337785c0",
+      "bytes": 6031
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed1/best.pth",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed1\\best.pth",
+      "sha256": "6f412e74065b4b9518e8edbf929481f3e9ea3337107f129fac3c48a41de6a434",
+      "bytes": 200471
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed1/config.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed1\\config.json",
+      "sha256": "7eb8df2f914bfd99c2bacaa73cfaa4caaa41f333a6259e9eaefdfb9dce9bf7fc",
+      "bytes": 2161
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed1/final_test.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed1\\final_test.json",
+      "sha256": "23ed81c9ef04085848cfe38fda9832bc654f76d1de8133cd994873c03df3a55a",
+      "bytes": 5253
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed1/last.pth",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed1\\last.pth",
+      "sha256": "b190b42587e9eceb686372d5953d030bd2e47c4280e389f8c93d0b2c2a0b06f5",
+      "bytes": 200471
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed1/metrics.jsonl",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed1\\metrics.jsonl",
+      "sha256": "0dca10ea73e3f4057ef3357a299dd57e5ba7778a696ae43333803ff485f0c33b",
+      "bytes": 165321
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed1/state_estimate.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed1\\state_estimate.json",
+      "sha256": "515f13aea1fdc664252cc3b8a49b1fd53dc4b1daaa12cceded99fe4add54d17d",
+      "bytes": 2393
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed1/status.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed1\\status.json",
+      "sha256": "16f9a83ee1ef19a2e50aa79532d2d27e69cadceb08f15e4d1b7a29cf5e051041",
+      "bytes": 6033
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed2/best.pth",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed2\\best.pth",
+      "sha256": "4bdba7432674a1940e19aa52fe00602aacdc5c11427578d29e47bb712e0b7756",
+      "bytes": 200471
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed2/config.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed2\\config.json",
+      "sha256": "d06b36bbf2d278ccc75aa1c79c3409d037dba37c51297f9efc61c2135363dabf",
+      "bytes": 2161
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed2/final_test.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed2\\final_test.json",
+      "sha256": "da6cf7fcc6ddc5b86412be43dcf64791e34af9238ba71d9a0edd2670f4cb1ffe",
+      "bytes": 5248
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed2/last.pth",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed2\\last.pth",
+      "sha256": "c228b43391685fd0c2fca201435851128bac4606a11dfe72d276e9b7673180a1",
+      "bytes": 200471
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed2/metrics.jsonl",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed2\\metrics.jsonl",
+      "sha256": "37ad2760cd373245b9a118893544cd1cd5fff34e10487e6750317afa4d8a28f5",
+      "bytes": 165395
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed2/state_estimate.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed2\\state_estimate.json",
+      "sha256": "515f13aea1fdc664252cc3b8a49b1fd53dc4b1daaa12cceded99fe4add54d17d",
+      "bytes": 2393
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_seed2/status.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_seed2\\status.json",
+      "sha256": "a303f2ec6124d32dcf92f104b1ebde961bf191eeedcfbe782745b69592fa8204",
+      "bytes": 6028
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_multiseed/causal_performance_report.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_multiseed\\causal_performance_report.json",
+      "sha256": "354b983afcba09d9dbfd327dca59785fc7588d3192b056734f1d974d304f805c",
+      "bytes": 1300
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_multiseed/process.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_multiseed\\process.json",
+      "sha256": "e4cbfb3ea3213624c03f0a61a8413066151e3f97cf3b4a46803b3f5a6a9e8505",
+      "bytes": 144
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_multiseed/RESULTS.md",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_multiseed\\RESULTS.md",
+      "sha256": "2d9da4dc641fa620fb004b394bd6b16571f278c659ce1d694abb7bed7139e49a",
+      "bytes": 445
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_multiseed/source_sha256.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_multiseed\\source_sha256.json",
+      "sha256": "268c62ff7ef100b3b6195b75b0d3c132b1842e8bed08e9984a19960dce22c619",
+      "bytes": 588
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_multiseed/status.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_multiseed\\status.json",
+      "sha256": "30d31f08c4f78f8f377620f37e6b619eaf276ff987f14fc732c0cf4818d2ac27",
+      "bytes": 82
+    },
+    {
+      "path": "runtime/runs/gscv2_causal_full_multiseed/summary.json",
+      "source": "E:\\bcresnet_runtime\\runs\\gscv2_causal_full_multiseed\\summary.json",
+      "sha256": "0072f3b175e95f55616dfe11ba7218bb4eef28248fda001251772707438b51dd",
+      "bytes": 9459
+    },
+    {
+      "path": "runtime/data/indexes_v1_seed0/internal_test.json",
+      "source": "E:\\bcresnet_runtime\\data\\indexes_v1_seed0\\internal_test.json",
+      "sha256": "86dedfcd0dd1a418599489a1fbc2287d234fd4d17533dd6b8d28a627a60f938c",
+      "bytes": 371970
+    },
+    {
+      "path": "runtime/data/indexes_v1_seed0/official_test.json",
+      "source": "E:\\bcresnet_runtime\\data\\indexes_v1_seed0\\official_test.json",
+      "sha256": "cf5f67795d37c3a7319a5eea0dabfb4732cdf3d3a519fbef265dfe05112ac681",
+      "bytes": 406947
+    },
+    {
+      "path": "runtime/data/indexes_v1_seed0/summary.json",
+      "source": "E:\\bcresnet_runtime\\data\\indexes_v1_seed0\\summary.json",
+      "sha256": "5c0e2a35959d7c4ea299dfa17fdaf974e61e22c657d5f6ec8755cc3a8b93d9e5",
+      "bytes": 1960
+    },
+    {
+      "path": "runtime/data/indexes_v1_seed0/train.json",
+      "source": "E:\\bcresnet_runtime\\data\\indexes_v1_seed0\\train.json",
+      "sha256": "14b2b1ee8fa3b0c50a2d69dc9db82934148e5a154d8f3c7cedf70461e0d9cd0b",
+      "bytes": 2685639
+    },
+    {
+      "path": "runtime/data/indexes_v1_seed0/valid.json",
+      "source": "E:\\bcresnet_runtime\\data\\indexes_v1_seed0\\valid.json",
+      "sha256": "ba28e2ad519311718c1cf5c4d8a141a15412aba459b1ac9823d8fffe06d8efef",
+      "bytes": 373383
+    },
+    {
+      "path": "runtime/data/indexes_v2_seed0/official_test.json",
+      "source": "E:\\bcresnet_runtime\\data\\indexes_v2_seed0\\official_test.json",
+      "sha256": "223ee12fe6d6d947e198b7165a31f559f5db83e4652a4ae2b5501ffc80896993",
+      "bytes": 590523
+    },
+    {
+      "path": "runtime/data/indexes_v2_seed0/summary.json",
+      "source": "E:\\bcresnet_runtime\\data\\indexes_v2_seed0\\summary.json",
+      "sha256": "431fb4e90bf32b74e3eb6b7f0e02e09991d965d22a77c0f9aaddd79145610619",
+      "bytes": 1612
+    },
+    {
+      "path": "runtime/data/indexes_v2_seed0/test12.json",
+      "source": "E:\\bcresnet_runtime\\data\\indexes_v2_seed0\\test12.json",
+      "sha256": "76625effac8b9230036c8d66503a103d4c730997d302c8c3c769bc34285cdc19",
+      "bytes": 590778
+    },
+    {
+      "path": "runtime/data/indexes_v2_seed0/train.json",
+      "source": "E:\\bcresnet_runtime\\data\\indexes_v2_seed0\\train.json",
+      "sha256": "36934315881c3bca827f965a1cd767ee9efe6dd4a8cf717784fdd72f4e65b1ad",
+      "bytes": 4459746
+    },
+    {
+      "path": "runtime/data/indexes_v2_seed0/valid.json",
+      "source": "E:\\bcresnet_runtime\\data\\indexes_v2_seed0\\valid.json",
+      "sha256": "fc0a49e9a15449a60a003d0e4970448342abf681d080a3f9861906240159ff4b",
+      "bytes": 536673
+    }
+  ],
+  "derived_files": [
+    "project\\t\\a\\rtl\\v1\\research\\bcresnet_setup\\optimization_decision\\网络优化和量化结果.md"
+  ],
+  "scope": "Review archive; no new training/evaluation"
+}

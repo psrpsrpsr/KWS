@@ -11,6 +11,7 @@ class abi2_uvm_w3_test extends uvm_test;
   abi2_uvm_job_scoreboard scoreboard;
   abi2_uvm_w3_actual_collector actual_collector;
   abi2_uvm_w3_status_monitor status_monitor;
+  abi2_uvm_functional_coverage functional_coverage;
   abi2_uvm_sample0_fixture fixture;
   virtual abi2_uvm_w3_status_if status_vif;
   int unsigned checks,jobs=1;
@@ -48,6 +49,12 @@ class abi2_uvm_w3_test extends uvm_test;
     actual_collector=abi2_uvm_w3_actual_collector::type_id::create("actual_collector",this);
     status_monitor=abi2_uvm_w3_status_monitor::type_id::create("status_monitor",this);
     status_monitor.vif=status_vif;
+    if($test$plusargs("ABI2_FUNCTIONAL_COVERAGE")) begin
+      functional_coverage=abi2_uvm_functional_coverage::type_id::create("functional_coverage",this);
+      functional_coverage.axil_agent=axil_agent;functional_coverage.memory_agent=memory_agent;
+      functional_coverage.collector=collector;functional_coverage.scoreboard=scoreboard;
+      functional_coverage.status_vif=status_vif;
+    end
   endfunction
   function void connect_phase(uvm_phase phase);
     axil_agent.mon.observed_ap.connect(csr_checker.observed_imp);

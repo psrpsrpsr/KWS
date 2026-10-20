@@ -1,0 +1,205 @@
+{
+ "_about": "Chinese text of the hardware families of src/kwsnpu/scenario.py for results/scenario/scenario.html: one entry per unit, block and pseudocode line. Wording follows docs/design/terms.md. A unit or line without an entry is shown with its English name.",
+ "evidence": {
+  "measured": "实测",
+  "counted": "计数",
+  "model": "在实测上套用计数模型",
+  "assumed": "假设"
+ },
+ "evidence_note": {
+  "measured": "周期数来自 RTL 仿真：探针每个周期采样各 FSM 的状态，再按状态归到伪代码的行。",
+  "counted": "周期数由网络各层的形状和 mapping 程序统计得到，没有经过仿真。",
+  "model": "周期数在仿真实测的基础上套用计数模型得到：与列数无关的周期全额计入，其余周期除以该 descriptor 计算的列数。",
+  "assumed": "周期数由逐帧执行模型在一组假设的硬件参数（存储器 word 宽度、requant 单元数、是否 pipeline）下算出，对应的硬件尚未设计。"
+ },
+ "timing_note": {
+  "serial": "这个场景的各行依次执行，一个 step 的时间是各行周期之和。设一次执行共 T 个周期，某个单元计入 c 个周期，把它加快到 k 倍，整体加速比是 T /（T − c ×（1 − 1/k）），极限是 T /（T − c）。",
+  "stages": "这个场景按 pipeline 计时：一个 step 的时间是不属于任何阶段的行之和，加上各阶段中最长的一个。单独加快一个单元时，按这条规则把每个 step 重新计算一遍：它所在的阶段如果不是这个 step 里最长的，加快它没有效果；如果是最长的，最多只能降到第二长的阶段。所以表里的加速比小于按 T /（T − c）估算的值，“计入的周期”为 0 的单元加快后也没有效果。",
+  "measured": "这个场景的周期来自仿真，表里的数是上限：它假设这个单元对应的周期可以去掉，而其余部分不变。"
+ },
+ "roof_note": {
+  "pe_datapath": "这个硬件的峰值是每个周期 N×M 次 MAC。pipeline 配置假设 activation 存储器有两个端口，读和写各用一个；串行配置只有一个端口。",
+  "nc_npu": "dense：macro 一次运算最多完成 N×M 次 MAC，峰值按探针测得的一次运算占用的周期数折算，不是每个周期 N×M 次。NFU：一个 ACC_COMMIT 周期处理一个 4 byte 的 word。端口的 byte 数只计 engine 的读：dense engine 一次请求读 1 byte，NFU 一次请求读 4 byte，都占 2 个周期；写回由 post-op 在 engine 工作的同时完成，不在这条上限里。MAC 数按 kernel 的全部 tap 统计，包含落在 padding 上的 tap，这些 tap 实际不读也不算。",
+  "macro": "这个场景没有存储器模型，所以只有水平的上限。"
+ },
+ "per": {
+  "frame": "每帧",
+  "window": "每个 window"
+ },
+ "kinds": {
+  "memory": "存储器",
+  "register": "寄存器",
+  "compute": "运算单元",
+  "logic": "逻辑",
+  "control": "控制"
+ },
+ "cats": {
+  "weights": "权重加载",
+  "address": "地址生成",
+  "read": "读 activation",
+  "compute": "运算",
+  "requant": "requant",
+  "write": "写回 activation",
+  "emit": "engine 等待 post-op",
+  "control": "控制",
+  "psum": "partial sum 累加",
+  "param": "参数读取",
+  "post": "post-op 并行工作"
+ },
+ "node_kinds": {
+  "conv": "普通卷积", "pointwise": "pointwise conv", "depthwise": "depthwise conv", "dw_freq": "depthwise conv（频率向）",
+  "dw_time": "depthwise conv（时间向）", "dw_2d": "depthwise conv（二维 kernel）", "pool": "频率维 pooling",
+  "add": "residual add", "lut": "LUT 激活", "wsum": "window 平均",
+  "CONV2D": "普通卷积", "PWCONV": "pointwise conv", "DWCONV": "depthwise conv", "FC": "全连接",
+  "AVGPOOL_H": "频率维 pooling", "GAP_W": "时间维 pooling", "RESADD": "residual add"
+ },
+ "hardware": {
+  "pe_datapath": {
+   "name": "PE datapath（逐帧执行模型）",
+   "note": "这是一个用于讨论的模型，不是 RTL。它由一个 N×M 的 PE、一个 activation 存储器、若干 requant 单元和一个 sequencer 组成。存储器的 word 宽度、requant 单元数、各阶段是否按 pipeline 重叠，都是配置里的假设值。pipeline 配置下，一个 step 的读 activation 与写回 activation 是重叠的，所以 activation 存储器要能在同一个周期内完成一次读和一次写（双端口存储器，或者把读和写分到两块存储器上）；串行配置只需要单端口。"
+  },
+  "nc_npu": {
+   "name": "合作方 NPU（RTL 仿真）",
+   "note": "各单元和伪代码是按探针记录的 FSM 状态名、握手计数归纳出来的：每一行伪代码后面列出它对应的状态，周期数就是这些状态出现的次数。伪代码描述的是各状态的作用，没有逐行对照合作方 RTL 的语义。"
+  },
+  "macro": {
+   "name": "macro 的运算部分",
+   "note": "只包含参考 macro 的 RELOAD 和 REUSE 两种周期。输入怎样送到 lane、sum 怎样处理、weight row 怎样写入，都不在这个场景的周期数里。"
+  }
+ },
+ "units": {
+  "pe_datapath": {
+   "seq": ["sequencer", "按 mapping 程序逐步发出地址和控制信号"],
+   "wst": ["权重存储器", "权重按需加载（direct）时使用：紧凑存放全部权重"],
+   "par": ["参数存储器", "bias、multiplier、shift、offset"],
+   "amem": ["activation 存储器", "各节点的输出；包含 ring buffer 和 scratch buffer"],
+   "lane": ["lane 寄存器", "N 个 byte，一个 beat 的输入"],
+   "pe": ["PE N×M", "每个 beat 做 N×M 次乘法，输出 M 个 sum"],
+   "acc": ["accumulator", "保存尚未完成的 partial sum"],
+   "rq": ["requant 单元", "累加值加 bias、乘 multiplier、移位、饱和到 int8"],
+   "lut": ["LUT", "256 项，实现 SiLU 激活"]
+  },
+  "nc_npu": {
+   "ctl": ["descriptor 控制", "译码、校验、结束"],
+   "wmem": ["权重存储器", "一次请求返回 128 bit"],
+   "pmem": ["参数存储器", "bias、multiplier、shift"],
+   "hs": ["engine 与 post-op 的握手", "engine 停在 emit 状态、而 post-op 没有在处理 packet 的周期；每写回一个 4 byte 的 word 有一个"],
+   "amem": ["activation 存储器", "各节点的输出"],
+   "dagen": ["dense engine 地址生成", "逐个 tap 计算输入地址"],
+   "xreg": ["lane 寄存器", "64 byte，逐 byte 填入"],
+   "macro": ["macro 64×8", "只使用 row 0"],
+   "post": ["post-op", "加 bias、requant、拼成 word 并写回"],
+   "nagen": ["NFU 地址生成", "逐个输出 word、逐 tap 生成访存地址"],
+   "nacc": ["NFU 乘加", "一个 ACC_COMMIT 周期累加一个 4 byte word 上的 4 个乘积"],
+   "lutm": ["LUT 存储器", "激活函数的查找表"]
+  },
+  "macro": {
+   "seq": ["sequencer", "选择 weight row，发出 RELOAD"],
+   "src": ["输入来源", "本场景不描述"],
+   "lane": ["lane（xin）", "N 个 byte"],
+   "macro": ["macro N×M×R", "RELOAD 与 REUSE"],
+   "acc": ["accumulator", "macro 之外累加 partial sum"]
+  }
+ },
+ "blocks": {
+  "pe_datapath": {
+   "pe": "经 PE 计算的卷积节点。一个 step 是对一个 weight row 的一次访问。",
+   "pool": "频率维的平均 pooling 节点，不经过 PE。",
+   "add": "residual add 节点，不经过 PE。",
+   "lut": "LUT 激活节点，不经过 PE。",
+   "wsum": "分类前对整个 window 的平均：用滑动和实现，每帧加上最新一帧、减去最旧一帧。"
+  },
+  "nc_npu": {
+   "dense": "dense engine 执行的 descriptor（普通卷积、pointwise conv、全连接）。一个 step 是一个 descriptor。",
+   "nfu_dw": "NFU 执行的 depthwise conv descriptor。",
+   "nfu_reduce": "NFU 执行的平均 pooling descriptor。",
+   "nfu_add": "NFU 执行的 residual add descriptor。"
+  },
+  "macro": {
+   "layer": "一层的 mapping 程序。一个 step 是一层。"
+  }
+ },
+ "lines": {
+  "pe_datapath": {
+   "pe.visit": "sequencer 选择下一个要访问的 weight row。每次访问计 1 个控制周期（假设值）。",
+   "pe.wload": "权重按需加载（direct）时，把这个 row 的权重从权重存储器加载到 PE，每个周期加载一个 word。权重常驻（rows）时这一行不执行。次数是这个 row 里存放了权重的 cell 数。",
+   "pe.read": "为这次访问的各个 beat 从 activation 存储器读出 lane 上需要的输入。次数是访存的 word 数，byte 数是这些 word 的总 byte 数：一个 word 只用到一部分时，也占用端口一个周期。",
+   "pe.reload": "RELOAD 周期：把选中的 weight row 装入运算寄存器。每个 epoch 的第一个 beat 之前需要 1 个周期。",
+   "pe.reuse": "一个 beat：N 条 lane 上的输入与 N×M 个权重相乘，按列求和，输出 M 个 sum。",
+   "pe.psum": "一个输出的点积需要多个 beat 或多个 row 才能完成时，把本次的 sum 累加到已有的 partial sum 上。周期模型没有计入 partial sum 的存取。",
+   "pe.param": "每个完成的输出都要用到 bias、multiplier 和 shift。周期模型没有计入这些参数的读取。",
+   "pe.requant": "对完成的累加值做 requant，得到 int8 输出。周期数是输出个数除以 requant 单元数，向上取整。",
+   "pe.write": "把 int8 输出写回 activation 存储器，每个周期写一个 word，byte 数按整个 word 计。重算的节点写入 scratch buffer。",
+   "pool.ctl": "每个节点计 1 个控制周期（假设值）。",
+   "pool.read": "读出这一帧的全部输入。",
+   "pool.requant": "每个通道对频率方向求和并做一次 requant。",
+   "pool.write": "写回输出。",
+   "add.ctl": "每个节点计 1 个控制周期（假设值）。",
+   "add.read": "读出两个输入。其中一个输入在频率方向只有 1 个元素时，按通道广播。",
+   "add.requant": "两个输入各乘自己的 multiplier 后相加、移位、饱和。次数是乘法的次数。",
+   "add.write": "写回输出。",
+   "lut.ctl": "每个节点计 1 个控制周期（假设值）。",
+   "lut.read": "读出输入。",
+   "lut.requant": "每个元素查一次 LUT。模型里它与 requant 单元共用同一个并行度。",
+   "lut.write": "写回输出。",
+   "wsum.ctl": "每帧计 1 个控制周期（假设值）。",
+   "wsum.read": "读出 window buffer 中最新的一帧和最旧的一帧。",
+   "wsum.requant": "更新每个通道的滑动和，并 requant 成平均值。模型没有计入保存滑动和的 accumulator。",
+   "wsum.write": "写回输出。"
+  },
+  "nc_npu": {
+   "dense.ctl": "descriptor 的译码、校验和结束，以及没有引擎在工作的周期。状态：VALIDATE、GROUP_SETUP、COMPLETE、IDLE。",
+   "dense.wfetch": "从权重存储器读取权重，一次请求返回一个 128 bit 的 word。状态：WEIGHT_REQ、WEIGHT_RSP。次数是请求数。",
+   "dense.wprog": "把权重写入 macro（global write），每个权重组写 32 次。状态：PROG_READY、PROG_PULSE、PROG_DONE。次数是写入次数。",
+   "dense.clear": "每次运算之前清空 lane 寄存器，1 个周期。状态：X_CLEAR。",
+   "dense.next": "为每个 tap 计算下一个输入的地址，每个 tap 1 个周期。状态：X_NEXT。",
+   "dense.read": "从 activation 存储器读入一个输入 byte。一次请求只取 1 byte，占 2 个周期。状态：X_REQ、X_RSP。落在 padding 上的 tap 不发请求。",
+   "dense.compute": "lane 寄存器填好之后启动一次 macro 运算，得到 M 个 sum。一次运算占 5 个周期：COMPUTE_READY 1 个，COMPUTE_RESULT 4 个。次数是运算次数。",
+   "dense.emit": "把 M 个 sum 交给 post-op。这一行是 engine 停在 emit 状态、同时 post-op 正在处理 packet 的周期，即探针的 postop_busy 减去 overlap。状态：EMIT_LO、EMIT_HI。",
+   "dense.hand": "engine 停在 emit 状态、但 post-op 没有在处理 packet 的周期：emit 状态的周期数减去上一行。这些周期既不是 engine 在运算，也不是 post-op 在运算，归到两者之间的握手。它的数量在每个 descriptor 里都等于 post-op 写回的 word 数，即每写回一个 4 byte 的 word 有一个这样的周期。",
+   "dense.p_work": "post-op 在引擎继续工作的同时处理已经交给它的结果。“占用”是 post-op 在工作、而引擎没有在等它的周期数；这些周期已经计在引擎的其他行里，这里不重复计入。次数是输出 byte 数。",
+   "dense.p_param": "post-op 读取 bias、multiplier 和 shift。次数是参数存储器的请求数。",
+   "dense.p_lut": "带 LUT 激活的 descriptor，post-op 对输出查 LUT。次数是 LUT 存储器的请求数。",
+   "dense.p_write": "post-op 把 4 个输出 byte 拼成一个 word，写回 activation 存储器。次数是写请求数。",
+   "nfu_dw.ctl": "descriptor 的译码、校验和结束，以及没有引擎在工作的周期。状态：CMD_GEOMETRY、CMD_COUNTS、VALIDATE、COMPLETE、IDLE。",
+   "nfu_dw.wfetch": "读取这一层的权重 word。状态：WEIGHT_REQ、WEIGHT_RSP。",
+   "nfu_dw.elem": "每个输出 word（4 byte）开始时计算坐标和基地址，3 个周期。状态：ELEMENT_BEGIN、ADDR_COORD、ADDR_PRODUCT。",
+   "nfu_dw.tap": "每个 tap 计算一次输入地址，2 个周期。状态：DW_NEXT、ADDR_SUM。",
+   "nfu_dw.read": "每个 tap 向 activation 存储器发一次请求，一次请求读出一个 4 byte 的 word，占 2 个周期。状态：DW_REQ、DW_RSP。",
+   "nfu_dw.wsel": "取出这个 tap 的权重，每个 tap 1 个周期。状态：DW_WEIGHT_RSP。",
+   "nfu_dw.acc": "一个 ACC_COMMIT 周期把读到的 4 byte 与对应的 4 个权重相乘并累加，即一个周期 4 次 MAC。依据是探针的计数：ACC_COMMIT 的周期数等于读请求数，每次请求读 4 byte。MAC 数按 kernel 的全部 tap 统计，包含落在 padding 上的 tap；NFU 不读这些 tap，所以 MAC 数略大于读出的 byte 数。状态：ACC_COMMIT。",
+   "nfu_dw.emit": "把累加结果交给 post-op。这一行是 engine 停在 emit 状态、同时 post-op 正在处理 packet 的周期，即探针的 postop_busy 减去 overlap。状态：EMIT。",
+   "nfu_dw.hand": "engine 停在 emit 状态、但 post-op 没有在处理 packet 的周期：emit 状态的周期数减去上一行。这些周期既不是 engine 在运算，也不是 post-op 在运算，归到两者之间的握手。它的数量在每个 descriptor 里都等于 post-op 写回的 word 数，即每写回一个 4 byte 的 word 有一个这样的周期。",
+   "nfu_dw.p_work": "post-op 在引擎继续工作的同时处理已经交给它的结果。“占用”是 post-op 在工作、而引擎没有在等它的周期数；不重复计入。",
+   "nfu_dw.p_param": "post-op 读取 bias、multiplier 和 shift。次数是参数存储器的请求数。",
+   "nfu_dw.p_lut": "带 LUT 激活的 descriptor，post-op 对输出查 LUT。次数是 LUT 存储器的请求数。",
+   "nfu_dw.p_write": "post-op 把 4 个输出 byte 拼成一个 word，写回 activation 存储器。",
+   "nfu_reduce.ctl": "descriptor 的译码、校验和结束，以及没有引擎在工作的周期。",
+   "nfu_reduce.elem": "每个输出 word（4 byte）开始时计算坐标和地址，4 个周期。状态：ELEMENT_BEGIN、ADDR_COORD、ADDR_PRODUCT、ADDR_SUM。",
+   "nfu_reduce.read": "逐个读出参与平均的输入，一次请求读出一个 4 byte 的 word，占 2 个周期。状态：REDUCE_REQ、REDUCE_RSP。",
+   "nfu_reduce.acc": "把读到的一个 4 byte word 累加，每个周期 1 个 word。状态：ACC_COMMIT。",
+   "nfu_reduce.emit": "把累加结果交给 post-op。这一行是 engine 停在 emit 状态、同时 post-op 正在处理 packet 的周期，即探针的 postop_busy 减去 overlap。状态：EMIT。",
+   "nfu_reduce.hand": "engine 停在 emit 状态、但 post-op 没有在处理 packet 的周期：emit 状态的周期数减去上一行。这些周期既不是 engine 在运算，也不是 post-op 在运算，归到两者之间的握手。它的数量在每个 descriptor 里都等于 post-op 写回的 word 数，即每写回一个 4 byte 的 word 有一个这样的周期。",
+   "nfu_reduce.p_work": "post-op 在引擎继续工作的同时处理已经交给它的结果；不重复计入。",
+   "nfu_reduce.p_param": "post-op 读取参数。次数是参数存储器的请求数。",
+   "nfu_reduce.p_lut": "post-op 对输出查 LUT。次数是 LUT 存储器的请求数。",
+   "nfu_reduce.p_write": "post-op 把 4 个输出 byte 拼成一个 word，写回 activation 存储器。",
+   "nfu_add.ctl": "descriptor 的译码、校验和结束，以及没有引擎在工作的周期。",
+   "nfu_add.elem": "每个输出 word（4 byte）开始时计算坐标和地址，4 个周期。状态：ELEMENT_BEGIN、ADDR_COORD、ADDR_PRODUCT、ADDR_SUM。",
+   "nfu_add.read": "读出两个输入，一次请求读出一个 4 byte 的 word，占 2 个周期。状态：RESADD_REQ、RESADD_RSP。",
+   "nfu_add.emit": "把两个操作数交给 post-op；residual add 的 descriptor 没有 ACC_COMMIT 周期。这一行是 engine 停在 emit 状态、同时 post-op 正在处理 packet 的周期，即探针的 postop_busy 减去 overlap。状态：EMIT。",
+   "nfu_add.hand": "engine 停在 emit 状态、但 post-op 没有在处理 packet 的周期：emit 状态的周期数减去上一行。这些周期既不是 engine 在运算，也不是 post-op 在运算，归到两者之间的握手。它的数量在每个 descriptor 里都等于 post-op 写回的 word 数，即每写回一个 4 byte 的 word 有一个这样的周期。",
+   "nfu_add.p_work": "post-op 在引擎继续工作的同时处理已经交给它的结果；不重复计入。",
+   "nfu_add.p_param": "post-op 读取参数。次数是参数存储器的请求数。",
+   "nfu_add.p_lut": "post-op 对输出查 LUT。次数是 LUT 存储器的请求数。",
+   "nfu_add.p_write": "post-op 把 4 个输出 byte 拼成一个 word，写回 activation 存储器。"
+  },
+  "macro": {
+   "layer.visit": "sequencer 选择下一个 weight row。本场景不计它的周期。次数是访问 weight row 的次数。",
+   "layer.reload": "RELOAD 周期：把选中的 weight row 装入运算寄存器，每个 epoch 一次。",
+   "layer.drive": "把一个 beat 的输入送上 lane。本场景不描述输入从哪里来，也不计周期，只统计送上 lane 的 byte 数。",
+   "layer.reuse": "一个 beat：N 条 lane 上的输入与 N×M 个权重相乘，按列求和，输出 M 个 sum。",
+   "layer.psum": "一个输出需要多个 row 才能完成时，在 macro 之外把 sum 累加到 partial sum 上。本场景不计它的周期。"
+  }
+ }
+}

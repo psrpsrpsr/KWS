@@ -12,6 +12,7 @@ module abi2_uvm_exception_top;
   import abi2_uvm_address_edge_pkg::*;
   import abi2_uvm_commit_reject_pkg::*;
   import abi2_uvm_config_flush_pkg::*;
+  import abi2_uvm_configreset_pkg::*;
   import abi2_uvm_completion_abort_pkg::*;
   import abi2_uvm_compute_abort_pkg::*;
   import abi2_uvm_late_abort_pkg::*;
@@ -32,7 +33,30 @@ module abi2_uvm_exception_top;
   import abi2_uvm_ar_abort_pkg::*;
   import abi2_uvm_lastmatrix_pkg::*;
   import abi2_uvm_prefreset_pkg::*;
+  import abi2_uvm_bp_pkg::*;
+  import abi2_uvm_bp_w3_pkg::*;
+  import abi2_uvm_bp_recovery_pkg::*;
+  import abi2_uvm_coverage_pkg::*;
   abi2_uvm_w3_top harness();
+  // Independent completion ordering witness for the normal randomized jobs.
+  int unsigned bp_aw=0,bp_b=0,bp_w=0,bp_last_w=0,bp_done=0;
+  bit bp_previous_done=0;
+  always @(posedge harness.clk_i) if($test$plusargs("COVERAGE_BP_NORMAL")) begin
+    if(!harness.axi.rst_n) begin
+      bp_aw=0;bp_b=0;bp_w=0;bp_last_w=0;bp_previous_done=0;
+    end else begin
+      if(harness.dut.u_csr.done_sticky_q && !bp_previous_done) begin
+        if(bp_w-bp_last_w!=2 || bp_aw!=bp_b || bp_b==0)
+          $fatal(1,"BP_COMPLETION: DONE before two W and final accepted B");
+        bp_last_w=bp_w;bp_done++;
+      end
+      bp_previous_done=harness.dut.u_csr.done_sticky_q;
+      if(harness.axi.awvalid && harness.axi.awready) bp_aw++;
+      if(harness.axi.wvalid && harness.axi.wready) bp_w++;
+      if(harness.axi.bvalid && harness.axi.bready) bp_b++;
+    end
+  end
+  final if($test$plusargs("COVERAGE_BP_NORMAL")) $display("ABI2_BP_COMPLETION done=%0d",bp_done);
   abi2_uvm_prefreset_if prefreset_witness(harness.clk_i);
   assign prefreset_witness.descriptor_pending=harness.dut.u_core.preflight_desc_rsp_valid && harness.dut.u_core.preflight_desc_rsp_ready;
   assign prefreset_witness.parameter_pending=harness.dut.u_core.preflight_param_rsp_valid && harness.dut.u_core.preflight_param_rsp_ready;

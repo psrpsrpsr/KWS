@@ -1,0 +1,58 @@
+{
+  "model": "BC-ResNet-1",
+  "tau": 1,
+  "classes": 12,
+  "dataset": "GSC v2",
+  "seed": 2,
+  "epochs": 200,
+  "batch_size": 100,
+  "mode": "train",
+  "optimizer": "SGD",
+  "momentum": 0.9,
+  "weight_decay": 0.001,
+  "peak_lr": 0.1,
+  "warmup_epochs": 5,
+  "schedule": "iteration-wise warmup+cosine",
+  "precision": "FP32, no AMP or TF32",
+  "training_specaugment": false,
+  "validation": "official augmentation semantics, fixed RNG isolated from training",
+  "final_test": "official GSC v2 test, augment=False",
+  "differences_from_upstream": [
+    "Windows-safe index loader; no copied WAV trees",
+    "sorted deterministic unknown sampling and seed",
+    "validation augmentation RNG fixed; checkpoint selection by validation",
+    "modern Python/PyTorch/torchaudio, soundfile WAV backend",
+    "logs, best/last checkpoints, resume and source/data hashes"
+  ],
+  "packages": {
+    "torch": "2.7.1+cu118",
+    "torchvision": "0.22.1+cu118",
+    "torchaudio": "2.7.1+cu118",
+    "numpy": "2.2.6",
+    "soundfile": "0.13.1"
+  },
+  "source_sha256": {
+    "bcresnet.py": "c12e1135c2672421db47d8b4b43220c740515638fa1922418c6bab9c41865b21",
+    "subspectralnorm.py": "183ae7653216fdf0a180f5470379569cb5fea3e1cdc863a4cf5dce4b9ec54446",
+    "utils.py": "b6edb3f22659b79dd42a32f74e1756f229663196c5ea02f2116a2c6919c6175d",
+    "main.py": "535babe53f6c6d2f8dfa1b759484de204b4205ba11aa1085bd9926a29c293937"
+  },
+  "data_index_sha256": {
+    "train": "36934315881c3bca827f965a1cd767ee9efe6dd4a8cf717784fdd72f4e65b1ad",
+    "valid": "fc0a49e9a15449a60a003d0e4970448342abf681d080a3f9861906240159ff4b",
+    "official_test": "223ee12fe6d6d947e198b7165a31f559f5db83e4652a4ae2b5501ffc80896993"
+  },
+  "runner_sha256": "2d1d3126791e33c83edfd595caffa45f590b033677075f072c69ef04db1acaf3",
+  "causal_level": 5,
+  "causal_dilations": [
+    8,
+    4,
+    2,
+    1
+  ],
+  "causal_head_classifier": true,
+  "initialization": "random seed2; independent 200-epoch training, not fine-tuning",
+  "causal_source_sha256": "c75a1277de21a72e1f64f24bd97782ad63a6feefcc871cf93815e2b767a7eaeb",
+  "data_seed": 0,
+  "evaluation_seed": 0
+}

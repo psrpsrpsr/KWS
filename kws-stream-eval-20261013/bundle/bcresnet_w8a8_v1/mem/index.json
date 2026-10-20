@@ -1,0 +1,2618 @@
+{
+  "byte_order": "exact_binary_storage_order",
+  "encoding": "one_unsigned_byte_per_line_uppercase_hex",
+  "entries": [
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0000_graph.nodes.0.spec.bias.mem",
+      "mem_sha256": "90f24071650871d5b209e8608cc28e05478edff9fec7875158db71b233e0a7b9",
+      "source_bin": "0000_graph.nodes.0.spec.bias.bin",
+      "source_sha256": "856e4fb42b03d8603db609b72dfb79902b03b46079767dabd3ad4e4162a05374",
+      "tensor": "graph.nodes.0.spec.bias"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0003_graph.nodes.0.spec.requant.multiplier.mem",
+      "mem_sha256": "e447919f3ae6088b100bda6e92a05f70bac9583a9a72f6a4a1ed7a99c8b7212b",
+      "source_bin": "0003_graph.nodes.0.spec.requant.multiplier.bin",
+      "source_sha256": "0a29117ed101296843991c7ea608a0cb39800648944d6fe9edac08070a4708ee",
+      "tensor": "graph.nodes.0.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0004_graph.nodes.0.spec.requant.shift.mem",
+      "mem_sha256": "48563bc67354629c5c6ce13e343b72235cb21558a9b37ab7cd95aac33515a574",
+      "source_bin": "0004_graph.nodes.0.spec.requant.shift.bin",
+      "source_sha256": "4af94e25eac5fe858e3117b980045870c6f1dae7e6140c32c7499979d2aa096f",
+      "tensor": "graph.nodes.0.spec.requant.shift"
+    },
+    {
+      "byte_lines": 400,
+      "dtype": "|i1",
+      "mem_file": "0005_graph.nodes.0.spec.weight.mem",
+      "mem_sha256": "97c95ca0fb8b6f55a18c3c605b0a8ee21222889b9093ea8a7430b4f74420d8e8",
+      "source_bin": "0005_graph.nodes.0.spec.weight.bin",
+      "source_sha256": "d14f8c5795b7b538eb5dca9d63c39e3e2c12d3cd50f3e1b8969158b02c93cf34",
+      "tensor": "graph.nodes.0.spec.weight"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0007_graph.nodes.1.spec.bias.mem",
+      "mem_sha256": "e4416b2f22b92e3df974ab846f6bea7085e00f9eddda2e3d1fe4cf46b8c6bceb",
+      "source_bin": "0007_graph.nodes.1.spec.bias.bin",
+      "source_sha256": "d3985a1393e09ce55d38a5ef352bdf107343d6b628edd6db4958d59434dc8a9c",
+      "tensor": "graph.nodes.1.spec.bias"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0009_graph.nodes.1.spec.requant.multiplier.mem",
+      "mem_sha256": "42e521c78d9fa992aad196b0836da005e50a2344da79538de7bc4dbc4380d55e",
+      "source_bin": "0009_graph.nodes.1.spec.requant.multiplier.bin",
+      "source_sha256": "22e46a7cee6c76f320c2bb5d0fd7455c0f8a3949ed5294894780e533417f601d",
+      "tensor": "graph.nodes.1.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0010_graph.nodes.1.spec.requant.shift.mem",
+      "mem_sha256": "02107d051546ac94fefb4f64f7c70089d439532e758edf0e71170d15e13ce6ab",
+      "source_bin": "0010_graph.nodes.1.spec.requant.shift.bin",
+      "source_sha256": "b8d4efbb842cfd425fb013f426267942fd33b5d2f464d14c333516ad2bff9883",
+      "tensor": "graph.nodes.1.spec.requant.shift"
+    },
+    {
+      "byte_lines": 128,
+      "dtype": "|i1",
+      "mem_file": "0011_graph.nodes.1.spec.weight.mem",
+      "mem_sha256": "7c011629d177c4aa1a6fb8e3f8852bafbb58adba5068abda1620224e2e89656f",
+      "source_bin": "0011_graph.nodes.1.spec.weight.bin",
+      "source_sha256": "0fff2cc5e5c3ae183c18b5ce8f4d06d69c029ca986c2f7312ac111661dd114fb",
+      "tensor": "graph.nodes.1.spec.weight"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0013_graph.nodes.10.spec.bias.mem",
+      "mem_sha256": "d2393d7154609861f825c8e8d69941eb9ae0d58543655dbb3b344b57b9d02f1e",
+      "source_bin": "0013_graph.nodes.10.spec.bias.bin",
+      "source_sha256": "34c54df544af2cf93328200277d83d7ce3b4c161170271e2bda79df4feb9d8a1",
+      "tensor": "graph.nodes.10.spec.bias"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0015_graph.nodes.10.spec.requant.multiplier.mem",
+      "mem_sha256": "78f06b275cb4b49f38ef6f69212ed62de68260c6f094f3ef5266194eb76f005d",
+      "source_bin": "0015_graph.nodes.10.spec.requant.multiplier.bin",
+      "source_sha256": "92e32246c3394f700b4210b28bec71ad3f894ab7870ac40169f051f9be6bb446",
+      "tensor": "graph.nodes.10.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0016_graph.nodes.10.spec.requant.shift.mem",
+      "mem_sha256": "756d46b562d40a39a66ebc1d6be9c54b8c5f5c85312281ea60272f045ea26e8a",
+      "source_bin": "0016_graph.nodes.10.spec.requant.shift.bin",
+      "source_sha256": "63b3054690d433051bd6470f98c854a4cbc64ba62588a521560503c3bf210889",
+      "tensor": "graph.nodes.10.spec.requant.shift"
+    },
+    {
+      "byte_lines": 24,
+      "dtype": "|i1",
+      "mem_file": "0017_graph.nodes.10.spec.weight.mem",
+      "mem_sha256": "c4a6b0ca5ba67f5de5bd1922438c24e9c2d844d31023974f1bfb7fa0fe8c5ea8",
+      "source_bin": "0017_graph.nodes.10.spec.weight.bin",
+      "source_sha256": "ba5f66ead9751b052d7ec1ad20ef32492acd9462d81436cc13de43fe6c6d0784",
+      "tensor": "graph.nodes.10.spec.weight"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0020_graph.nodes.11.spec.table.mem",
+      "mem_sha256": "22fb8e4b58620da0804963b89bdcd4dc124f6cf7cfcf596d95a066d3a99ba81c",
+      "source_bin": "0020_graph.nodes.11.spec.table.bin",
+      "source_sha256": "2db81002827f8a64081419acb68ee9160877ee20394056402e91647c952550e7",
+      "tensor": "graph.nodes.11.spec.table"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0021_graph.nodes.12.spec.bias.mem",
+      "mem_sha256": "7958c9821662ce61cd6aeca1e307657cd9af0c69864c9e7ce2676c77f666d9c4",
+      "source_bin": "0021_graph.nodes.12.spec.bias.bin",
+      "source_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+      "tensor": "graph.nodes.12.spec.bias"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0023_graph.nodes.12.spec.requant.multiplier.mem",
+      "mem_sha256": "093d9056dea0700d65f84b82ceb42bb090241b37132b7f28cf6075607a36b130",
+      "source_bin": "0023_graph.nodes.12.spec.requant.multiplier.bin",
+      "source_sha256": "7da96630fe1609aa5e0c5ef14067929682e6229b0d246f4e4b125e5a00982b9d",
+      "tensor": "graph.nodes.12.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0024_graph.nodes.12.spec.requant.shift.mem",
+      "mem_sha256": "b9bd9f82ac546e7b4643d13dc1c00ad5ee2c3c9a9f287ac4fbe0de90f40ad9fe",
+      "source_bin": "0024_graph.nodes.12.spec.requant.shift.bin",
+      "source_sha256": "36f9947ef915f48bc5ec36f9befe5c119008bf3f8021bc4f251fbad4e153e7b3",
+      "tensor": "graph.nodes.12.spec.requant.shift"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "|i1",
+      "mem_file": "0025_graph.nodes.12.spec.weight.mem",
+      "mem_sha256": "b239967d061031395a6a25bb0e6d11db57050eeed3d86472f9d8809126798139",
+      "source_bin": "0025_graph.nodes.12.spec.weight.bin",
+      "source_sha256": "02098485d6c540ff96d93097f30bb01792ed2665f82e50fe0550ed315119056e",
+      "tensor": "graph.nodes.12.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0028_graph.nodes.13.spec.requants.0.multiplier.mem",
+      "mem_sha256": "78bee154b3c90c4739edfc1e7717f1833d3f7e57205b46dec6e5100ace990b30",
+      "source_bin": "0028_graph.nodes.13.spec.requants.0.multiplier.bin",
+      "source_sha256": "6bb3f549b90105625709b5c815fe4bbbb5d9e6b9df6bbf57da891ecb6a56e8d2",
+      "tensor": "graph.nodes.13.spec.requants.0.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0029_graph.nodes.13.spec.requants.0.shift.mem",
+      "mem_sha256": "c29811f32ed9358756a9455db108d093f4fe2b825d435334c517f58770c5bc4d",
+      "source_bin": "0029_graph.nodes.13.spec.requants.0.shift.bin",
+      "source_sha256": "d2d27d69fc0a2c6cc0aabec462ce665aa8a92766844f081b672588acdf8a2c71",
+      "tensor": "graph.nodes.13.spec.requants.0.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0030_graph.nodes.13.spec.requants.1.multiplier.mem",
+      "mem_sha256": "89ba2c246d82d7cfa03351abd218e5ad6716a6e98b933cdbf06d5863dc2058a0",
+      "source_bin": "0030_graph.nodes.13.spec.requants.1.multiplier.bin",
+      "source_sha256": "93445b7c67e943983291e049685c51e7469901084e09c0439b35d74cdbb6ff25",
+      "tensor": "graph.nodes.13.spec.requants.1.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0031_graph.nodes.13.spec.requants.1.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0031_graph.nodes.13.spec.requants.1.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.13.spec.requants.1.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0032_graph.nodes.13.spec.requants.2.multiplier.mem",
+      "mem_sha256": "b2e4daeaba5dd4548bfde19f036da304722f5d8f6a604a4f5c1076347d3f8555",
+      "source_bin": "0032_graph.nodes.13.spec.requants.2.multiplier.bin",
+      "source_sha256": "332493f76bc6b7980c3604cbbc2dd9d0e1b75102fd836a7b79ba0b56e7fccba5",
+      "tensor": "graph.nodes.13.spec.requants.2.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0033_graph.nodes.13.spec.requants.2.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0033_graph.nodes.13.spec.requants.2.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.13.spec.requants.2.shift"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0034_graph.nodes.14.spec.bias.mem",
+      "mem_sha256": "33f9033a63a58facf7e3ea15ea2949aee1a3f9023bb7d93b1224d80f9cbb674b",
+      "source_bin": "0034_graph.nodes.14.spec.bias.bin",
+      "source_sha256": "e53b633acbae6a6e402325a8b1808ab3c7ef27d70ccd334855d8324f33329e42",
+      "tensor": "graph.nodes.14.spec.bias"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0036_graph.nodes.14.spec.requant.multiplier.mem",
+      "mem_sha256": "979d3a60a2f45ca3681dc10366625238423212915b82609089db886d1686609d",
+      "source_bin": "0036_graph.nodes.14.spec.requant.multiplier.bin",
+      "source_sha256": "74b1e2c4753f9b0d074d14de60c45b4c0b21c9336b8150308563c05dede7683b",
+      "tensor": "graph.nodes.14.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0037_graph.nodes.14.spec.requant.shift.mem",
+      "mem_sha256": "400f4bb3f32365ac8681480fce43e6702bf18282bdf54d1eeb347107d3077de5",
+      "source_bin": "0037_graph.nodes.14.spec.requant.shift.bin",
+      "source_sha256": "06826c05434ccf7bb6e338024995b872dcc96e0206e39f57c39c6f91e71f532f",
+      "tensor": "graph.nodes.14.spec.requant.shift"
+    },
+    {
+      "byte_lines": 96,
+      "dtype": "|i1",
+      "mem_file": "0038_graph.nodes.14.spec.weight.mem",
+      "mem_sha256": "9bcbd4dfa96bd51f4d202130bb5843eb46e2088e689ecaf1784e131270ee1d39",
+      "source_bin": "0038_graph.nodes.14.spec.weight.bin",
+      "source_sha256": "fbaa94e6a30813731de32be1d0de3b6c889a20c306f4f31adb79a3ae91b37389",
+      "tensor": "graph.nodes.14.spec.weight"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0040_graph.nodes.15.spec.bias.mem",
+      "mem_sha256": "b3371a319dbcda59f045883ece3d118d1ee067d4ce1d12991d955537928f8b57",
+      "source_bin": "0040_graph.nodes.15.spec.bias.bin",
+      "source_sha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1",
+      "tensor": "graph.nodes.15.spec.bias"
+    },
+    {
+      "byte_lines": 240,
+      "dtype": "<i4",
+      "mem_file": "0041_graph.nodes.15.spec.multiplier.mem",
+      "mem_sha256": "f629eb197abe2a27f0e8034dfe91622746c51196ef4e996f6e64962332cebb86",
+      "source_bin": "0041_graph.nodes.15.spec.multiplier.bin",
+      "source_sha256": "74e27fafdba786a4e7d6aebef981c2caea9ccd0911d7e367278315fed0d6412b",
+      "tensor": "graph.nodes.15.spec.multiplier"
+    },
+    {
+      "byte_lines": 480,
+      "dtype": "<i8",
+      "mem_file": "0042_graph.nodes.15.spec.offset.mem",
+      "mem_sha256": "32b3741b6c4fd269782d2933a3e61e49147988597b2976bc29897c07d10ea124",
+      "source_bin": "0042_graph.nodes.15.spec.offset.bin",
+      "source_sha256": "7652dddf896f019a2631f6197fd2cabc95ef734c37aba90f72334d6278380668",
+      "tensor": "graph.nodes.15.spec.offset"
+    },
+    {
+      "byte_lines": 240,
+      "dtype": "<i4",
+      "mem_file": "0044_graph.nodes.15.spec.shift.mem",
+      "mem_sha256": "0a8e347ccbde422df144e63b4ae4eb00368b556f89a51bcb4a747b1086f67ead",
+      "source_bin": "0044_graph.nodes.15.spec.shift.bin",
+      "source_sha256": "3e882478152c3ec80696b7fa01bca0c602a12396ee0c39a4c5719834d25f874b",
+      "tensor": "graph.nodes.15.spec.shift"
+    },
+    {
+      "byte_lines": 36,
+      "dtype": "|i1",
+      "mem_file": "0045_graph.nodes.15.spec.weight.mem",
+      "mem_sha256": "8ca0b66ed890d1e487356bf5d6be8621a72fba42983d0f8513de40652032305a",
+      "source_bin": "0045_graph.nodes.15.spec.weight.bin",
+      "source_sha256": "49f0c93d39bd9897a07916518c94f559b3c7c644b20f23247f4a1b340f424232",
+      "tensor": "graph.nodes.15.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0048_graph.nodes.16.spec.requant.multiplier.mem",
+      "mem_sha256": "a14b38381fb36f9453136e60cc79b5ab14b0ac0b60d9baa90994d4e421385f84",
+      "source_bin": "0048_graph.nodes.16.spec.requant.multiplier.bin",
+      "source_sha256": "19d7fa078f42a5790e67364e51558c6a8c163cb056d36b22eaa3bbc840f3f026",
+      "tensor": "graph.nodes.16.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0049_graph.nodes.16.spec.requant.shift.mem",
+      "mem_sha256": "ffc858ea2468ff56aa5e1f704a7834d920e29bb48f2eabc2b944242a4f20138c",
+      "source_bin": "0049_graph.nodes.16.spec.requant.shift.bin",
+      "source_sha256": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+      "tensor": "graph.nodes.16.spec.requant.shift"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0050_graph.nodes.17.spec.bias.mem",
+      "mem_sha256": "3875496f0946a93dc0b65f069eca1b7c247d3adaecff645ded49322f9a7c5a12",
+      "source_bin": "0050_graph.nodes.17.spec.bias.bin",
+      "source_sha256": "c4cd93164692f546cb116e165c0f511e7d011a8561c565351b3ba81b2ae204ec",
+      "tensor": "graph.nodes.17.spec.bias"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0052_graph.nodes.17.spec.requant.multiplier.mem",
+      "mem_sha256": "85c7f3927e0e23777eee68653f9a66c1e34ef744e3674151f1bd98cf22fb1a16",
+      "source_bin": "0052_graph.nodes.17.spec.requant.multiplier.bin",
+      "source_sha256": "cd7711ed6c8fa4e2e7eec5acefe8c8b26c94d8fecf55dd7f838c8c48bfad9e6f",
+      "tensor": "graph.nodes.17.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0053_graph.nodes.17.spec.requant.shift.mem",
+      "mem_sha256": "4938b22c333a7f57e4c42f2f443dba0e1015faf47093adcc67816f3b78db7989",
+      "source_bin": "0053_graph.nodes.17.spec.requant.shift.bin",
+      "source_sha256": "9e07829221a014e488929c1f09c7fb971d83279d21222588dc508f44dd1286cb",
+      "tensor": "graph.nodes.17.spec.requant.shift"
+    },
+    {
+      "byte_lines": 36,
+      "dtype": "|i1",
+      "mem_file": "0054_graph.nodes.17.spec.weight.mem",
+      "mem_sha256": "f71d3ffd746da453e6878edb0a7b5a5442aa3e415118af846a8ae93758c9f75a",
+      "source_bin": "0054_graph.nodes.17.spec.weight.bin",
+      "source_sha256": "3b6043e9ee149862044b03be10fdad433f9e3398961f10219d0001efe2693fb2",
+      "tensor": "graph.nodes.17.spec.weight"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0057_graph.nodes.18.spec.table.mem",
+      "mem_sha256": "3229a5f248f173c6f6a471b9daa8bba15c45cc8c439f86acadc93d53d7db9ea4",
+      "source_bin": "0057_graph.nodes.18.spec.table.bin",
+      "source_sha256": "ec6fe9393c4d423dc976a1ceef1f9657275ba2b2bfac42af3728cb8c879dc75f",
+      "tensor": "graph.nodes.18.spec.table"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0058_graph.nodes.19.spec.bias.mem",
+      "mem_sha256": "b3371a319dbcda59f045883ece3d118d1ee067d4ce1d12991d955537928f8b57",
+      "source_bin": "0058_graph.nodes.19.spec.bias.bin",
+      "source_sha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1",
+      "tensor": "graph.nodes.19.spec.bias"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0060_graph.nodes.19.spec.requant.multiplier.mem",
+      "mem_sha256": "0ffd00ca27dce198bf5ad53de3491420bb09a94a3209538b5a5cb3181575a3fd",
+      "source_bin": "0060_graph.nodes.19.spec.requant.multiplier.bin",
+      "source_sha256": "13a56af1297f906161c8e62e6161b1be4bd795a79f2e56f7457630976e34ea88",
+      "tensor": "graph.nodes.19.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0061_graph.nodes.19.spec.requant.shift.mem",
+      "mem_sha256": "c2b8e6bc495bcbacd1346da64874a59126f0ffe4b9458b88989f2fb0bf3ec412",
+      "source_bin": "0061_graph.nodes.19.spec.requant.shift.bin",
+      "source_sha256": "4d966de918b83b17ce10d8d6fda62bf2ee27124cc39f85277f489a32514bd745",
+      "tensor": "graph.nodes.19.spec.requant.shift"
+    },
+    {
+      "byte_lines": 144,
+      "dtype": "|i1",
+      "mem_file": "0062_graph.nodes.19.spec.weight.mem",
+      "mem_sha256": "fc6ba688fb60a766129e8869557aaf3d7e37f82c34bca7f4c3990644974f1135",
+      "source_bin": "0062_graph.nodes.19.spec.weight.bin",
+      "source_sha256": "156c9cd923c9d834215aa4b13d9ccfc8931b0c0f1809f5497fb3e6bd62dfa0e4",
+      "tensor": "graph.nodes.19.spec.weight"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0064_graph.nodes.2.spec.bias.mem",
+      "mem_sha256": "7958c9821662ce61cd6aeca1e307657cd9af0c69864c9e7ce2676c77f666d9c4",
+      "source_bin": "0064_graph.nodes.2.spec.bias.bin",
+      "source_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+      "tensor": "graph.nodes.2.spec.bias"
+    },
+    {
+      "byte_lines": 160,
+      "dtype": "<i4",
+      "mem_file": "0065_graph.nodes.2.spec.multiplier.mem",
+      "mem_sha256": "7da922a72c5ea63be046421c38d95dfa0d9dd8efb292747b1d20e98583ff2526",
+      "source_bin": "0065_graph.nodes.2.spec.multiplier.bin",
+      "source_sha256": "143f4fca584f01f006214098f851ffa7aebbfb046538700f6e94ec7d8abbe9ed",
+      "tensor": "graph.nodes.2.spec.multiplier"
+    },
+    {
+      "byte_lines": 320,
+      "dtype": "<i8",
+      "mem_file": "0066_graph.nodes.2.spec.offset.mem",
+      "mem_sha256": "431251d9040a40ddac858c5b662f4e1974e087b47ba7f62722c24fdee9344bc1",
+      "source_bin": "0066_graph.nodes.2.spec.offset.bin",
+      "source_sha256": "65616030467a98dbefa95acfafb0a9d06e7fdb81edab0f26b528872f803dbaf2",
+      "tensor": "graph.nodes.2.spec.offset"
+    },
+    {
+      "byte_lines": 160,
+      "dtype": "<i4",
+      "mem_file": "0068_graph.nodes.2.spec.shift.mem",
+      "mem_sha256": "3b6f86be592d2bf28a6b78460e8d4acf16d1e88f319a8d9fc82c276274933f97",
+      "source_bin": "0068_graph.nodes.2.spec.shift.bin",
+      "source_sha256": "0095e02ac93f72be8c7bfb657e40754889313be6d918b80b1143a4caa33a9310",
+      "tensor": "graph.nodes.2.spec.shift"
+    },
+    {
+      "byte_lines": 24,
+      "dtype": "|i1",
+      "mem_file": "0069_graph.nodes.2.spec.weight.mem",
+      "mem_sha256": "7f5c7b01d07e76eea09844edcd12ed875342ccc9937553bb1991cf42259877a2",
+      "source_bin": "0069_graph.nodes.2.spec.weight.bin",
+      "source_sha256": "9e9a8c8a31710c7597564f5fe91d080921c7ee87aeaec425b6296f935c1c39f1",
+      "tensor": "graph.nodes.2.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0072_graph.nodes.20.spec.requants.0.multiplier.mem",
+      "mem_sha256": "c74fef81fd68f9ba63a9516abc1b770297af69c7d239d4d666d112b34031be19",
+      "source_bin": "0072_graph.nodes.20.spec.requants.0.multiplier.bin",
+      "source_sha256": "a6e053b55321f1db4859c8e7938e7cdacbfbef993a9f19f9dd290a3b1b82e4c6",
+      "tensor": "graph.nodes.20.spec.requants.0.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0073_graph.nodes.20.spec.requants.0.shift.mem",
+      "mem_sha256": "261d15b0285de0eaeca2ecef4b087e229236377af86b6aef14e270f16cd14c41",
+      "source_bin": "0073_graph.nodes.20.spec.requants.0.shift.bin",
+      "source_sha256": "1b9334feece6ca2121e24cd36a7251aa37a2eed10a0a3533009030b9d65358b4",
+      "tensor": "graph.nodes.20.spec.requants.0.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0074_graph.nodes.20.spec.requants.1.multiplier.mem",
+      "mem_sha256": "4790b16acc56120972f997acfb9781420a66667bc1ad690688bd62bef2029e7c",
+      "source_bin": "0074_graph.nodes.20.spec.requants.1.multiplier.bin",
+      "source_sha256": "842e62c729592c2173fa68a325d27a6a3217e17ed2a7e8480614cb3ca8695e22",
+      "tensor": "graph.nodes.20.spec.requants.1.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0075_graph.nodes.20.spec.requants.1.shift.mem",
+      "mem_sha256": "8c7851479b6f6f9bb4a2c912d0e1598e4915430978d92a5c6757b816c32013b3",
+      "source_bin": "0075_graph.nodes.20.spec.requants.1.shift.bin",
+      "source_sha256": "4f5e1d312b4d1bb8ccaf069c18cddeca414ae78160fb3c793ffc730eef4e4f17",
+      "tensor": "graph.nodes.20.spec.requants.1.shift"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0076_graph.nodes.21.spec.bias.mem",
+      "mem_sha256": "b3371a319dbcda59f045883ece3d118d1ee067d4ce1d12991d955537928f8b57",
+      "source_bin": "0076_graph.nodes.21.spec.bias.bin",
+      "source_sha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1",
+      "tensor": "graph.nodes.21.spec.bias"
+    },
+    {
+      "byte_lines": 240,
+      "dtype": "<i4",
+      "mem_file": "0077_graph.nodes.21.spec.multiplier.mem",
+      "mem_sha256": "49cafc0c0e5e496d04a60efb195c20752837437ce6d987f8488b3630184ade33",
+      "source_bin": "0077_graph.nodes.21.spec.multiplier.bin",
+      "source_sha256": "f390a49dbc0a95d03a0934235e374c9cc144f55c60180584a787a0a40c2889f1",
+      "tensor": "graph.nodes.21.spec.multiplier"
+    },
+    {
+      "byte_lines": 480,
+      "dtype": "<i8",
+      "mem_file": "0078_graph.nodes.21.spec.offset.mem",
+      "mem_sha256": "ed6cdb6287ad3dca3026d0f9a88b63a2eccd22b217f489912b9c94ac50bd3336",
+      "source_bin": "0078_graph.nodes.21.spec.offset.bin",
+      "source_sha256": "c032718465c7db1540c865d3944dc682fbac50f86aff807533c75081812bb095",
+      "tensor": "graph.nodes.21.spec.offset"
+    },
+    {
+      "byte_lines": 240,
+      "dtype": "<i4",
+      "mem_file": "0080_graph.nodes.21.spec.shift.mem",
+      "mem_sha256": "360e5177ab5da744073e306066f93c1d09b4f7c2130a7c753053ef96a8f5bd1f",
+      "source_bin": "0080_graph.nodes.21.spec.shift.bin",
+      "source_sha256": "51f6fbbd8a9ff55bca08986ef8c11e1e6b4a7ba2a437cc2706ceba31094cee7b",
+      "tensor": "graph.nodes.21.spec.shift"
+    },
+    {
+      "byte_lines": 36,
+      "dtype": "|i1",
+      "mem_file": "0081_graph.nodes.21.spec.weight.mem",
+      "mem_sha256": "592563989865dc250c0087f550e5e8e794b9983daf4785558b4978d40032d027",
+      "source_bin": "0081_graph.nodes.21.spec.weight.bin",
+      "source_sha256": "ac00c1c485d4d8ba7d54ac167db8a2fdf0c109b38a649ad466c0cc4863b56033",
+      "tensor": "graph.nodes.21.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0084_graph.nodes.22.spec.requant.multiplier.mem",
+      "mem_sha256": "971be3dc6e3485bbc7ad859e66df5bf5a338496efcb50379068756ec441408ab",
+      "source_bin": "0084_graph.nodes.22.spec.requant.multiplier.bin",
+      "source_sha256": "19c0a0691c44c2fac8207658289a2bea80d0918227c0b36283ce1896d1cbe523",
+      "tensor": "graph.nodes.22.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0085_graph.nodes.22.spec.requant.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0085_graph.nodes.22.spec.requant.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.22.spec.requant.shift"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0086_graph.nodes.23.spec.bias.mem",
+      "mem_sha256": "c0b9a84176881a19f2a039ccc66f5d46dcfee6e52078b15aef842278348d28bc",
+      "source_bin": "0086_graph.nodes.23.spec.bias.bin",
+      "source_sha256": "9abf69d0ce8ec619e6b2dfaa3204742ab000150b270a475d3f526bac0f7c2736",
+      "tensor": "graph.nodes.23.spec.bias"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0088_graph.nodes.23.spec.requant.multiplier.mem",
+      "mem_sha256": "f474b486160f22aa85542d3b2b3e392b0b80aba2d4e0d617330103d8c8f7eb8b",
+      "source_bin": "0088_graph.nodes.23.spec.requant.multiplier.bin",
+      "source_sha256": "3ea1c211591cd24adbb12c6aceeb51bd683ea6438d62d2c7c2f203999fe39a3b",
+      "tensor": "graph.nodes.23.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0089_graph.nodes.23.spec.requant.shift.mem",
+      "mem_sha256": "becb5b445faa65c6e7d6b6024c7a685816d8fa251594d59861f5fd5919987093",
+      "source_bin": "0089_graph.nodes.23.spec.requant.shift.bin",
+      "source_sha256": "745b097640bdf79320e07f4144f97606e93308eeaa884033df507670f366a25b",
+      "tensor": "graph.nodes.23.spec.requant.shift"
+    },
+    {
+      "byte_lines": 36,
+      "dtype": "|i1",
+      "mem_file": "0090_graph.nodes.23.spec.weight.mem",
+      "mem_sha256": "55735ad35f154d6274f635f5150ee7d759d356b1c449db2c84e6ecee30b2c657",
+      "source_bin": "0090_graph.nodes.23.spec.weight.bin",
+      "source_sha256": "c54baa34399c2baaee02fabfcf3bde53e3f82f69c436295a2f1d9daf228984c5",
+      "tensor": "graph.nodes.23.spec.weight"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0093_graph.nodes.24.spec.table.mem",
+      "mem_sha256": "f2fce5bfa5e2a3b362451ead1e2b28f961511c92c6c88f745103b3ff858b5725",
+      "source_bin": "0093_graph.nodes.24.spec.table.bin",
+      "source_sha256": "dcb9e4b4f8f621304b1396adff2a4ead327e154504d8631aa04516732b280188",
+      "tensor": "graph.nodes.24.spec.table"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0094_graph.nodes.25.spec.bias.mem",
+      "mem_sha256": "b3371a319dbcda59f045883ece3d118d1ee067d4ce1d12991d955537928f8b57",
+      "source_bin": "0094_graph.nodes.25.spec.bias.bin",
+      "source_sha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1",
+      "tensor": "graph.nodes.25.spec.bias"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0096_graph.nodes.25.spec.requant.multiplier.mem",
+      "mem_sha256": "4262e411beffbd72db49b14e881fc1c6bcd2296b3cf87aef7836b41c761b40d4",
+      "source_bin": "0096_graph.nodes.25.spec.requant.multiplier.bin",
+      "source_sha256": "c54f21426ac0790cae1a0739df6d661fd494271301be0089f7bfeeab454c4b3f",
+      "tensor": "graph.nodes.25.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0097_graph.nodes.25.spec.requant.shift.mem",
+      "mem_sha256": "a076b5afc3a203f6babb522edbb6ff3d2604fb90adbbc672dbe2e80e4645b671",
+      "source_bin": "0097_graph.nodes.25.spec.requant.shift.bin",
+      "source_sha256": "13008750d9e3e8f25e09ad242a5e9793de8bcb60944b940ad796787f3380258e",
+      "tensor": "graph.nodes.25.spec.requant.shift"
+    },
+    {
+      "byte_lines": 144,
+      "dtype": "|i1",
+      "mem_file": "0098_graph.nodes.25.spec.weight.mem",
+      "mem_sha256": "92169a530f6bbae7d188463224f07c9d5110295a2e4c5e5c13f32a5366a3105d",
+      "source_bin": "0098_graph.nodes.25.spec.weight.bin",
+      "source_sha256": "cd232b723b4f99a636d6ac149341e4d1a205f4c1b5dd14d70edcf54d23f8c455",
+      "tensor": "graph.nodes.25.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0101_graph.nodes.26.spec.requants.0.multiplier.mem",
+      "mem_sha256": "20921afef1793776d4c48d87b6b23d7716f142b7eb590b09004c838567ed0727",
+      "source_bin": "0101_graph.nodes.26.spec.requants.0.multiplier.bin",
+      "source_sha256": "c4be8e879884be49e1a2f571f53879a7dc3b7787a707cb568805a9dda1791083",
+      "tensor": "graph.nodes.26.spec.requants.0.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0102_graph.nodes.26.spec.requants.0.shift.mem",
+      "mem_sha256": "261d15b0285de0eaeca2ecef4b087e229236377af86b6aef14e270f16cd14c41",
+      "source_bin": "0102_graph.nodes.26.spec.requants.0.shift.bin",
+      "source_sha256": "1b9334feece6ca2121e24cd36a7251aa37a2eed10a0a3533009030b9d65358b4",
+      "tensor": "graph.nodes.26.spec.requants.0.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0103_graph.nodes.26.spec.requants.1.multiplier.mem",
+      "mem_sha256": "3ac7b103044021d9a54699eca46cd23b92ca0983c237e5987e99c4395f7f3229",
+      "source_bin": "0103_graph.nodes.26.spec.requants.1.multiplier.bin",
+      "source_sha256": "c61d0f267a66bcf27451f77c0388364472d08aba73d5a1d904524ae3a84a9474",
+      "tensor": "graph.nodes.26.spec.requants.1.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0104_graph.nodes.26.spec.requants.1.shift.mem",
+      "mem_sha256": "ffc858ea2468ff56aa5e1f704a7834d920e29bb48f2eabc2b944242a4f20138c",
+      "source_bin": "0104_graph.nodes.26.spec.requants.1.shift.bin",
+      "source_sha256": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+      "tensor": "graph.nodes.26.spec.requants.1.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0105_graph.nodes.26.spec.requants.2.multiplier.mem",
+      "mem_sha256": "b2d27db7294a9763fb13307385ea45f9a04354812cd6bfe772b8a204b48efd76",
+      "source_bin": "0105_graph.nodes.26.spec.requants.2.multiplier.bin",
+      "source_sha256": "6ca06e8a54be599be5b3ecc4875eb48c404dc6acae43d28f4c2869c8b19f914c",
+      "tensor": "graph.nodes.26.spec.requants.2.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0106_graph.nodes.26.spec.requants.2.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0106_graph.nodes.26.spec.requants.2.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.26.spec.requants.2.shift"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0107_graph.nodes.27.spec.bias.mem",
+      "mem_sha256": "f9892c48fbf4aecd4c54d6ab348fd2d9e41e4038f75a83a0ea7a64f20fb0830d",
+      "source_bin": "0107_graph.nodes.27.spec.bias.bin",
+      "source_sha256": "8929a7558e8ebf73b5f98048f66514fd0e1a03625694eda2c70405f675b405a7",
+      "tensor": "graph.nodes.27.spec.bias"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0109_graph.nodes.27.spec.requant.multiplier.mem",
+      "mem_sha256": "2f42a144be3ecbd90b91c9aa63cd27f1f3f172073b5beb89f3235898963a728e",
+      "source_bin": "0109_graph.nodes.27.spec.requant.multiplier.bin",
+      "source_sha256": "a012bd1f48dc8d2ac2ec61240051fa25b233f54b786ac6c859e8fa61a492fe73",
+      "tensor": "graph.nodes.27.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0110_graph.nodes.27.spec.requant.shift.mem",
+      "mem_sha256": "c0e8e7fe32bebaecb43f600c58ae3ddb2414f789793c016425d3ed98ea0ddcde",
+      "source_bin": "0110_graph.nodes.27.spec.requant.shift.bin",
+      "source_sha256": "32f6819f1089eb5249d0bbe86fee37a7465d3a17dfd3ea7ee41285ff2c6c36a0",
+      "tensor": "graph.nodes.27.spec.requant.shift"
+    },
+    {
+      "byte_lines": 192,
+      "dtype": "|i1",
+      "mem_file": "0111_graph.nodes.27.spec.weight.mem",
+      "mem_sha256": "f600428c633e74163e9676d6af6a7339efa0d2dcf8ca87f7b5908ce188b64f00",
+      "source_bin": "0111_graph.nodes.27.spec.weight.bin",
+      "source_sha256": "e5790fef72ff36ab29cc1c57bf72efd1b68043d05a3ab5542298a8f94acf7296",
+      "tensor": "graph.nodes.27.spec.weight"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0113_graph.nodes.28.spec.bias.mem",
+      "mem_sha256": "c50718f4f11455951654fa9f73972527baa9ab61e411a89e381185d116c4d6f0",
+      "source_bin": "0113_graph.nodes.28.spec.bias.bin",
+      "source_sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+      "tensor": "graph.nodes.28.spec.bias"
+    },
+    {
+      "byte_lines": 320,
+      "dtype": "<i4",
+      "mem_file": "0114_graph.nodes.28.spec.multiplier.mem",
+      "mem_sha256": "6d1afb692be21057d96c855d8ea9ca66ec2674ffb8a0de4483bb8e7fde42c6cc",
+      "source_bin": "0114_graph.nodes.28.spec.multiplier.bin",
+      "source_sha256": "ca77d867c516ea3ea5216729e90cb37979863da8d7a3bdfa53b0e010084749b3",
+      "tensor": "graph.nodes.28.spec.multiplier"
+    },
+    {
+      "byte_lines": 640,
+      "dtype": "<i8",
+      "mem_file": "0115_graph.nodes.28.spec.offset.mem",
+      "mem_sha256": "ffa7eef5a09357aed81a18395bbe7d44a9e517ea584cd15b66797836781b24eb",
+      "source_bin": "0115_graph.nodes.28.spec.offset.bin",
+      "source_sha256": "2d7f6b8cbf3839436c2c8a0e08381d89cf99ec89372fa20eece9665c52b21d9d",
+      "tensor": "graph.nodes.28.spec.offset"
+    },
+    {
+      "byte_lines": 320,
+      "dtype": "<i4",
+      "mem_file": "0117_graph.nodes.28.spec.shift.mem",
+      "mem_sha256": "cc8aa628ef61646579fb8e51b08294502f0c8f553d0159c743cec6493c092924",
+      "source_bin": "0117_graph.nodes.28.spec.shift.bin",
+      "source_sha256": "c5b3cb4435f6ca7c80d91dfa74d8accdb86892a8cb1d596300dffd64d85dfbf2",
+      "tensor": "graph.nodes.28.spec.shift"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "|i1",
+      "mem_file": "0118_graph.nodes.28.spec.weight.mem",
+      "mem_sha256": "e7d3538a05bbee7c60905d9e925a62419b355116ab5ef1d5750afb36b9049840",
+      "source_bin": "0118_graph.nodes.28.spec.weight.bin",
+      "source_sha256": "8bdac4b7402956a724a26afb16d8c89c888b98e26d8752ffffcc5edcd7d6ef9e",
+      "tensor": "graph.nodes.28.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0121_graph.nodes.29.spec.requant.multiplier.mem",
+      "mem_sha256": "2800449dbc0ee43004fad988aa2f19660e3095cfdf76f73b5ce3a1a0e47ebd99",
+      "source_bin": "0121_graph.nodes.29.spec.requant.multiplier.bin",
+      "source_sha256": "245d2b73239ddc86f1009f5e691394adab3cda2e81e60e31f6c9ffeb142287cb",
+      "tensor": "graph.nodes.29.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0122_graph.nodes.29.spec.requant.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0122_graph.nodes.29.spec.requant.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.29.spec.requant.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0124_graph.nodes.3.spec.requant.multiplier.mem",
+      "mem_sha256": "175f45289f2887c1d89956b9d8d91897c29930b82f852380d43c55bbfd984f8b",
+      "source_bin": "0124_graph.nodes.3.spec.requant.multiplier.bin",
+      "source_sha256": "de4814df702e21b67ef063cf69ab83070ed801e3efbc7b12055a0e5ecbddd54d",
+      "tensor": "graph.nodes.3.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0125_graph.nodes.3.spec.requant.shift.mem",
+      "mem_sha256": "261d15b0285de0eaeca2ecef4b087e229236377af86b6aef14e270f16cd14c41",
+      "source_bin": "0125_graph.nodes.3.spec.requant.shift.bin",
+      "source_sha256": "1b9334feece6ca2121e24cd36a7251aa37a2eed10a0a3533009030b9d65358b4",
+      "tensor": "graph.nodes.3.spec.requant.shift"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0126_graph.nodes.30.spec.bias.mem",
+      "mem_sha256": "a8a056824e10c9a1c9126082809d8ed742e68daaa924c54b194fa03760039454",
+      "source_bin": "0126_graph.nodes.30.spec.bias.bin",
+      "source_sha256": "2b5c39004d113dd67025314d81e83d43ca5d5303089b6811e0cfc5dda3b3d387",
+      "tensor": "graph.nodes.30.spec.bias"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0128_graph.nodes.30.spec.requant.multiplier.mem",
+      "mem_sha256": "cfb48ff55e3a264d4b608b1400b99a033e7676ae9dd4257b050a7fa31a3ea1ef",
+      "source_bin": "0128_graph.nodes.30.spec.requant.multiplier.bin",
+      "source_sha256": "0437a109b98f6c799fa1e0d4608c791d72a03221b7c25280e9ee450019896ae5",
+      "tensor": "graph.nodes.30.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0129_graph.nodes.30.spec.requant.shift.mem",
+      "mem_sha256": "eaf58690a7034b22cb98199a0df33ae36d6b88c66fdf84dd708c16933451f24f",
+      "source_bin": "0129_graph.nodes.30.spec.requant.shift.bin",
+      "source_sha256": "f50fb54a12e434078710d16a263281e480496448430c6cfd3e2c77ff767f4e92",
+      "tensor": "graph.nodes.30.spec.requant.shift"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "|i1",
+      "mem_file": "0130_graph.nodes.30.spec.weight.mem",
+      "mem_sha256": "ddf27bc25d5f50986d0ac9056895930e5115cb4d2f16127c1fb46482926115c3",
+      "source_bin": "0130_graph.nodes.30.spec.weight.bin",
+      "source_sha256": "72e45860e18bfa40024f881a7097421101641d152e07a50869b83e0c82a109fb",
+      "tensor": "graph.nodes.30.spec.weight"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0133_graph.nodes.31.spec.table.mem",
+      "mem_sha256": "b285e712853856e3e2fa5599e2f72da71b37d0f8364345969f8dc7c86cc3e1df",
+      "source_bin": "0133_graph.nodes.31.spec.table.bin",
+      "source_sha256": "671d8d99831e5e3fa5fce9ac7e207abf736038effce3676269fa01d215b9f124",
+      "tensor": "graph.nodes.31.spec.table"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0134_graph.nodes.32.spec.bias.mem",
+      "mem_sha256": "c50718f4f11455951654fa9f73972527baa9ab61e411a89e381185d116c4d6f0",
+      "source_bin": "0134_graph.nodes.32.spec.bias.bin",
+      "source_sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+      "tensor": "graph.nodes.32.spec.bias"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0136_graph.nodes.32.spec.requant.multiplier.mem",
+      "mem_sha256": "5504679a328188ca43e4b7884c65b706759162fb9d26c06313faa5ce773269d7",
+      "source_bin": "0136_graph.nodes.32.spec.requant.multiplier.bin",
+      "source_sha256": "bb2b3b5e27bbfaf52b6d181e8b1c3a2e0b0f46a789c400a4f274075d998f6bcb",
+      "tensor": "graph.nodes.32.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0137_graph.nodes.32.spec.requant.shift.mem",
+      "mem_sha256": "d67c26dcd495400bef43dcc562a6ed5659e6937d1ffc59199ef85266490b247e",
+      "source_bin": "0137_graph.nodes.32.spec.requant.shift.bin",
+      "source_sha256": "2f73bb794dd8d52aabaf81cd08cb31a770eca7c35b180d7694898ca0826c06b1",
+      "tensor": "graph.nodes.32.spec.requant.shift"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0138_graph.nodes.32.spec.weight.mem",
+      "mem_sha256": "575ae5ffbb848f3a09539b3951e7c22aca33a2046ce05b91cda73ecc804b03ed",
+      "source_bin": "0138_graph.nodes.32.spec.weight.bin",
+      "source_sha256": "83ea53beaa612bbaf1e7c5dc99b333fbcef9524953af4988e31559ae6e13c8bf",
+      "tensor": "graph.nodes.32.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0141_graph.nodes.33.spec.requants.0.multiplier.mem",
+      "mem_sha256": "edad4b9a977303a970ddf0d04bda010d98eee5156bd5fd9f84d8d65ea79ff5a7",
+      "source_bin": "0141_graph.nodes.33.spec.requants.0.multiplier.bin",
+      "source_sha256": "1618390adbbadf6e501ba26888f4342ca9cdc0524bf3fbe51aa679cd5abc90a9",
+      "tensor": "graph.nodes.33.spec.requants.0.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0142_graph.nodes.33.spec.requants.0.shift.mem",
+      "mem_sha256": "d7f4d07467eef5c72a029af0cdf5987a9b707bcf9163a320c5e714a0798624f2",
+      "source_bin": "0142_graph.nodes.33.spec.requants.0.shift.bin",
+      "source_sha256": "9a090610d0aa9445db0890179a9dea330334e3b9086987e93af97dbc978fe311",
+      "tensor": "graph.nodes.33.spec.requants.0.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0143_graph.nodes.33.spec.requants.1.multiplier.mem",
+      "mem_sha256": "81e151f7722a1ff3bdf7e7891cccc3867dcf6915675325ccecf0f2713edede74",
+      "source_bin": "0143_graph.nodes.33.spec.requants.1.multiplier.bin",
+      "source_sha256": "0664bb323533ad2206f75de15e43c5d3618bd8be9e20d455a6fbd4675f50fad4",
+      "tensor": "graph.nodes.33.spec.requants.1.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0144_graph.nodes.33.spec.requants.1.shift.mem",
+      "mem_sha256": "8c7851479b6f6f9bb4a2c912d0e1598e4915430978d92a5c6757b816c32013b3",
+      "source_bin": "0144_graph.nodes.33.spec.requants.1.shift.bin",
+      "source_sha256": "4f5e1d312b4d1bb8ccaf069c18cddeca414ae78160fb3c793ffc730eef4e4f17",
+      "tensor": "graph.nodes.33.spec.requants.1.shift"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0145_graph.nodes.34.spec.bias.mem",
+      "mem_sha256": "c50718f4f11455951654fa9f73972527baa9ab61e411a89e381185d116c4d6f0",
+      "source_bin": "0145_graph.nodes.34.spec.bias.bin",
+      "source_sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+      "tensor": "graph.nodes.34.spec.bias"
+    },
+    {
+      "byte_lines": 320,
+      "dtype": "<i4",
+      "mem_file": "0146_graph.nodes.34.spec.multiplier.mem",
+      "mem_sha256": "f6c34fd2a7102e026ba50884c3d62429a90a09e77ee88dbc8bab559e35fab989",
+      "source_bin": "0146_graph.nodes.34.spec.multiplier.bin",
+      "source_sha256": "11da49df8aeda598a16a7882486255be64d0a76ac6bb8ecc3803010cb27e0d50",
+      "tensor": "graph.nodes.34.spec.multiplier"
+    },
+    {
+      "byte_lines": 640,
+      "dtype": "<i8",
+      "mem_file": "0147_graph.nodes.34.spec.offset.mem",
+      "mem_sha256": "ff66f6de74e3af13597fe6fd9dc52b82925c2ef851d8f33d01793d6b268996ab",
+      "source_bin": "0147_graph.nodes.34.spec.offset.bin",
+      "source_sha256": "cbd2c99eeccd37cd16bfb15c93be436aec8a2e341507deecc86663da04b391a2",
+      "tensor": "graph.nodes.34.spec.offset"
+    },
+    {
+      "byte_lines": 320,
+      "dtype": "<i4",
+      "mem_file": "0149_graph.nodes.34.spec.shift.mem",
+      "mem_sha256": "234837583203c669e2a60f5819de62b2df1bd8a2fa8b91112f412278d76c63d9",
+      "source_bin": "0149_graph.nodes.34.spec.shift.bin",
+      "source_sha256": "aabfb8502c1ac72b664d627b1085b1510a6cbb458a2ab1f634328bd72eedd46b",
+      "tensor": "graph.nodes.34.spec.shift"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "|i1",
+      "mem_file": "0150_graph.nodes.34.spec.weight.mem",
+      "mem_sha256": "bab61a9f0b971c44547353c25de40cc1002c05f7563e0c59e800f37acf98d017",
+      "source_bin": "0150_graph.nodes.34.spec.weight.bin",
+      "source_sha256": "708a7254518db2c774297527cab54cf66305ace96a8bd0a00734ea6d32a97dd4",
+      "tensor": "graph.nodes.34.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0153_graph.nodes.35.spec.requant.multiplier.mem",
+      "mem_sha256": "4ff3c6f1f54b1d4961c50a9ba95e9a034f10c275f074e5adb3f29a0af5e53724",
+      "source_bin": "0153_graph.nodes.35.spec.requant.multiplier.bin",
+      "source_sha256": "bb9ae5e01c6a864e6ccc1f34de12ac65ba4594be048f6bf0aea2a6395b43229f",
+      "tensor": "graph.nodes.35.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0154_graph.nodes.35.spec.requant.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0154_graph.nodes.35.spec.requant.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.35.spec.requant.shift"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0155_graph.nodes.36.spec.bias.mem",
+      "mem_sha256": "9df11238584ed4c8ab5a0f27c6e52745d9f9e0d9588051e2611d6a06ac037e28",
+      "source_bin": "0155_graph.nodes.36.spec.bias.bin",
+      "source_sha256": "194bee30d30ca04bd3aae976353cefff358a6325b1237cc8e3b9b03a1e276a0b",
+      "tensor": "graph.nodes.36.spec.bias"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0157_graph.nodes.36.spec.requant.multiplier.mem",
+      "mem_sha256": "0ac81dc9ae02d4be71a0f9dac759aface9ac67c202b7db454057dc65f361638c",
+      "source_bin": "0157_graph.nodes.36.spec.requant.multiplier.bin",
+      "source_sha256": "da9a7ad6277367fd1912fe070f3021162d7665f082ec178f42c528c3ac9f69c7",
+      "tensor": "graph.nodes.36.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0158_graph.nodes.36.spec.requant.shift.mem",
+      "mem_sha256": "d1e1a10732cc90f8cde2bd3a2dde894347379bbcfacf656b4b380b8e7a33bb0f",
+      "source_bin": "0158_graph.nodes.36.spec.requant.shift.bin",
+      "source_sha256": "c8fc0da6947b39c9d797324ff2185e7817b132516b6a50ef83a019864f0659e2",
+      "tensor": "graph.nodes.36.spec.requant.shift"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "|i1",
+      "mem_file": "0159_graph.nodes.36.spec.weight.mem",
+      "mem_sha256": "297d995ab6e8f437ce5c5644f27f0b4df2a810a5a966e72e4e751a58e28c096d",
+      "source_bin": "0159_graph.nodes.36.spec.weight.bin",
+      "source_sha256": "832aa3e317fe2f416621980f08f4c2e36c4044c25bf956bc0f1822f58fe653cd",
+      "tensor": "graph.nodes.36.spec.weight"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0162_graph.nodes.37.spec.table.mem",
+      "mem_sha256": "cbd3445c0c655ab13b0bc3c1d022c3a0c7e58d34509ade026b37edadab76913a",
+      "source_bin": "0162_graph.nodes.37.spec.table.bin",
+      "source_sha256": "0ec6e2e905f769bfce9efe8862d5a3eac73067baa0b3b0e4e38a4926883f1183",
+      "tensor": "graph.nodes.37.spec.table"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0163_graph.nodes.38.spec.bias.mem",
+      "mem_sha256": "c50718f4f11455951654fa9f73972527baa9ab61e411a89e381185d116c4d6f0",
+      "source_bin": "0163_graph.nodes.38.spec.bias.bin",
+      "source_sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+      "tensor": "graph.nodes.38.spec.bias"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0165_graph.nodes.38.spec.requant.multiplier.mem",
+      "mem_sha256": "be7a2f3e5bed527d9554f84a7ba545ebce7678fb9e145a9a0700127549f0111d",
+      "source_bin": "0165_graph.nodes.38.spec.requant.multiplier.bin",
+      "source_sha256": "99b876708659b6c9ebd1d7fd658c3906c3caa02f67958121a8a47cb82972959c",
+      "tensor": "graph.nodes.38.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0166_graph.nodes.38.spec.requant.shift.mem",
+      "mem_sha256": "38a3e31e3efd820452f08f732d2dfdb1976d19e61d44fc9c28370fbc866c0940",
+      "source_bin": "0166_graph.nodes.38.spec.requant.shift.bin",
+      "source_sha256": "0e7ecec0d804fcf968eae87ee4809fa11b4c36766ae66b659a570213ad59f70d",
+      "tensor": "graph.nodes.38.spec.requant.shift"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0167_graph.nodes.38.spec.weight.mem",
+      "mem_sha256": "96d77379407325c557d54ed6e6c5bf8235291cf7815aa9b5c97aa28997430944",
+      "source_bin": "0167_graph.nodes.38.spec.weight.bin",
+      "source_sha256": "dd17b51bb605d5f39c027955c2196b690774ce01d8b80b9e7c4cfa31b2efa196",
+      "tensor": "graph.nodes.38.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0170_graph.nodes.39.spec.requants.0.multiplier.mem",
+      "mem_sha256": "158792564655ab70eec1dedd5dca7d163a555b958b032a3e90ed2ba6240ebf74",
+      "source_bin": "0170_graph.nodes.39.spec.requants.0.multiplier.bin",
+      "source_sha256": "34145506603916acc7ea10d3f5221aa782315b2d3ea64313149b1bb030906f6c",
+      "tensor": "graph.nodes.39.spec.requants.0.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0171_graph.nodes.39.spec.requants.0.shift.mem",
+      "mem_sha256": "d7f4d07467eef5c72a029af0cdf5987a9b707bcf9163a320c5e714a0798624f2",
+      "source_bin": "0171_graph.nodes.39.spec.requants.0.shift.bin",
+      "source_sha256": "9a090610d0aa9445db0890179a9dea330334e3b9086987e93af97dbc978fe311",
+      "tensor": "graph.nodes.39.spec.requants.0.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0172_graph.nodes.39.spec.requants.1.multiplier.mem",
+      "mem_sha256": "c799236b17370727e72c10d80ce4a858c3ee677f6d3cc787075f7ef546fe498f",
+      "source_bin": "0172_graph.nodes.39.spec.requants.1.multiplier.bin",
+      "source_sha256": "db0c6e403f9986ccea48d10c6541bc6f9b5161fb1e2db9cf859f661b9fb1bf01",
+      "tensor": "graph.nodes.39.spec.requants.1.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0173_graph.nodes.39.spec.requants.1.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0173_graph.nodes.39.spec.requants.1.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.39.spec.requants.1.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0174_graph.nodes.39.spec.requants.2.multiplier.mem",
+      "mem_sha256": "4a3cffbffca6033821be95ff2c6e6184df0aa54ae817cb36b189e519b675eb42",
+      "source_bin": "0174_graph.nodes.39.spec.requants.2.multiplier.bin",
+      "source_sha256": "2796a2d8593df65596e39da78fe5aac437f4e18ac84467f7ef355abcb6f62ee6",
+      "tensor": "graph.nodes.39.spec.requants.2.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0175_graph.nodes.39.spec.requants.2.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0175_graph.nodes.39.spec.requants.2.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.39.spec.requants.2.shift"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0176_graph.nodes.4.spec.bias.mem",
+      "mem_sha256": "b49ab0fc16f5b3aaddf35328dcbcb997c109fcba23664997be57aa97da175d20",
+      "source_bin": "0176_graph.nodes.4.spec.bias.bin",
+      "source_sha256": "1dc465fe4b086a1c78d1a12ee6bf99cbf027d5e2ee3bc300b1f16617bb52f487",
+      "tensor": "graph.nodes.4.spec.bias"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0178_graph.nodes.4.spec.requant.multiplier.mem",
+      "mem_sha256": "87005f1ad1f6cf70688ac5571c61e2ae93103e430956e3d01761e19ef4326740",
+      "source_bin": "0178_graph.nodes.4.spec.requant.multiplier.bin",
+      "source_sha256": "afa84eaea46adddb036cfbf61a5e11b0c23fb79a22358a336b4ea0b62844a7c7",
+      "tensor": "graph.nodes.4.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0179_graph.nodes.4.spec.requant.shift.mem",
+      "mem_sha256": "a34845dbcefbb33ae519947dccd769a50db07f461f145fff5c25d6084fa094af",
+      "source_bin": "0179_graph.nodes.4.spec.requant.shift.bin",
+      "source_sha256": "44a1a5258282dade83312e086244136a8c44aac3c81164fd282639ce12aed962",
+      "tensor": "graph.nodes.4.spec.requant.shift"
+    },
+    {
+      "byte_lines": 24,
+      "dtype": "|i1",
+      "mem_file": "0180_graph.nodes.4.spec.weight.mem",
+      "mem_sha256": "1cbc2604adca2deff9e887eafe45f811aa53dffaf52ac3eab57516a87753001f",
+      "source_bin": "0180_graph.nodes.4.spec.weight.bin",
+      "source_sha256": "9c2daf27ad28eb010c148146c5a8380ab77957dcc07104212fba733aa5953502",
+      "tensor": "graph.nodes.4.spec.weight"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0182_graph.nodes.40.spec.bias.mem",
+      "mem_sha256": "c50718f4f11455951654fa9f73972527baa9ab61e411a89e381185d116c4d6f0",
+      "source_bin": "0182_graph.nodes.40.spec.bias.bin",
+      "source_sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+      "tensor": "graph.nodes.40.spec.bias"
+    },
+    {
+      "byte_lines": 320,
+      "dtype": "<i4",
+      "mem_file": "0183_graph.nodes.40.spec.multiplier.mem",
+      "mem_sha256": "48bebc6c4c46464134801342362f8b806c04133a516d12e2db701028b4a2f36d",
+      "source_bin": "0183_graph.nodes.40.spec.multiplier.bin",
+      "source_sha256": "b46bbba957f2e254c60eefbb33a2249ab7cc96d1367cd4b526747ee999927ae9",
+      "tensor": "graph.nodes.40.spec.multiplier"
+    },
+    {
+      "byte_lines": 640,
+      "dtype": "<i8",
+      "mem_file": "0184_graph.nodes.40.spec.offset.mem",
+      "mem_sha256": "3fd38ca2e8e8901a05f869b45d33833a8327c7030d8cb12742ea3af98b4cb5da",
+      "source_bin": "0184_graph.nodes.40.spec.offset.bin",
+      "source_sha256": "7e27345691c6c3995bc8d3b1018c918d66ad143ad14a1e5812d2c94bbb02916e",
+      "tensor": "graph.nodes.40.spec.offset"
+    },
+    {
+      "byte_lines": 320,
+      "dtype": "<i4",
+      "mem_file": "0186_graph.nodes.40.spec.shift.mem",
+      "mem_sha256": "82477f6b2defbf669e15d6dc541ed47d6faaa2008f929b47d08246e1a107bee3",
+      "source_bin": "0186_graph.nodes.40.spec.shift.bin",
+      "source_sha256": "029cdee6a17e6ae8dac1ddd563d00904c189a69cd9b28277f2e1a86cb0a418a0",
+      "tensor": "graph.nodes.40.spec.shift"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "|i1",
+      "mem_file": "0187_graph.nodes.40.spec.weight.mem",
+      "mem_sha256": "3ed71a6584b8e2331dfe4133c7a8a6712a4b4493d6d4968cc0c3ca5908cbc831",
+      "source_bin": "0187_graph.nodes.40.spec.weight.bin",
+      "source_sha256": "fa3d3d02b16d4fef297114cb9cd260d1074c4258a95ecc066b6a32b3a248a8fd",
+      "tensor": "graph.nodes.40.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0190_graph.nodes.41.spec.requant.multiplier.mem",
+      "mem_sha256": "2a73abe159d92f0c8cec03ba2e65c8005fbd38273769eb04caa05312b6a8a8f6",
+      "source_bin": "0190_graph.nodes.41.spec.requant.multiplier.bin",
+      "source_sha256": "a08d51d5cb86ed567b992ac354d7301d000ae51c51207e7abfb55f82f0c1c01e",
+      "tensor": "graph.nodes.41.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0191_graph.nodes.41.spec.requant.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0191_graph.nodes.41.spec.requant.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.41.spec.requant.shift"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0192_graph.nodes.42.spec.bias.mem",
+      "mem_sha256": "549df66f97333b3ebe7665f96a8b63c51546cb8ec0a68376348cf9e34fc0ef37",
+      "source_bin": "0192_graph.nodes.42.spec.bias.bin",
+      "source_sha256": "6efa4e2005bd8b553be7d0808c2ae0cd03bef934c2cb0fe7f7dc43bae276dd0d",
+      "tensor": "graph.nodes.42.spec.bias"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0194_graph.nodes.42.spec.requant.multiplier.mem",
+      "mem_sha256": "cf57cd01786103fcc2cf3d23d27251463a572a15a7d506ccaf6c116ebac4349f",
+      "source_bin": "0194_graph.nodes.42.spec.requant.multiplier.bin",
+      "source_sha256": "09364f1b54207916e93c207743b5e72fee61e89fb8bec8ea51dd665082dc7831",
+      "tensor": "graph.nodes.42.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0195_graph.nodes.42.spec.requant.shift.mem",
+      "mem_sha256": "2b09cb4cc910f0928b9a0bab78b8277aed2237681f34db003750ee1591b48a97",
+      "source_bin": "0195_graph.nodes.42.spec.requant.shift.bin",
+      "source_sha256": "2a6193c638ec54ce981b8683ab20d5576d738bf8bd9876fedf70c2686d230369",
+      "tensor": "graph.nodes.42.spec.requant.shift"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "|i1",
+      "mem_file": "0196_graph.nodes.42.spec.weight.mem",
+      "mem_sha256": "3144d44ff70f2302e970c272f98256d6cba5a42382c34a2395fc6aae6853c598",
+      "source_bin": "0196_graph.nodes.42.spec.weight.bin",
+      "source_sha256": "2961def25f0fe51c2bc7ced764bee28524d1ab0e2890cc215360986df6768ede",
+      "tensor": "graph.nodes.42.spec.weight"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0199_graph.nodes.43.spec.table.mem",
+      "mem_sha256": "5a78cc209bbd435453a02fbe78cc5f98a3369e04cd665c6b848309dea8542b94",
+      "source_bin": "0199_graph.nodes.43.spec.table.bin",
+      "source_sha256": "d238fc0d012031a6d57732e7f93ff38cbc7a8ad2fdd86838df377da026bcafdf",
+      "tensor": "graph.nodes.43.spec.table"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0200_graph.nodes.44.spec.bias.mem",
+      "mem_sha256": "c50718f4f11455951654fa9f73972527baa9ab61e411a89e381185d116c4d6f0",
+      "source_bin": "0200_graph.nodes.44.spec.bias.bin",
+      "source_sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+      "tensor": "graph.nodes.44.spec.bias"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0202_graph.nodes.44.spec.requant.multiplier.mem",
+      "mem_sha256": "9d3476e6e6b6c7a5f790c9a7fe43e4f3f6efbdca9441e9c63ca6e4eee4ddfff3",
+      "source_bin": "0202_graph.nodes.44.spec.requant.multiplier.bin",
+      "source_sha256": "85ffe5e538abbfa2eab745490049aa3b7a58bd1cc7ab92a1b77757a4530e73ce",
+      "tensor": "graph.nodes.44.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0203_graph.nodes.44.spec.requant.shift.mem",
+      "mem_sha256": "f5bf3c14e6a6a69af94982db390ce7530c5765a928bcdbcc456148621d4e635e",
+      "source_bin": "0203_graph.nodes.44.spec.requant.shift.bin",
+      "source_sha256": "6d9ca0e4c905d8571e8227cca8931f8e16316e5005f7b4773cbc6c6c16b5ae91",
+      "tensor": "graph.nodes.44.spec.requant.shift"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0204_graph.nodes.44.spec.weight.mem",
+      "mem_sha256": "15019819edf3b3be4de4cdcead7da3070b1bbda7abed0c208a0b0eec98609ffe",
+      "source_bin": "0204_graph.nodes.44.spec.weight.bin",
+      "source_sha256": "a34d3197bae4fd16f991226b7c0c54315589556c3d58c8c5773ff3a226e9ceb7",
+      "tensor": "graph.nodes.44.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0207_graph.nodes.45.spec.requants.0.multiplier.mem",
+      "mem_sha256": "2e40d5aba51562aa3b05dab062d20557be4372b3c19900fc5d090e6175dcdce2",
+      "source_bin": "0207_graph.nodes.45.spec.requants.0.multiplier.bin",
+      "source_sha256": "b1589567a14238cf2f6355721621ff63b896b24bbebadd2a57804ce91c27cc7d",
+      "tensor": "graph.nodes.45.spec.requants.0.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0208_graph.nodes.45.spec.requants.0.shift.mem",
+      "mem_sha256": "d7f4d07467eef5c72a029af0cdf5987a9b707bcf9163a320c5e714a0798624f2",
+      "source_bin": "0208_graph.nodes.45.spec.requants.0.shift.bin",
+      "source_sha256": "9a090610d0aa9445db0890179a9dea330334e3b9086987e93af97dbc978fe311",
+      "tensor": "graph.nodes.45.spec.requants.0.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0209_graph.nodes.45.spec.requants.1.multiplier.mem",
+      "mem_sha256": "6fbf2143bb253c802590f41068426dc8d367b2ae018bec3d103b91efb1a4abf8",
+      "source_bin": "0209_graph.nodes.45.spec.requants.1.multiplier.bin",
+      "source_sha256": "e97da9fcd9ce7201f9364b55bd3d6444cc0bd5232090b33f326131a9bd750727",
+      "tensor": "graph.nodes.45.spec.requants.1.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0210_graph.nodes.45.spec.requants.1.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0210_graph.nodes.45.spec.requants.1.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.45.spec.requants.1.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0211_graph.nodes.45.spec.requants.2.multiplier.mem",
+      "mem_sha256": "eaa8cfe3dd67cfec3ec744be42af1db577fc14280269526f40d89c32fc0d1d71",
+      "source_bin": "0211_graph.nodes.45.spec.requants.2.multiplier.bin",
+      "source_sha256": "54ef17b59661f3ddcd120847f4fe2cb448611aa8cbedf97eb60597e9f143caf1",
+      "tensor": "graph.nodes.45.spec.requants.2.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0212_graph.nodes.45.spec.requants.2.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0212_graph.nodes.45.spec.requants.2.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.45.spec.requants.2.shift"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0213_graph.nodes.46.spec.bias.mem",
+      "mem_sha256": "c50718f4f11455951654fa9f73972527baa9ab61e411a89e381185d116c4d6f0",
+      "source_bin": "0213_graph.nodes.46.spec.bias.bin",
+      "source_sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+      "tensor": "graph.nodes.46.spec.bias"
+    },
+    {
+      "byte_lines": 320,
+      "dtype": "<i4",
+      "mem_file": "0214_graph.nodes.46.spec.multiplier.mem",
+      "mem_sha256": "0ece164759e5c23c08718defe56958974253bccddca5137d4ea9e9a52308fa41",
+      "source_bin": "0214_graph.nodes.46.spec.multiplier.bin",
+      "source_sha256": "6058f87550f86352aec0a6943d20f50a9de733236726bc6e5f0fb44db8741aeb",
+      "tensor": "graph.nodes.46.spec.multiplier"
+    },
+    {
+      "byte_lines": 640,
+      "dtype": "<i8",
+      "mem_file": "0215_graph.nodes.46.spec.offset.mem",
+      "mem_sha256": "7b0db3ec67b33ef68e2cf60577945cfefe8ef4f5ee59c7969861ecf977361ebb",
+      "source_bin": "0215_graph.nodes.46.spec.offset.bin",
+      "source_sha256": "f043d473eceddcf351e9a1ff64f4c42b4bdd7d4cfb1d56b4c34efd5a99074afc",
+      "tensor": "graph.nodes.46.spec.offset"
+    },
+    {
+      "byte_lines": 320,
+      "dtype": "<i4",
+      "mem_file": "0217_graph.nodes.46.spec.shift.mem",
+      "mem_sha256": "6712217241a9e1dee77189e8d8a92b37ba7c8f98c2b7212a0e59be27230b2889",
+      "source_bin": "0217_graph.nodes.46.spec.shift.bin",
+      "source_sha256": "20a296981700ddfae482fd3c12064dbb6ff28a52ae41180885f8756e4fbf915d",
+      "tensor": "graph.nodes.46.spec.shift"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "|i1",
+      "mem_file": "0218_graph.nodes.46.spec.weight.mem",
+      "mem_sha256": "c6446729324e615826d10c4ab7f441457f71d6bc896663d15f80ca83bd9edbed",
+      "source_bin": "0218_graph.nodes.46.spec.weight.bin",
+      "source_sha256": "24f183221ecb40f6c1bb676b78cd96da88f4dd232e4126a450d4de0ddbb9087d",
+      "tensor": "graph.nodes.46.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0221_graph.nodes.47.spec.requant.multiplier.mem",
+      "mem_sha256": "dcb56ff0872f5444c43ef82d4207b3e6b9a1b091a9c51262e0adf78ca9949a9e",
+      "source_bin": "0221_graph.nodes.47.spec.requant.multiplier.bin",
+      "source_sha256": "846b5c2d7c1824a521871978c9d9a2d20564b82e8ada641cc8839ea31f94c53f",
+      "tensor": "graph.nodes.47.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0222_graph.nodes.47.spec.requant.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0222_graph.nodes.47.spec.requant.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.47.spec.requant.shift"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0223_graph.nodes.48.spec.bias.mem",
+      "mem_sha256": "0e45cbd956f1d049061f7dc9bd2f6a5deb4194d5df3db83ac1dd467f25465e5e",
+      "source_bin": "0223_graph.nodes.48.spec.bias.bin",
+      "source_sha256": "caf7a089fff19940ce6a64e707cbd3e982426aa036cf6b79e383da10395ef17d",
+      "tensor": "graph.nodes.48.spec.bias"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0225_graph.nodes.48.spec.requant.multiplier.mem",
+      "mem_sha256": "919f03528e9fbef970c331caf50bda6d3d974ce3743d596d93133cf39b91b178",
+      "source_bin": "0225_graph.nodes.48.spec.requant.multiplier.bin",
+      "source_sha256": "4dfb67ec3b56725ea2a473c7563317980eb5aaff68eb2c8b879b442b33d4ff1c",
+      "tensor": "graph.nodes.48.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0226_graph.nodes.48.spec.requant.shift.mem",
+      "mem_sha256": "e3634c8ead0fa745146830548347da6735fb1ab9b00b5e0ba233223441e7056b",
+      "source_bin": "0226_graph.nodes.48.spec.requant.shift.bin",
+      "source_sha256": "801a1c81ea09e15cadea08fe1656f8d001e7806158cd29ff1746153dcf603192",
+      "tensor": "graph.nodes.48.spec.requant.shift"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "|i1",
+      "mem_file": "0227_graph.nodes.48.spec.weight.mem",
+      "mem_sha256": "7c3c18230b0323e198455cd30cbd7766b4e99c7e930d542ae0e4daf99fe59f1e",
+      "source_bin": "0227_graph.nodes.48.spec.weight.bin",
+      "source_sha256": "42bc273390c0002168b694e4049707e7eacdea2dec7bc3022d9ed93d62973e73",
+      "tensor": "graph.nodes.48.spec.weight"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0230_graph.nodes.49.spec.table.mem",
+      "mem_sha256": "88ba4712c524ca2aa19204e03638816ad0c6d2592ad6473dbbc5e6ce458e7f53",
+      "source_bin": "0230_graph.nodes.49.spec.table.bin",
+      "source_sha256": "435d10ba1e621279cf99094ee84b0d4af7470783da4f1e2bb5f8c5e61b4b7fcb",
+      "tensor": "graph.nodes.49.spec.table"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0232_graph.nodes.5.spec.table.mem",
+      "mem_sha256": "14478f4d7583716b8fb1690208b408b01e33cf32965b6020deba89a4abf4118d",
+      "source_bin": "0232_graph.nodes.5.spec.table.bin",
+      "source_sha256": "2857035719261b6c9559b2d2d411531d3794203fc5f992440f71f73f3c4fc0ff",
+      "tensor": "graph.nodes.5.spec.table"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0233_graph.nodes.50.spec.bias.mem",
+      "mem_sha256": "c50718f4f11455951654fa9f73972527baa9ab61e411a89e381185d116c4d6f0",
+      "source_bin": "0233_graph.nodes.50.spec.bias.bin",
+      "source_sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+      "tensor": "graph.nodes.50.spec.bias"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0235_graph.nodes.50.spec.requant.multiplier.mem",
+      "mem_sha256": "ee85d70e4072ad0f8db298e414374bf046db15062346abedb117d1d2065e6171",
+      "source_bin": "0235_graph.nodes.50.spec.requant.multiplier.bin",
+      "source_sha256": "5e0bfff615a911f5dd20c41d7234ff5eedf62f3ab70fb4069a3624d345989fc4",
+      "tensor": "graph.nodes.50.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i4",
+      "mem_file": "0236_graph.nodes.50.spec.requant.shift.mem",
+      "mem_sha256": "88d651e934842639ac43d021f05376359cec257aa9a8b983aa716d270b3a30dc",
+      "source_bin": "0236_graph.nodes.50.spec.requant.shift.bin",
+      "source_sha256": "4dc21a2393660e39941fa84fcc972d6da1428984cf00de68ac2e87e4fe3de7da",
+      "tensor": "graph.nodes.50.spec.requant.shift"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0237_graph.nodes.50.spec.weight.mem",
+      "mem_sha256": "0bf01023f6e53f283106d1b6c45aabfe13260a093af7e628d809d53e3e878f26",
+      "source_bin": "0237_graph.nodes.50.spec.weight.bin",
+      "source_sha256": "a6a752ff89a5437f815f922cdf9ef4a33c1b41c5190cc9527a586a5649c27dca",
+      "tensor": "graph.nodes.50.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0240_graph.nodes.51.spec.requants.0.multiplier.mem",
+      "mem_sha256": "a767931fa6c9c1a525a1f5d51c8b6f6746154685fad6688823eee09ff7aa47e5",
+      "source_bin": "0240_graph.nodes.51.spec.requants.0.multiplier.bin",
+      "source_sha256": "d21b84f8c829bf825a868bacdecbbea29bf840929a73a8ebea117759cf607488",
+      "tensor": "graph.nodes.51.spec.requants.0.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0241_graph.nodes.51.spec.requants.0.shift.mem",
+      "mem_sha256": "ffc858ea2468ff56aa5e1f704a7834d920e29bb48f2eabc2b944242a4f20138c",
+      "source_bin": "0241_graph.nodes.51.spec.requants.0.shift.bin",
+      "source_sha256": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+      "tensor": "graph.nodes.51.spec.requants.0.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0242_graph.nodes.51.spec.requants.1.multiplier.mem",
+      "mem_sha256": "16f1aa255a2f4e0887e24b6df4f49328f1a7398156add50dce6235a4e9658055",
+      "source_bin": "0242_graph.nodes.51.spec.requants.1.multiplier.bin",
+      "source_sha256": "b27aa1a47b2d895653e56277f55207e93ab9e0e0166cffd2279fca989d273eb2",
+      "tensor": "graph.nodes.51.spec.requants.1.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0243_graph.nodes.51.spec.requants.1.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0243_graph.nodes.51.spec.requants.1.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.51.spec.requants.1.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0244_graph.nodes.51.spec.requants.2.multiplier.mem",
+      "mem_sha256": "01ef3b7b81d609cfc807416b197b8932991c3ce1817b8b84626376108ea143bd",
+      "source_bin": "0244_graph.nodes.51.spec.requants.2.multiplier.bin",
+      "source_sha256": "67a732e1bfd35c1b10c9b29ac1255cf7cbfad9081e4fa2946df83d0558b4098e",
+      "tensor": "graph.nodes.51.spec.requants.2.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0245_graph.nodes.51.spec.requants.2.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0245_graph.nodes.51.spec.requants.2.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.51.spec.requants.2.shift"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0246_graph.nodes.52.spec.bias.mem",
+      "mem_sha256": "38ae9509434d8f3fd57d870e1577cb8ab10fb3308774c36828e393d6f0f6ca79",
+      "source_bin": "0246_graph.nodes.52.spec.bias.bin",
+      "source_sha256": "22ac03af1a8a8e9b4c730e5e11983ae295053ce4b1c9b7a8fc6faeeb392b8e59",
+      "tensor": "graph.nodes.52.spec.bias"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0248_graph.nodes.52.spec.requant.multiplier.mem",
+      "mem_sha256": "c91ca8a0d81412fe2d689fae60eb5cc7dec5ac5f640dedb8b9132f9e32c9505a",
+      "source_bin": "0248_graph.nodes.52.spec.requant.multiplier.bin",
+      "source_sha256": "6cccc1a9e403f8735af9377244c7d7a5ff15256c648bfc00ee91540d155732ac",
+      "tensor": "graph.nodes.52.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0249_graph.nodes.52.spec.requant.shift.mem",
+      "mem_sha256": "dfc099a2e77fa806a1720f85c189cf6ffaa6df2015901bf0eecdb5118748d4c0",
+      "source_bin": "0249_graph.nodes.52.spec.requant.shift.bin",
+      "source_sha256": "7d36af62db6771228f598755ce335d19527ca8dd63ade5c1338d23be428222d3",
+      "tensor": "graph.nodes.52.spec.requant.shift"
+    },
+    {
+      "byte_lines": 320,
+      "dtype": "|i1",
+      "mem_file": "0250_graph.nodes.52.spec.weight.mem",
+      "mem_sha256": "cc6b07d0046f30a50d3614bd9b62c8cc2b0ee56b965ee6875b94ec7bf5e3797e",
+      "source_bin": "0250_graph.nodes.52.spec.weight.bin",
+      "source_sha256": "63b646dd22c6767da96b49f74dea26ac85763e17b257a8bda4cfeee7d9b896db",
+      "tensor": "graph.nodes.52.spec.weight"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0252_graph.nodes.53.spec.bias.mem",
+      "mem_sha256": "3d38420b0cfeb69b6b7621bd34342726fce03f6e47ec02fdc60a4625822d4822",
+      "source_bin": "0252_graph.nodes.53.spec.bias.bin",
+      "source_sha256": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+      "tensor": "graph.nodes.53.spec.bias"
+    },
+    {
+      "byte_lines": 400,
+      "dtype": "<i4",
+      "mem_file": "0253_graph.nodes.53.spec.multiplier.mem",
+      "mem_sha256": "12428eb4aee6fe52d87598770b1c14d269e31482237491842955b05f5e6f7b71",
+      "source_bin": "0253_graph.nodes.53.spec.multiplier.bin",
+      "source_sha256": "9b3fff40b6b5bcb44c653b8ca51678d6582b94690bfcf971d8ebb55e9ed6a9d6",
+      "tensor": "graph.nodes.53.spec.multiplier"
+    },
+    {
+      "byte_lines": 800,
+      "dtype": "<i8",
+      "mem_file": "0254_graph.nodes.53.spec.offset.mem",
+      "mem_sha256": "f98d76d0298dbca94aa459ef16517224d06c085d8e303236b389970605ba8b1e",
+      "source_bin": "0254_graph.nodes.53.spec.offset.bin",
+      "source_sha256": "387aaf2ed6f0b76c8ae7316c25914df49442dba29cf493bccca7c2821c0c9da0",
+      "tensor": "graph.nodes.53.spec.offset"
+    },
+    {
+      "byte_lines": 400,
+      "dtype": "<i4",
+      "mem_file": "0256_graph.nodes.53.spec.shift.mem",
+      "mem_sha256": "bb0c20e52f2930b235c96a7941173c87d0829de43c79879019d9c7ca279d1f38",
+      "source_bin": "0256_graph.nodes.53.spec.shift.bin",
+      "source_sha256": "ecfc56e9cca7204b3cdc6bfad98ed46239f5371666e65a198efc1dc31ece13ce",
+      "tensor": "graph.nodes.53.spec.shift"
+    },
+    {
+      "byte_lines": 60,
+      "dtype": "|i1",
+      "mem_file": "0257_graph.nodes.53.spec.weight.mem",
+      "mem_sha256": "b533c1c5eec6a3c23e7d6cd08e857c56ccd6f7aac9f49eb78ff9768413c93b61",
+      "source_bin": "0257_graph.nodes.53.spec.weight.bin",
+      "source_sha256": "400b18a1f8bc2a1f415fc376c982d54222ac788e6bd96a2275a79d0e51888103",
+      "tensor": "graph.nodes.53.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0260_graph.nodes.54.spec.requant.multiplier.mem",
+      "mem_sha256": "bd0c3e9e75ee4992447f071b5eba3b0caffb85287729390a208723ced185388a",
+      "source_bin": "0260_graph.nodes.54.spec.requant.multiplier.bin",
+      "source_sha256": "b7b142104bd02db7742bbffa3d4860bfbc46af07c5c4353d92d33ecd445dfcba",
+      "tensor": "graph.nodes.54.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0261_graph.nodes.54.spec.requant.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0261_graph.nodes.54.spec.requant.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.54.spec.requant.shift"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0262_graph.nodes.55.spec.bias.mem",
+      "mem_sha256": "d1b8e1fb027683617a0e2f4b13aac09128be4af76d32a55f2bf979d49873d09e",
+      "source_bin": "0262_graph.nodes.55.spec.bias.bin",
+      "source_sha256": "8944ba852bf96bc416a8520be826a77c53542a50cb11095fb41c01864328388d",
+      "tensor": "graph.nodes.55.spec.bias"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0264_graph.nodes.55.spec.requant.multiplier.mem",
+      "mem_sha256": "fcb60e10a4144afc91f3e9dbfb58de5797d33db0b74c33ac283e9f8f4b47084d",
+      "source_bin": "0264_graph.nodes.55.spec.requant.multiplier.bin",
+      "source_sha256": "87720d114e9d63ecfc774eb5c5f99cde04663c0021192205a0ef760a7f7eafd6",
+      "tensor": "graph.nodes.55.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0265_graph.nodes.55.spec.requant.shift.mem",
+      "mem_sha256": "961590cd0a49d733d5b1179dab2cf0fed6222da71bd16e9889df6e55784f6134",
+      "source_bin": "0265_graph.nodes.55.spec.requant.shift.bin",
+      "source_sha256": "37b4c107fa9d5e1d94537540d234b970537ab6bdeb85b4ef5081bd6ab73d7708",
+      "tensor": "graph.nodes.55.spec.requant.shift"
+    },
+    {
+      "byte_lines": 60,
+      "dtype": "|i1",
+      "mem_file": "0266_graph.nodes.55.spec.weight.mem",
+      "mem_sha256": "afc707c520a2a3ee9c4a49fab8d3c13c59499aaccbaa61b17e3f66a73177f4a0",
+      "source_bin": "0266_graph.nodes.55.spec.weight.bin",
+      "source_sha256": "5905af27f92b8588ab7a0e5fee3227da6e129a788bbe48d9ab979fc8991c5e6b",
+      "tensor": "graph.nodes.55.spec.weight"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0269_graph.nodes.56.spec.table.mem",
+      "mem_sha256": "91d5bfb28e27581930bf25e797ea21279e7e82eaabb7e6f0805c3498c061d09e",
+      "source_bin": "0269_graph.nodes.56.spec.table.bin",
+      "source_sha256": "795c09464f6c4afbfc5d66404778f0d8702f9d504907df0cafd76053235e8ec0",
+      "tensor": "graph.nodes.56.spec.table"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0270_graph.nodes.57.spec.bias.mem",
+      "mem_sha256": "3d38420b0cfeb69b6b7621bd34342726fce03f6e47ec02fdc60a4625822d4822",
+      "source_bin": "0270_graph.nodes.57.spec.bias.bin",
+      "source_sha256": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+      "tensor": "graph.nodes.57.spec.bias"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0272_graph.nodes.57.spec.requant.multiplier.mem",
+      "mem_sha256": "5c227067da43236522a750d304da8de4095fb9f675d00a4f7707b9aa852638cc",
+      "source_bin": "0272_graph.nodes.57.spec.requant.multiplier.bin",
+      "source_sha256": "d026d91b42b189cd30a64efa4b63adb3f456d3b2bcba6ce22eac309765fafc2c",
+      "tensor": "graph.nodes.57.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0273_graph.nodes.57.spec.requant.shift.mem",
+      "mem_sha256": "d0455ee1aec9def4a003250b39b4ddf0dd7af329f857d2361141ed1df7a18443",
+      "source_bin": "0273_graph.nodes.57.spec.requant.shift.bin",
+      "source_sha256": "0c5faff141e53589b4c191db1b3afe0f4704894d6d7dde44ee7c846da959b012",
+      "tensor": "graph.nodes.57.spec.requant.shift"
+    },
+    {
+      "byte_lines": 400,
+      "dtype": "|i1",
+      "mem_file": "0274_graph.nodes.57.spec.weight.mem",
+      "mem_sha256": "ce9eb58257073f4a4cc42ed462052b261ae4555330ca4efb79dcfe33c1ad1419",
+      "source_bin": "0274_graph.nodes.57.spec.weight.bin",
+      "source_sha256": "c4f730873e4607bc6b3b8721025a5ef6a92a4e55d6e51f1028d11309de3a88ff",
+      "tensor": "graph.nodes.57.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0277_graph.nodes.58.spec.requants.0.multiplier.mem",
+      "mem_sha256": "b80a689b5c87d15c1cdb1817db9e6fb38545674b8ca60f6f949ffe45d9d2268a",
+      "source_bin": "0277_graph.nodes.58.spec.requants.0.multiplier.bin",
+      "source_sha256": "052703433f19d1547aebc3f390b0ca6d29e90f0ca4fc52e1d646d815adb161fb",
+      "tensor": "graph.nodes.58.spec.requants.0.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0278_graph.nodes.58.spec.requants.0.shift.mem",
+      "mem_sha256": "ffc858ea2468ff56aa5e1f704a7834d920e29bb48f2eabc2b944242a4f20138c",
+      "source_bin": "0278_graph.nodes.58.spec.requants.0.shift.bin",
+      "source_sha256": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+      "tensor": "graph.nodes.58.spec.requants.0.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0279_graph.nodes.58.spec.requants.1.multiplier.mem",
+      "mem_sha256": "ebd620121f151ee66f782fe73a02a9adf55ccb593477ad68d8f7af0b10b2fcee",
+      "source_bin": "0279_graph.nodes.58.spec.requants.1.multiplier.bin",
+      "source_sha256": "c4951715afaf88f70f333b3604d224d9921735122fd634c001dc20ef7d4b273c",
+      "tensor": "graph.nodes.58.spec.requants.1.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0280_graph.nodes.58.spec.requants.1.shift.mem",
+      "mem_sha256": "8c7851479b6f6f9bb4a2c912d0e1598e4915430978d92a5c6757b816c32013b3",
+      "source_bin": "0280_graph.nodes.58.spec.requants.1.shift.bin",
+      "source_sha256": "4f5e1d312b4d1bb8ccaf069c18cddeca414ae78160fb3c793ffc730eef4e4f17",
+      "tensor": "graph.nodes.58.spec.requants.1.shift"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0281_graph.nodes.59.spec.bias.mem",
+      "mem_sha256": "3d38420b0cfeb69b6b7621bd34342726fce03f6e47ec02fdc60a4625822d4822",
+      "source_bin": "0281_graph.nodes.59.spec.bias.bin",
+      "source_sha256": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+      "tensor": "graph.nodes.59.spec.bias"
+    },
+    {
+      "byte_lines": 400,
+      "dtype": "<i4",
+      "mem_file": "0282_graph.nodes.59.spec.multiplier.mem",
+      "mem_sha256": "78646c3495f8e4a83139c1b7140a91478ef72c2b9c7f9f2ecb80e8a9e5b5ac48",
+      "source_bin": "0282_graph.nodes.59.spec.multiplier.bin",
+      "source_sha256": "cc7772a8657559c7831ad853376a68d7999f1ea9eecdc149fb8ca34cb68dea87",
+      "tensor": "graph.nodes.59.spec.multiplier"
+    },
+    {
+      "byte_lines": 800,
+      "dtype": "<i8",
+      "mem_file": "0283_graph.nodes.59.spec.offset.mem",
+      "mem_sha256": "ce470f9810161683c9ce03feee97815910c7dd163dae91b4b3346fe096a24150",
+      "source_bin": "0283_graph.nodes.59.spec.offset.bin",
+      "source_sha256": "7bcfbf8ca8c94e1e3df0518d19db8ffce0d04dff642bc7af624254f83ffad2e9",
+      "tensor": "graph.nodes.59.spec.offset"
+    },
+    {
+      "byte_lines": 400,
+      "dtype": "<i4",
+      "mem_file": "0285_graph.nodes.59.spec.shift.mem",
+      "mem_sha256": "396d04b54cdcfd45a07459961e72a6c2228a3a5d58f35a86321c50973805ad8f",
+      "source_bin": "0285_graph.nodes.59.spec.shift.bin",
+      "source_sha256": "4039ed85e3264c6481ddadbbefbbefe84ec12dba8606fe7d849c6ee272dc82ba",
+      "tensor": "graph.nodes.59.spec.shift"
+    },
+    {
+      "byte_lines": 60,
+      "dtype": "|i1",
+      "mem_file": "0286_graph.nodes.59.spec.weight.mem",
+      "mem_sha256": "fcc544d96bd88ec67244c5f069c70df4ef8d2bbd85082067ce7394fe54107c9d",
+      "source_bin": "0286_graph.nodes.59.spec.weight.bin",
+      "source_sha256": "222c7a0409fe53bb9279c43f1fc9dbc117da0be59d916a5ab9ffd4ee5237912c",
+      "tensor": "graph.nodes.59.spec.weight"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0288_graph.nodes.6.spec.bias.mem",
+      "mem_sha256": "7958c9821662ce61cd6aeca1e307657cd9af0c69864c9e7ce2676c77f666d9c4",
+      "source_bin": "0288_graph.nodes.6.spec.bias.bin",
+      "source_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+      "tensor": "graph.nodes.6.spec.bias"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0290_graph.nodes.6.spec.requant.multiplier.mem",
+      "mem_sha256": "42c16d70729a22ee510bc21973b104dff8f9bf42603e8b13097729ae38178da7",
+      "source_bin": "0290_graph.nodes.6.spec.requant.multiplier.bin",
+      "source_sha256": "9ca57195e02b1427dec4e55b361100b0d7b9c98edd39a4b1f8940c546e2a309d",
+      "tensor": "graph.nodes.6.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0291_graph.nodes.6.spec.requant.shift.mem",
+      "mem_sha256": "3d72dddd6eb61448fec9ad76e3ab160e8d18a12ad89b67c84b72fc284d70df50",
+      "source_bin": "0291_graph.nodes.6.spec.requant.shift.bin",
+      "source_sha256": "9bf304aba776ef44331292de11a8e3e89291ac2b0975664bfd9bf12b3fc3eb62",
+      "tensor": "graph.nodes.6.spec.requant.shift"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "|i1",
+      "mem_file": "0292_graph.nodes.6.spec.weight.mem",
+      "mem_sha256": "fd15d9b347cf3adffbc5990bac1a061be88c9a8294af38964d0b8971d686c0ff",
+      "source_bin": "0292_graph.nodes.6.spec.weight.bin",
+      "source_sha256": "14cb95de4cd92b99069fba408083a57199cd1af40d58058098093d363ecec87a",
+      "tensor": "graph.nodes.6.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0295_graph.nodes.60.spec.requant.multiplier.mem",
+      "mem_sha256": "fc87bee02c9808f3bd5bdebbc7c04246d68a9a532ee7ec3a7de52330765cf3a9",
+      "source_bin": "0295_graph.nodes.60.spec.requant.multiplier.bin",
+      "source_sha256": "75b907960e927db2d653ae4e1cfd4642d477a64079dcdb00d0d3d63c2ce12e20",
+      "tensor": "graph.nodes.60.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0296_graph.nodes.60.spec.requant.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0296_graph.nodes.60.spec.requant.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.60.spec.requant.shift"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0297_graph.nodes.61.spec.bias.mem",
+      "mem_sha256": "1c0deaaa21e05ce69b6ea6338e30935a324f6c7aeb651b7a273c788fd19dc02b",
+      "source_bin": "0297_graph.nodes.61.spec.bias.bin",
+      "source_sha256": "fa8a28ff4998729ba4f55424e442efe1ae3f047784f3a2a190e4fa0b9a423ea6",
+      "tensor": "graph.nodes.61.spec.bias"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0299_graph.nodes.61.spec.requant.multiplier.mem",
+      "mem_sha256": "f24797aa05c603e172d6575b9e68dd633be586fd0af87bdd7251d40e0dda7df8",
+      "source_bin": "0299_graph.nodes.61.spec.requant.multiplier.bin",
+      "source_sha256": "274f1f23d7534ccf9b2253bf0f895211b8bf151d25762556a1632e49ca2bd2b1",
+      "tensor": "graph.nodes.61.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0300_graph.nodes.61.spec.requant.shift.mem",
+      "mem_sha256": "850ac2ad7a36897f5b951c342ca05dd633fb44e7f0556e706c06cb3564d55edf",
+      "source_bin": "0300_graph.nodes.61.spec.requant.shift.bin",
+      "source_sha256": "e3c5703643cd88185d6f2537427946e6d434db636a00581b04006465d6f32129",
+      "tensor": "graph.nodes.61.spec.requant.shift"
+    },
+    {
+      "byte_lines": 60,
+      "dtype": "|i1",
+      "mem_file": "0301_graph.nodes.61.spec.weight.mem",
+      "mem_sha256": "34eef0618250d257ecbdd7c2d3cdb12de30aa9d79cfd0d2220faff33d916c7f2",
+      "source_bin": "0301_graph.nodes.61.spec.weight.bin",
+      "source_sha256": "63c37774ab113ef6220a43d9291ca7f65602700cdfbb0a96003c37399906ee5a",
+      "tensor": "graph.nodes.61.spec.weight"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0304_graph.nodes.62.spec.table.mem",
+      "mem_sha256": "673693c5f41270b508b1556adfd2990b643e50a4b9b886f308d6ad21a243c26e",
+      "source_bin": "0304_graph.nodes.62.spec.table.bin",
+      "source_sha256": "231fb376bd6b6663f7037968c025a0ec01ca3a4ffbbcf8b32b66b1b0b1b0f9ef",
+      "tensor": "graph.nodes.62.spec.table"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0305_graph.nodes.63.spec.bias.mem",
+      "mem_sha256": "3d38420b0cfeb69b6b7621bd34342726fce03f6e47ec02fdc60a4625822d4822",
+      "source_bin": "0305_graph.nodes.63.spec.bias.bin",
+      "source_sha256": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+      "tensor": "graph.nodes.63.spec.bias"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0307_graph.nodes.63.spec.requant.multiplier.mem",
+      "mem_sha256": "6db91900fe35655cf0f73e6a54a23289392943fd9caefc3eff541c06e986b3ef",
+      "source_bin": "0307_graph.nodes.63.spec.requant.multiplier.bin",
+      "source_sha256": "a2a457670a4c6d4a283dfc22c99f1d9d4cd835d0f39970e69e20df205c648bcb",
+      "tensor": "graph.nodes.63.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0308_graph.nodes.63.spec.requant.shift.mem",
+      "mem_sha256": "b0d5d3eda73a4ca26177d953364e65dfde0e7efbe4559763d7f427d84530a2a0",
+      "source_bin": "0308_graph.nodes.63.spec.requant.shift.bin",
+      "source_sha256": "9efcd19fd6a37d9f5932fa6fb2993b3fe53e5df968c396a83f25fde0c97a84eb",
+      "tensor": "graph.nodes.63.spec.requant.shift"
+    },
+    {
+      "byte_lines": 400,
+      "dtype": "|i1",
+      "mem_file": "0309_graph.nodes.63.spec.weight.mem",
+      "mem_sha256": "e54dee459eaf0330a3258f2e450397387bea7c9a5d310f71048e3655b984e2ec",
+      "source_bin": "0309_graph.nodes.63.spec.weight.bin",
+      "source_sha256": "f9bbd016e814fdb6b2c2eb123d71954f32528dad453090e2127d0d7b0148802a",
+      "tensor": "graph.nodes.63.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0312_graph.nodes.64.spec.requants.0.multiplier.mem",
+      "mem_sha256": "5fc2dd31faec4d7846a9c8d10e4edec036619dff63a80a7f5fc1ced1bf328d63",
+      "source_bin": "0312_graph.nodes.64.spec.requants.0.multiplier.bin",
+      "source_sha256": "50ef496b1cce4f708754ae0b804ce2b5219426f76ca8b279f7d32c7eef4c2064",
+      "tensor": "graph.nodes.64.spec.requants.0.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0313_graph.nodes.64.spec.requants.0.shift.mem",
+      "mem_sha256": "ffc858ea2468ff56aa5e1f704a7834d920e29bb48f2eabc2b944242a4f20138c",
+      "source_bin": "0313_graph.nodes.64.spec.requants.0.shift.bin",
+      "source_sha256": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+      "tensor": "graph.nodes.64.spec.requants.0.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0314_graph.nodes.64.spec.requants.1.multiplier.mem",
+      "mem_sha256": "c488862c8520c6202079b18c139a8a517054134209f44b1eff5107473b2d11ec",
+      "source_bin": "0314_graph.nodes.64.spec.requants.1.multiplier.bin",
+      "source_sha256": "825c1302d4020c94600d59a3820f9f83cd44a316351e4ebea4624915c774ceaf",
+      "tensor": "graph.nodes.64.spec.requants.1.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0315_graph.nodes.64.spec.requants.1.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0315_graph.nodes.64.spec.requants.1.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.64.spec.requants.1.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0316_graph.nodes.64.spec.requants.2.multiplier.mem",
+      "mem_sha256": "8ec20458b64803b9256bfd4511d179a809094c586a97618bc63c8697f65b52e0",
+      "source_bin": "0316_graph.nodes.64.spec.requants.2.multiplier.bin",
+      "source_sha256": "efa8d09fdc380c2396392d9a97cf18585f1f737bd436a9bd065a67303476b6f1",
+      "tensor": "graph.nodes.64.spec.requants.2.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0317_graph.nodes.64.spec.requants.2.shift.mem",
+      "mem_sha256": "ffc858ea2468ff56aa5e1f704a7834d920e29bb48f2eabc2b944242a4f20138c",
+      "source_bin": "0317_graph.nodes.64.spec.requants.2.shift.bin",
+      "source_sha256": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+      "tensor": "graph.nodes.64.spec.requants.2.shift"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0318_graph.nodes.65.spec.bias.mem",
+      "mem_sha256": "3d38420b0cfeb69b6b7621bd34342726fce03f6e47ec02fdc60a4625822d4822",
+      "source_bin": "0318_graph.nodes.65.spec.bias.bin",
+      "source_sha256": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+      "tensor": "graph.nodes.65.spec.bias"
+    },
+    {
+      "byte_lines": 400,
+      "dtype": "<i4",
+      "mem_file": "0319_graph.nodes.65.spec.multiplier.mem",
+      "mem_sha256": "a9c5c37191be5cde19798720a86d71c3e7543454532760617e7cbcf24e377e32",
+      "source_bin": "0319_graph.nodes.65.spec.multiplier.bin",
+      "source_sha256": "66c1342b04405eadf603db0558a9d4589fdbb32306c49fb1966bb5d0c76940ee",
+      "tensor": "graph.nodes.65.spec.multiplier"
+    },
+    {
+      "byte_lines": 800,
+      "dtype": "<i8",
+      "mem_file": "0320_graph.nodes.65.spec.offset.mem",
+      "mem_sha256": "04c64beef4c38f6ef2de477d34fab747ca86e6d7285dd5e22afe72a847a1faa5",
+      "source_bin": "0320_graph.nodes.65.spec.offset.bin",
+      "source_sha256": "24985a888e523ad5c7fa7f4663f7ef446a43f5d4a91f1047dae881348a2a9483",
+      "tensor": "graph.nodes.65.spec.offset"
+    },
+    {
+      "byte_lines": 400,
+      "dtype": "<i4",
+      "mem_file": "0322_graph.nodes.65.spec.shift.mem",
+      "mem_sha256": "80361586b8341f35887ec1e88a3922dd55947502d3a1c9d4e58e3dc837595a49",
+      "source_bin": "0322_graph.nodes.65.spec.shift.bin",
+      "source_sha256": "68597c05160e0ddc28c6d8ea10dc7a0c1e83298dc4005500dd0d3a47c2461fd6",
+      "tensor": "graph.nodes.65.spec.shift"
+    },
+    {
+      "byte_lines": 60,
+      "dtype": "|i1",
+      "mem_file": "0323_graph.nodes.65.spec.weight.mem",
+      "mem_sha256": "154403e3017457938393eb7b1eaeb2ea361d312fb4639244afae17b14071401e",
+      "source_bin": "0323_graph.nodes.65.spec.weight.bin",
+      "source_sha256": "71d9027777ab7eb5b1ec5b49244bdfdf3c752e06463c3b42eec3a8c267eb07b8",
+      "tensor": "graph.nodes.65.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0326_graph.nodes.66.spec.requant.multiplier.mem",
+      "mem_sha256": "e07d5ef9efb9d703dad8dfaeb459690291b6c01e9818d6b04b281cd46e30cd4d",
+      "source_bin": "0326_graph.nodes.66.spec.requant.multiplier.bin",
+      "source_sha256": "9437813b249e6ee2dcee1b22c7199f5eb8d5d71472cc40c98b55b4b67e975fc7",
+      "tensor": "graph.nodes.66.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0327_graph.nodes.66.spec.requant.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0327_graph.nodes.66.spec.requant.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.66.spec.requant.shift"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0328_graph.nodes.67.spec.bias.mem",
+      "mem_sha256": "77a02535c8f6fabef552522dee163780059ef51494c368f677eda8a1bc7313d1",
+      "source_bin": "0328_graph.nodes.67.spec.bias.bin",
+      "source_sha256": "e70331aee291dc7e63dc6d7e51afb0c536934830dd532fb068fdab5181779672",
+      "tensor": "graph.nodes.67.spec.bias"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0330_graph.nodes.67.spec.requant.multiplier.mem",
+      "mem_sha256": "4e62d89a038f83e47bd4f04e2ecc0b1dd2293cde25c488ad22eff8ea0dbc6078",
+      "source_bin": "0330_graph.nodes.67.spec.requant.multiplier.bin",
+      "source_sha256": "9c840c8c28c54080d7db7e76bc44eeae072e5515d53da9f0a9dbb89235e66b0f",
+      "tensor": "graph.nodes.67.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0331_graph.nodes.67.spec.requant.shift.mem",
+      "mem_sha256": "c00de0f88519d9c6a9952f70d8d947e21fca5ddbed09b91c504226ecba25e585",
+      "source_bin": "0331_graph.nodes.67.spec.requant.shift.bin",
+      "source_sha256": "d751a4aacef65b69a349bbcf094914875e56cb59f095ab080922d6ecdb91f05e",
+      "tensor": "graph.nodes.67.spec.requant.shift"
+    },
+    {
+      "byte_lines": 60,
+      "dtype": "|i1",
+      "mem_file": "0332_graph.nodes.67.spec.weight.mem",
+      "mem_sha256": "5b3a380cc9faf1bdce2234f1377f367c322b4e1e57e9d649f3158ae9037ef707",
+      "source_bin": "0332_graph.nodes.67.spec.weight.bin",
+      "source_sha256": "c9602ea08e25d6ea1622f31473252c89cd831ec2b66bb345e0535807fee5baaa",
+      "tensor": "graph.nodes.67.spec.weight"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0335_graph.nodes.68.spec.table.mem",
+      "mem_sha256": "e4cae107c86dff800da7345b569637c2b31175c131f44b1792a1318344fc9150",
+      "source_bin": "0335_graph.nodes.68.spec.table.bin",
+      "source_sha256": "d57cab67a6290eb0420ac2b77e6fde1cdf74a10ef1309e39d375c0eb10d85607",
+      "tensor": "graph.nodes.68.spec.table"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0336_graph.nodes.69.spec.bias.mem",
+      "mem_sha256": "3d38420b0cfeb69b6b7621bd34342726fce03f6e47ec02fdc60a4625822d4822",
+      "source_bin": "0336_graph.nodes.69.spec.bias.bin",
+      "source_sha256": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+      "tensor": "graph.nodes.69.spec.bias"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0338_graph.nodes.69.spec.requant.multiplier.mem",
+      "mem_sha256": "41cd2067ceb7c61a68c3d8163314069ec94a15501a53f09cae41d2e4e086e5ab",
+      "source_bin": "0338_graph.nodes.69.spec.requant.multiplier.bin",
+      "source_sha256": "9fa4d5dc893cc438fd233434ae39c3c7a8e7e37f010d8cf32f957baa988fd876",
+      "tensor": "graph.nodes.69.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0339_graph.nodes.69.spec.requant.shift.mem",
+      "mem_sha256": "48b021cfe8ed1d0baf4fed612e8513f95cc6bffe07f23594f86c7e3e99bb7e1f",
+      "source_bin": "0339_graph.nodes.69.spec.requant.shift.bin",
+      "source_sha256": "55e05823cd4a2a5c9ae14d44a7afb08e6829ee899f0c9b6b0f508ba7cbfa0237",
+      "tensor": "graph.nodes.69.spec.requant.shift"
+    },
+    {
+      "byte_lines": 400,
+      "dtype": "|i1",
+      "mem_file": "0340_graph.nodes.69.spec.weight.mem",
+      "mem_sha256": "844bfc10b891e653d074b2dd57aaf1937ea2f93f32c995c7a3214b6f8bbd6880",
+      "source_bin": "0340_graph.nodes.69.spec.weight.bin",
+      "source_sha256": "fa865567556af5377b4896a061c8edbb4ac7fd1f0b943d6fd3b2d27ad9222fc0",
+      "tensor": "graph.nodes.69.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0343_graph.nodes.7.spec.requants.0.multiplier.mem",
+      "mem_sha256": "930c9d90490efdc23c0af22559e0422733769fb860922c4fdf568adf461c9aae",
+      "source_bin": "0343_graph.nodes.7.spec.requants.0.multiplier.bin",
+      "source_sha256": "2e7a57bdc84c1b1d28bc4426de2e10c533f4bdc74c3efb603660a8716611c237",
+      "tensor": "graph.nodes.7.spec.requants.0.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0344_graph.nodes.7.spec.requants.0.shift.mem",
+      "mem_sha256": "261d15b0285de0eaeca2ecef4b087e229236377af86b6aef14e270f16cd14c41",
+      "source_bin": "0344_graph.nodes.7.spec.requants.0.shift.bin",
+      "source_sha256": "1b9334feece6ca2121e24cd36a7251aa37a2eed10a0a3533009030b9d65358b4",
+      "tensor": "graph.nodes.7.spec.requants.0.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0345_graph.nodes.7.spec.requants.1.multiplier.mem",
+      "mem_sha256": "9705fb3fd54cd8c1d8fd898765afd2a5f7d54c04cd0b444a4372dca2ee57e076",
+      "source_bin": "0345_graph.nodes.7.spec.requants.1.multiplier.bin",
+      "source_sha256": "f4a1f2095d53c49ff203af2cbb73e7971fa01347b727463f1d79c593c6fa26a8",
+      "tensor": "graph.nodes.7.spec.requants.1.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0346_graph.nodes.7.spec.requants.1.shift.mem",
+      "mem_sha256": "8c7851479b6f6f9bb4a2c912d0e1598e4915430978d92a5c6757b816c32013b3",
+      "source_bin": "0346_graph.nodes.7.spec.requants.1.shift.bin",
+      "source_sha256": "4f5e1d312b4d1bb8ccaf069c18cddeca414ae78160fb3c793ffc730eef4e4f17",
+      "tensor": "graph.nodes.7.spec.requants.1.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0348_graph.nodes.70.spec.requants.0.multiplier.mem",
+      "mem_sha256": "796705f30a3f0bddf0f1d74cc49d1673730c140d15deb5f8484aae669f834d21",
+      "source_bin": "0348_graph.nodes.70.spec.requants.0.multiplier.bin",
+      "source_sha256": "a10f58b7ed51e9f3f859e46330ef0725789747c60852df62bd242660c6593940",
+      "tensor": "graph.nodes.70.spec.requants.0.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0349_graph.nodes.70.spec.requants.0.shift.mem",
+      "mem_sha256": "ffc858ea2468ff56aa5e1f704a7834d920e29bb48f2eabc2b944242a4f20138c",
+      "source_bin": "0349_graph.nodes.70.spec.requants.0.shift.bin",
+      "source_sha256": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+      "tensor": "graph.nodes.70.spec.requants.0.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0350_graph.nodes.70.spec.requants.1.multiplier.mem",
+      "mem_sha256": "7f2e6a133dceff8b84de161e2eb7494b9051824635f6d43b3dcc226113c10787",
+      "source_bin": "0350_graph.nodes.70.spec.requants.1.multiplier.bin",
+      "source_sha256": "11a78d7a900e29ff2962a2d91c02637ae98785fa58ee151365e1a5a5e16296c7",
+      "tensor": "graph.nodes.70.spec.requants.1.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0351_graph.nodes.70.spec.requants.1.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0351_graph.nodes.70.spec.requants.1.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.70.spec.requants.1.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0352_graph.nodes.70.spec.requants.2.multiplier.mem",
+      "mem_sha256": "f8f36976b25d6a811c1573399dbd1c7a534a87893224924157af9ae38782f033",
+      "source_bin": "0352_graph.nodes.70.spec.requants.2.multiplier.bin",
+      "source_sha256": "4b731af742cfef594611d7924e5e35e2e37e1e90c00cfa1213722ee0655f6d54",
+      "tensor": "graph.nodes.70.spec.requants.2.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0353_graph.nodes.70.spec.requants.2.shift.mem",
+      "mem_sha256": "8c7851479b6f6f9bb4a2c912d0e1598e4915430978d92a5c6757b816c32013b3",
+      "source_bin": "0353_graph.nodes.70.spec.requants.2.shift.bin",
+      "source_sha256": "4f5e1d312b4d1bb8ccaf069c18cddeca414ae78160fb3c793ffc730eef4e4f17",
+      "tensor": "graph.nodes.70.spec.requants.2.shift"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0354_graph.nodes.71.spec.bias.mem",
+      "mem_sha256": "3d38420b0cfeb69b6b7621bd34342726fce03f6e47ec02fdc60a4625822d4822",
+      "source_bin": "0354_graph.nodes.71.spec.bias.bin",
+      "source_sha256": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+      "tensor": "graph.nodes.71.spec.bias"
+    },
+    {
+      "byte_lines": 400,
+      "dtype": "<i4",
+      "mem_file": "0355_graph.nodes.71.spec.multiplier.mem",
+      "mem_sha256": "4bd98e11c6451be9e833270b681dfc8a60f7aaae0133464d076d403e507fd5f4",
+      "source_bin": "0355_graph.nodes.71.spec.multiplier.bin",
+      "source_sha256": "de41b58481a937760c967b8f12e09a31c4f0f323f60c73cfbfc8e5ac0e6b18b8",
+      "tensor": "graph.nodes.71.spec.multiplier"
+    },
+    {
+      "byte_lines": 800,
+      "dtype": "<i8",
+      "mem_file": "0356_graph.nodes.71.spec.offset.mem",
+      "mem_sha256": "f3b68c86187d280ca26355cff9459a40ecf1ab2016a4fca87af1edfd052446d2",
+      "source_bin": "0356_graph.nodes.71.spec.offset.bin",
+      "source_sha256": "b18784c3cddbca7805c3c79e2b93732bb6f17c7c106e3d7efb2b96684748c000",
+      "tensor": "graph.nodes.71.spec.offset"
+    },
+    {
+      "byte_lines": 400,
+      "dtype": "<i4",
+      "mem_file": "0358_graph.nodes.71.spec.shift.mem",
+      "mem_sha256": "0c598cac1d9a203be41937e2afe0534177d0ab779420e2863fa91b9f34b8e708",
+      "source_bin": "0358_graph.nodes.71.spec.shift.bin",
+      "source_sha256": "09d963012b15e9d65135ed4b57b1b780cc3c64515f5ada3f808375319f2a2630",
+      "tensor": "graph.nodes.71.spec.shift"
+    },
+    {
+      "byte_lines": 60,
+      "dtype": "|i1",
+      "mem_file": "0359_graph.nodes.71.spec.weight.mem",
+      "mem_sha256": "3f10fdb3aba44713c53d14037e5e1dc2ce8dc4a9aec023d038d79545212fa340",
+      "source_bin": "0359_graph.nodes.71.spec.weight.bin",
+      "source_sha256": "1661fc61bce7701d1eb7a54db8d3f406a6ca242a51038825c0838c7df4fbb7d1",
+      "tensor": "graph.nodes.71.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0362_graph.nodes.72.spec.requant.multiplier.mem",
+      "mem_sha256": "5ab05900616935f9e71bc724d0ff40e43e95540caeb3b6f93056b2e6c75b870a",
+      "source_bin": "0362_graph.nodes.72.spec.requant.multiplier.bin",
+      "source_sha256": "11e1ec61ec32501484b1a9df5b166bc832dcc89d3f5591641453631be5594ee5",
+      "tensor": "graph.nodes.72.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0363_graph.nodes.72.spec.requant.shift.mem",
+      "mem_sha256": "ffc858ea2468ff56aa5e1f704a7834d920e29bb48f2eabc2b944242a4f20138c",
+      "source_bin": "0363_graph.nodes.72.spec.requant.shift.bin",
+      "source_sha256": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+      "tensor": "graph.nodes.72.spec.requant.shift"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0364_graph.nodes.73.spec.bias.mem",
+      "mem_sha256": "fa85297a77e19866bd689c7cbd9c7aab0a87f20dd79bf716e21cb2c45ad703a9",
+      "source_bin": "0364_graph.nodes.73.spec.bias.bin",
+      "source_sha256": "1687a961861408386dde3027667ea99dbf5eb83646435cdb59dc96d655f04ca1",
+      "tensor": "graph.nodes.73.spec.bias"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0366_graph.nodes.73.spec.requant.multiplier.mem",
+      "mem_sha256": "5c8be48ba170fe93cfdb8f58fb9d357a9ad721a37b1718a29b64d7ee90163a6e",
+      "source_bin": "0366_graph.nodes.73.spec.requant.multiplier.bin",
+      "source_sha256": "bdf9f7b9da6839f8c2b04b7cfa703eb64fa1ddd0ca7fe51d129da503356232c3",
+      "tensor": "graph.nodes.73.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0367_graph.nodes.73.spec.requant.shift.mem",
+      "mem_sha256": "52cc549a9bb36e847688c638dc758fe2ee8905ea51112d7723ceaeba05470276",
+      "source_bin": "0367_graph.nodes.73.spec.requant.shift.bin",
+      "source_sha256": "07ef640ce09efd29cd81f0b2d9e26d4cae5dc8c86120992bea259f202ac963cb",
+      "tensor": "graph.nodes.73.spec.requant.shift"
+    },
+    {
+      "byte_lines": 60,
+      "dtype": "|i1",
+      "mem_file": "0368_graph.nodes.73.spec.weight.mem",
+      "mem_sha256": "e83d32a089420b6b1bb7e7d9deb158869d2ea50aaf0f8eed8c71bbc481b4d903",
+      "source_bin": "0368_graph.nodes.73.spec.weight.bin",
+      "source_sha256": "d9bddf00ff7f6e2e9c6d350be3dc624fd6e61a9c984f585b0ae5dc86de13261c",
+      "tensor": "graph.nodes.73.spec.weight"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0371_graph.nodes.74.spec.table.mem",
+      "mem_sha256": "2ee7bfcff7861e6ef4f56df14ff48d1e1c80ddbb450b9b018a7320b5a3e3a8a2",
+      "source_bin": "0371_graph.nodes.74.spec.table.bin",
+      "source_sha256": "075acafe302105d2f6f7884229a326a1b23d576174ccf0c694ce5cc7ad8d37f5",
+      "tensor": "graph.nodes.74.spec.table"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0372_graph.nodes.75.spec.bias.mem",
+      "mem_sha256": "3d38420b0cfeb69b6b7621bd34342726fce03f6e47ec02fdc60a4625822d4822",
+      "source_bin": "0372_graph.nodes.75.spec.bias.bin",
+      "source_sha256": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+      "tensor": "graph.nodes.75.spec.bias"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0374_graph.nodes.75.spec.requant.multiplier.mem",
+      "mem_sha256": "ff46c4b43f71cf169a96923e24c28e9beef592024547c4da2369ecb556a47235",
+      "source_bin": "0374_graph.nodes.75.spec.requant.multiplier.bin",
+      "source_sha256": "a3d7422d3de633060b8cb8d6dbbb182fc13ba035eee607f4cff480a318417fb4",
+      "tensor": "graph.nodes.75.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0375_graph.nodes.75.spec.requant.shift.mem",
+      "mem_sha256": "df215e9746cec8e68c74251603337369cbff34dec5e554900a14c8d77be436d9",
+      "source_bin": "0375_graph.nodes.75.spec.requant.shift.bin",
+      "source_sha256": "c63e23b3564758c638e22d8131d502c039ccb722c74d65b0757da254ee464f7a",
+      "tensor": "graph.nodes.75.spec.requant.shift"
+    },
+    {
+      "byte_lines": 400,
+      "dtype": "|i1",
+      "mem_file": "0376_graph.nodes.75.spec.weight.mem",
+      "mem_sha256": "75e009b37070f7d611c28e47d4a61368e83c79d61a9b2f1058d94a425bdb9e45",
+      "source_bin": "0376_graph.nodes.75.spec.weight.bin",
+      "source_sha256": "ef5618a926eafc86fcd963a6e958f859d50766741199df9f3b09f7247fd7045d",
+      "tensor": "graph.nodes.75.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0379_graph.nodes.76.spec.requants.0.multiplier.mem",
+      "mem_sha256": "01e7c5956ca3ec3cf34ad3d59ae091dcdf0e8ad4eb358e8d7bd2627a251c5b8b",
+      "source_bin": "0379_graph.nodes.76.spec.requants.0.multiplier.bin",
+      "source_sha256": "27cfdeb7c7b5a5dcb2d541fe23f651b83917ec5b0fbcaf477b03eb8c14563f0a",
+      "tensor": "graph.nodes.76.spec.requants.0.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0380_graph.nodes.76.spec.requants.0.shift.mem",
+      "mem_sha256": "ffc858ea2468ff56aa5e1f704a7834d920e29bb48f2eabc2b944242a4f20138c",
+      "source_bin": "0380_graph.nodes.76.spec.requants.0.shift.bin",
+      "source_sha256": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+      "tensor": "graph.nodes.76.spec.requants.0.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0381_graph.nodes.76.spec.requants.1.multiplier.mem",
+      "mem_sha256": "6f6ce2d666aa168506ae650b22b3559afe486db586a2d035de6e673c2115c089",
+      "source_bin": "0381_graph.nodes.76.spec.requants.1.multiplier.bin",
+      "source_sha256": "7bfb3c6eb728fa187d0d75929cad4cded506695b0372a4d252bdd172a275c54f",
+      "tensor": "graph.nodes.76.spec.requants.1.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0382_graph.nodes.76.spec.requants.1.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0382_graph.nodes.76.spec.requants.1.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.76.spec.requants.1.shift"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0383_graph.nodes.76.spec.requants.2.multiplier.mem",
+      "mem_sha256": "f95655d1a4d28fff74803a62c80c7f94b2d47cf12e4c98023bc3478c60637562",
+      "source_bin": "0383_graph.nodes.76.spec.requants.2.multiplier.bin",
+      "source_sha256": "58911429f5e2ad3c7f7b7df247ffe3452bbab56d66c394142ca89f7caeca1d9c",
+      "tensor": "graph.nodes.76.spec.requants.2.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0384_graph.nodes.76.spec.requants.2.shift.mem",
+      "mem_sha256": "da99b99655b5b9cb6881f4aeb8864155639d63909f63511500bce457a1196811",
+      "source_bin": "0384_graph.nodes.76.spec.requants.2.shift.bin",
+      "source_sha256": "efbe2f505a2756a0891b40d01d0a7135774bbd38cdc526def968d28a7e309452",
+      "tensor": "graph.nodes.76.spec.requants.2.shift"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0385_graph.nodes.77.spec.bias.mem",
+      "mem_sha256": "3d38420b0cfeb69b6b7621bd34342726fce03f6e47ec02fdc60a4625822d4822",
+      "source_bin": "0385_graph.nodes.77.spec.bias.bin",
+      "source_sha256": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+      "tensor": "graph.nodes.77.spec.bias"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0387_graph.nodes.77.spec.requant.multiplier.mem",
+      "mem_sha256": "15b2677adce5198a2ca4bf50cdd5f6965e7d8701c37c1033a909429229c0a29d",
+      "source_bin": "0387_graph.nodes.77.spec.requant.multiplier.bin",
+      "source_sha256": "fa5e1866cac988813e76681fb1d352585c737f0ba31965eee26436237b857289",
+      "tensor": "graph.nodes.77.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 80,
+      "dtype": "<i4",
+      "mem_file": "0388_graph.nodes.77.spec.requant.shift.mem",
+      "mem_sha256": "805f685de913c2413c92c0c86539c2bfc3447372b43c3c18f66ff227eed44f9e",
+      "source_bin": "0388_graph.nodes.77.spec.requant.shift.bin",
+      "source_sha256": "9db8e32100c5f24a3bd01beaf6ceccada2a4f84723fb72efba7b128a06ab76b5",
+      "tensor": "graph.nodes.77.spec.requant.shift"
+    },
+    {
+      "byte_lines": 500,
+      "dtype": "|i1",
+      "mem_file": "0389_graph.nodes.77.spec.weight.mem",
+      "mem_sha256": "ec5b3f62edceee33cb542f6adbfabd56768b6ada248b97090a51072c9540704e",
+      "source_bin": "0389_graph.nodes.77.spec.weight.bin",
+      "source_sha256": "0eed7de950760e38c87a6fb92a135bb3ebdc0fc8479db22844dc4c91ff95a805",
+      "tensor": "graph.nodes.77.spec.weight"
+    },
+    {
+      "byte_lines": 128,
+      "dtype": "<i4",
+      "mem_file": "0391_graph.nodes.78.spec.bias.mem",
+      "mem_sha256": "90a292b44b25d199d6dbbcedaebc32aa8468833b4a2b4c2bbc7bba088a95aa06",
+      "source_bin": "0391_graph.nodes.78.spec.bias.bin",
+      "source_sha256": "0386aa520fdc95e1ba724b6c78761cb0472012529209e4a640a0df55058a778e",
+      "tensor": "graph.nodes.78.spec.bias"
+    },
+    {
+      "byte_lines": 128,
+      "dtype": "<i4",
+      "mem_file": "0393_graph.nodes.78.spec.requant.multiplier.mem",
+      "mem_sha256": "8e99070533c774346813363ed2e8b12e7a86d309ee88a938cfe5d7989c384cae",
+      "source_bin": "0393_graph.nodes.78.spec.requant.multiplier.bin",
+      "source_sha256": "dd706059152db733e80f9a36efc34838deab41c489ff0b3b955c4fe398ab7caa",
+      "tensor": "graph.nodes.78.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 128,
+      "dtype": "<i4",
+      "mem_file": "0394_graph.nodes.78.spec.requant.shift.mem",
+      "mem_sha256": "5466b33084f9fb201684b9e4bfb082c733114985572742279c17fc8468fa7cb2",
+      "source_bin": "0394_graph.nodes.78.spec.requant.shift.bin",
+      "source_sha256": "9b62afd5e91b6446116d176c03ffe073511d065d2c7d1877a34c8554f0b4cbfe",
+      "tensor": "graph.nodes.78.spec.requant.shift"
+    },
+    {
+      "byte_lines": 640,
+      "dtype": "|i1",
+      "mem_file": "0395_graph.nodes.78.spec.weight.mem",
+      "mem_sha256": "e450c187ef670df17ff014c7d51dd882c76998ff38d432c1a7f39f48c46b2900",
+      "source_bin": "0395_graph.nodes.78.spec.weight.bin",
+      "source_sha256": "e00d43ec2f974bb7a6b9c87dbcb9ba42f84641e23e2d00a5c016e36d70275d6d",
+      "tensor": "graph.nodes.78.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0398_graph.nodes.79.spec.requant.multiplier.mem",
+      "mem_sha256": "15ad58516c520990e8a0743c2b61a7c2d8765ddc8653dfeb415bdf6090eabd18",
+      "source_bin": "0398_graph.nodes.79.spec.requant.multiplier.bin",
+      "source_sha256": "0eb4349fc44b2dcc26f9bb0dc2cc79befe088c5407ff7abdfa8109ba18d1f2fd",
+      "tensor": "graph.nodes.79.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0399_graph.nodes.79.spec.requant.shift.mem",
+      "mem_sha256": "23591317ca21fc05488fe02b774a957518a9c3d5354c1072873bd345fb67d9b9",
+      "source_bin": "0399_graph.nodes.79.spec.requant.shift.bin",
+      "source_sha256": "de6d696c194fb883fd153e435f68d0283ebcf1a28c46cba524df6a8c0807084a",
+      "tensor": "graph.nodes.79.spec.requant.shift"
+    },
+    {
+      "byte_lines": 32,
+      "dtype": "<i4",
+      "mem_file": "0400_graph.nodes.8.spec.bias.mem",
+      "mem_sha256": "7958c9821662ce61cd6aeca1e307657cd9af0c69864c9e7ce2676c77f666d9c4",
+      "source_bin": "0400_graph.nodes.8.spec.bias.bin",
+      "source_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+      "tensor": "graph.nodes.8.spec.bias"
+    },
+    {
+      "byte_lines": 160,
+      "dtype": "<i4",
+      "mem_file": "0401_graph.nodes.8.spec.multiplier.mem",
+      "mem_sha256": "793077d50a989a103d247dbbe557c8a2e8883dd3c69b4ee7bb2742a282347120",
+      "source_bin": "0401_graph.nodes.8.spec.multiplier.bin",
+      "source_sha256": "366a47f1fd15b2262f5cf1e9d4aabf82ca2466de3ed3e0928ee1f999b64499fb",
+      "tensor": "graph.nodes.8.spec.multiplier"
+    },
+    {
+      "byte_lines": 320,
+      "dtype": "<i8",
+      "mem_file": "0402_graph.nodes.8.spec.offset.mem",
+      "mem_sha256": "76534b1155889815bc56974fa2c9d853e7640e4bbd90b70ab89e3dfd05129d42",
+      "source_bin": "0402_graph.nodes.8.spec.offset.bin",
+      "source_sha256": "c1deb79a46be18d4b25f77f7046200bad422ae7c9469f66d07cb07bac001b055",
+      "tensor": "graph.nodes.8.spec.offset"
+    },
+    {
+      "byte_lines": 160,
+      "dtype": "<i4",
+      "mem_file": "0404_graph.nodes.8.spec.shift.mem",
+      "mem_sha256": "244445e7dd6bcb79218994d759469c4319a3b7c8320c14ee8c646378c94bff47",
+      "source_bin": "0404_graph.nodes.8.spec.shift.bin",
+      "source_sha256": "cfc13e0f50e085411ac63c556ebec1f7413150c705a880708a71a794e00b4539",
+      "tensor": "graph.nodes.8.spec.shift"
+    },
+    {
+      "byte_lines": 24,
+      "dtype": "|i1",
+      "mem_file": "0405_graph.nodes.8.spec.weight.mem",
+      "mem_sha256": "0fbfe10ae03b90580dad442052da6c20d8488fc5dc12d704a3d1f4d89566ee6f",
+      "source_bin": "0405_graph.nodes.8.spec.weight.bin",
+      "source_sha256": "5b3e7020635637089384c07fd091e2db5c564f3f563589cfc378e0ba55fa3ff4",
+      "tensor": "graph.nodes.8.spec.weight"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0407_graph.nodes.80.spec.bias.mem",
+      "mem_sha256": "9def97608f752ea30f5d4a4a3878c89f638f737ceff625d4bdc692780133a3c2",
+      "source_bin": "0407_graph.nodes.80.spec.bias.bin",
+      "source_sha256": "44d513b28bac9947a96e8827a8fae9aa3b28c3b6b88db6205c39a41fa2c8ea19",
+      "tensor": "graph.nodes.80.spec.bias"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0409_graph.nodes.80.spec.requant.multiplier.mem",
+      "mem_sha256": "3a3f96e113a5be8a843424ebc4c36565df864b87244512fa8fec96f6d75e7ed8",
+      "source_bin": "0409_graph.nodes.80.spec.requant.multiplier.bin",
+      "source_sha256": "5578d474bff86aaafc8417b452954cba00c82a9c757139c7974c9cc550bb946b",
+      "tensor": "graph.nodes.80.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 48,
+      "dtype": "<i4",
+      "mem_file": "0410_graph.nodes.80.spec.requant.shift.mem",
+      "mem_sha256": "241bd8e8ed4425cdcd63fb1c00a345e5118d3cdfe1828868f9aa753b05ba4ee4",
+      "source_bin": "0410_graph.nodes.80.spec.requant.shift.bin",
+      "source_sha256": "6acab5579c90e2675e8b83da9514d0b836fae145e8646ddcc65fb712d68be2c8",
+      "tensor": "graph.nodes.80.spec.requant.shift"
+    },
+    {
+      "byte_lines": 384,
+      "dtype": "|i1",
+      "mem_file": "0411_graph.nodes.80.spec.weight.mem",
+      "mem_sha256": "f19f979fbf4b31000c11bf7362b2903714e0e0d3c42d58712441d23210f34795",
+      "source_bin": "0411_graph.nodes.80.spec.weight.bin",
+      "source_sha256": "b06c02ff46857b6b77ce2aadbd9870d99c22c2dc0cb966d48b906a616b1bf7f1",
+      "tensor": "graph.nodes.80.spec.weight"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0414_graph.nodes.9.spec.requant.multiplier.mem",
+      "mem_sha256": "3a0638f238a660fc804401285415e1e99c8e631872d80f6efa54c862696d3ce1",
+      "source_bin": "0414_graph.nodes.9.spec.requant.multiplier.bin",
+      "source_sha256": "46c675ed82e7f25a4e7ff1ce54621ffec0bafb603fb2dff1950b307cb28ed24d",
+      "tensor": "graph.nodes.9.spec.requant.multiplier"
+    },
+    {
+      "byte_lines": 4,
+      "dtype": "<i4",
+      "mem_file": "0415_graph.nodes.9.spec.requant.shift.mem",
+      "mem_sha256": "ffc858ea2468ff56aa5e1f704a7834d920e29bb48f2eabc2b944242a4f20138c",
+      "source_bin": "0415_graph.nodes.9.spec.requant.shift.bin",
+      "source_sha256": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+      "tensor": "graph.nodes.9.spec.requant.shift"
+    }
+  ],
+  "format": "fpga_byte_mem_index_v1",
+  "selection": "integer_only"
+}

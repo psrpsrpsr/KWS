@@ -9,8 +9,10 @@ package abi2_uvm_w3_pkg;
   import abi2_uvm_w2b_pkg::*;
   `include "uvm_macros.svh"
   `include "../collectors/abi2_uvm_w3_actual.svh"
+  `include "../coverage/abi2_uvm_functional_coverage.svh"
   `include "../sequences/abi2_uvm_w3_sequences.svh"
   `include "../tests/w3/abi2_uvm_w3_test.svh"
+  `include "../tests/w3/abi2_uvm_coverage_csr_test.svh"
   `include "../tests/w3/abi2_uvm_w3_portal_zero_strobe.svh"
   `include "../tests/w3/abi2_uvm_w3_metadata_noop.svh"
   `include "../tests/w3/abi2_uvm_pair_test.svh"

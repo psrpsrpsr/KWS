@@ -1,5 +1,15 @@
 # Documentation index
 
+- [KWS 固定程序执行覆盖](../output/abi2_kws_execution_coverage_20261013.md)：2026-10-13，独立真实 DUT 作业与审计通过，69 条 descriptor 的接受/成功退休共 138/138 bins；19 CIM/50 NFU 与最终数值匹配。新增 1 个 covergroup、2 个 coverpoint、1 个 cross，与 ABI2 的 129 bins 分开统计；17 个网络边界标签不代表中间 tensor 数值覆盖。配套[方法与范围](verification/abi2_kws_execution_coverage.md)。
+
+- [ABI2 功能覆盖闭合与 XSim 工具结论](../output/abi2_functional_coverage_progress_20261013.md)：2026-10-13，同一兼容快照的 76/76 次通过运行及独立审计，当前声明的 129/129 项功能义务全命中（100%）；包含定向恢复和 mixed seed 1/7/19/73。实现 15 个原生 covergroup、25 个 coverpoint、8 个 cross，同一义务的重复投影不累加。原生代码覆盖百分比仍为 N/A；这不是整个 NPU/KWS 或本轮 100-audio 签核。历史失败尝试保留，仅真实通过运行计入。
+
+- [ABI2 功能覆盖推进与代码覆盖工具评估](../output/abi2_functional_coverage_progress_20261012.md)：2026-10-12，9/9 项真实 UVM、23 项 host 和独立审计通过；新定义投影 63/129，完整计划未闭合。配套[采集说明](verification/abi2_functional_coverage_collection.md)与[bin 清单](verification/abi2_functional_bins_v1.json)。原生代码覆盖报告存在工具故障，不提供未经验证的百分比。
+
+- [ABI2 多语音 AXI/UVM 回归报告](../output/abi2_uvm_audio100_report_20260922.md)：2026-09-22，100/100 任务、1200/1200 logits bytes、400 padding bytes 及联合审计通过；分类 97/100 单独统计，50 个两任务批次，生产 RTL/规则未改。配套[验收清单](verification/abi2_audio_closure.md)与[Testplan](verification/abi2_w8a8_testplan.md)。
+
+- [ABI2 有界随机背压与实际命中报告](../output/abi2_bounded_backpressure_report_20260921.md)：2026-09-21，60/60 必需命中、19 次新增真实 DUT 仿真、59 项定向回归及联合审计通过；生产 RTL/规则未改，不代表 100-audio 完成。配套[验收清单](verification/abi2_backpressure_closure.md)与[Testplan](verification/abi2_w8a8_testplan.md)。
+
 - [ABI2 定向异常／恢复矩阵闭环报告](../output/abi2_exception_matrix_report_20260920.md)：2026-09-21，59/59 项真实 DUT UVM、内部硬取消修复与联合审计通过；包含未关闭范围和下一节点。配套 [Testplan](verification/abi2_w8a8_testplan.md)／[59 项用例索引](verification/abi2_exception_matrix_cases.md)。下列旧“待决”报告保留历史状态，当前已确认规则以 Spec v1.6 为准。
 
 - [普通读 RID / early-RLAST 待决报告](../output/abi2_read_id_early_last_review_20260920.md)：8 组隔离复现，普通读状态恢复策略待确认，D10 RTL 未改。

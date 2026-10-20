@@ -1,0 +1,691 @@
+{
+ "command": "~/miniforge3/envs/py312/bin/python -B scripts/window_stream.py",
+ "depends": [
+  "configs/kws_patterns.json",
+  "results/access_trace/access_trace.json",
+  "results/exec_plane/exec_plane.json",
+  "results/hw/nc_probe/descriptors.csv",
+  "results/kws_patterns/kws_patterns.json",
+  "results/stream/stream_eval.json",
+  "results/stream_chain/stream_chain.json"
+ ],
+ "placeholder": "every uW is a first-order model on the placeholder constants of configs/memcim.json as results/kws_patterns prices them (memory price set `scheme`); no process data",
+ "network": {
+  "key": "bcresnet1_table",
+  "variant": "as published",
+  "name": "BC-ResNet-1 (public table)",
+  "mark": "literature verified",
+  "window_frames": 101,
+  "window_mark": "literature unverified"
+ },
+ "per_decision": [
+  {
+   "key": "mac",
+   "unit": "MAC",
+   "window": 2482156,
+   "frame": 24572,
+   "decision": 384,
+   "mark": "counted",
+   "source": "results/exec_plane facts",
+   "frame_mark": null,
+   "ratio_mark": "counted",
+   "ratio_every_hop": 99.46129,
+   "even_interval_hops": 101.0
+  },
+  {
+   "key": "rtl_read",
+   "unit": "activation bytes",
+   "window": 1192826,
+   "frame": 11777.52,
+   "decision": 3296,
+   "mark": "RTL",
+   "frame_mark": "model (a column of the window run; a start on one column is not simulated)",
+   "source": "results/hw/nc_probe descriptors.csv, run cimp: the existing whole-window data path; per frame = a column of every descriptor but ['FC', 'GAP_W']",
+   "ratio_mark": "RTL over model",
+   "ratio_every_hop": 79.13385,
+   "even_interval_hops": 101.0
+  },
+  {
+   "key": "rtl_written",
+   "unit": "activation bytes",
+   "window": 418588,
+   "frame": 4144.0,
+   "decision": 44,
+   "mark": "RTL",
+   "frame_mark": "model (a column of the window run; a start on one column is not simulated)",
+   "source": "results/hw/nc_probe descriptors.csv, run cimp: the existing whole-window data path; per frame = a column of every descriptor but ['FC', 'GAP_W']",
+   "ratio_mark": "RTL over model",
+   "ratio_every_hop": 99.94938,
+   "even_interval_hops": 101.0
+  },
+  {
+   "key": "rtl_cycles",
+   "unit": "cycles",
+   "window": 2634409,
+   "frame": 33796.6,
+   "decision": 3052.0,
+   "mark": "RTL",
+   "frame_mark": "model (a column of the window run; a start on one column is not simulated)",
+   "source": "results/exec_plane baseline: the cycles of that run, per frame = the per-call part of every descriptor plus one column",
+   "ratio_mark": "RTL over model",
+   "ratio_every_hop": 71.49278,
+   "even_interval_hops": 77.85862
+  },
+  {
+   "key": "ref_read",
+   "unit": "activation bytes",
+   "window": 736120,
+   "frame": 9280.0,
+   "decision": 3264.0,
+   "mark": "counted",
+   "source": "kwsnpu.streamform reference designs G0 and G2 of the public table; G0 reads a tensor once per reader, G2 once per tap in time, so the read ratio is on the low side",
+   "frame_mark": null,
+   "ratio_mark": "counted",
+   "ratio_every_hop": 58.68304,
+   "even_interval_hops": 78.97155
+  },
+  {
+   "key": "ref_written",
+   "unit": "activation bytes",
+   "window": 524032,
+   "frame": 5188.0,
+   "decision": 44.0,
+   "mark": "counted",
+   "source": "kwsnpu.streamform reference designs G0 and G2 of the public table; G0 reads a tensor once per reader, G2 once per tap in time, so the read ratio is on the low side",
+   "frame_mark": null,
+   "ratio_mark": "counted",
+   "ratio_every_hop": 100.159,
+   "even_interval_hops": 101.0
+  }
+ ],
+ "storage": {
+  "mark": "counted",
+  "unit": "bytes of activations",
+  "window": {
+   "input": 4040,
+   "peak_live": 49288,
+   "total": 53328,
+   "source": "kwsnpu.streamform G0: the input window plus the peak of the tensors alive at once when the nodes run in graph order, nothing in place"
+  },
+  "stream": {
+   "state": 14752,
+   "newest": 2456,
+   "scratch": 680,
+   "total": 17888,
+   "source": "results/access_trace builds.lean: rings, the newest frame of every ring, scratch"
+  },
+  "state_counted": 14752,
+  "window_over_stream": 2.981216,
+  "window_over_state": 3.614967,
+  "input_over_stream": 0.2258497
+ },
+ "cycles": {
+  "clock_hz": 3072000.0,
+  "hop_s": 0.01,
+  "frame_cycles_budget": 30720,
+  "window": {
+   "cycles": 2634409,
+   "seconds": 0.857555,
+   "mark": "RTL",
+   "clock_every_hop_hz": 263440900.0,
+   "min_interval_hops": 86
+  },
+  "stream_same_path": {
+   "cycles": 36848.6,
+   "call": 10873,
+   "column": 25975.6,
+   "mark": "model (a column of the RTL window run; a start on one column is not simulated)",
+   "clock_hz": 3684860.0,
+   "window_over_frame": 71.49278,
+   "window_over_column": 101.4186
+  },
+  "stream_scheme": {
+   "cycles": 1601.56,
+   "mark": "model",
+   "clock_hz": 160156.0,
+   "busy_share": 0.05213411,
+   "source": "results/stream_chain npu.cycles (the scheme's design)"
+  }
+ },
+ "power": {
+  "mark": "model",
+  "unit": "uW",
+  "hop_s": 0.01,
+  "groups": [
+   "compute",
+   "state_traffic",
+   "scratch_traffic",
+   "state_retention",
+   "requant",
+   "parameters",
+   "weights"
+  ],
+  "prices": {
+   "mac_pj": 0.06,
+   "requant_pj": 0.169445,
+   "param_pj": 0.2419657,
+   "weight_pj_byte": 0.02228532,
+   "read_pj_bit": 0.01767767,
+   "write_pj_bit": 0.0212132,
+   "ret_pw_bit": 1.0
+  },
+  "window_every_hop": {
+   "compute": 14.89294,
+   "state_traffic": 0.0,
+   "scratch_traffic": 19.30343,
+   "state_retention": 0.426624,
+   "requant": 8.811004,
+   "parameters": 0.01664724,
+   "weights": 0.01516293,
+   "total": 43.4658
+  },
+  "window_every_hop_input_only": {
+   "compute": 14.89294,
+   "state_traffic": 0.0,
+   "scratch_traffic": 19.30343,
+   "state_retention": 0.03232,
+   "requant": 8.811004,
+   "parameters": 0.01664724,
+   "weights": 0.01516293,
+   "total": 43.0715
+  },
+  "stream_every_hop": {
+   "compute": 0.149736,
+   "state_traffic": 0.1297569,
+   "scratch_traffic": 0.136432,
+   "state_retention": 0.118016,
+   "requant": 0.08797584,
+   "parameters": 0.01664724,
+   "weights": 0.01516293,
+   "total": 0.6537269
+  },
+  "decision_nodes": {
+   "compute": 0.002304,
+   "state_traffic": 0.04525484,
+   "scratch_traffic": 0.001651801,
+   "state_retention": 0.0,
+   "requant": 0.000745558,
+   "parameters": 0.0002903588,
+   "weights": 0.0008557563,
+   "total": 0.05110231
+  },
+  "decision_node_names": [
+   "cls",
+   "pool"
+  ],
+  "held": {
+   "window_all": 53328,
+   "window_input_only": 4040,
+   "stream": 14752
+  },
+  "crossover_hops": {
+   "all_same": 244.2495,
+   "all_stream_every_hop": 189.514,
+   "input_same": 75.37739,
+   "input_stream_every_hop": 69.26086
+  },
+  "crossover_first_hops": {
+   "all_same": 245,
+   "all_stream_every_hop": 190,
+   "input_same": 76,
+   "input_stream_every_hop": 70
+  },
+  "retention_limit_pw_bit": 1.570305,
+  "nodes_after_mean": {
+   "compute": 0.002304,
+   "state_traffic": 0.0,
+   "scratch_traffic": 0.0006561951,
+   "state_retention": 0.0,
+   "requant": 0.000203334,
+   "parameters": 0.0002903588,
+   "weights": 0.0008557563,
+   "total": 0.004309644
+  },
+  "running_sum_saving_uw": 0.03979586,
+  "conventions": "G0 (window) reads a tensor once per reader, G2 (stream) once per tap in time: on one convention the window form would read more, so its uW are on the low side. G2 has no running sum: the mean over time reads its whole window at every decision; running_sum_saving_uw is what the running sum of the built design saves at one decision per hop (form F7 of results/kws_patterns), after which only nodes_after_mean follow the decision interval",
+  "common": {
+   "frontend_uw": 0.4980273,
+   "controller_uw": 0.01583868,
+   "scheme_npu_uw": 0.6759498,
+   "note": "the front end and the controller run every hop in both forms; scheme_npu_uw is the scheme's own bill of the stream form (results/full_bill), a finer model than G2"
+  }
+ },
+ "interval": {
+  "note": "decision intervals of the tables; the reach is that of the stream form and is measured only at the intervals of results/stream (1, 5, 10, 20, 25, 32, 50), the other rows carry none",
+  "rows": [
+   {
+    "interval_hops": 1,
+    "decisions_per_s": 100.0,
+    "mac_ratio": 99.46129,
+    "rtl_cycles_ratio": 71.49278,
+    "rtl_cycles_ratio_mark": "RTL over model",
+    "reach_clips": 3988,
+    "reach_of": 4072,
+    "reach_fraction": 0.9793713,
+    "window_clock_hz": 263440900.0,
+    "window_fits_clock": false,
+    "window_uw": 43.4658,
+    "window_input_only_uw": 43.0715,
+    "stream_uw": 0.6537269,
+    "stream_running_uw": 0.6139311
+   },
+   {
+    "interval_hops": 2,
+    "decisions_per_s": 50.0,
+    "mac_ratio": 50.11622,
+    "rtl_cycles_ratio": 37.2907,
+    "rtl_cycles_ratio_mark": "RTL over model",
+    "reach_clips": null,
+    "reach_of": null,
+    "reach_fraction": null,
+    "window_clock_hz": 131720400.0,
+    "window_fits_clock": false,
+    "window_uw": 21.94621,
+    "window_input_only_uw": 21.55191,
+    "stream_uw": 0.6281758,
+    "stream_running_uw": 0.6117763
+   },
+   {
+    "interval_hops": 5,
+    "decisions_per_s": 20.0,
+    "mac_ratio": 20.14018,
+    "rtl_cycles_ratio": 15.31321,
+    "rtl_cycles_ratio_mark": "RTL over model",
+    "reach_clips": 3970,
+    "reach_of": 4072,
+    "reach_fraction": 0.9749509,
+    "window_clock_hz": 52688180.0,
+    "window_fits_clock": false,
+    "window_uw": 9.034459,
+    "window_input_only_uw": 8.640155,
+    "stream_uw": 0.6128451,
+    "stream_running_uw": 0.6104834
+   },
+   {
+    "interval_hops": 10,
+    "decisions_per_s": 10.0,
+    "mac_ratio": 10.0858,
+    "rtl_cycles_ratio": 7.725131,
+    "rtl_cycles_ratio_mark": "RTL over model",
+    "reach_clips": 3966,
+    "reach_of": 4072,
+    "reach_fraction": 0.9739686,
+    "window_clock_hz": 26344090.0,
+    "window_fits_clock": false,
+    "window_uw": 4.730542,
+    "window_input_only_uw": 4.336238,
+    "stream_uw": 0.6077349,
+    "stream_running_uw": 0.6100524
+   },
+   {
+    "interval_hops": 20,
+    "decisions_per_s": 5.0,
+    "mac_ratio": 5.046838,
+    "rtl_cycles_ratio": 3.879927,
+    "rtl_cycles_ratio_mark": "RTL over model",
+    "reach_clips": 3956,
+    "reach_of": 4072,
+    "reach_fraction": 0.9715128,
+    "window_clock_hz": 13172040.0,
+    "window_fits_clock": false,
+    "window_uw": 2.578583,
+    "window_input_only_uw": 2.184279,
+    "stream_uw": 0.6051797,
+    "stream_running_uw": 0.6098369
+   },
+   {
+    "interval_hops": 25,
+    "decisions_per_s": 4.0,
+    "mac_ratio": 4.038101,
+    "rtl_cycles_ratio": 3.106735,
+    "rtl_cycles_ratio_mark": "RTL over model",
+    "reach_clips": 3953,
+    "reach_of": 4072,
+    "reach_fraction": 0.970776,
+    "window_clock_hz": 10537640.0,
+    "window_fits_clock": false,
+    "window_uw": 2.148191,
+    "window_input_only_uw": 1.753887,
+    "stream_uw": 0.6046687,
+    "stream_running_uw": 0.6097938
+   },
+   {
+    "interval_hops": 32,
+    "decisions_per_s": 3.125,
+    "mac_ratio": 3.155197,
+    "rtl_cycles_ratio": 2.429049,
+    "rtl_cycles_ratio_mark": "RTL over model",
+    "reach_clips": 3951,
+    "reach_of": 4072,
+    "reach_fraction": 0.9702849,
+    "window_clock_hz": 8232528.0,
+    "window_fits_clock": false,
+    "window_uw": 1.771598,
+    "window_input_only_uw": 1.377294,
+    "stream_uw": 0.6042216,
+    "stream_running_uw": 0.6097561
+   },
+   {
+    "interval_hops": 50,
+    "decisions_per_s": 2.0,
+    "mac_ratio": 2.019681,
+    "rtl_cycles_ratio": 1.556168,
+    "rtl_cycles_ratio_mark": "RTL over model",
+    "reach_clips": 3920,
+    "reach_of": 4072,
+    "reach_fraction": 0.9626719,
+    "window_clock_hz": 5268818.0,
+    "window_fits_clock": false,
+    "window_uw": 1.287408,
+    "window_input_only_uw": 0.8931035,
+    "stream_uw": 0.6036467,
+    "stream_running_uw": 0.6097076
+   },
+   {
+    "interval_hops": 75,
+    "decisions_per_s": 1.333333,
+    "mac_ratio": 1.346594,
+    "rtl_cycles_ratio": 1.038069,
+    "rtl_cycles_ratio_mark": "RTL over model",
+    "reach_clips": null,
+    "reach_of": null,
+    "reach_fraction": null,
+    "window_clock_hz": 3512545.0,
+    "window_fits_clock": false,
+    "window_uw": 1.00048,
+    "window_input_only_uw": 0.6061757,
+    "stream_uw": 0.603306,
+    "stream_running_uw": 0.6096789
+   },
+   {
+    "interval_hops": 86,
+    "decisions_per_s": 1.162791,
+    "mac_ratio": 1.174387,
+    "rtl_cycles_ratio": 0.9054321,
+    "rtl_cycles_ratio_mark": "RTL over model",
+    "reach_clips": null,
+    "reach_of": null,
+    "reach_fraction": null,
+    "window_clock_hz": 3063266.0,
+    "window_fits_clock": true,
+    "window_uw": 0.9270795,
+    "window_input_only_uw": 0.5327755,
+    "stream_uw": 0.6032188,
+    "stream_running_uw": 0.6096715
+   },
+   {
+    "interval_hops": 101,
+    "decisions_per_s": 0.990099,
+    "mac_ratio": 1.0,
+    "rtl_cycles_ratio": 0.7710821,
+    "rtl_cycles_ratio_mark": "RTL over model",
+    "reach_clips": null,
+    "reach_of": null,
+    "reach_fraction": null,
+    "window_clock_hz": 2608326.0,
+    "window_fits_clock": true,
+    "window_uw": 0.8527545,
+    "window_input_only_uw": 0.4584505,
+    "stream_uw": 0.6031306,
+    "stream_running_uw": 0.6096641
+   },
+   {
+    "interval_hops": 150,
+    "decisions_per_s": 0.6666667,
+    "mac_ratio": 0.6733674,
+    "rtl_cycles_ratio": 0.5193468,
+    "rtl_cycles_ratio_mark": "RTL over model",
+    "reach_clips": null,
+    "reach_of": null,
+    "reach_fraction": null,
+    "window_clock_hz": 1756273.0,
+    "window_fits_clock": true,
+    "window_uw": 0.7135518,
+    "window_input_only_uw": 0.3192478,
+    "stream_uw": 0.6029653,
+    "stream_running_uw": 0.6096502
+   },
+   {
+    "interval_hops": 200,
+    "decisions_per_s": 0.5,
+    "mac_ratio": 0.5050387,
+    "rtl_cycles_ratio": 0.3895687,
+    "rtl_cycles_ratio_mark": "RTL over model",
+    "reach_clips": null,
+    "reach_of": null,
+    "reach_fraction": null,
+    "window_clock_hz": 1317204.0,
+    "window_fits_clock": true,
+    "window_uw": 0.6418199,
+    "window_input_only_uw": 0.2475159,
+    "stream_uw": 0.6028801,
+    "stream_running_uw": 0.609643
+   },
+   {
+    "interval_hops": 300,
+    "decisions_per_s": 0.3333333,
+    "mac_ratio": 0.3367012,
+    "rtl_cycles_ratio": 0.2597516,
+    "rtl_cycles_ratio_mark": "RTL over model",
+    "reach_clips": null,
+    "reach_of": null,
+    "reach_fraction": null,
+    "window_clock_hz": 878136.3,
+    "window_fits_clock": true,
+    "window_uw": 0.5700879,
+    "window_input_only_uw": 0.1757839,
+    "stream_uw": 0.602795,
+    "stream_running_uw": 0.6096358
+   }
+  ]
+ },
+ "recognition": {
+  "mark": "measured",
+  "source": "results/stream stream_eval.json (public test set, existing weights, clips joined in time)",
+  "clips": 4890,
+  "isolated_correct": 4716,
+  "decisions": 488901,
+  "rows": [
+   {
+    "offset_hops": 0,
+    "windows": 4890,
+    "isolated": 4716,
+    "window_rerun": 4713,
+    "stream": 4689,
+    "stream_minus_window": -24,
+    "logits_identical": 3
+   },
+   {
+    "offset_hops": 25,
+    "windows": 4889,
+    "isolated": 4715,
+    "window_rerun": 4133,
+    "stream": 4429,
+    "stream_minus_window": 296,
+    "logits_identical": 7
+   }
+  ]
+ },
+ "cold_start": {
+  "window_frames": 101,
+  "window_pj": 430391.8,
+  "stream_frames": 217,
+  "stream_pj": 1052112.0,
+  "stream_over_window": 2.444544,
+  "decisions_even": 2.462751,
+  "decisions_first": 3,
+  "mark": "model (energy), counted (frames)",
+  "unit": "pJ, input frames",
+  "lag_hops": 58,
+  "clean_from": 216,
+  "full_from": 158,
+  "hop_pj": 4846.086,
+  "decision_pj": 511.0231,
+  "settle_hops": 217,
+  "full": {
+   "window_frames": 101,
+   "window_pj": 430391.8,
+   "stream_frames": 159,
+   "stream_pj": 771038.7,
+   "stream_over_window": 1.791481,
+   "decisions_even": 1.801457,
+   "decisions_first": 2
+  },
+  "conditions": {
+   "full": "the first stream decision that pools a whole window of computed frames; its first pooled frames read zeros before the start, as the window form reads the zero padding of its left edge: the condition under which the two forms are alike",
+   "clean": "the first stream decision that depends on nothing before the start (the top-level fields): stricter than what the window form's first decision meets"
+  },
+  "note": "retention is left out on both sides; how many of the stream decisions before either point are wrong is not measured"
+ },
+ "state": {
+  "mark": "model",
+  "unit": "bytes, uW, 1 / s",
+  "rows": [
+   {
+    "kind": "line",
+    "bytes": 2480,
+    "retention_uw": 0.01984,
+    "read_uw": 0.0131239,
+    "write_uw": 0.005498461,
+    "reads_per_byte_s": 37.41935,
+    "leak_ceiling": 1.938627
+   },
+   {
+    "kind": "delay",
+    "bytes": 9040,
+    "retention_uw": 0.07232,
+    "read_uw": 0.02969849,
+    "write_uw": 0.03563818,
+    "reads_per_byte_s": 23.23009,
+    "leak_ceiling": 1.903438
+   },
+   {
+    "kind": "window",
+    "bytes": 3232,
+    "retention_uw": 0.025856,
+    "read_uw": 0.04525484,
+    "write_uw": 0.0005430579,
+    "reads_per_byte_s": 99.0099,
+    "leak_ceiling": 2.771268
+   },
+   {
+    "kind": "all",
+    "bytes": 14752,
+    "retention_uw": 0.118016,
+    "read_uw": 0.08807722,
+    "write_uw": 0.0416797,
+    "reads_per_byte_s": 42.218,
+    "leak_ceiling": 2.099486
+   }
+  ],
+  "rows_running": [
+   {
+    "kind": "line",
+    "bytes": 2480,
+    "retention_uw": 0.01984,
+    "read_uw": 0.0131239,
+    "write_uw": 0.005498461,
+    "reads_per_byte_s": 37.41935,
+    "leak_ceiling": 1.938627
+   },
+   {
+    "kind": "delay",
+    "bytes": 9040,
+    "retention_uw": 0.07232,
+    "read_uw": 0.02969849,
+    "write_uw": 0.03563818,
+    "reads_per_byte_s": 23.23009,
+    "leak_ceiling": 1.903438
+   },
+   {
+    "kind": "window",
+    "bytes": 3232,
+    "retention_uw": 0.025856,
+    "read_uw": 0.0004525484,
+    "write_uw": 0.0005430579,
+    "reads_per_byte_s": 0.990099,
+    "leak_ceiling": 1.038506
+   },
+   {
+    "kind": "all",
+    "bytes": 14752,
+    "retention_uw": 0.118016,
+    "read_uw": 0.04327494,
+    "write_uw": 0.0416797,
+    "reads_per_byte_s": 20.74295,
+    "leak_ceiling": 1.719857
+   }
+  ],
+  "built_has_running_sum": true,
+  "built_basis": "results/frame_plane/frame_plane.md: the frame machine keeps a running sum of the window pool",
+  "breakeven": {
+   "extra_pw_bit": 1.0,
+   "saved_pj_bit": 0.01767767,
+   "reads_per_s": 56.56854,
+   "note": "a cell that leaks one more retention of the price list per bit and saves one read of the price list at every delivery; both are placeholders"
+  },
+  "note": "`rows`: the window ring is read whole by the mean over time at every decision (G2, one decision per hop here; the read falls with the decision interval). `rows_running`: the mean is a running sum, only the oldest frame of the window ring is read per hop; the sum is a register outside the ring and is not in the rows"
+ },
+ "checks": [
+  {
+   "key": "mac_adds_up",
+   "ok": true,
+   "detail": "2482156 = 101 x 24572 + 384; the public-table graph counts the same window and hop MAC"
+  },
+  {
+   "key": "rtl_cycles_match_probe",
+   "ok": true,
+   "detail": "window 2634409 cycles in results/exec_plane and over the 69 descriptors of results/hw/nc_probe"
+  },
+  {
+   "key": "rtl_bytes_match_exec_plane",
+   "ok": true,
+   "detail": "per frame read 15073.5, written 4188.0"
+  },
+  {
+   "key": "first_order_matches_kws_patterns",
+   "ok": true,
+   "detail": "G0 43.4658 and G2 0.6537269 uW at one decision per hop"
+  },
+  {
+   "key": "state_matches",
+   "ok": true,
+   "detail": "14752 B of state in the graph, results/access_trace and results/exec_plane"
+  },
+  {
+   "key": "clean_matches_settle",
+   "ok": true,
+   "detail": "first clean decision at input frame 216; a constant input stops every node at hop 217"
+  },
+  {
+   "key": "interval_monotone",
+   "ok": true,
+   "detail": "both forms fall with the interval"
+  },
+  {
+   "key": "crossover_brackets",
+   "ok": true,
+   "detail": "same interval: the window form is the cheaper one from 245 hops (all retained, equal at 244.25), from 76 (input only, equal at 75.38); the interval before is not cheaper"
+  },
+  {
+   "key": "cold_start_order",
+   "ok": true,
+   "detail": "a full window is pooled from input frame 158, nothing before the start is read from 216"
+  },
+  {
+   "key": "running_sum_only_changes_window_reads",
+   "ok": true,
+   "detail": "line and delay rings are read alike; the built design has the running sum (results/kws_patterns built_has F7)"
+  },
+  {
+   "key": "state_kinds_add_up",
+   "ok": true,
+   "detail": "14752 B; traffic 0.1298 and retention 0.1180 uW of the stream form"
+  },
+  {
+   "key": "reach_carried",
+   "ok": true,
+   "detail": "7 measured intervals, the reach falls with the interval"
+  }
+ ]
+}

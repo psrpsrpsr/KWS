@@ -10,7 +10,9 @@
 // last post-op packet has received an explicit SPAD commit response, verifies
 // identity and value counts at both boundaries, and only then returns one
 // completion to the sequencer.
-module abi2_execute_fabric (
+module abi2_execute_fabric #(
+  parameter bit STREAM_SUPPORT = 1'b0
+) (
   input  logic                                      clk_i,
   input  logic                                      rst_ni,
   // Hard recovery is system-wide: model memory and SPAD clear any held
@@ -22,6 +24,7 @@ module abi2_execute_fabric (
   input  logic                                      cmd_valid_i,
   output logic                                      cmd_ready_o,
   input  abi2_runtime_pkg::abi2_op_command_t        cmd_i,
+  input  abi2_runtime_pkg::abi2_stream_context_t    stream_context_i = '0,
 
   output logic                                      retire_valid_o,
   input  logic                                      retire_ready_i,
@@ -585,10 +588,11 @@ module abi2_execute_fabric (
                        (state_q == ST_IDLE) && launch_clean_c;
   assign busy_o = (state_q != ST_IDLE) || !launch_clean_c;
 
-  abi2_nfu_engine u_nfu (
+  abi2_nfu_engine #(.STREAM_SUPPORT(STREAM_SUPPORT)) u_nfu (
     .clk_i(clk_i), .rst_ni(rst_ni), .flush_i(child_flush_c),
     .hard_flush_i(flush_i),
     .cmd_valid_i(nfu_cmd_valid), .cmd_ready_o(nfu_cmd_ready), .cmd_i(cmd_i),
+    .stream_context_i(stream_context_i),
     .packet_valid_o(nfu_packet_valid), .packet_ready_i(nfu_packet_ready),
     .packet_o(nfu_packet), .resadd_branch0_o(nfu_resadd_branch0),
     .resadd_branch1_o(nfu_resadd_branch1),
@@ -613,10 +617,11 @@ module abi2_execute_fabric (
     .spad_rd_rsp_bounds_error_i(spad_rd_rsp_bounds_error_i)
   );
 
-  abi2_cim_dense_engine u_cim (
+  abi2_cim_dense_engine #(.STREAM_SUPPORT(STREAM_SUPPORT)) u_cim (
     .clk_i(clk_i), .rst_ni(rst_ni), .flush_i(child_flush_c),
     .hard_flush_i(flush_i),
     .cmd_valid_i(cim_cmd_valid), .cmd_ready_o(cim_cmd_ready), .cmd_i(cmd_i),
+    .stream_context_i(stream_context_i),
     .packet_valid_o(cim_packet_valid), .packet_ready_i(cim_packet_ready),
     .packet_o(cim_packet), .completion_valid_o(cim_completion_valid),
     .completion_ready_i(cim_completion_ready), .completion_o(cim_completion),

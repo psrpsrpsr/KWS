@@ -1,0 +1,245 @@
+BCResNets(
+  (cnn_head): Sequential(
+    (0): Conv2d(1, 16, kernel_size=(5, 5), stride=(2, 1), padding=(2, 2), bias=False)
+    (1): BatchNorm2d(16, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (2): ReLU(inplace=True)
+  )
+  (BCBlocks): ModuleList(
+    (0): ModuleList(
+      (0): BCResBlock(
+        (f2): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(16, 8, kernel_size=(1, 1), stride=(1, 1), bias=False)
+              (1): BatchNorm2d(8, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+          )
+          (1): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(8, 8, kernel_size=(3, 1), stride=(1, 1), padding=(1, 0), groups=8, bias=False)
+              (1): SubSpectralNorm(
+                (ssnorm): BatchNorm2d(40, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              )
+            )
+          )
+        )
+        (avg_gpool): AdaptiveAvgPool2d(output_size=(1, None))
+        (f1): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(8, 8, kernel_size=(1, 3), stride=(1, 1), padding=(0, 1), groups=8, bias=False)
+              (1): BatchNorm2d(8, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+          )
+          (1): Conv2d(8, 8, kernel_size=(1, 1), stride=(1, 1), bias=False)
+          (2): Dropout2d(p=0.1, inplace=False)
+        )
+      )
+      (1): BCResBlock(
+        (f2): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(8, 8, kernel_size=(3, 1), stride=(1, 1), padding=(1, 0), groups=8, bias=False)
+              (1): SubSpectralNorm(
+                (ssnorm): BatchNorm2d(40, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              )
+            )
+          )
+        )
+        (avg_gpool): AdaptiveAvgPool2d(output_size=(1, None))
+        (f1): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(8, 8, kernel_size=(1, 3), stride=(1, 1), padding=(0, 1), groups=8, bias=False)
+              (1): BatchNorm2d(8, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+          )
+          (1): Conv2d(8, 8, kernel_size=(1, 1), stride=(1, 1), bias=False)
+          (2): Dropout2d(p=0.1, inplace=False)
+        )
+      )
+    )
+    (1): ModuleList(
+      (0): BCResBlock(
+        (f2): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(8, 12, kernel_size=(1, 1), stride=(1, 1), bias=False)
+              (1): BatchNorm2d(12, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+          )
+          (1): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(12, 12, kernel_size=(3, 1), stride=(2, 1), padding=(1, 0), groups=12, bias=False)
+              (1): SubSpectralNorm(
+                (ssnorm): BatchNorm2d(60, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              )
+            )
+          )
+        )
+        (avg_gpool): AdaptiveAvgPool2d(output_size=(1, None))
+        (f1): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(12, 12, kernel_size=(1, 3), stride=(1, 1), padding=(0, 2), dilation=(1, 2), groups=12, bias=False)
+              (1): BatchNorm2d(12, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+          )
+          (1): Conv2d(12, 12, kernel_size=(1, 1), stride=(1, 1), bias=False)
+          (2): Dropout2d(p=0.1, inplace=False)
+        )
+      )
+      (1): BCResBlock(
+        (f2): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(12, 12, kernel_size=(3, 1), stride=(1, 1), padding=(1, 0), groups=12, bias=False)
+              (1): SubSpectralNorm(
+                (ssnorm): BatchNorm2d(60, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              )
+            )
+          )
+        )
+        (avg_gpool): AdaptiveAvgPool2d(output_size=(1, None))
+        (f1): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(12, 12, kernel_size=(1, 3), stride=(1, 1), padding=(0, 2), dilation=(1, 2), groups=12, bias=False)
+              (1): BatchNorm2d(12, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+          )
+          (1): Conv2d(12, 12, kernel_size=(1, 1), stride=(1, 1), bias=False)
+          (2): Dropout2d(p=0.1, inplace=False)
+        )
+      )
+    )
+    (2): ModuleList(
+      (0): BCResBlock(
+        (f2): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(12, 16, kernel_size=(1, 1), stride=(1, 1), bias=False)
+              (1): BatchNorm2d(16, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+          )
+          (1): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(16, 16, kernel_size=(3, 1), stride=(2, 1), padding=(1, 0), groups=16, bias=False)
+              (1): SubSpectralNorm(
+                (ssnorm): BatchNorm2d(80, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              )
+            )
+          )
+        )
+        (avg_gpool): AdaptiveAvgPool2d(output_size=(1, None))
+        (f1): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(16, 16, kernel_size=(1, 3), stride=(1, 1), padding=(0, 4), dilation=(1, 4), groups=16, bias=False)
+              (1): BatchNorm2d(16, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+          )
+          (1): Conv2d(16, 16, kernel_size=(1, 1), stride=(1, 1), bias=False)
+          (2): Dropout2d(p=0.1, inplace=False)
+        )
+      )
+      (1-3): 3 x BCResBlock(
+        (f2): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(16, 16, kernel_size=(3, 1), stride=(1, 1), padding=(1, 0), groups=16, bias=False)
+              (1): SubSpectralNorm(
+                (ssnorm): BatchNorm2d(80, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              )
+            )
+          )
+        )
+        (avg_gpool): AdaptiveAvgPool2d(output_size=(1, None))
+        (f1): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(16, 16, kernel_size=(1, 3), stride=(1, 1), padding=(0, 4), dilation=(1, 4), groups=16, bias=False)
+              (1): BatchNorm2d(16, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+          )
+          (1): Conv2d(16, 16, kernel_size=(1, 1), stride=(1, 1), bias=False)
+          (2): Dropout2d(p=0.1, inplace=False)
+        )
+      )
+    )
+    (3): ModuleList(
+      (0): BCResBlock(
+        (f2): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(16, 20, kernel_size=(1, 1), stride=(1, 1), bias=False)
+              (1): BatchNorm2d(20, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+          )
+          (1): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(20, 20, kernel_size=(3, 1), stride=(1, 1), padding=(1, 0), groups=20, bias=False)
+              (1): SubSpectralNorm(
+                (ssnorm): BatchNorm2d(100, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              )
+            )
+          )
+        )
+        (avg_gpool): AdaptiveAvgPool2d(output_size=(1, None))
+        (f1): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(20, 20, kernel_size=(1, 3), stride=(1, 1), padding=(0, 8), dilation=(1, 8), groups=20, bias=False)
+              (1): BatchNorm2d(20, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+          )
+          (1): Conv2d(20, 20, kernel_size=(1, 1), stride=(1, 1), bias=False)
+          (2): Dropout2d(p=0.1, inplace=False)
+        )
+      )
+      (1-3): 3 x BCResBlock(
+        (f2): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(20, 20, kernel_size=(3, 1), stride=(1, 1), padding=(1, 0), groups=20, bias=False)
+              (1): SubSpectralNorm(
+                (ssnorm): BatchNorm2d(100, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              )
+            )
+          )
+        )
+        (avg_gpool): AdaptiveAvgPool2d(output_size=(1, None))
+        (f1): Sequential(
+          (0): ConvBNReLU(
+            (block): Sequential(
+              (0): Conv2d(20, 20, kernel_size=(1, 3), stride=(1, 1), padding=(0, 8), dilation=(1, 8), groups=20, bias=False)
+              (1): BatchNorm2d(20, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+          )
+          (1): Conv2d(20, 20, kernel_size=(1, 1), stride=(1, 1), bias=False)
+          (2): Dropout2d(p=0.1, inplace=False)
+        )
+      )
+    )
+  )
+  (classifier): Sequential(
+    (0): Conv2d(20, 20, kernel_size=(5, 5), stride=(1, 1), padding=(0, 2), groups=20, bias=False)
+    (1): Conv2d(20, 32, kernel_size=(1, 1), stride=(1, 1), bias=False)
+    (2): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (3): ReLU(inplace=True)
+    (4): AdaptiveAvgPool2d(output_size=(1, 1))
+    (5): Conv2d(32, 12, kernel_size=(1, 1), stride=(1, 1))
+  )
+)

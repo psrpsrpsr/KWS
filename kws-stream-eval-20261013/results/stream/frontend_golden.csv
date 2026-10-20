@@ -1,0 +1,9 @@
+stage,values,differing
+frontend.01.frames_pcm16,969600,0
+frontend.02.windowed512_pcm16,1034240,0
+frontend.03.fft_real_int32,519140,0
+frontend.04.fft_imag_int32,519140,0
+frontend.05.power_q30_int64,519140,0
+frontend.06.mel_q45_int64,80800,0
+frontend.07.log_mel_q20_int64,80800,0
+frontend.08.network_input_int8,80800,0

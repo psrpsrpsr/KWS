@@ -1,0 +1,8 @@
+﻿{
+    "run":  "E:\\bcresnet_runtime\\runs\\gscv1_tau1_seed0",
+    "started":  "2026-10-11T20:41:31.0863169+08:00",
+    "pid":  20268,
+    "command":  "train_fp32.py --mode train --run-dir E:\\bcresnet_runtime\\runs\\gscv1_tau1_seed0 --resume",
+    "stderr":  "E:\\bcresnet_runtime\\runs\\gscv1_tau1_seed0\\training_20261011_204131.stderr.log",
+    "stdout":  "E:\\bcresnet_runtime\\runs\\gscv1_tau1_seed0\\training_20261011_204131.stdout.log"
+}

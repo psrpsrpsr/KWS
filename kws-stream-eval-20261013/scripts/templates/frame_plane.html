@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>逐帧执行模型：逐帧流式执行平面</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#f4f6f5; --surface:#fcfcfb; --surface-2:#eef1ef; --ink:#111715; --ink-2:#47514d; --muted:#7a8480;
+  --line:#dce1de; --axis:#c3c9c5; --accent:#0b6b5d; --accent-soft:#dcece8;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s0:#a9b1ad;
+  --warn-ink:#8a4b00; --warn-bg:#fdf1dc; --bad:#d03b3b; --bad-bg:#fbe7e6; --good:#0ca30c;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono","Noto Sans Mono CJK SC",monospace;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#0d1110; --surface:#151a18; --surface-2:#1c2220; --ink:#eef3f0; --ink-2:#b6c0bb; --muted:#87918c;
+  --line:#29302d; --axis:#3a423e; --accent:#45b8a4; --accent-soft:#173430;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s0:#5d6662;
+  --warn-ink:#f2c27a; --warn-bg:#2e2413; --bad:#e66767; --bad-bg:#3a1c1b; --good:#0ca30c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+code, .mono { font-family: var(--mono); font-size: 0.93em; }
+.top { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); padding: 8px 20px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.top h1 { font-size: 16px; margin: 0 8px 0 0; }
+.top label { color: var(--ink-2); font-size: 12.5px; display: inline-flex; gap: 6px; align-items: center; }
+.scope { font-size: 11px; color: var(--accent); border: 1px solid var(--accent); border-radius: 99px; padding: 0 6px; white-space: nowrap; }
+select, button, input[type=range] { font: inherit; color: inherit; } select, button { background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 3px 8px; }
+button { cursor: pointer; } button:hover { border-color: var(--accent); }
+nav { margin-left: auto; display: flex; gap: 12px; font-size: 13px; align-items: center; } nav a { color: var(--accent); text-decoration: none; }
+main { max-width: 1480px; margin: 0 auto; padding: 14px 20px 80px; }
+section { margin-top: 22px; scroll-margin-top: 84px; border: 1px solid var(--axis); border-radius: 12px; padding: 12px 14px 0; transition: box-shadow .5s; }
+section.pulse { box-shadow: 0 0 0 3px var(--accent); }
+section > h2 { font-size: 18px; margin: 0 0 2px; } section > h2 .num { color: var(--accent); margin-right: 6px; }
+.drives { font-size: 12px; color: var(--muted); margin: 0 0 6px; } .drives b { color: var(--accent); font-weight: 500; }
+.lead { color: var(--ink-2); margin: 0 0 12px; max-width: 86em; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.panel h3 { font-size: 14px; margin: 0 0 8px; } .panel h3 small { font-weight: 400; color: var(--muted); margin-left: 8px; }
+.cap { color: var(--ink-2); font-size: 12.5px; margin: 6px 0 0; } .src { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+.ev { font-size: 11px; font-weight: 400; border-radius: 4px; padding: 1px 6px; margin-left: 6px; border: 1px solid var(--axis); color: var(--ink-2); white-space: nowrap; }
+.ev.s { background: var(--warn-bg); color: var(--warn-ink); border-color: transparent; }
+.badge { font-size: 12px; border-radius: 99px; padding: 2px 10px; border: 1px solid var(--axis); color: var(--ink-2); }
+.badge.ok { border-color: var(--good); color: var(--good); } .badge.bad { border-color: var(--bad); color: var(--bad); background: var(--bad-bg); }
+.cols2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.cols3 { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, .8fr) minmax(0, 1.4fr); gap: 14px; }
+@media (max-width: 1080px) { .cols2, .cols3 { grid-template-columns: 1fr; } }
+.scroll { overflow-x: auto; }
+svg text { font-family: var(--sans); fill: var(--ink-2); font-size: 11px; } svg text.m { font-family: var(--mono); font-size: 10.5px; } svg text.s { font-size: 10px; fill: var(--muted); }
+svg text.t { font-size: 12px; font-weight: 600; fill: var(--ink); } svg text.b { font-family: var(--mono); font-size: 13px; font-weight: 600; fill: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin-top: 6px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+table { border-collapse: collapse; font-size: 12.5px; width: 100%; } th, td { text-align: right; padding: 3px 7px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child, td.l, th.l { text-align: left; } th { color: var(--ink-2); font-weight: 500; }
+tr.pickable { cursor: pointer; } tr.pickable:hover td { background: var(--surface-2); } tr.sel td { background: var(--accent-soft); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 26px; } .fact b { font-size: 17px; font-family: var(--mono); display: block; } .fact span { font-size: 12px; color: var(--ink-2); }
+#tip { position: fixed; z-index: 50; display: none; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12px; padding: 5px 8px; border-radius: 6px; white-space: pre; max-width: 560px; }
+#err { display: none; background: var(--bad-bg); color: var(--bad); padding: 8px 20px; font-family: var(--mono); font-size: 12.5px; white-space: pre-wrap; }
+.note { background: var(--warn-bg); color: var(--warn-ink); border-radius: 6px; padding: 6px 10px; font-size: 12.5px; margin: 0 0 10px; }
+ul.plain { margin: 6px 0 0; padding-left: 18px; font-size: 13px; } ul.plain li { margin: 3px 0; }
+.transport { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 8px; } .transport input[type=range] { flex: 1 1 320px; accent-color: var(--accent); }
+.transport .pos { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 12.5px; } .kv span { color: var(--ink-2); } .kv b { font-family: var(--mono); font-weight: 500; }
+.seg { cursor: pointer; } .nd { cursor: pointer; } .pick { cursor: pointer; }
+.kv.wide { grid-template-columns: repeat(3, auto minmax(0, 1fr)); }
+@media (max-width: 1080px) { .kv.wide { grid-template-columns: auto 1fr; } }
+#code td { white-space: normal; vertical-align: top; } .cap a, .drives a { color: var(--accent); } #code td.pc { font-family: var(--mono); font-size: 12px; white-space: pre-wrap; }
+#code td.un { word-break: keep-all; min-width: 76px; } #code td.un i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+#code td.off { text-align: center; color: var(--muted); } #code tr.idle td { color: var(--muted); }
+#code tr[data-ln] { cursor: pointer; } #code tr.hl td { background: var(--accent-soft); } #code tr.pin td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+#play svg .dim { opacity: .18; } #play svg rect.bx.hl { stroke: var(--ink); stroke-width: 2; }
+</style>
+</head>
+<body>
+<div id="err"></div>
+<header class="top">
+  <h1>逐帧执行模型：streaming 执行一帧的过程、状态与周期</h1>
+  <label>PE 几何<select id="selG"></select><span class="scope">改变 ①、②、⑤</span></label>
+  <label>状态策略<select id="selP"></select><span class="scope">改变 ①、②、③、⑤</span></label>
+  <label>硬件配置<select id="selB"></select><span class="scope">改变 ①、②、⑤</span></label>
+  <label>权重存放方式<select id="selW"></select><span class="scope">改变 ①、②、⑤</span></label>
+  <span id="badge" class="badge">自检中…</span>
+  <nav><a href="#ab">① 与 baseline 对照</a><a href="#play">② 一帧的执行过程</a><a href="#state">③ 状态</a><a href="#lag">④ 算法延迟</a><a href="#cand">⑤ 候选几何</a><a href="#check">⑥ 核对与边界</a><a href="../scenario/scenario.html">场景对照页</a><button id="theme" title="切换明暗">◐</button></nav>
+</header>
+<main>
+<p class="lead" style="margin-top:6px">这页回答一个问题：<b>如果 NPU 每收到一帧特征（10 ms）就只计算这一帧，需要保存哪些数据、搬运多少 byte、各类周期各占多少</b>，并与 baseline（合作方 NPU 的现有 datapath）放在同一坐标轴上比较。逐帧执行模型（<code>framemachine</code>）是 Python 中可执行的模型，不是 RTL。每块图的标题旁标注了证据等级：
+<span class="ev">计数</span>表示由网络形状和 mapping 程序统计得到；<span class="ev">bit-exact 比对</span>表示模型实际运行过，并与流式执行逐值比较；<span class="ev">实测+模型</span>表示数据来自合作方 NPU 的仿真探针，再按每帧调用一次换算；<span class="ev s">假设</span>表示依赖 <code>configs/frame_machine.json</code> 中的存储器访问宽度和单元个数。顶栏每个选择器旁的“改变 ①、②”说明该选择器会改变哪些小节，其余小节不变。</p>
+
+<section id="ab"><h2><span class="num">①</span><span id="abTitle"></span></h2>
+  <p class="drives">随 <b>PE 几何、状态策略、硬件配置、权重存放方式</b> 变化（右侧为逐帧执行模型）；左侧 baseline 不随选择变化</p>
+  <div class="cols2">
+    <div class="panel"><h3>A　baseline：一帧的五个阶段<span class="ev">实测+模型</span></h3>
+      <div class="scroll"><svg id="flowA" viewBox="0 0 640 230" style="width:100%;height:auto;min-width:520px"></svg></div>
+      <p class="src">数据来自 <code>results/hw/nc_probe</code> 中整窗运行的实测周期，按“每帧调用一次”的计数模型换算（见 <code>results/exec_plane</code>）。baseline 能否只启动一列尚未验证。</p></div>
+    <div class="panel"><h3 id="flowBTitle"></h3>
+      <div class="scroll"><svg id="flowB" viewBox="0 0 640 230" style="width:100%;height:auto;min-width:520px"></svg></div>
+      <p class="src" id="flowBSrc"></p></div>
+  </div>
+  <div class="panel"><h3>baseline（A）与逐帧执行模型（B）的每帧周期，画在同一坐标轴上<small>柱内按周期类别分段；虚线框是逐帧执行模型的周期规则没有计入的参数读取和 partial sum；逐帧执行模型不计地址生成（假设：一帧内的地址在编译 mapping 程序时已确定）</small><span class="ev s">假设</span></h3>
+    <div class="scroll"><svg id="abBars" viewBox="0 0 1240 150" style="width:100%;height:auto;min-width:720px"></svg></div>
+    <div class="legend" id="baseLegend"></div><p class="cap" id="abFair"></p></div>
+</section>
+
+<section id="play"><h2><span class="num">②</span>一帧的执行过程（随时间播放）</h2>
+  <p class="drives">随 <b>PE 几何、状态策略、硬件配置、权重存放方式</b> 变化；播放条只作用于本节</p>
+  <div class="panel">
+    <div class="transport">
+      <button id="btnFirst" title="回到这一帧的第一个 step">⏮</button><button id="btnPrev" title="上一个 step">◀</button><button id="btnPlay">▶ 播放</button><button id="btnNext" title="下一个 step">▶|</button>
+      <label style="font-size:12.5px;color:var(--ink-2)">速度 <select id="selSpeed"><option value="3">慢</option><option value="10" selected>中</option><option value="40">快</option></select></label>
+      <input type="range" id="scrub" min="0" max="1" value="0" step="1">
+      <span class="pos" id="pos"></span>
+    </div>
+    <div class="scroll"><svg id="strip" viewBox="0 0 1240 62" style="width:100%;height:auto;min-width:900px"></svg></div>
+    <div class="scroll"><svg id="timeline" viewBox="0 0 1240 74" style="width:100%;height:auto;min-width:900px"></svg></div>
+    <div class="legend" id="clsLegend"></div>
+    <p class="cap">上面一条是网络的节点，按网络图中的顺序排列（点击可跳到该节点的第一个 step）。下面一条是这一帧的时间轴：每一段是一个 step，宽度是这个 step 的周期数，颜色表示执行这个 step 的单元类型。一个 step 是对一个 weight row 的一次访问，并扫完这一帧的所有位置；或者是 PE 之外的一个节点。</p>
+  </div>
+  <div class="panel"><h3 id="stepTitle"></h3><div class="kv wide" id="stepKv"></div>
+    <div class="scroll" style="margin-top:10px"><svg id="stepBar" viewBox="0 0 720 46" style="width:100%;height:auto;max-width:860px"></svg></div><div class="legend" id="catLegend"></div></div>
+  <p class="drives">下面三个面板显示的是同一个 step：左边是这个 step 执行的伪代码，中间是 PE 及其后级，右边是 ring buffer。把鼠标移到一行伪代码上，另外两个面板里与这一行对应的部分保持原样，其余部分变淡；把鼠标移到 PE 或 ring buffer 的某一部分上，对应的伪代码行会高亮。点击一行伪代码可以固定高亮（固定的行记在地址里）。</p>
+  <div class="cols3">
+    <div class="panel"><h3 id="codeTitle"></h3><div class="scroll"><table id="code"></table></div>
+      <p class="cap" id="codeNote"></p>
+      <p class="cap">“次数”是这个 step 里这一行执行的次数。“周期”是这一行计入这个 step 周期数的周期；“占用”是执行这一行的单元实际工作的周期。pipeline 配置下读、运算、requant、写回四个阶段重叠，只有最长的一个阶段计入周期，所以其余阶段的“周期”为 0 而“占用”不为 0。标为“未计入”的行，周期规则没有为它计周期（见 ⑥ 的边界）。所有场景使用同一张伪代码表，见<a href="../scenario/scenario.html">场景对照页</a>。</p></div>
+    <div class="panel"><h3 id="peTitle"></h3><div class="scroll"><svg id="pe" viewBox="0 0 250 428" style="width:100%;height:auto;max-height:520px"></svg></div>
+      <p class="cap" id="peCap"></p></div>
+    <div class="panel"><h3>ring buffer：这个 step 读哪几帧、写哪一帧<span class="ev">bit-exact 比对</span></h3>
+      <div class="scroll"><svg id="rings" viewBox="0 0 560 500" style="width:100%;height:auto;min-width:460px"></svg></div>
+      <div class="legend" id="ringLegend"></div>
+      <p class="cap">每一行是一个需要保留历史帧的张量，每一格是一帧，最右一格是最新帧。深色描边的格子是这个 step 读取的帧，绿色格子是这个 step 写入的帧。不需要保留历史帧的张量都归在最下面的 scratch buffer 一行。</p></div>
+  </div>
+</section>
+
+<section id="state"><h2><span class="num">③</span><span id="stateTitle"></span></h2>
+  <p class="drives">随 <b>状态策略</b> 变化（高亮所选策略）；与 PE 几何、硬件配置无关</p>
+  <div class="cols2">
+    <div class="panel"><h3>按用途分类的状态大小<small>保存策略与重算策略画在同一坐标轴上</small><span class="ev">计数</span><span class="ev">bit-exact 比对</span></h3>
+      <div class="scroll"><svg id="stateBars" viewBox="0 0 620 130" style="width:100%;height:auto;min-width:460px"></svg></div>
+      <div class="legend" id="kindLegend"></div>
+      <div class="scroll" style="margin-top:10px"><table id="tradeTable"></table></div>
+      <p class="cap">line buffer：时间方向有 kernel 的卷积需要读过去的若干帧。delay buffer：residual add 的一个输入已经算出，但要等待时间支路（时间支路需要未来的若干帧）。window buffer：分类前的 pooling 每帧加入最新一帧、减去滑出 window 的那一帧，所以要保留整个 window。</p>
+      <h3 style="margin-top:14px">为什么需要 delay buffer，以及重算策略省掉了什么</h3>
+      <div class="scroll"><svg id="why" viewBox="0 0 620 170" style="width:100%;height:auto;min-width:460px"></svg></div>
+      <p class="cap">一个 residual 块在第 n 帧到来时：主路已经算到第 n 帧，时间支路只能给出第 n−d 帧（它需要第 n 帧的 pooling 值），所以 residual add 只能做第 n−d 帧，另外两个输入各要保留 d 帧。频率向 depthwise conv 的输出只是“上一个 residual 块的输出”那一帧的函数：保留“上一个 residual 块的输出”，就可以在做 residual add 时再计算一次，它自己的 d 帧不需要保存。</p></div>
+    <div class="panel"><h3>每个 ring buffer 的大小<small>柱长表示 byte 数；右侧标注为保留帧数 × 每帧 byte 数</small><span class="ev">计数</span></h3>
+      <div class="scroll"><svg id="ringBars" viewBox="0 0 620 560" style="width:100%;height:auto;min-width:460px"></svg></div>
+      <p class="src">数据来自 <code>framemachine.schedule</code>；保存策略的总数与 <code>bcresnet.streaming_buffers</code> 一致（由脚本核对）。</p></div>
+  </div>
+</section>
+
+<section id="lag"><h2><span class="num">④</span><span id="lagTitle"></span></h2>
+  <p class="drives">不随任何选择变化：这是现有权重本身的时间结构</p>
+  <div class="cols2">
+    <div class="panel"><h3>每个节点的输出比输入晚多少帧<small>横轴是节点顺序；曲线每升一级，对应该节点需要的未来帧数（look-ahead）</small><span class="ev">计数</span></h3>
+      <div class="scroll"><svg id="lagChart" viewBox="0 0 620 260" style="width:100%;height:auto;min-width:460px"></svg></div>
+      <p class="cap">节点的第 q 帧输出，要等输入的第 q + look-ahead 帧到达后才能计算。每个在时间方向对称补零的卷积都需要未来的帧，look-ahead 沿网络逐级累加，直到 classifier。</p></div>
+    <div class="panel"><h3>算法延迟的来源</h3><div class="scroll"><table id="lagTable"></table></div>
+      <ul class="plain" id="lagReads"></ul></div>
+  </div>
+</section>
+
+<section id="cand"><h2><span class="num">⑤</span><span id="candTitle"></span></h2>
+  <p class="drives">随 <b>状态策略、权重存放方式</b> 变化；点击一行可选中该几何（改变 ①、②）</p>
+  <p class="note">【假设】串行配置与 pipeline 配置只是用于讨论的两个端点：存储器访问宽度、requant 单元个数、读取、运算、requant 和写回是否按 pipeline 重叠，都是可以修改的设计参数。周期数说明的是在这组假设下周期花在哪里，不代表设计实际能达到的值。</p>
+  <div class="cols2">
+    <div class="panel"><h3>每帧周期：五个候选几何 × 两种配置<small>最上面一条是 baseline</small><span class="ev s">假设</span></h3>
+      <div class="scroll"><svg id="candBars" viewBox="0 0 620 330" style="width:100%;height:auto;min-width:500px"></svg></div>
+      <div class="legend" id="candLegend"></div></div>
+    <div class="panel"><h3>各候选几何一览<span class="ev">计数</span><span class="ev s">假设</span></h3><div class="scroll"><table id="candTable"></table></div>
+      <h3 style="margin-top:14px" id="wordTitle"></h3><div class="scroll"><table id="wordTable"></table></div>
+      <p class="cap">“读存储器的次数”按 beat 逐个统计：每个 beat 把 lane 上要用的输入元素所在的 word 去重后计数。“通道优先”是同一位置的各通道相邻存放；“频率优先”是同一通道的各频率行相邻存放。</p></div>
+  </div>
+  <div class="panel"><h3 id="knobTitle"></h3>
+    <div class="cols2">
+      <div><div class="scroll"><svg id="knobBars" viewBox="0 0 620 220" style="width:100%;height:auto;min-width:480px"></svg></div>
+        <p class="cap">从串行配置出发，每次只改变一个设计参数，其余不变；最后一条是三项同时改变。柱内颜色表示周期类别（图例同上）。</p></div>
+      <div><div class="scroll"><svg id="knobHeat" viewBox="0 0 620 220" style="width:100%;height:auto;min-width:480px"></svg></div>
+        <p class="cap">完整网格：横向是存储器每次访问的 byte 数，纵向是 requant 单元个数，格内数字是每帧周期（颜色越深周期越多）。左图：读取、运算、requant、写回四个阶段依次进行；右图：四个阶段重叠。粗框是顶栏所选配置在网格上的位置。</p></div>
+    </div>
+    <p class="src">数据来自同一份逐个 step 的计数，按 <code>framemachine.cost</code> 在网格上逐点求和（<code>builds.csv</code>）；随 <b>PE 几何、状态策略、权重存放方式</b> 变化。</p></div>
+</section>
+
+<section id="check"><h2><span class="num">⑥</span>核对与边界</h2>
+  <p class="drives">不随选择变化</p><div class="panel" id="checkPanel"></div></section>
+</main>
+<div id="tip"></div>
+<script>
+'use strict';
+const D = /*DATA*/null;
+window.onerror = (msg, src, line, col) => { const e = document.getElementById('err'); e.style.display = 'block'; e.textContent += msg + '  (' + line + ':' + col + ')\n'; };
+
+/* ---- helpers */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const fmt = (v, d) => v == null ? '–' : Number.isInteger(v) ? v.toLocaleString('en-US') : v.toLocaleString('en-US', {maximumFractionDigits: d == null ? 1 : d});
+const pct = (a, b) => b ? (100 * a / b).toFixed(0) + '%' : '–';
+const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const S = (tag, attrs, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+const tip = $('tip');
+function hover(node, text) {
+  node.addEventListener('mousemove', e => { tip.style.display = 'block'; tip.textContent = typeof text === 'function' ? text() : text;
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 16) + 'px'; });
+  node.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+}
+const table = (head, rows) => '<tr>' + head.map((h, i) => '<th' + (i ? '' : ' class="l"') + '>' + h + '</th>').join('') + '</tr>' + rows.join('');
+const tr = (cells, attrs) => '<tr' + (attrs || '') + '>' + cells.map(c => '<td>' + c + '</td>').join('') + '</tr>';
+const ceil = (a, b) => Math.ceil(a / b);
+
+/* ---- wording */
+const POLICY_ZH = {hold: '保存策略', recompute: '重算策略'};
+const BUILD_ZH = {lean: '串行配置', matched: 'pipeline 配置'};
+const RES_ZH = {rows: '权重常驻', direct: '权重按需加载'};
+const LEAF_ZH = {transition: '过渡 1×1', spatial_ssn: '频率向 depthwise', frequency_pool: '频率 pooling', temporal: '时间向 depthwise', silu: 'SiLU LUT', pointwise: 'pointwise 1×1', residual: 'residual add'};
+const NAME_ZH = {input: '输入特征', head: '首层 5×5 卷积', classifier_depthwise: '分类器 depthwise', classifier_project: '分类器 1×1', classifier_pool: 'window pooling', logits: 'logits 全连接'};
+const STAGE_ZH = {input: '输入', head: '首层', s0: 'stage 0', s1: 'stage 1', s2: 'stage 2', s3: 'stage 3', classifier: '分类器'};
+const CLS = [['PE · dense conv', '--s1'], ['PE · depthwise conv', '--s3'], ['residual add', '--s2'], ['pooling', '--s4'], ['LUT', '--s5']];
+const CAT_ZH = {weights: '权重加载', read: '读 activation', compute: 'PE 运算', requant: 'requant / LUT', write: '写回', control: '控制'};
+const CAT_COLOR = {weights: '--s4', read: '--s1', compute: '--s3', requant: '--s2', write: '--s5', control: '--s0'};
+const BASE_ZH = {weights: '权重加载', address: '地址生成', read: '读 activation', compute: '运算', emit: 'post-op 与写回', control: '控制'};
+const BASE_COLOR = {weights: '--s4', address: '--ink-2', read: '--s1', compute: '--s3', emit: '--s2', control: '--s0'};
+const KIND_ZH = {line: 'line buffer', delay: 'delay buffer', window: 'window buffer'};
+const KIND_COLOR = {line: '--s1', delay: '--s2', window: '--s4'};
+const LOOK_ZH = {conv: '首层 5×5 卷积', dw_time: '时间向 depthwise conv（dilation 1 / 2 / 4 / 8）', dw_2d: '分类器 depthwise conv 5×5'};
+function label(n) { if (NAME_ZH[n.name]) return NAME_ZH[n.name]; const p = n.name.split('.'); return 's' + p[1] + '.' + p[2] + ' ' + (LEAF_ZH[p[3]] || p[3]); }
+function cls(n) { const k = n.kind; return k === 'conv' || k === 'pointwise' ? 0 : k.startsWith('dw_') ? 1 : k === 'add' ? 2 : k === 'avg_pool2d' ? 3 : 4; }
+
+/* ---- data */
+const F = D.facts, A = D.baseline.total, ND = D.nodes, CFG = D.config, PARAM_BYTES = F.aux_bytes - F.aux.table;
+const GEOS = CFG.candidates.map(c => c[0] + 'x' + c[1]);
+const st = {g: CFG.default[0] + 'x' + CFG.default[1], p: 'hold', b: 'lean', w: 'rows', i: 0, ln: '', dark: 0};
+let timer = null;
+const NM = g => g.split('x').map(Number);
+const cand = (g, p, b, w) => { const [N, M] = NM(g); return D.candidates.find(c => c.N === N && c.M === M && c.policy === p && c.build === b && c.residency === w); };
+const cur = () => cand(st.g, st.p, st.b, st.w);
+const progCache = {};
+function prog(g, p) {                                   // steps as objects
+  const k = g + p; if (progCache[k]) return progCache[k];
+  const src = D.programs[g][p];
+  return progCache[k] = {rows: src.rows, steps: src.steps.map((a, i) => { const o = {reads: src.reads[i]}; D.step_fields.forEach((f, j) => { o[f] = a[j]; }); return o; })};
+}
+function buildOf(g, b, w) { const [N, M] = NM(g), c = CFG.builds[b];
+  return {N, M, word: c.word === 'N' ? N : c.word, units: c.units === 'M' ? M : c.units, pip: c.pipelined, ctl: c.ctl, load: CFG.residency[w].row_load}; }
+function cost(s, B) {                                   // the same rule as framemachine.cost
+  let c;
+  if (s.op === 0) c = {weights: B.load === 'cells' ? ceil(s.cells, B.word) : B.load, read: B.word === 4 ? s.words4 : s.wordsN, compute: s.beats + s.triggers, requant: ceil(s.outputs, B.units)};
+  else c = {weights: 0, read: ceil(s.in_bytes, B.word), compute: 0, requant: ceil(Math.max(s.requants, s.lookups), B.units)};
+  c.write = ceil(s.outputs, B.word); c.control = B.ctl;
+  if (B.pip) { let top = 'read'; for (const k of ['compute', 'requant', 'write']) if (c[k] > c[top]) top = k; for (const k of ['read', 'compute', 'requant', 'write']) if (k !== top) c[k] = 0; }
+  c.cycles = D.categories.reduce((a, k) => a + c[k], 0); return c;
+}
+function lineCounts(s, B) {                             // per pseudocode line [count, charged cycles, cycles when the stages follow each other, bytes through the memory port in whole words]: scenario.from_frame
+  const c = cost(s, B), b = B.pip ? cost(s, Object.assign({}, B, {pip: false})) : c, w = B.word;
+  if (s.op === 0) { const keep = c.compute ? 1 : 0;
+    return {visit: [1, c.control, b.control, 0], wload: [b.weights ? s.cells : 0, c.weights, b.weights, 0], read: [w === 4 ? s.words4 : s.wordsN, c.read, b.read, (w === 4 ? s.words4 : s.wordsN) * w],
+      reload: [s.triggers, s.triggers * keep, s.triggers, 0], reuse: [s.beats, s.beats * keep, s.beats, 0], psum: [s.psum_adds, 0, 0, 0], param: [s.outputs, 0, 0, 0],
+      requant: [s.outputs, c.requant, b.requant, 0], write: [ceil(s.outputs, w), c.write, b.write, ceil(s.outputs, w) * w]}; }
+  return {ctl: [1, c.control, b.control, 0], read: [ceil(s.in_bytes, w), c.read, b.read, ceil(s.in_bytes, w) * w], requant: [Math.max(s.requants, s.lookups), c.requant, b.requant, 0], write: [ceil(s.outputs, w), c.write, b.write, ceil(s.outputs, w) * w]};
+}
+const costCache = {};
+function costs(g, p, b, w) { const k = [g, p, b, w].join('|'); if (costCache[k]) return costCache[k];
+  const B = buildOf(g, b, w), list = prog(g, p).steps.map(s => cost(s, B)), cum = [0]; for (const c of list) cum.push(cum[cum.length - 1] + c.cycles);
+  return costCache[k] = {list, cum, total: cum[cum.length - 1]}; }
+function readHash() { for (const kv of location.hash.slice(1).split('&')) { const [k, v] = kv.split('='); if (v === undefined) continue;
+    if (k === 'i' || k === 'dark') st[k] = parseInt(v, 10) || 0; else if (k === 'ln') st.ln = v.replace(/[^a-z]/g, ''); else if ('gpbw'.includes(k)) st[k] = v; }
+  if (!GEOS.includes(st.g)) st.g = GEOS[0]; if (!POLICY_ZH[st.p]) st.p = 'hold'; if (!CFG.builds[st.b]) st.b = 'lean'; if (!CFG.residency[st.w]) st.w = 'rows'; }
+function writeHash() { history.replaceState(null, '', '#g=' + st.g + '&p=' + st.p + '&b=' + st.b + '&w=' + st.w + '&i=' + st.i + (st.ln ? '&ln=' + st.ln : '') + (st.dark ? '&dark=1' : '')); }
+function legend(id, items) { $(id).innerHTML = items.map(x => '<span><i style="background:var(' + x[1] + ')' + (x[2] ? ';opacity:' + x[2] : '') + '"></i>' + x[0] + '</span>').join(''); }
+function stack(svg, x, y, w, h, parts, total, scale) {  // parts: [value, css var, tooltip]
+  let at = x;
+  for (const [v, color, text] of parts) { if (!v) continue; const pw = w * v / scale;
+    const r = S('rect', {x: at + (pw > 3 ? 1 : 0), y, width: Math.max(pw - (pw > 3 ? 2 : 0), .6), height: h, fill: cssVar(color), rx: pw > 6 ? 2 : 0}); hover(r, text); svg.append(r); at += pw; }
+  return at;
+}
+
+/* ---- ① two planes */
+function station(svg, x, y, w, h, color, title, lines, cycles) {
+  svg.append(S('rect', {x, y, width: w, height: h, rx: 6, fill: cssVar('--surface-2'), stroke: cssVar('--axis')}), S('rect', {x, y, width: w, height: 5, rx: 2, fill: cssVar(color)}));
+  svg.append(S('text', {x: x + w / 2, y: y + 22, 'text-anchor': 'middle', class: 't'}, title));
+  lines.forEach((t, i) => svg.append(S('text', {x: x + w / 2, y: y + 40 + i * 14, 'text-anchor': 'middle', class: 's'}, t)));
+  svg.append(S('text', {x: x + w / 2, y: y + h - 22, 'text-anchor': 'middle', class: 'b'}, fmt(Math.round(cycles))), S('text', {x: x + w / 2, y: y + h - 8, 'text-anchor': 'middle', class: 's'}, '周期 / 帧'));
+}
+function flow(svg, stations, memText, total) {
+  svg.textContent = '';
+  const W = 116, H = 128, gap = 12, x0 = 6, y0 = 44;
+  svg.append(S('text', {x: x0, y: 16, class: 't'}, '一帧合计 ' + fmt(Math.round(total)) + ' 周期'), S('text', {x: x0, y: 32, class: 's'}, '最低时钟 ' + fmt(Math.ceil(total) / CFG.frame_ms, 1) + ' kHz（需在一帧 ' + CFG.frame_ms + ' ms 内完成）'));
+  stations.forEach((s, i) => { const x = x0 + i * (W + gap); station(svg, x, y0, W, H, s[0], s[1], s[2], s[3]);
+    if (i) svg.append(S('path', {d: 'M' + (x - gap + 1) + ' ' + (y0 + H / 2) + ' h' + (gap - 4) + ' m-4 -4 l4 4 l-4 4', fill: 'none', stroke: cssVar('--ink-2'), 'stroke-width': 1.5})); });
+  const xe = x0 + stations.length * (W + gap) - gap, ym = y0 + H + 22;
+  svg.append(S('path', {d: 'M' + (xe - W / 2) + ' ' + (y0 + H) + ' V' + ym + ' H' + (x0 + 2 * W + gap + W / 2) + ' V' + (y0 + H + 4) + ' m-4 5 l4 -5 l4 5', fill: 'none', stroke: cssVar('--ink-2'), 'stroke-width': 1.5, 'stroke-dasharray': '4 3'}));
+  svg.append(S('text', {x: (xe - W / 2 + x0 + 2 * W + gap + W / 2) / 2, y: ym + 14, 'text-anchor': 'middle', class: 's'}, memText));
+}
+function drawAB() {
+  const c = cur(), [N, M] = NM(st.g), B = buildOf(st.g, st.b, st.w);
+  $('abTitle').textContent = '同一帧：baseline 约 ' + fmt(Math.round(A.frame_cycles)) + ' 周期，逐帧执行模型 ' + st.g.replace('x', '×') + '（' + BUILD_ZH[st.b] + '）' + fmt(c.cycles) + ' 周期，其中 PE 的 beat 周期占 ' + pct(c.beats, c.cycles);
+  flow($('flowA'), [
+    ['--s0', '控制', ['每层一个 descriptor', 'FSM 逐步推进'], A.control],
+    ['--s4', '权重加载', ['macro 只用 1 个 row', '每个 descriptor 重写'], A.weights],
+    ['--s1', '寻址与读取', [fmt(Math.round(A.rd_bytes)) + ' B', '分 ' + fmt(Math.round(A.rd_req)) + ' 次请求'], A.address + A.read],
+    ['--s3', '运算', ['64×8 macro', '或串行 NFU', fmt(A.macs) + ' MAC'], A.compute],
+    ['--s2', 'post-op 与写回', ['写 ' + fmt(Math.round(A.wr_bytes)) + ' B', '参数请求 ' + fmt(Math.round(A.p_req)) + ' 次'], A.emit]],
+    '写回的结果是下一层的输入：整个 window 的张量放在 activation 存储器中', A.frame_cycles);
+  $('flowBTitle').innerHTML = 'B　逐帧执行模型 ' + st.g.replace('x', ' × ') + ' · ' + POLICY_ZH[st.p] + ' · ' + BUILD_ZH[st.b] + ' · ' + RES_ZH[st.w] + '：同样的五个阶段<span class="ev">计数</span><span class="ev">bit-exact 比对</span><span class="ev s">假设</span>';
+  const sum = D.state_summary.find(r => r.policy === st.p);
+  flow($('flowB'), [
+    ['--s0', '控制', ['每帧执行一段固定程序', fmt(c.steps) + ' 个 step'], c.control],
+    ['--s4', '权重加载', st.w === 'rows' ? [fmt(c.rows) + ' 个 row 全部常驻', '切换 row 需 1 个', 'RELOAD 周期'] : ['权重紧凑存放', '每次加载一个 row'], c.weights],
+    ['--s1', '读取', ['lane：' + fmt(c.lane_words) + ' 次 × ' + B.word + ' B', 'PE 外：' + fmt(c.ew_in_bytes) + ' B'], c.read],
+    ['--s3', 'PE 运算', [N + '×' + M + '，' + fmt(c.beats) + ' 个 beat', fmt(c.macs) + ' MAC'], c.compute],
+    ['--s2', 'requant 与写回', [fmt(c.pe_outputs + c.ew_requants) + ' 次 + LUT ' + c.lookups, '写 ' + fmt(c.written) + ' B'], c.requant + c.write]],
+    '写回的是 ring buffer 中“最新一帧”：状态 ' + fmt(sum.bytes) + ' B，scratch buffer ' + fmt(sum.work) + ' B', c.cycles);
+  $('flowBSrc').innerHTML = '数据来自 <code>framemachine.program</code> 的逐个 step 的计数；周期按“' + BUILD_ZH[st.b] + '”计算（存储器每次访问 ' + B.word + ' byte，' + B.units + ' 个 requant 单元，' + (B.pip ? '读取、运算、requant、写回按 pipeline 重叠，取最长的一段' : '读取、运算、requant、写回依次进行') + '）。';
+  const svg = $('abBars'); svg.textContent = '';
+  const L = 250, R = 1150, scale = A.frame_cycles, rows = [['A　baseline', D.base_categories.map(k => [A[k], BASE_COLOR[k], BASE_ZH[k] + '：' + fmt(Math.round(A[k])) + ' 周期']), A.frame_cycles]];
+  for (const b of Object.keys(CFG.builds)) { const x = cand(st.g, st.p, b, st.w);
+    const v = {weights: x.weights, address: 0, read: x.read, compute: x.compute, emit: x.requant + x.write, control: x.control};
+    rows.push(['B　' + st.g.replace('x', '×') + ' · ' + BUILD_ZH[b] + (b === st.b ? '　◀ 所选' : ''), D.base_categories.map(k => [v[k], BASE_COLOR[k], BASE_ZH[k] + '：' + fmt(v[k]) + ' 周期' + (k === 'emit' ? '（requant ' + fmt(x.requant) + ' + 写回 ' + fmt(x.write) + '）' : '')]), x.cycles, x]); }
+  rows.forEach((r, i) => { const y = 14 + i * 40;
+    svg.append(S('text', {x: L - 10, y: y + 15, 'text-anchor': 'end', class: i ? '' : 't'}, r[0]));
+    const end = stack(svg, L, y, R - L, 22, r[1], r[2], scale);
+    let at = end;
+    if (r[3]) { const w = (R - L) * (r[3].param_cycles + r[3].psum_cycles) / scale;
+      const g = S('rect', {x: end + 2, y: y + 1, width: w, height: 20, fill: 'none', stroke: cssVar('--ink-2'), 'stroke-dasharray': '4 3', rx: 2});
+      hover(g, '周期规则没有计入、按计数估算的两项\n参数读取：' + fmt(r[3].param_cycles) + '（' + fmt(PARAM_BYTES) + ' B ÷ ' + r[3].word + ' B 的 word）\n等待中的 partial sum：' + fmt(r[3].psum_cycles) + '（每次累加各一次存和取，上界）'); svg.append(g); at = end + 2 + w; }
+    svg.append(S('text', {x: at + 6, y: y + 15, class: 'm'}, fmt(Math.round(r[2])) + (r[3] ? ' + 未计入 ' + fmt(r[3].param_cycles + r[3].psum_cycles) : ''))); });
+  const aw = A.address + A.weights, gapw = D.baseline.kinds.filter(k => k.kind === 'GAP_W').reduce((a, k) => a + k.frame_cycles, 0), full = c.cycles + c.param_cycles + c.psum_cycles;
+  $('abFair').innerHTML = '<b>这两根柱的统计范围不同。</b>A 的 ' + fmt(Math.round(A.frame_cycles)) + ' 周期中，有 ' + fmt(Math.round(aw)) + ' 周期（' + pct(aw, A.frame_cycles) + '）用于地址生成和重写 macro 的 weight row；逐帧执行模型在权重常驻下按假设没有这两项。另有 ' + fmt(Math.round(gapw)) + ' 周期用于对整个 window 重新求和（逐帧执行模型使用滑动和）。A 还为每帧 ' + fmt(Math.round(A.p_req)) + ' 次参数请求付出了周期，而逐帧执行模型的周期规则没有计入参数读取。虚线框是逐帧执行模型未计入的两项：参数读取 ' + fmt(c.param_cycles) + ' 周期，等待中的 partial sum ' + fmt(c.psum_cycles) + ' 周期（后者是上界）。所选配置加上这两项共 ' + fmt(full) + ' 周期，A 是它的 ' + (A.frame_cycles / full).toFixed(1) + ' 倍；A 去掉地址生成与权重加载之后是 ' + fmt(Math.round(A.frame_cycles - aw)) + ' 周期。<span class="ev">计数</span><span class="ev s">假设</span>';
+  legend('baseLegend', D.base_categories.map(k => [BASE_ZH[k], BASE_COLOR[k]]));
+}
+
+/* ---- ② one frame over time */
+function stepCls(s) { return s.op === 0 ? cls(ND[s.node]) : s.op === 2 ? 2 : s.op === 3 ? 4 : 3; }
+function drawStrip() {
+  const svg = $('strip'); svg.textContent = '';
+  const nodes = ND.slice(1), w = 1228 / nodes.length, P = prog(st.g, st.p), curNode = P.steps[st.i].node;
+  let at = 0;
+  for (const stage of Object.keys(STAGE_ZH)) { const n = nodes.filter(x => x.stage === stage).length; if (!n) continue;
+    svg.append(S('text', {x: 6 + (at + n / 2) * w, y: 12, 'text-anchor': 'middle', class: 's'}, STAGE_ZH[stage]), S('line', {x1: 6 + at * w + 2, y1: 17, x2: 6 + (at + n) * w - 2, y2: 17, stroke: cssVar('--axis')})); at += n; }
+  nodes.forEach((n, i) => { const on = i + 1 === curNode;
+    const r = S('rect', {x: 6 + i * w + 1, y: on ? 21 : 25, width: w - 2, height: on ? 34 : 26, rx: 2, fill: cssVar(n.per_frame ? CLS[cls(n)][1] : '--s0'), 'fill-opacity': on ? 1 : .55, stroke: on ? cssVar('--ink') : 'none', 'stroke-width': 2, class: 'nd'});
+    hover(r, STAGE_ZH[n.stage] + ' · ' + label(n) + '\n输出 ' + n.channels + ' 通道 × ' + n.rows + ' 频率行 / 帧\n比输入晚 ' + n.lag + ' 帧' + (n.lookahead ? '（本节点 look-ahead 为 ' + n.lookahead + ' 帧）' : '') + (n.per_frame ? '' : '\n每次判决执行'));
+    r.addEventListener('click', () => { const k = P.steps.findIndex(s => s.node === i + 1); if (k >= 0) go(k); }); svg.append(r); });
+}
+function drawTimeline() {
+  const svg = $('timeline'); svg.textContent = '';
+  const P = prog(st.g, st.p), C = costs(st.g, st.p, st.b, st.w), L = 6, W = 1228, x = v => L + W * v / C.total;
+  P.steps.forEach((s, i) => { const a = x(C.cum[i]), b = x(C.cum[i + 1]), n = ND[s.node];
+    const r = S('rect', {x: a, y: 18, width: Math.max(b - a - (b - a > 2.5 ? .8 : 0), .5), height: 30, fill: cssVar(CLS[stepCls(s)][1]), 'fill-opacity': s.again ? .5 : 1, class: 'seg'});
+    hover(r, '第 ' + (i + 1) + ' 个 step · ' + label(n) + (s.again ? '（重算）' : '') + '\n' + fmt(C.list[i].cycles) + ' 周期' + (s.op === 0 ? '，' + s.beats + ' 个 beat' : ''));
+    r.addEventListener('click', () => go(i)); svg.append(r); });
+  const ticks = 8; for (let k = 0; k <= ticks; k++) { const v = C.total * k / ticks; svg.append(S('line', {x1: x(v), y1: 48, x2: x(v), y2: 53, stroke: cssVar('--axis')}), S('text', {x: x(v), y: 65, 'text-anchor': k === 0 ? 'start' : k === ticks ? 'end' : 'middle', class: 'm'}, fmt(Math.round(v)))); }
+  svg.append(S('text', {x: L, y: 11, class: 's'}, '横轴为周期；一帧共 ' + fmt(C.total) + ' 周期'));
+  const cx = x(C.cum[st.i]), cw = Math.max(x(C.cum[st.i + 1]) - cx, 2);
+  svg.append(S('rect', {x: cx - 1, y: 14, width: cw + 2, height: 38, fill: 'none', stroke: cssVar('--ink'), 'stroke-width': 2, rx: 2, 'pointer-events': 'none'}));
+}
+function drawStep() {
+  const P = prog(st.g, st.p), C = costs(st.g, st.p, st.b, st.w), s = P.steps[st.i], c = C.list[st.i], n = ND[s.node], [N, M] = NM(st.g), B = buildOf(st.g, st.b, st.w);
+  $('pos').textContent = '第 ' + (st.i + 1) + ' / ' + P.steps.length + ' 个 step · 已用 ' + fmt(C.cum[st.i]) + ' / ' + fmt(C.total) + ' 周期';
+  $('scrub').max = P.steps.length - 1; $('scrub').value = st.i;
+  $('stepTitle').innerHTML = esc(STAGE_ZH[n.stage] + ' · ' + label(n)) + (s.again ? '（重算）' : '') + '<small>' + CLS[stepCls(s)][0] + '</small>';
+  const kv = [['计算的帧', n.per_frame ? '比最新输入帧早 ' + (s.again ? ND[s.reads[0][0]].lag + s.reads[0][1][0] : n.lag) + ' 帧的一帧' : '一次判决（比 window 的最后一帧晚 ' + F.lag + ' 帧）']];
+  if (s.op === 0) kv.push(['weight row', '第 ' + (s.row + 1) + ' / ' + P.rows + ' 个，其中 ' + s.cells + ' / ' + N * M + ' 个 cell 存放了权重'], ['beat 数', s.beats + ' 个 beat 用于运算，' + s.triggers + ' 个周期用于切换 row'],
+    ['送入 lane', fmt(s.lanes) + ' byte，读存储器 ' + fmt(B.word === 4 ? s.words4 : s.wordsN) + ' 次（每次 ' + B.word + ' byte）'], ['列 sum', fmt(s.sums) + ' 个，其中 ' + fmt(s.psum_adds) + ' 个是在 PE 外累加的 partial sum'], ['完成的输出', fmt(s.outputs) + ' 个（各做一次 requant）']);
+  else kv.push(['读取', fmt(s.in_bytes) + ' byte'], ['requant', fmt(s.requants) + ' 次' + (s.lookups ? '；LUT ' + s.lookups + ' 次' : '')], ['输出', fmt(s.outputs) + ' 个']);
+  kv.push(['这个 step 的周期', fmt(c.cycles)]);
+  $('stepKv').innerHTML = kv.map(r => '<span>' + r[0] + '</span><b>' + r[1] + '</b>').join('');
+  const svg = $('stepBar'); svg.textContent = '';
+  svg.append(S('text', {x: 0, y: 11, class: 's'}, '这个 step 周期的构成' + (B.pip ? '（pipeline 配置：只计最长的一个阶段）' : '')));
+  stack(svg, 0, 18, 716, 20, D.categories.map(k => [c[k], CAT_COLOR[k], CAT_ZH[k] + '：' + c[k] + ' 周期']), c.cycles, Math.max(c.cycles, 1));
+  /* PE */
+  const pe = $('pe'); pe.textContent = '';
+  const on = s.op === 0, color = cssVar(CLS[stepCls(s)][1]), gx = 78, gy = 44, gw = 150, gh = 290, cw = gw / M, ch = gh / N;
+  $('peTitle').innerHTML = 'PE ' + N + ' × ' + M + (on ? '：用到 ' + s.lanes_used + ' 条 lane、' + s.cols_used + ' 列' : '：这个 step 不经过 PE') + '<span class="ev">计数</span>';
+  pe.append(S('text', {x: 34, y: 28, 'text-anchor': 'middle', class: 's'}, 'lane 寄存器'), S('text', {x: gx + gw / 2, y: 14, 'text-anchor': 'middle', class: 's'}, M + ' 列，每个 beat 输出 ' + M + ' 个 sum'), S('text', {x: gx + gw / 2, y: 28, 'text-anchor': 'middle', class: 's'}, '当前 weight row：N × M 个乘法器'));
+  for (let l = 0; l < N; l++) { const used = on && l < s.lanes_used;
+    pe.append(S('rect', {x: 22, y: gy + l * ch + .5, width: 24, height: Math.max(ch - 1, .8), fill: used ? cssVar('--s1') : cssVar('--surface-2'), stroke: cssVar('--line'), 'stroke-width': .5, 'data-ln': used ? 'read reuse' : ''}));
+    for (let m = 0; m < M; m++) pe.append(S('rect', {x: gx + m * cw + .5, y: gy + l * ch + .5, width: cw - 1, height: Math.max(ch - 1, .8), fill: used && m < s.cols_used ? color : cssVar('--surface-2'), stroke: cssVar('--line'), 'stroke-width': .5, 'data-ln': used && m < s.cols_used ? 'wload reload reuse' : ''})); }
+  pe.append(S('path', {d: 'M48 ' + (gy + gh / 2) + ' h24 m-5 -4 l5 4 l-5 4', fill: 'none', stroke: cssVar('--ink-2'), 'stroke-width': 1.5}));
+  const by = gy + gh + 20, box = (x, y, w, ln, live, a, b, tipText) => { const r = S('rect', {x, y, width: w, height: 30, rx: 4, fill: cssVar('--surface-2'), stroke: cssVar('--axis'), 'stroke-width': 1, class: 'bx', 'data-ln': live ? ln : '', opacity: live ? 1 : .35});
+    hover(r, tipText); pe.append(r, S('text', {x: x + w / 2, y: y + 13, 'text-anchor': 'middle', class: 's', 'pointer-events': 'none', opacity: live ? 1 : .35}, a), S('text', {x: x + w / 2, y: y + 25, 'text-anchor': 'middle', class: 'm', 'pointer-events': 'none', opacity: live ? 1 : .35}, b)); };
+  const arrow = d => pe.append(S('path', {d, fill: 'none', stroke: cssVar('--ink-2'), 'stroke-width': 1.3}));
+  arrow('M' + (on ? gx + gw / 2 : 43) + ' ' + (gy + gh + 2) + ' V' + (by - 8) + ' H43 V' + (by - 1) + ' m-3.5 -4.5 l3.5 4.5 l3.5 -4.5'); arrow('M80 ' + (by + 15) + ' h9 m-4.5 -3.5 l4.5 3.5 l-4.5 3.5'); arrow('M164 ' + (by + 15) + ' h9 m-4.5 -3.5 l4.5 3.5 l-4.5 3.5'); arrow('M127 ' + (by + 46) + ' v-15 m-3.5 4.5 l3.5 -4.5 l3.5 4.5');
+  box(6, by, 74, 'psum', on, 'accumulator', fmt(s.psum_adds) + ' 次累加', '保存尚未完成的 partial sum。\n这个 step 有 ' + fmt(s.psum_adds) + ' 个 sum 累加到已有的 partial sum 上；周期规则没有为它计周期。');
+  box(90, by, 74, 'requant', true, s.op === 3 ? 'LUT' : 'requant × ' + B.units, fmt(s.op === 0 ? s.outputs : Math.max(s.requants, s.lookups)) + ' 次', s.op === 3 ? '256 项的 LUT，每个元素访问一次。模型里它与 requant 单元使用同一个并行度（' + B.units + '）。' : 'requant 单元共 ' + B.units + ' 个：累加值加 bias、乘 multiplier、移位、饱和到 int8。');
+  box(174, by, 70, 'write', true, '写回', fmt(s.outputs) + ' byte', '把 int8 输出写回 activation 存储器，每个周期写 ' + B.word + ' byte。');
+  box(90, by + 46, 74, 'param', on, '参数存储器', fmt(on ? s.outputs : 0) + ' 组', 'bias、multiplier、shift：每个完成的输出读取一组。周期规则没有为它计周期。');
+  if (!on) pe.append(S('text', {x: gx + gw / 2, y: gy + gh / 2, 'text-anchor': 'middle', class: 't'}, CLS[stepCls(s)][0]));
+  $('peCap').textContent = on ? '蓝色表示这个 step 实际用到的 lane，每个 beat 从 ring buffer 取数。着色的格子是用到的 lane 与用到的列的交叉；这个 weight row 中真正存放了权重的 cell 有 ' + s.cells + ' 个。' + (s.psum_adds ? '一个输出需要累加的乘积数多于 lane 数，因此分成多个 weight row 计算，partial sum 在 PE 外累加。' : '') : 'PE 空闲。residual add、pooling 和 LUT 由 PE 之外的逐元素单元完成，它与 PE 的输出共用 requant 单元。';
+  drawRings(s); drawCode(s, B);
+}
+let ringRows = null;
+function drawRings(s) {
+  const svg = $('rings'); svg.textContent = '';
+  ringRows = ND.map((n, t) => ({n, t})).filter(r => r.n.depth_hold > 1);
+  const kindOf = {}; for (const r of D.state) if (r.policy === 'hold') kindOf[r.tensor] = r.kind;
+  const LW = 156, CW = 350, rh = 500 / (ringRows.length + 2), reads = new Map(s.reads.map(r => [r[0], r[1]]));
+  let workRead = false, workWrite = false;
+  ringRows.forEach((r, i) => { const y = 2 + i * rh, depth = st.p === 'hold' ? r.n.depth_hold : r.n.depth_recompute, dropped = depth === 1, d = dropped ? r.n.depth_hold : depth, w = Math.min(13, CW / d), color = cssVar(KIND_COLOR[kindOf[r.n.name]]);
+    svg.append(S('text', {x: LW - 6, y: y + rh - 3, 'text-anchor': 'end', class: 's'}, label(r.n) + (dropped ? '（重算）' : '')));
+    const ages = dropped ? null : reads.get(r.t);
+    for (let a = 0; a < d; a++) { const x = LW + CW - (a + 1) * w, hit = ages && ages.includes(a), wr = !dropped && s.write === r.t && a === 0;
+      svg.append(S('rect', {x: x + .4, y: y + 1, width: Math.max(w - .8, .8), height: rh - 2.5, fill: wr ? cssVar('--good') : dropped ? 'none' : color, 'fill-opacity': wr || hit ? 1 : a === 0 ? .18 : .4,
+        stroke: hit ? cssVar('--ink') : dropped ? cssVar('--axis') : 'none', 'stroke-width': hit ? 1.6 : .6, 'stroke-dasharray': dropped ? '2 2' : '', 'data-ln': wr ? 'write' : hit ? 'read' : ''})); }
+    svg.append(S('text', {x: LW + CW + 6, y: y + rh - 3, class: 's'}, dropped ? '0 B' : fmt((depth - 1) * r.n.channels * r.n.rows) + ' B')); });
+  const has = new Set(ringRows.filter(r => (st.p === 'hold' ? r.n.depth_hold : r.n.depth_recompute) > 1).map(r => r.t));
+  for (const [t] of reads) if (!has.has(t)) workRead = true;
+  if (s.write >= 0 && !has.has(s.write)) workWrite = true;
+  const y = 2 + (ringRows.length + .6) * rh;
+  svg.append(S('text', {x: LW - 6, y: y + rh - 3, 'text-anchor': 'end', class: 's'}, 'scratch buffer'));
+  svg.append(S('rect', {x: LW + CW - 120, y: y + 1, width: 58, height: rh - 2.5, fill: cssVar('--s0'), 'fill-opacity': workRead ? 1 : .25, stroke: workRead ? cssVar('--ink') : 'none', 'stroke-width': 1.6, 'data-ln': workRead ? 'read' : ''}), S('text', {x: LW + CW - 91, y: y + rh - 3, 'text-anchor': 'middle', class: 's'}, workRead ? '读' : ''));
+  svg.append(S('rect', {x: LW + CW - 58, y: y + 1, width: 58, height: rh - 2.5, fill: workWrite ? cssVar('--good') : cssVar('--s0'), 'fill-opacity': workWrite ? 1 : .25, 'data-ln': workWrite ? 'write' : ''}), S('text', {x: LW + CW - 29, y: y + rh - 3, 'text-anchor': 'middle', class: 's'}, workWrite ? '写' : ''));
+}
+const LINE_COLOR = {control: '--s0', weights: '--s4', read: '--s1', compute: '--s3', requant: '--s2', write: '--s5', psum: '--axis', param: '--axis'};
+function drawCode(s, B) {
+  const blk = D.ops[s.op], rows = D.pseudo.blocks[blk], Z = D.pseudo.zh, L = lineCounts(s, B);
+  $('codeTitle').innerHTML = '这个 step 执行的伪代码<small>' + esc(Z.blocks[blk]) + '</small><span class="ev s">假设</span>';
+  $('code').innerHTML = '<tr><th class="l">伪代码</th><th class="l">执行单元</th><th>次数</th><th>周期</th><th>占用</th></tr>' + rows.map(r => { const v = L[r.id];
+    return '<tr data-ln="' + r.id + '"' + (v[0] ? '' : ' class="idle"') + '><td class="l pc" style="padding-left:' + (7 + 14 * r.indent) + 'px">' + esc(r.text) + '</td><td class="l un"><i style="background:var(' + LINE_COLOR[r.cat] + ')"></i>' + esc(Z.units[r.unit][0]) + '</td><td>' + fmt(v[0]) + '</td>' +
+      (r.charged ? '<td>' + fmt(v[1]) + '</td><td>' + fmt(v[2]) + '</td>' : '<td colspan="2" class="off">未计入</td>') + '</tr>'; }).join('');
+  if (!rows.some(r => r.id === st.ln)) st.ln = '';
+  mark(null);
+}
+function codeNote(id) {
+  const s = prog(st.g, st.p).steps[st.i], blk = D.ops[s.op], Z = D.pseudo.zh, r = id && D.pseudo.blocks[blk].find(x => x.id === id);
+  $('codeNote').innerHTML = r ? '<b>' + esc(Z.units[r.unit][0]) + '</b>（' + esc(Z.units[r.unit][1]) + '）：' + esc(Z.lines[blk + '.' + id]) : '把鼠标移到一行伪代码上，这里显示这一行的说明；点击一行可以固定它的高亮，再点一次取消。';
+}
+function mark(ids) {                                    // ids: pseudocode lines to bring out in section 2; null: the pinned line, if any
+  if (!ids && st.ln) ids = [st.ln];
+  for (const e of $('play').querySelectorAll('[data-ln]')) { const mine = e.getAttribute('data-ln').split(' '), hit = ids && ids.some(k => mine.includes(k));
+    e.classList.toggle('hl', !!hit); e.classList.toggle('dim', !!ids && !hit && e.tagName !== 'TR'); if (e.tagName === 'TR') e.classList.toggle('pin', mine[0] === st.ln); }
+  codeNote(ids && ids.length === 1 ? ids[0] : null);
+}
+function go(i) { const n = prog(st.g, st.p).steps.length; st.i = Math.max(0, Math.min(n - 1, i)); drawStrip(); drawTimeline(); drawStep(); writeHash(); }
+function play(on) { if (timer) { clearInterval(timer); timer = null; } $('btnPlay').textContent = on ? '⏸ 暂停' : '▶ 播放';
+  if (on) timer = setInterval(() => { const n = prog(st.g, st.p).steps.length; if (st.i >= n - 1) { play(false); return; } go(st.i + 1); }, 1000 / parseInt($('selSpeed').value, 10)); }
+
+/* ---- ③ state */
+function drawState() {
+  const H = D.state_summary.find(r => r.policy === 'hold'), R = D.state_summary.find(r => r.policy === 'recompute');
+  $('stateTitle').textContent = '需要保存什么：流式状态共 ' + fmt(H.bytes) + ' byte，其中 ' + pct(H.delay, H.bytes) + ' 是用于等待时间支路的 delay buffer；使用重算策略可以减少 ' + fmt(H.bytes - R.bytes) + ' byte';
+  const svg = $('stateBars'); svg.textContent = '';
+  const L = 96, Rr = 490, scale = H.bytes + H.work;
+  D.state_summary.forEach((r, i) => { const y = 16 + i * 50, sel = r.policy === st.p;
+    svg.append(S('text', {x: L - 10, y: y + 17, 'text-anchor': 'end', class: sel ? 't' : ''}, POLICY_ZH[r.policy] + (sel ? ' ◀' : '')));
+    const end = stack(svg, L, y, Rr - L, 26, ['line', 'delay', 'window'].map(k => [r[k], KIND_COLOR[k], KIND_ZH[k] + '：' + fmt(r[k]) + ' B']).concat([[r.work, '--s0', 'scratch buffer（只在一帧内有效的中间结果）：' + fmt(r.work) + ' B']]), 0, scale);
+    svg.append(S('text', {x: end + 6, y: y + 17, class: 'm'}, fmt(r.bytes) + ' + ' + fmt(r.work) + ' B')); });
+  legend('kindLegend', ['line', 'delay', 'window'].map(k => [KIND_ZH[k], KIND_COLOR[k]]).concat([['scratch buffer', '--s0']]));
+  const a = cand(st.g, 'hold', st.b, st.w), b = cand(st.g, 'recompute', st.b, st.w), d = (x, y) => (y >= x ? '+' : '−') + fmt(Math.abs(y - x)) + '（' + (y >= x ? '+' : '−') + Math.abs(100 * (y / x - 1)).toFixed(1) + '%）';
+  $('tradeTable').innerHTML = table(['指标', '保存策略', '重算策略', '差（重算减保存）'], [
+    tr(['流式状态（byte）', fmt(H.bytes), fmt(R.bytes), d(H.bytes, R.bytes)]), tr(['scratch buffer（byte）', fmt(H.work), fmt(R.work), d(H.work, R.work)]),
+    tr(['MAC / 帧', fmt(H.macs), fmt(R.macs), d(H.macs, R.macs)]), tr(['PE beat / 帧（' + st.g.replace('x', '×') + '）', fmt(a.beats), fmt(b.beats), d(a.beats, b.beats)]),
+    tr(['周期 / 帧（' + BUILD_ZH[st.b] + '）【假设】', fmt(a.cycles), fmt(b.cycles), d(a.cycles, b.cycles)]), tr(['判决与流式执行 bit-exact 一致', '是', '是', ''])]);
+  /* why */
+  const why = $('why'); why.textContent = '';
+  const dd = 4, cols = 2 * dd + 1, x0 = 200, cw = 46, rows = [['上一个 residual 块的输出（add 的输入）', '--s2', a => a <= dd, a => a === dd], ['频率向 depthwise conv 的输出（add 的输入）', '--s2', a => a <= dd, a => a === dd], ['频率 pooling 之后的时间向 depthwise conv', '--s1', a => a <= 2 * dd, a => a === 0 || a === dd || a === 2 * dd]];
+  for (let k = 0; k < cols; k++) { const age = cols - 1 - k; why.append(S('text', {x: x0 + k * cw + cw / 2, y: 14, 'text-anchor': 'middle', class: 'm'}, age === 0 ? 'n' : 'n−' + (age === dd ? 'd' : age === 2 * dd ? '2d' : age))); }
+  rows.forEach((r, i) => { const y = 24 + i * 36; why.append(S('text', {x: x0 - 8, y: y + 17, 'text-anchor': 'end', class: 's'}, r[0]));
+    const dropped = i === 1 && st.p === 'recompute';
+    for (let k = 0; k < cols; k++) { const age = cols - 1 - k, kept = r[2](age), used = r[3](age);
+      why.append(S('rect', {x: x0 + k * cw + 1.5, y, width: cw - 3, height: 26, rx: 3, fill: kept && !dropped ? cssVar(r[1]) : 'none', 'fill-opacity': age === 0 ? .2 : .45, stroke: used ? cssVar('--ink') : cssVar('--axis'), 'stroke-width': used ? 2 : .8, 'stroke-dasharray': kept && dropped ? '3 2' : ''}));
+      if (used) why.append(S('text', {x: x0 + k * cw + cw / 2, y: y + 17, 'text-anchor': 'middle', class: 's'}, i === 2 ? 'tap' : dropped ? '重算' : '读')); } });
+  why.append(S('text', {x: 6, y: 146, class: 's'}, '此例 d = 4。着色的格子是要保留的帧；粗框是第 n 帧到来时、做第 n−d 帧 residual add 要用到的帧。'), S('text', {x: 6, y: 160, class: 's'}, '虚线框是使用重算策略后不再保存的帧。'));
+  /* every ring */
+  const rb = $('ringBars'); rb.textContent = '';
+  const list = D.state.filter(r => r.policy === 'hold'), kept = new Set(D.state.filter(r => r.policy === 'recompute').map(r => r.tensor)), big = Math.max(...list.map(r => r.bytes)), rh = 556 / list.length, LX = 196, RX = 480;
+  list.forEach((r, i) => { const y = 2 + i * rh, n = ND.find(x => x.name === r.tensor), gone = !kept.has(r.tensor), w = (RX - LX) * r.bytes / big;
+    rb.append(S('text', {x: LX - 6, y: y + rh - 4.5, 'text-anchor': 'end', class: 's'}, label(n)));
+    const bar = S('rect', {x: LX, y: y + 2, width: Math.max(w, 1.5), height: rh - 4.5, rx: 2, fill: gone && st.p === 'recompute' ? 'none' : cssVar(KIND_COLOR[r.kind]), stroke: cssVar(KIND_COLOR[r.kind]), 'stroke-dasharray': gone ? '3 2' : '', 'fill-opacity': gone ? .35 : 1});
+    hover(bar, label(n) + '\n' + KIND_ZH[r.kind] + '：保留 ' + r.frames + ' 帧 × ' + r.bytes_per_frame + ' B（' + r.channels + ' 通道 × ' + r.rows + ' 频率行）= ' + fmt(r.bytes) + ' B\n读取最旧一帧、因而决定保留帧数的节点：' + label(ND.find(x => x.name === r.node)) + (gone ? '\n重算策略下不保存' : ''));
+    rb.append(bar, S('text', {x: LX + Math.max(w, 1.5) + 6, y: y + rh - 4.5, class: 'm'}, r.frames + ' × ' + r.bytes_per_frame + ' = ' + fmt(r.bytes) + (gone ? '　可重算' : ''))); });
+}
+
+/* ---- ④ lag */
+function drawLag() {
+  const total = D.lookahead.reduce((a, r) => a + r.sum, 0), dw = D.lookahead.find(r => r.kind === 'dw_time');
+  $('lagTitle').textContent = '算法延迟：判决比 window 的最后一帧晚 ' + F.lag + ' 帧（' + F.lag * CFG.frame_ms + ' ms），其中 ' + dw.sum + ' 帧来自 ' + dw.nodes + ' 个时间向 depthwise conv';
+  const svg = $('lagChart'); svg.textContent = '';
+  const nodes = ND.slice(1).filter(n => n.per_frame), L = 40, R = 560, T = 14, B = 216, x = i => L + (R - L) * i / nodes.length, y = v => B - (B - T) * v / 60;
+  let at = 0;
+  for (const stage of Object.keys(STAGE_ZH)) { const k = nodes.filter(n => n.stage === stage).length; if (!k) continue;
+    svg.append(S('rect', {x: x(at), y: T, width: x(at + k) - x(at), height: B - T, fill: cssVar('--surface-2'), 'fill-opacity': (Object.keys(STAGE_ZH).indexOf(stage) % 2) ? .9 : .3}), S('text', {x: (x(at) + x(at + k)) / 2, y: B + 28, 'text-anchor': 'middle', class: 's'}, STAGE_ZH[stage])); at += k; }
+  for (const v of [0, 10, 20, 30, 40, 50, 60]) svg.append(S('line', {x1: L, y1: y(v), x2: R, y2: y(v), stroke: cssVar('--line')}), S('text', {x: L - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'm'}, v), S('text', {x: R + 6, y: y(v) + 4, class: 'm'}, v * CFG.frame_ms + ' ms'));
+  let d = 'M' + x(0) + ' ' + y(0);
+  nodes.forEach((n, i) => { d += ' V' + y(n.lag) + ' H' + x(i + 1); });
+  svg.append(S('path', {d, fill: 'none', stroke: cssVar('--s1'), 'stroke-width': 2}));
+  nodes.forEach((n, i) => { if (!n.lookahead) return; const c = S('circle', {cx: x(i), cy: y(n.lag), r: 4.5, fill: cssVar('--s1'), stroke: cssVar('--surface'), 'stroke-width': 2});
+    hover(c, label(n) + '\n本节点 look-ahead 为 ' + n.lookahead + ' 帧，累计比输入晚 ' + n.lag + ' 帧'); svg.append(c); });
+  svg.append(S('text', {x: 12, y: (T + B) / 2, 'text-anchor': 'middle', transform: 'rotate(-90 12 ' + (T + B) / 2 + ')'}, '比输入晚（帧）'), S('text', {x: R - 4, y: y(F.lag) - 8, 'text-anchor': 'end', class: 't'}, F.lag + ' 帧'));
+  $('lagTable').innerHTML = table(['需要未来帧的节点', '节点个数', '每个节点的 look-ahead（帧）', '合计（帧）'], D.lookahead.map(r => tr([LOOK_ZH[r.kind] || r.kind, r.nodes, r.each, r.sum])).concat([tr(['<b>合计</b>', '', '', '<b>' + total + '</b>'])]));
+  $('lagReads').innerHTML = ['一个 window 是 ' + F.window + ' 帧（' + (F.window * CFG.frame_ms / 1000).toFixed(2) + ' s）；window 的最后一帧之后还要再等 ' + F.lag + ' 帧，这个 window 的判决才能给出。', '这个算法延迟来自训练时采用的时间方向对称补零，在现有权重下无法改变；要缩短，只能重新训练为因果卷积（合作方可以做，但耗时较长）。', '同一批时间卷积也决定了 ③ 中 delay buffer 的深度：dilation 为 8 的阶段，每个 residual 块需要等待 8 帧。', '逐帧执行模型在开机后的前 ' + (F.lag + F.window - 1) + ' 帧不输出判决（需要先收满一个 window 的输入）。'].map(t => '<li>' + t + '</li>').join('');
+}
+
+/* ---- ⑤ candidates */
+function drawCand() {
+  const lean = GEOS.map(g => cand(g, st.p, 'lean', st.w)), mt = GEOS.map(g => cand(g, st.p, 'matched', st.w)), first = lean[GEOS.indexOf(CFG.default[0] + 'x' + CFG.default[1])], last = lean[lean.length - 1];
+  $('candTitle').textContent = '乘法器数量不是瓶颈：串行配置下 ' + last.N + '×' + last.M + ' 的乘法器数是 ' + first.N + '×' + first.M + ' 的 ' + (last.N * last.M / (first.N * first.M)) + ' 倍，周期只减少 ' + pct(first.cycles - last.cycles, first.cycles);
+  const svg = $('candBars'); svg.textContent = '';
+  const L = 118, R = 540, scale = A.frame_cycles;
+  svg.append(S('text', {x: L - 8, y: 22, 'text-anchor': 'end'}, 'baseline'));
+  let end = stack(svg, L, 8, R - L, 20, D.base_categories.map(k => [A[k], BASE_COLOR[k], BASE_ZH[k] + '：' + fmt(Math.round(A[k]))]), 0, scale);
+  svg.append(S('text', {x: end + 5, y: 22, class: 'm'}, fmt(Math.round(A.frame_cycles))));
+  GEOS.forEach((g, i) => { const y = 44 + i * 56, sel = g === st.g;
+    if (sel) svg.append(S('rect', {x: 2, y: y - 4, width: 616, height: 50, rx: 4, fill: cssVar('--accent-soft')}));
+    const hit = S('rect', {x: 2, y: y - 4, width: 616, height: 50, fill: 'transparent', class: 'pick'}); hit.addEventListener('click', () => { st.g = g; st.i = 0; $('selG').value = g; change(['ab', 'play']); });
+    svg.append(S('text', {x: L - 8, y: y + 14, 'text-anchor': 'end', class: 't'}, g.replace('x', ' × ')), S('text', {x: L - 8, y: y + 36, 'text-anchor': 'end', class: 's'}, '串行 / pipeline'));
+    [lean[i], mt[i]].forEach((c, j) => { const yy = y + j * 22; const e = stack(svg, L, yy, R - L, 18, D.categories.map(k => [c[k], CAT_COLOR[k], BUILD_ZH[c.build] + ' · ' + CAT_ZH[k] + '：' + fmt(c[k]) + ' 周期']), 0, scale);
+      svg.append(S('text', {x: e + 5, y: yy + 13, class: 'm'}, fmt(c.cycles) + ' · ' + fmt(c.clock_khz, 0) + ' kHz')); });
+    svg.append(hit); });
+  legend('candLegend', D.categories.map(k => [CAT_ZH[k], CAT_COLOR[k]]).concat([['地址生成（仅 baseline）', '--ink-2']]));
+  $('candTable').innerHTML = table(['N × M', 'weight row 数', 'PE beat / 帧', 'lane byte 数', '串行配置：周期', 'PE 周期占比', 'pipeline 配置：周期', '最低时钟 kHz'], GEOS.map((g, i) => tr([g.replace('x', ' × '), fmt(lean[i].rows), fmt(lean[i].beats), fmt(lean[i].lanes), fmt(lean[i].cycles), pct(lean[i].compute, lean[i].cycles), fmt(mt[i].cycles), fmt(lean[i].clock_khz, 0) + ' / ' + fmt(mt[i].clock_khz, 0)], ' class="pickable' + (g === st.g ? ' sel' : '') + '" data-g="' + g + '"')));
+  $('candTable').querySelectorAll('tr.pickable').forEach(r => r.addEventListener('click', () => { st.g = r.dataset.g; st.i = 0; $('selG').value = st.g; change(['ab', 'play']); }));
+  const c = cand(st.g, st.p, 'lean', st.w), [N] = NM(st.g);
+  $('wordTitle').innerHTML = st.g.replace('x', ' × ') + '：把数据送满 lane 需要读几次存储器<small>每帧共 ' + fmt(c.lanes) + ' byte 送入 lane</small><span class="ev">计数</span>';
+  $('wordTable').innerHTML = table(['一次读出', '通道优先存放', '频率优先存放'], [tr(['4 byte（32 位存储器）', fmt(c.words_cf4) + ' 次', fmt(c.words_fc4) + ' 次']), tr([N + ' byte（与 lane 数相同的宽度）', fmt(c.words_cfN) + ' 次', fmt(c.words_fcN) + ' 次']),
+    tr(['加宽后读次数的减少', '−' + pct(c.words_cf4 - c.words_cfN, c.words_cf4), '−' + pct(c.words_fc4 - c.words_fcN, c.words_fc4)])]);
+}
+
+function drawKnobs() {
+  const [N, M] = NM(st.g), SW = D.sweep, G = SW.grid[st.g][st.p][st.w], tot = c => c.reduce((a, b) => a + b, 0);
+  const wi = SW.word.reduce((a, w, i) => w <= N ? i : a, 0), ui = SW.units.reduce((a, u, i) => u <= M ? i : a, 0), W = SW.word[wi], U = SW.units[ui];
+  const c0 = tot(G[0][0][0]), less = c => '−' + pct(c0 - tot(c), c0);
+  $('knobTitle').innerHTML = '周期主要花在 PE 之外。在 ' + st.g.replace('x', ' × ') + ' 上，requant 单元从 1 个增加到 ' + U + ' 个，周期变化 ' + less(G[0][ui][0]) + '；存储器访问宽度从 ' + SW.word[0] + ' B 加宽到 ' + W + ' B，周期变化 ' + less(G[0][0][wi]) + '；四个阶段重叠，周期变化 ' + less(G[1][0][0]) + '；三项同时采用，周期变化 ' + less(G[1][ui][wi]) + '<span class="ev s">假设</span>';
+  const bars = [['串行配置：' + SW.word[0] + ' B · 1 个 requant', G[0][0][0]], ['只增加 requant 单元（1 到 ' + U + ' 个）', G[0][ui][0]], ['只加宽访问宽度（' + SW.word[0] + ' 到 ' + W + ' B）', G[0][0][wi]], ['只让四个阶段重叠', G[1][0][0]], ['三项同时采用', G[1][ui][wi]]];
+  const svg = $('knobBars'); svg.textContent = '';
+  const L = 196, R = 520;
+  bars.forEach((b, i) => { const y = 10 + i * 40, t = tot(b[1]);
+    svg.append(S('text', {x: L - 8, y: y + 16, 'text-anchor': 'end', class: i ? '' : 't'}, b[0]));
+    const end = stack(svg, L, y, R - L, 22, D.categories.map((k, j) => [b[1][j], CAT_COLOR[k], CAT_ZH[k] + '：' + fmt(b[1][j]) + ' 周期']), 0, c0);
+    svg.append(S('text', {x: end + 6, y: y + 16, class: 'm'}, fmt(t) + (i ? '（' + less(b[1]) + '）' : ''))); });
+  const heat = $('knobHeat'); heat.textContent = '';
+  const cw = 50, ch = 32, top = 44, big = Math.max(...G[0].flat().map(tot)), B = CFG.builds[st.b];
+  const selW = B.word === 'N' ? N : B.word, selU = B.units === 'M' ? M : B.units;
+  [0, 1].forEach(p => { const x0 = 62 + p * 304;
+    heat.append(S('text', {x: x0 + cw * SW.word.length / 2, y: 14, 'text-anchor': 'middle', class: 't'}, p ? '四个阶段重叠（pipeline）' : '四个阶段依次进行'), S('text', {x: x0 + cw * SW.word.length / 2, y: 30, 'text-anchor': 'middle', class: 's'}, '存储器每次访问（byte）'));
+    SW.word.forEach((w, i) => heat.append(S('text', {x: x0 + i * cw + cw / 2, y: top - 4, 'text-anchor': 'middle', class: 'm'}, w)));
+    SW.units.forEach((u, j) => { heat.append(S('text', {x: x0 - 6, y: top + j * ch + ch / 2 + 4, 'text-anchor': 'end', class: 'm'}, u));
+      SW.word.forEach((w, i) => { const c = G[p][j][i], t = tot(c), sel = !!B.pipelined === !!p && w === selW && u === selU;
+        const r = S('rect', {x: x0 + i * cw + 1, y: top + j * ch + 1, width: cw - 2, height: ch - 2, rx: 3, fill: cssVar('--s1'), 'fill-opacity': .06 + .54 * t / big, stroke: sel ? cssVar('--ink') : 'none', 'stroke-width': 2.2});
+        hover(r, '存储器访问宽度 ' + w + ' B · ' + u + ' 个 requant 单元 · ' + (p ? '重叠' : '依次') + '\n' + fmt(t) + ' 周期 / 帧\n' + D.categories.map((k, q) => CAT_ZH[k] + ' ' + fmt(c[q])).join(' · '));
+        heat.append(r, S('text', {x: x0 + i * cw + cw / 2, y: top + j * ch + ch / 2 + 4, 'text-anchor': 'middle', class: 'm', 'pointer-events': 'none', style: 'fill:' + cssVar('--ink')}, fmt(t))); }); });
+    heat.append(S('text', {x: x0 - 34, y: top + ch * SW.units.length / 2, 'text-anchor': 'middle', class: 's', transform: 'rotate(-90 ' + (x0 - 34) + ' ' + (top + ch * SW.units.length / 2) + ')'}, 'requant 单元个数')); });
+  if (!SW.word.includes(selW) || !SW.units.includes(selU)) heat.append(S('text', {x: 310, y: top + ch * SW.units.length + 22, 'text-anchor': 'middle', class: 's'}, '所选配置（访问宽度 ' + selW + ' B，' + selU + ' 个 requant 单元）不在网格上'));
+}
+
+/* ---- ⑥ checks */
+function selfChecks() {
+  const out = [], add = (name, ok, detail) => out.push({name, ok, detail});
+  let bad = 0, n = 0;
+  for (const c of D.candidates) { const g = c.N + 'x' + c.M, C = costs(g, c.policy, c.build, c.residency); n++;
+    const sum = k => C.list.reduce((a, x) => a + x[k], 0); if (C.total !== c.cycles || D.categories.some(k => sum(k) !== c[k])) bad++; }
+  add('页面按同一规则逐个 step 重新计算的周期，与脚本给出的周期相同（对每个几何、状态策略、硬件配置和权重存放方式）', !bad, n + ' 组，' + bad + ' 组不同');
+  bad = 0; for (const g of GEOS) for (const p of Object.keys(POLICY_ZH)) { const P = prog(g, p), c = cand(g, p, 'lean', 'rows'); const beats = P.steps.reduce((a, s) => a + s.beats + s.triggers, 0); if (beats !== c.beats || P.steps.length !== c.steps) bad++; }
+  bad = 0; n = 0; let macs = 0;
+  for (const c of D.candidates) { const g = c.N + 'x' + c.M, B = buildOf(g, c.build, c.residency), C = costs(g, c.policy, c.build, c.residency);
+    prog(g, c.policy).steps.forEach((s, i) => { const L = lineCounts(s, B), rows = D.pseudo.blocks[D.ops[s.op]]; n++;
+      if (rows.length !== Object.keys(L).length || rows.some(r => !L[r.id] || (!r.charged && L[r.id][1]) || L[r.id][1] > L[r.id][2]) || rows.reduce((a, r) => a + L[r.id][1], 0) !== C.list[i].cycles) bad++; }); }
+  add('② 中每个 step 各行伪代码的周期相加，等于这个 step 的周期；未计入的行周期为 0；每行的周期不超过它的占用', !bad, fmt(n) + ' 个 step，' + bad + ' 个不符');
+  macs = prog(st.g, 'hold').steps.reduce((a, s) => a + s.macs, 0);
+  add('保存策略下各 step 的 MAC 相加，等于一帧的 MAC', GEOS.every(g => prog(g, 'hold').steps.reduce((a, s) => a + s.macs, 0) === F.hop_macs), fmt(macs) + ' = ' + fmt(F.hop_macs));
+  add('页面中每个程序的 step 数与 beat 数，与候选表相同', !bad, bad + ' 个不同');
+  const H = D.state_summary.find(r => r.policy === 'hold'), sum = D.state.filter(r => r.policy === 'hold').reduce((a, r) => a + r.bytes, 0);
+  const rings = ND.reduce((a, n) => a + (n.depth_hold - 1) * n.channels * n.rows, 0);
+  add('各 ring buffer 的大小逐个相加，等于状态汇总，也等于节点表中的 ring 深度 × 每帧 byte 数', sum === H.bytes && rings === H.bytes && H.bytes === F.state_bytes, sum + ' = ' + H.bytes + ' = ' + rings);
+  const path = Math.max(...ND.filter(n => n.per_frame).map(n => n.lag));
+  add('节点的最大累计延迟等于整个网络的算法延迟', path === F.lag, path + ' = ' + F.lag);
+  const readsOk = GEOS.every(g => Object.keys(POLICY_ZH).every(p => prog(g, p).steps.every(s => s.reads.every(r => r[1].every(a => a < ND[r[0]]['depth_' + p])))));
+  add('每个 step 读取的帧都在该张量的 ring buffer 深度之内', readsOk, readsOk ? '全部在内' : '有越界');
+  bad = 0; n = 0;
+  for (const c of D.candidates) { const B = CFG.builds[c.build], w = D.sweep.word.indexOf(B.word === 'N' ? c.N : B.word), u = D.sweep.units.indexOf(B.units === 'M' ? c.M : B.units); if (w < 0 || u < 0) continue; n++;
+    if (D.sweep.grid[c.N + 'x' + c.M][c.policy][c.residency][B.pipelined ? 1 : 0][u][w].reduce((a, b) => a + b, 0) !== c.cycles) bad++; }
+  add('设计参数网格上与串行配置、pipeline 配置位置对应的格子，周期与候选表相同', n > 0 && !bad, n + ' 个格子，' + bad + ' 个不同');
+  return out;
+}
+function drawChecks() {
+  const mine = selfChecks(), all = mine.concat(D.checks), bad = all.filter(c => !c.ok).length;
+  $('badge').textContent = bad ? bad + ' 项自检未过' : '自检通过 ' + all.length + ' 项'; $('badge').className = 'badge ' + (bad ? 'bad' : 'ok');
+  const row = c => tr([esc(c.name), c.ok ? '通过' : '<b style="color:var(--bad)">未过</b>', esc(c.detail)]);
+  const runs = D.runs.reduce((a, r) => a + r.decisions, 0), vals = D.runs.reduce((a, r) => a + r.values, 0);
+  $('checkPanel').innerHTML = '<h3>自检（页面打开时在浏览器中计算）</h3><div class="scroll"><table>' + table(['项目', '结果', '明细'], mine.map(row)) + '</table></div>' +
+    '<h3 style="margin-top:14px">脚本核对（生成页面时计算，以下为原文）</h3><div class="scroll"><table>' + table(['核对项', '结果', '明细'], D.checks.map(row)) + '</table></div>' +
+    '<h3 style="margin-top:14px">bit-exact 比对做了什么</h3><ul class="plain"><li>把合作方 golden 输入按时间拼成一段特征流，逐帧输入逐帧执行模型；共 ' + D.runs.length + ' 次运行（每个候选几何 × 两种状态策略），产生 ' + fmt(runs) + ' 个判决、' + fmt(vals) + ' 个 pooling 输入值，与流式执行逐值比较，差异为 0。</li><li>卷积的累加值是把 mapping 程序真的在 N×M 的 PE 上逐 beat 执行得到的；requant 使用导出包自带的整数规则。</li><li>这只核对算术和时间对齐；准确率见 <code>results/stream/</code>。</li></ul>' +
+    '<h3 style="margin-top:14px">边界</h3><ul class="plain"><li>逐帧执行模型是 Python 模型，没有 RTL、网表或时序收敛结果来支撑其中任何一个周期数。</li><li>两种配置只固定了存储器访问宽度和 requant 单元个数；地址生成、sequencer 自身使用的存储器、以及参数（bias、multiplier、shift、offset）的读取，在模型里不占周期。</li><li>lane 的读次数按“mapping 程序怎么写就怎么读”逐 beat 统计；如果在相邻 beat 之间保留已读的 word，或者调整 beat 的顺序，读次数会更少。</li><li>节点在产生自己的第一帧输出之前不运行；没有这种门控的设计，在开机后的前 ' + (F.lag + F.window - 1) + ' 帧与流式执行的结果不同。</li><li>本页不估算功耗；③ 和 ⑤ 中的状态 byte 数与读写次数是功耗估算的起点（量级见 <code>results/exec_plane/</code>）。</li></ul>' +
+    '<p class="src">生成命令：<code>' + esc(D.command) + '</code>　输入：网络导出包（只用于形状和 bit-exact 比对，不含任何权重或激活值）、<code>results/exec_plane/exec_plane.json</code>、<code>configs/frame_machine.json</code>。</p>';
+}
+
+/* ---- wiring */
+function drawAll() { drawAB(); drawStrip(); drawTimeline(); drawStep(); drawState(); drawLag(); drawCand(); drawKnobs(); drawChecks();
+  legend('clsLegend', CLS.map(c => [c[0], c[1]]).concat([['重算的 step（半透明）', '--s3', .5]]));
+  legend('catLegend', D.categories.map(k => [CAT_ZH[k], CAT_COLOR[k]]));
+  legend('ringLegend', ['line', 'delay', 'window'].map(k => [KIND_ZH[k], KIND_COLOR[k]]).concat([['这个 step 写', '--good']])); }
+function change(scope) { const n = prog(st.g, st.p).steps.length; if (st.i >= n) st.i = 0; drawAll(); writeHash();
+  for (const id of scope) { const s = $(id); s.classList.add('pulse'); setTimeout(() => s.classList.remove('pulse'), 900); } }
+function init() {
+  readHash();
+  $('selG').innerHTML = GEOS.map(g => '<option value="' + g + '">' + g.replace('x', ' × ') + '</option>').join('');
+  $('selP').innerHTML = Object.keys(POLICY_ZH).map(p => '<option value="' + p + '">' + POLICY_ZH[p] + '（' + p + '）</option>').join('');
+  $('selB').innerHTML = Object.keys(CFG.builds).map(b => '<option value="' + b + '">' + BUILD_ZH[b] + '（' + b + '）</option>').join('');
+  $('selW').innerHTML = Object.keys(CFG.residency).map(w => '<option value="' + w + '">' + RES_ZH[w] + '（' + w + '）</option>').join('');
+  $('selG').value = st.g; $('selP').value = st.p; $('selB').value = st.b; $('selW').value = st.w;
+  $('selG').onchange = e => { st.g = e.target.value; st.i = 0; change(['ab', 'play', 'cand']); };
+  $('selP').onchange = e => { st.p = e.target.value; st.i = 0; change(['ab', 'play', 'state', 'cand']); };
+  $('selB').onchange = e => { st.b = e.target.value; change(['ab', 'play', 'cand']); };
+  $('selW').onchange = e => { st.w = e.target.value; change(['ab', 'play', 'cand']); };
+  $('btnFirst').onclick = () => go(0); $('btnPrev').onclick = () => go(st.i - 1); $('btnNext').onclick = () => go(st.i + 1);
+  $('btnPlay').onclick = () => play(!timer); $('selSpeed').onchange = () => { if (timer) play(true); };
+  $('scrub').oninput = e => go(parseInt(e.target.value, 10));
+  $('play').addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[data-ln]'); const ids = t ? t.getAttribute('data-ln').split(' ').filter(Boolean) : []; mark(ids.length ? ids : null); });
+  $('play').addEventListener('mouseleave', () => mark(null));
+  $('code').addEventListener('click', e => { const t = e.target.closest('tr[data-ln]'); if (!t) return; const id = t.getAttribute('data-ln'); st.ln = st.ln === id ? '' : id; mark(null); writeHash(); });
+  $('theme').onclick = () => { st.dark = st.dark ? 0 : 1; document.documentElement.setAttribute('data-theme', st.dark ? 'dark' : 'light'); drawAll(); writeHash(); };
+  document.documentElement.setAttribute('data-theme', st.dark ? 'dark' : 'light');
+  if (st.i >= prog(st.g, st.p).steps.length) st.i = 0;
+  drawAll();
+}
+init();
+</script>
+</body>
+</html>

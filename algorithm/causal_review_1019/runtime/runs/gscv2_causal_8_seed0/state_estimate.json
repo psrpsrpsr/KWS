@@ -1,0 +1,92 @@
+{
+  "lookahead_frames": 26,
+  "fp32_bytes": 23680,
+  "int8_bytes": 5920,
+  "scope": "conv history + separate residual alignment buffers; excludes frontend, pooling, workspace, weights",
+  "ledger": [
+    {
+      "name": "head",
+      "convolution_history_elements": 160,
+      "residual_delay_elements": 0,
+      "lookahead_frames": 2
+    },
+    {
+      "name": "stage0.block0",
+      "convolution_history_elements": 16,
+      "residual_delay_elements": 160,
+      "lookahead_frames": 1
+    },
+    {
+      "name": "stage0.block1",
+      "convolution_history_elements": 16,
+      "residual_delay_elements": 320,
+      "lookahead_frames": 1
+    },
+    {
+      "name": "stage1.block0",
+      "convolution_history_elements": 48,
+      "residual_delay_elements": 240,
+      "lookahead_frames": 2
+    },
+    {
+      "name": "stage1.block1",
+      "convolution_history_elements": 48,
+      "residual_delay_elements": 480,
+      "lookahead_frames": 2
+    },
+    {
+      "name": "stage2.block0",
+      "convolution_history_elements": 128,
+      "residual_delay_elements": 320,
+      "lookahead_frames": 4
+    },
+    {
+      "name": "stage2.block1",
+      "convolution_history_elements": 128,
+      "residual_delay_elements": 640,
+      "lookahead_frames": 4
+    },
+    {
+      "name": "stage2.block2",
+      "convolution_history_elements": 128,
+      "residual_delay_elements": 640,
+      "lookahead_frames": 4
+    },
+    {
+      "name": "stage2.block3",
+      "convolution_history_elements": 128,
+      "residual_delay_elements": 640,
+      "lookahead_frames": 4
+    },
+    {
+      "name": "stage3.block0",
+      "convolution_history_elements": 320,
+      "residual_delay_elements": 0,
+      "lookahead_frames": 0
+    },
+    {
+      "name": "stage3.block1",
+      "convolution_history_elements": 320,
+      "residual_delay_elements": 0,
+      "lookahead_frames": 0
+    },
+    {
+      "name": "stage3.block2",
+      "convolution_history_elements": 320,
+      "residual_delay_elements": 0,
+      "lookahead_frames": 0
+    },
+    {
+      "name": "stage3.block3",
+      "convolution_history_elements": 320,
+      "residual_delay_elements": 0,
+      "lookahead_frames": 0
+    },
+    {
+      "name": "classifier",
+      "convolution_history_elements": 400,
+      "residual_delay_elements": 0,
+      "lookahead_frames": 2
+    }
+  ]
+}

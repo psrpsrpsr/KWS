@@ -1,0 +1,46 @@
+{
+  "model": "BC-ResNet-1",
+  "tau": 1,
+  "classes": 12,
+  "dataset": "GSC v1",
+  "seed": 0,
+  "epochs": 200,
+  "batch_size": 100,
+  "mode": "train",
+  "optimizer": "SGD",
+  "momentum": 0.9,
+  "weight_decay": 0.001,
+  "peak_lr": 0.1,
+  "warmup_epochs": 5,
+  "schedule": "iteration-wise warmup+cosine",
+  "precision": "FP32, no AMP or TF32",
+  "training_specaugment": false,
+  "validation": "official augmentation semantics, fixed RNG isolated from training",
+  "final_test": "independent official GSC v1 test, augment=False",
+  "differences_from_upstream": [
+    "Windows-safe index loader; no copied WAV trees",
+    "sorted deterministic unknown sampling and seed",
+    "validation augmentation RNG fixed; checkpoint selection by validation",
+    "modern Python/PyTorch/torchaudio, soundfile WAV backend",
+    "logs, best/last checkpoints, resume and source/data hashes"
+  ],
+  "packages": {
+    "torch": "2.7.1+cu118",
+    "torchvision": "0.22.1+cu118",
+    "torchaudio": "2.7.1+cu118",
+    "numpy": "2.2.6",
+    "soundfile": "0.13.1"
+  },
+  "source_sha256": {
+    "bcresnet.py": "c12e1135c2672421db47d8b4b43220c740515638fa1922418c6bab9c41865b21",
+    "subspectralnorm.py": "183ae7653216fdf0a180f5470379569cb5fea3e1cdc863a4cf5dce4b9ec54446",
+    "utils.py": "b6edb3f22659b79dd42a32f74e1756f229663196c5ea02f2116a2c6919c6175d",
+    "main.py": "535babe53f6c6d2f8dfa1b759484de204b4205ba11aa1085bd9926a29c293937"
+  },
+  "data_index_sha256": {
+    "train": "14b2b1ee8fa3b0c50a2d69dc9db82934148e5a154d8f3c7cedf70461e0d9cd0b",
+    "valid": "ba28e2ad519311718c1cf5c4d8a141a15412aba459b1ac9823d8fffe06d8efef",
+    "official_test": "cf5f67795d37c3a7319a5eea0dabfb4732cdf3d3a519fbef265dfe05112ac681"
+  },
+  "runner_sha256": "d1b060d27f691a15b7f517762ec16d00edc19ae07e4f10176716846e91358834"
+}

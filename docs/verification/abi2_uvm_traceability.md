@@ -1,5 +1,23 @@
 # ABI2 UVM 需求追溯与执行判定
 
+2026-10-13 KWS 独立增量：[执行覆盖报告](../../output/abi2_kws_execution_coverage_20261013.md)及[采样方法](abi2_kws_execution_coverage.md)将 TP-NUM-02 / R03 / R10 的固定 69 条指令映射连接到真实 command/retire 握手，按 job/descriptor/op tag 匹配，138/138 bins 命中。W3 完整数值 scoreboard 及独立审计通过；这仅补充执行映射证据，不能替代算术边界和逐层 tensor 比较，也不与下述 129-bin 统计合并。
+
+2026-10-13：[功能覆盖闭合报告](../../output/abi2_functional_coverage_progress_20261013.md)记录 76/76 次真实通过运行及独立审计，当前声明的 **129/129 项功能义务全命中（100%）**。对应增量追溯如下；未把局部义务全命中外推为整个系统 case、全 NPU/KWS 数值功能或本轮 100-audio 签核。
+
+| 计划范围 | 本轮实际观察与检查证据 | 关闭边界 |
+|---|---|---|
+| TP-CSR / TP-JOB / TP-COMP | CSR 类别与 AW/W 顺序、START 接受/拒绝、结果与重叠 START；独立 CSR/作业 scoreboard | 129 项集合中的对应义务 |
+| TP-DMA / TP-ERR | 4 KiB 拆分及首/末 burst；RID/RRESP/RLAST/BRESP/BID 位置、排空和后续数值成功 | 固定 sample0/full69 的声明错误与传输组合 |
+| TP-ABORT / TP-RESET | 各阶段取消、hard/flush、job ID 同/异；配置 reset 必须有真实在途 COMMIT，parameter reset 有实际响应握手证据 | 取消、pending、内存 guard、后续成功作业均检查 |
+| TP-LOAD / TP-JOB | 实际 publish/COMMIT 形成的 model/program generation 变化；hard reset 后完整重载 | generation 关系覆盖不等于所有加载方式已验证 |
+| TP-DMA-02 | mixed seed 1/7/19/73，zero/short/medium/long/edge profile；另列 60/60 背压观察投影 | 不与 129 项累计，不代替任意随机错误交叉 |
+
+采集器实际为 15 个原生 covergroup（含 `checkpoints`）、25 个 coverpoint、8 个 cross；命名组是相同义务的重复投影。每次运行核对原生覆盖与观察计数，汇总使用稳定 bin ID 并集，不声称原生数据库合并。历史 simulator exit=3 失败尝试保留，原 case 同冻结源码实际重跑 PASS 后才纳入，失败尝试不计覆盖。statement/branch/toggle/FSM 原生代码覆盖百分比仍为 N/A。以下历史结果与当时未关闭项保持原日期范围。
+
+2026-09-22：TP-AUDIO-02 的[固定 100 条多语音 AXI/UVM 节点](../../output/abi2_uvm_audio100_report_20260922.md)已联合验收。100/100 任务、1200/1200 logits bytes 和 400 padding bytes 正确；50 个两任务批次，50 普通/50 跨页布局，五通道 mixed 0..31 周期延迟。TP-E2E-01/02、TP-JOB-01/02、TP-DMA-02 获得选定正常路径增量证据；参考 6 项正负测、65 项 host 和两任务 smoke 通过。分类 97/100 不作为 RTL 门槛。生产 RTL/规则未改；不关闭 core-only TP-AUDIO-01、单次连续 100-job、任意模型/错误交叉或整体 M3/M4。范围见[验收清单](abi2_audio_closure.md)。
+
+2026-09-21 后续随机增量：TP-DMA-02 的[有界背压验收清单](abi2_backpressure_closure.md)已通过；[阶段报告](../../output/abi2_bounded_backpressure_report_20260921.md)记录 60/60 必需实际命中、19 次新增 DUT 仿真、12 项 UVC/checker 自测、59 项重跑定向回归和 45 项 host 测试。独立被动 timing monitor 的观测进入 subscriber，host 联合审计检查命中、五通道独立性、同 seed 重放及原始证据。五种恢复交叉为 TP-ABORT-01/02、TP-RESET-01 提供增量证据，不关闭任意错误/配置交叉或最新版 100-audio。生产 RTL、独立数值 oracle、D01–D12 不变。
+
 2026-09-21 已完成本轮有界定向异常／恢复节点：[阶段报告](../../output/abi2_exception_matrix_report_20260920.md)与[59 项用例索引](abi2_exception_matrix_cases.md)。同一 recovery-final 基线的 59/59 项真实 DUT UVM（55＋4）、23 项 RTL 单测、58 组 DMA-only、21 项 checker 自测、28 项 host 测试通过，联合源码／原始日志审计通过。共同 hard flush 的 loader、preflight 与执行子模块永久等待缺陷已修复，D01–D12 不变。本结论仅关闭报告列举的定向集合；随机交叉、任意配置半事务组合、全量最终 RTL suite 与最新版 100-audio 未关闭，整个 M3/M4 不整体签核。下文旧状态均保留其历史日期范围。
 
 2026-09-20 配置增量：[配置/preflight 报告](../../output/abi2_uvm_config_preflight_report_20260920.md)。TP-LOAD-03：11 类拒绝 + active 保留推理 + 修复 COMMIT 后推理 PASS。TP-PREF-01 / TP-JOB-02：descriptor 0/34/68 非法 opcode 的三次 accepted START 失败、精确 code/detail/index、零 payload/compute、第四次修复后数值任务 PASS。仅覆盖这些子场景；参数记录/形状错误与全矩阵未关闭。

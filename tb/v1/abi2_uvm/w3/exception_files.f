@@ -43,6 +43,7 @@ tb/v1/abi2_uvm/pkg/abi2_uvm_address_edge_pkg.sv
 tb/v1/abi2_uvm/pkg/abi2_uvm_commit_reject_pkg.sv
 tb/v1/abi2_uvm/interfaces/abi2_uvm_config_flush_if.sv
 tb/v1/abi2_uvm/pkg/abi2_uvm_config_flush_pkg.sv
+tb/v1/abi2_uvm/pkg/abi2_uvm_configreset_pkg.sv
 tb/v1/abi2_uvm/pkg/abi2_uvm_completion_abort_pkg.sv
 tb/v1/abi2_uvm/pkg/abi2_uvm_compute_abort_pkg.sv
 tb/v1/abi2_uvm/pkg/abi2_uvm_late_abort_pkg.sv
@@ -64,5 +65,9 @@ tb/v1/abi2_uvm/pkg/abi2_uvm_ar_abort_pkg.sv
 tb/v1/abi2_uvm/pkg/abi2_uvm_lastmatrix_pkg.sv
 tb/v1/abi2_uvm/interfaces/abi2_uvm_prefreset_if.sv
 tb/v1/abi2_uvm/pkg/abi2_uvm_prefreset_pkg.sv
+tb/v1/abi2_uvm/pkg/abi2_uvm_bp_pkg.sv
+tb/v1/abi2_uvm/pkg/abi2_uvm_bp_w3_pkg.sv
+tb/v1/abi2_uvm/pkg/abi2_uvm_bp_recovery_pkg.sv
+tb/v1/abi2_uvm/pkg/abi2_uvm_coverage_pkg.sv
 tb/v1/abi2_uvm/tb/abi2_uvm_w3_top.sv
 tb/v1/abi2_uvm/tb/abi2_uvm_exception_top.sv

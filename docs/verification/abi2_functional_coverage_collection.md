@@ -1,0 +1,165 @@
+# ABI2 functional and native code coverage collection
+
+## 2026-10-13 model and regression expansion
+
+The official-source investigation is recorded in
+[XSim coverage research](xsim_coverage_research_20261013.md). XSim 2021.1 explicitly
+supports statement, branch and condition code coverage. Its local report crash
+does not mean that XSim has no code-coverage support. Newer UG900 releases list
+toggle as well; FSM is not in their enumerated supported code-coverage types.
+
+The collector now has 15 native covergroups, 25 coverpoints and 8 crosses:
+the original `checkpoints` plus 14 named semantic groups. These are two views
+of the same 129 obligations, not additive coverage denominators. Marginal
+coverpoints in each cross group have weight zero so that the cross defines
+that group's percentage. Every named group's native percentage is reconciled
+against the corresponding stable-bin event counters. The host audit requires
+all 14 named group summaries for new campaigns and unions bin IDs across runs,
+never averages run percentages.
+
+Configuration-reset coverage requires an observed, unfinished configuration
+write. Idle-only resets are excluded from this category without deleting any
+required bins. Generation relations remain numerical generation comparisons;
+a hard reset always requires reloading even if generation numbers repeat.
+Model `abi2-observed-named-v3-observed-generation-transition` requires two
+observed accepted jobs before sampling a generation relation: the first job
+only establishes the comparison baseline. An initial load is not evidence of
+a generation transition. Earlier-model campaigns are not merged with v3.
+
+New directed stimulus covers reset phase × job-ID reuse, independent model and
+program republishing, first-beat early RLAST, foreign RID on first/middle beats,
+in-flight configuration reset and ABORT during the first split-output B wait.
+These additions must pass the full DUT checker and evidence gates before they
+contribute to coverage; their presence in the registry is not execution evidence.
+The 95% closure target applies to this declared 129-bin scope, with no automatic
+waivers. It is not complete NPU/KWS signoff or a SystemVerilog-mandated threshold.
+The [static closure plan](abi2_functional_coverage_plan_20261013.json) maps
+candidate cases to bins; it is not execution evidence. The
+[remaining-scope review](abi2_functional_coverage_remaining_scope_20261013.md)
+separates the 17 unmodeled requirement families from this executable denominator.
+
+Repeated `--seed` selects independent simulations. Random BP cases pass the seed
+to both XSim and five independently seeded bounded channel generators; the
+audit compares the command with the observed `ABI2_BP_CONFIG` record. Constant
+`zero` and `edge` profiles are deterministic and are not used to claim random
+diversity. Snapshot reuse requires hashes captured immediately after elaboration,
+unchanged source/tool inputs, unique case/seed pairs and separate coverage files.
+
+```powershell
+python scripts/run_abi2_uvm_coverage.py --case covbp_mixed --seed 1 --seed 23 --workers 2
+python scripts/extend_abi2_uvm_coverage.py <passing-report.json> --case covbp_mixed --seed 97
+python scripts/audit_abi2_functional_coverage.py <passing-report.json>
+```
+
+## Scope and interpretation
+
+The separately audited [fixed69 KWS execution coverage](../../output/abi2_kws_execution_coverage_20261013.md)
+adds one passive HDL covergroup with two coverpoints and one cross. Its 138
+descriptor accept/successful-retire bins all passed in a real single-job DUT run.
+It does not change this 129-bin model or represent intermediate tensor numerical
+comparison. See the [sampling method](abi2_kws_execution_coverage.md).
+
+The opt-in collector implements the first executable projections of testplan
+section 5. Its 129 bins are **not the complete NPU/KWS functional coverage
+denominator**. There are no waivers: missing combinations remain open, including
+combinations whose reachability needs review. Arithmetic boundaries and every
+KWS layer/operator are not represented by this denominator.
+
+| IDs | Family | Projections |
+|---|---|---|
+| 0–27 | CSR | Eight write categories × three observed AW/W orders; four read categories |
+| 28–30 | START | Accepted, idle rejection, overlapping-job rejection |
+| 31–36 | Terminal | Success/error/aborted × presence of an overlapping START attempt |
+| 37–44 | DMA | Input/output × tensor crosses a page boundary × first/last burst |
+| 45–63 | Errors | RRESP/RID/RLAST by beat position; BRESP by output split position; BID |
+| 64–70 | Abort recovery | Observed abort phase followed by a successful next task |
+| 71–106 | Reset recovery | Hard/flush × nine phase categories × cross-epoch job-ID reuse |
+| 107–118 | Generation | Normal/after hard reset/after flush × observed model/program generation change |
+| 119–128 | Backpressure recovery | Abort/reset × channel with observed 2–31-cycle wait, then successful recovery |
+
+The machine-readable definitions are generated by `bins()` in
+`tools/abi2_functional_coverage.py`. Some generation values restart after hard
+reset: equal values across epochs do not prove that configuration was retained.
+Existing reset/reload checkers independently verify invalidation and reloading.
+These generation projections do not close every generation × reload-method
+cross in the plan. Likewise the first recovery projection requires next-task
+success; next-task failure combinations remain a future extension.
+
+## Sampling and architecture
+
+`abi2_uvm_functional_coverage` is a passive **uvm_component**, instantiated only
+with `+ABI2_FUNCTIONAL_COVERAGE` by the W3 test base. Its analysis imps consume
+the AXI-Lite and AXI monitors, candidate/accepted architectural requests, and a
+read-only actual-result tap on the existing scoreboard. Requests and results
+remain transaction **objects**, not components. Coverage does not produce the
+golden result, mutate transactions, or waive existing checks.
+
+A covergroup has one explicit bin per stable ID. Event counters and native
+`get_inst_coverage()` must agree within rounding tolerance for every run. The
+host union retains the individual cases that witnessed each bin; it is labelled
+as a recomputed union, not a natively merged coverage database. Only passing
+runs contribute. Source, tool-library and database hashes are checked by an
+independent audit entry point.
+
+Reset and abort recovery bins are sampled only after an actual successful
+result from the first subsequent accepted job. That job's full request key
+binds the recovery attempt; a failed terminal result consumes the attempt, so
+a later successful job cannot retroactively close it. An initial reset is not
+a recovery witness. Phase classification uses
+observed interface activity and read-only preflight response witnesses, never
+the selected test name. Controller state/transition counters are additionally
+logged, but are **not native FSM code coverage**, and do not cover all RTL FSMs.
+
+## Running
+
+```powershell
+python scripts/probe_abi2_code_coverage.py
+python scripts/run_abi2_uvm_coverage.py --case coverage_csr --case reset_hard_read --case abort_read --workers 2 --coverage-mode functional
+python scripts/audit_abi2_functional_coverage.py <campaign-report.json>
+python scripts/extend_abi2_uvm_coverage.py <passing-campaign-report.json> --case busy --case readmatrix
+```
+
+Omitting `--case` in the main coverage runner selects all registered cases.
+Extension requires a passing, audited campaign and unchanged compiled inputs;
+it records snapshot hashes and serializes use of each worker snapshot. Every
+new simulation writes to its own coverage directory. Seeds and source identities
+are retained. Separate simulations do not establish uninterrupted job continuity.
+
+## XSim 2021.1 capability and known limitation
+
+The current installed tool accepts statement (`s`) and branch (`b`) code
+coverage. With the explicit diagnostic option `--coverage-mode native`, the
+runner elaborates with `--cc_type sb`, runs to completion with
+`--onfinish stop`, and explicitly calls `write_xsim_coverage` before quitting.
+Nonempty native `xsim.CCInfo` and `xsim.covinfo` files are required. Tcl paths use
+forward slashes: backslashes in a Tcl script path can be interpreted as escapes.
+
+The native database currently contains raw work-library coverage, including TB
+and the Macro behavioral model. There is no validated DUT-only percentage yet.
+Do not use an unfiltered whole-library percentage for NPU signoff.
+
+Independent `t` and `f` probes receive the diagnostic `Code Coverage is not
+enabled` even though elaboration returns zero. The probe classifies these as
+unsupported, not successful collection. Do not turn controller transition
+counters or hand-written toggle counters into native toggle/FSM percentages.
+
+`xcrg.exe` crashed with Windows status `0xC0000005` after restoring the minimal
+statement/branch database and entering terminal-report generation. The precise
+root cause is unresolved. This does not establish an RTL failure or a physical
+RAM fault. The raw database and simulation evidence are retained; report
+generation is disabled by default. `--report` on the capability probe explicitly
+retries it and suppresses crash dialogs only in that process and its children;
+no machine-wide settings are changed. Production regressions never invoke the
+crashing report generator.
+
+A full-NPU native-code diagnostic also returned `0xC0000005` at simulator exit
+after a clean UVM summary and the explicit coverage-save marker. That run is
+**failed**, despite the successful DUT comparisons, and contributes no closure
+hits. The default mode therefore collects native functional covergroups using
+the established run-all/automatic functional-database-save path, without code
+instrumentation. This separates functional progress from the unresolved code
+coverage exit failure. An exit failure is never waived just because a database
+file exists.
+
+Until report generation and DUT scoping are validated, statement/branch
+percentages are N/A; toggle/FSM are unavailable on this installed version.

@@ -1,0 +1,43 @@
+{
+  "candidate": "BC-ResNet-1 original channels [8,12,16,20]",
+  "source_checkpoint": "E:\\bcresnet_runtime\\runs\\gscv1_tau1_seed0\\best.pth",
+  "source_sha256": "7c7513c1471500d8f0b9221732b4b978750e5ab5e54ecf7fb829cafde1e562d7",
+  "source_epoch": 190,
+  "epochs": 20,
+  "batch_size": 100,
+  "seed": 0,
+  "data_seed": 0,
+  "optimizer": "fresh SGD lr=0.001 momentum=0.9 weight_decay=0.0001; cosine to 0.00001",
+  "loss": "cross entropy only",
+  "paired_inputs": true,
+  "paired_dropout": true,
+  "train_samples": 22246,
+  "validation_samples": 3093,
+  "official_test_used": false,
+  "validation": "augment=False; RNG=4242; max accuracy including epoch0, earliest tie",
+  "parameters": 9232,
+  "replaced_modules": [
+    "BCBlocks.0.0.f1.0.block.2",
+    "BCBlocks.0.1.f1.0.block.2",
+    "BCBlocks.1.0.f1.0.block.2",
+    "BCBlocks.1.1.f1.0.block.2",
+    "BCBlocks.2.0.f1.0.block.2",
+    "BCBlocks.2.1.f1.0.block.2",
+    "BCBlocks.2.2.f1.0.block.2",
+    "BCBlocks.2.3.f1.0.block.2",
+    "BCBlocks.3.0.f1.0.block.2",
+    "BCBlocks.3.1.f1.0.block.2",
+    "BCBlocks.3.2.f1.0.block.2",
+    "BCBlocks.3.3.f1.0.block.2"
+  ],
+  "conv_kernel_elements": 6804,
+  "script_sha256": "8ed64a105a3d916a9c13bd91934ded1b4ea455fb6bef7a5d1da62d22309ceaf4",
+  "smoke": false,
+  "torch": "2.7.1+cu118",
+  "model_source_sha256": "c12e1135c2672421db47d8b4b43220c740515638fa1922418c6bab9c41865b21",
+  "index_sha256": {
+    "train": "14b2b1ee8fa3b0c50a2d69dc9db82934148e5a154d8f3c7cedf70461e0d9cd0b",
+    "valid": "ba28e2ad519311718c1cf5c4d8a141a15412aba459b1ac9823d8fffe06d8efef"
+  },
+  "temporal_activation": "silu"
+}

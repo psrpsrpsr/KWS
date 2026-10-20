@@ -100,7 +100,7 @@ module abi2_model_mem_tb;
   always #5 clk = ~clk;
 
   task automatic check(input logic condition, input string message);
-    if (!condition) begin
+    if (condition !== 1'b1) begin
       $fatal(1, "%s", message);
     end
   endtask
@@ -236,6 +236,9 @@ module abi2_model_mem_tb;
     logic [127:0] parameter_pattern;
     logic [127:0] parameter_first;
     logic [127:0] parameter_last;
+    logic [127:0] byte_lane_expected;
+    logic [31:0] byte_lane_initial;
+    logic [31:0] byte_lane_patch;
 
     clk = 1'b0;
     rst_n = 1'b0;
@@ -314,6 +317,24 @@ module abi2_model_mem_tb;
     load_weight(2'd2, 9'd511, 32'h0b0a_0908, 4'hf);
     load_weight(2'd3, 9'd511, 32'h0f0e_0d0c, 4'hf);
     read_weight(9'd511, 128'h0f0e_0d0c_0b0a_0908_0706_0504_0302_0100);
+
+    // Each physical bank/byte SRAM has an independent write enable. Check
+    // every one-hot strobe immediately so a byte-enable or bank alias cannot
+    // be hidden by a later overwrite of the same logical 16-byte line.
+    byte_lane_expected = '0;
+    for (integer bank = 0; bank < 4; bank = bank + 1) begin
+      byte_lane_initial = 32'h1020_3040 + bank * 32'h0101_0101;
+      load_weight(bank, 9'd37, byte_lane_initial, 4'hf);
+      byte_lane_expected[bank*32 +: 32] = byte_lane_initial;
+    end
+    for (integer bank = 0; bank < 4; bank = bank + 1) begin
+      for (integer lane = 0; lane < 4; lane = lane + 1) begin
+        byte_lane_patch = (128 + bank*16 + lane) * 32'h0101_0101;
+        load_weight(bank, 9'd37, byte_lane_patch, 4'b0001 << lane);
+        byte_lane_expected[bank*32+lane*8 +: 8] = 128 + bank*16 + lane;
+        read_weight(9'd37, byte_lane_expected);
+      end
+    end
 
     // Consume row 0 and accept row 511 on the same edge.  The one-entry
     // response buffer must replace without dropping valid or inserting a gap.

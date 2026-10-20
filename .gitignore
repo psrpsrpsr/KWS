@@ -3,6 +3,10 @@ build/
 out/
 logs/
 coverage/
+# This directory contains reviewed SystemVerilog coverage source, not reports.
+!/tb/v1/abi2_uvm/coverage/
+/tb/v1/abi2_uvm/coverage/*
+!/tb/v1/abi2_uvm/coverage/*.svh
 tmp/
 *.log
 *.vcd

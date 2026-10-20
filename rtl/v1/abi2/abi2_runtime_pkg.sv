@@ -132,6 +132,92 @@ package abi2_runtime_pkg;
     abi2_decoded_descriptor_t descriptor;
   } abi2_op_command_t;
 
+  // Internal streaming sideband, not part of the serialized ABI2 image.
+  // Each base is an ACT_SRC entry per bank, before frequency/channel-group
+  // offsets. The controller resolves logical frame ages and ring wrap before
+  // issue. A time_zero bit denotes unavailable pre-stream history, never a
+  // future frame (the controller must wait for future data).
+  typedef struct packed {
+    logic enable;
+    logic [31:0] generation;
+    logic [4:0][ABI2_SPAD_ADDR_WIDTH-1:0] time_base;
+    logic [4:0] time_zero;
+    logic [2:0][ABI2_SPAD_ADDR_WIDTH-1:0] branch_base;
+    abi2_spad_addr_t gap_new_base;
+    abi2_spad_addr_t gap_old_base;
+    logic gap_old_zero;
+  } abi2_stream_context_t;
+
+  // Streaming uses one output column and a unified ACT_SRC state store.
+  // Check full entry spans before engine address narrowing. Legacy command
+  // validation and addressing are deliberately unaffected by this helper.
+  function automatic logic abi2_stream_context_legal(
+    input abi2_op_command_t command,
+    input abi2_stream_context_t stream_context
+  );
+    integer source_groups, destination_groups, output_positions;
+    logic legal;
+    begin
+      source_groups = (int'(command.descriptor.cin) + 3) / 4;
+      destination_groups = (int'(command.descriptor.cout) + 3) / 4;
+      output_positions = int'(command.descriptor.hout);
+      legal = !command.src_role_is_b &&
+          (command.descriptor.src_sel == ABI2_BUFFER_ACT_SRC) &&
+          (command.descriptor.dst_sel == ABI2_BUFFER_ACT_SRC) &&
+          (command.descriptor.cin > 0) &&
+          (command.descriptor.cin <= DESC_CIN_MAX) &&
+          (command.descriptor.cout > 0) &&
+          (command.descriptor.cout <= DESC_COUT_MAX) &&
+          (command.descriptor.hin > 0) &&
+          (command.descriptor.hout > 0) &&
+          !command.descriptor.stride_w_2;
+      case (command.descriptor.opcode)
+        ABI2_OPCODE_CONV2D, ABI2_OPCODE_PWCONV, ABI2_OPCODE_FC,
+        ABI2_OPCODE_DWCONV: begin
+          legal = legal && (command.descriptor.width == 1) &&
+              (command.descriptor.kernel_w > 0) &&
+              (command.descriptor.kernel_w <= 5);
+          for (integer tap = 0; tap < 5; tap = tap + 1)
+            if ((tap < int'(command.descriptor.kernel_w)) && !stream_context.time_zero[tap])
+              legal = legal && (int'(stream_context.time_base[tap]) +
+                  int'(command.descriptor.hin) * source_groups <=
+                  ACTIVATION_ENTRIES_PER_BANK);
+        end
+        ABI2_OPCODE_AVGPOOL_H: begin
+          output_positions = 1;
+          legal = legal && (command.descriptor.width == 1) &&
+              !stream_context.time_zero[0] &&
+              (int'(stream_context.time_base[0]) +
+                  int'(command.descriptor.hin) * source_groups <=
+                  ACTIVATION_ENTRIES_PER_BANK);
+        end
+        ABI2_OPCODE_RESADD: begin
+          legal = legal && (command.descriptor.width == 1) &&
+              (int'(stream_context.branch_base[0]) + destination_groups <=
+                  ACTIVATION_ENTRIES_PER_BANK) &&
+              (int'(stream_context.branch_base[1]) + output_positions * destination_groups <=
+                  ACTIVATION_ENTRIES_PER_BANK);
+          if (command.descriptor.has_shortcut)
+            legal = legal && (int'(stream_context.branch_base[2]) +
+                output_positions * destination_groups <= ACTIVATION_ENTRIES_PER_BANK);
+        end
+        ABI2_OPCODE_GAP_W: begin
+          output_positions = 1;
+          legal = legal && (command.descriptor.width == 101) &&
+              (command.descriptor.hin == 1) && (command.descriptor.hout == 1) &&
+              (command.descriptor.cin == command.descriptor.cout) &&
+              (int'(stream_context.gap_new_base) + source_groups <= ACTIVATION_ENTRIES_PER_BANK) &&
+              (stream_context.gap_old_zero ||
+               (int'(stream_context.gap_old_base) + source_groups <= ACTIVATION_ENTRIES_PER_BANK));
+        end
+        default: legal = 1'b0;
+      endcase
+      legal = legal && (int'(command.descriptor.dst_base) +
+          output_positions * destination_groups <= ACTIVATION_ENTRIES_PER_BANK);
+      abi2_stream_context_legal = legal;
+    end
+  endfunction
+
   // Common engine-to-post-op packet.  Four lanes correspond to the generated
   // SPAD bank count; one packet shares an output-height coordinate while each
   // lane carries its own output channel, destination and parameter record.

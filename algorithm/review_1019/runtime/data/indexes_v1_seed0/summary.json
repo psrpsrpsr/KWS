@@ -1,0 +1,79 @@
+{
+  "seed": 0,
+  "speaker_disjoint": true,
+  "splits": {
+    "train": {
+      "samples": 22246,
+      "counts": {
+        "down": 1842,
+        "go": 1861,
+        "left": 1839,
+        "no": 1853,
+        "off": 1839,
+        "on": 1864,
+        "right": 1852,
+        "stop": 1885,
+        "up": 1843,
+        "yes": 1860,
+        "_unknown_": 1854,
+        "_silence_": 1854
+      },
+      "sha256": "14b2b1ee8fa3b0c50a2d69dc9db82934148e5a154d8f3c7cedf70461e0d9cd0b"
+    },
+    "valid": {
+      "samples": 3093,
+      "counts": {
+        "down": 264,
+        "go": 260,
+        "left": 247,
+        "no": 270,
+        "off": 256,
+        "on": 257,
+        "right": 256,
+        "stop": 246,
+        "up": 260,
+        "yes": 261,
+        "_unknown_": 258,
+        "_silence_": 258
+      },
+      "sha256": "ba28e2ad519311718c1cf5c4d8a141a15412aba459b1ac9823d8fffe06d8efef"
+    },
+    "internal_test": {
+      "samples": 3081,
+      "counts": {
+        "down": 253,
+        "go": 251,
+        "left": 267,
+        "no": 252,
+        "off": 262,
+        "on": 246,
+        "right": 259,
+        "stop": 249,
+        "up": 272,
+        "yes": 256,
+        "_unknown_": 257,
+        "_silence_": 257
+      },
+      "sha256": "86dedfcd0dd1a418599489a1fbc2287d234fd4d17533dd6b8d28a627a60f938c"
+    },
+    "official_test": {
+      "samples": 3081,
+      "counts": {
+        "_silence_": 257,
+        "_unknown_": 257,
+        "down": 253,
+        "go": 251,
+        "left": 267,
+        "no": 252,
+        "off": 262,
+        "on": 246,
+        "right": 259,
+        "stop": 249,
+        "up": 272,
+        "yes": 256
+      },
+      "sha256": "cf5f67795d37c3a7319a5eea0dabfb4732cdf3d3a519fbef265dfe05112ac681"
+    }
+  },
+  "note": "Original official lists; deterministic sorted unknown sampling; synthetic silence in train/valid; independent official test used for final accuracy."
+}

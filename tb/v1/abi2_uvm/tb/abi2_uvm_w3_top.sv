@@ -14,6 +14,9 @@ module abi2_uvm_w3_top;
   assign status_vif.rst_n=axi.rst_n;
   // Read-only join-order witness; never drives DUT or supplies numerical reference.
   assign status_vif.core_done=dut.core_completion_valid;
+  assign status_vif.abort_pulse=dut.csr_soft_abort;
+  assign status_vif.descriptor_pending=dut.u_core.preflight_desc_rsp_valid && dut.u_core.preflight_desc_rsp_ready;
+  assign status_vif.parameter_pending=dut.u_core.preflight_param_rsp_valid && dut.u_core.preflight_param_rsp_ready;
   logic  macro_cim_en;
   logic [4:0] macro_cim_row_addr;
   logic [511:0] macro_xin;

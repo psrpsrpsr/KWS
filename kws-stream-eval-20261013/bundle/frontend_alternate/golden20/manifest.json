@@ -1,0 +1,2568 @@
+{
+  "bundle_sha256": "849848559e5f16e050e5a29c6f72eba948946a31ec8bd8c8214af36349fddfad",
+  "endianness": "little",
+  "format": "hw_qat_integer_bundle",
+  "metadata": {
+    "accuracy_percent": 100.0,
+    "classification": {
+      "labels": [
+        {
+          "id": 0,
+          "name": "_silence_"
+        },
+        {
+          "id": 1,
+          "name": "_unknown_"
+        },
+        {
+          "id": 2,
+          "name": "down"
+        },
+        {
+          "id": 3,
+          "name": "go"
+        },
+        {
+          "id": 4,
+          "name": "left"
+        },
+        {
+          "id": 5,
+          "name": "no"
+        },
+        {
+          "id": 6,
+          "name": "off"
+        },
+        {
+          "id": 7,
+          "name": "on"
+        },
+        {
+          "id": 8,
+          "name": "right"
+        },
+        {
+          "id": 9,
+          "name": "stop"
+        },
+        {
+          "id": 10,
+          "name": "up"
+        },
+        {
+          "id": 11,
+          "name": "yes"
+        }
+      ],
+      "rule": "argmax_signed_int8_shared_scale",
+      "tie_break": "lowest_index"
+    },
+    "format": "bcresnet_pcm_to_logits_golden_v1",
+    "frontend_capture_count": 9,
+    "frontend_captures": [
+      {
+        "dtype": "int16",
+        "index": 0,
+        "shape": [
+          20,
+          16000
+        ],
+        "source_capture": "pcm16",
+        "stage": "pcm16",
+        "tensor": "frontend.00.pcm16"
+      },
+      {
+        "dtype": "int16",
+        "index": 1,
+        "shape": [
+          20,
+          101,
+          480
+        ],
+        "source_capture": "frames_pcm16",
+        "stage": "frames_pcm16",
+        "tensor": "frontend.01.frames_pcm16"
+      },
+      {
+        "dtype": "int16",
+        "index": 2,
+        "shape": [
+          20,
+          101,
+          512
+        ],
+        "source_capture": "windowed_pcm16",
+        "stage": "windowed512_pcm16",
+        "tensor": "frontend.02.windowed512_pcm16"
+      },
+      {
+        "dtype": "int32",
+        "index": 3,
+        "shape": [
+          20,
+          101,
+          257
+        ],
+        "source_capture": "fft_real_int32",
+        "stage": "fft_real_int32",
+        "tensor": "frontend.03.fft_real_int32"
+      },
+      {
+        "dtype": "int32",
+        "index": 4,
+        "shape": [
+          20,
+          101,
+          257
+        ],
+        "source_capture": "fft_imag_int32",
+        "stage": "fft_imag_int32",
+        "tensor": "frontend.04.fft_imag_int32"
+      },
+      {
+        "dtype": "int64",
+        "index": 5,
+        "shape": [
+          20,
+          101,
+          257
+        ],
+        "source_capture": "power_int64",
+        "stage": "power_q30_int64",
+        "tensor": "frontend.05.power_q30_int64"
+      },
+      {
+        "dtype": "int64",
+        "index": 6,
+        "shape": [
+          20,
+          101,
+          40
+        ],
+        "source_capture": "mel_acc_q15_int64",
+        "stage": "mel_q45_int64",
+        "tensor": "frontend.06.mel_q45_int64"
+      },
+      {
+        "dtype": "int64",
+        "index": 7,
+        "shape": [
+          20,
+          101,
+          40
+        ],
+        "source_capture": "log_mel_q20",
+        "stage": "log_mel_q20_int64",
+        "tensor": "frontend.07.log_mel_q20_int64"
+      },
+      {
+        "dtype": "int8",
+        "index": 8,
+        "shape": [
+          20,
+          1,
+          40,
+          101
+        ],
+        "source_capture": "network_input_int8",
+        "stage": "network_input_int8",
+        "tensor": "frontend.08.network_input_int8"
+      }
+    ],
+    "input_boundary": {
+      "dtype": "int8",
+      "frontend_tensor": "frontend.08.network_input_int8",
+      "network_tensor": "network.input_int8",
+      "scale": 0.1087835505604744,
+      "zero_point": 0
+    },
+    "labels_tensor": "labels.int64",
+    "logits_tensor": "network.logits_int8",
+    "network_node_capture_count": 81,
+    "network_node_captures": [
+      {
+        "index": 0,
+        "node": "head",
+        "op": "conv2d",
+        "shape": [
+          20,
+          16,
+          20,
+          101
+        ],
+        "tensor": "network.node.000.head"
+      },
+      {
+        "index": 1,
+        "node": "stages.0.0.transition",
+        "op": "conv2d",
+        "shape": [
+          20,
+          8,
+          20,
+          101
+        ],
+        "tensor": "network.node.001.stages.0.0.transition"
+      },
+      {
+        "index": 2,
+        "node": "stages.0.0.spatial_ssn",
+        "op": "ssn_conv2d",
+        "shape": [
+          20,
+          8,
+          20,
+          101
+        ],
+        "tensor": "network.node.002.stages.0.0.spatial_ssn"
+      },
+      {
+        "index": 3,
+        "node": "stages.0.0.frequency_pool",
+        "op": "avg_pool2d",
+        "shape": [
+          20,
+          8,
+          1,
+          101
+        ],
+        "tensor": "network.node.003.stages.0.0.frequency_pool"
+      },
+      {
+        "index": 4,
+        "node": "stages.0.0.temporal",
+        "op": "conv2d",
+        "shape": [
+          20,
+          8,
+          1,
+          101
+        ],
+        "tensor": "network.node.004.stages.0.0.temporal"
+      },
+      {
+        "index": 5,
+        "node": "stages.0.0.silu",
+        "op": "lut",
+        "shape": [
+          20,
+          8,
+          1,
+          101
+        ],
+        "tensor": "network.node.005.stages.0.0.silu"
+      },
+      {
+        "index": 6,
+        "node": "stages.0.0.pointwise",
+        "op": "conv2d",
+        "shape": [
+          20,
+          8,
+          1,
+          101
+        ],
+        "tensor": "network.node.006.stages.0.0.pointwise"
+      },
+      {
+        "index": 7,
+        "node": "stages.0.0.residual",
+        "op": "add",
+        "shape": [
+          20,
+          8,
+          20,
+          101
+        ],
+        "tensor": "network.node.007.stages.0.0.residual"
+      },
+      {
+        "index": 8,
+        "node": "stages.0.1.spatial_ssn",
+        "op": "ssn_conv2d",
+        "shape": [
+          20,
+          8,
+          20,
+          101
+        ],
+        "tensor": "network.node.008.stages.0.1.spatial_ssn"
+      },
+      {
+        "index": 9,
+        "node": "stages.0.1.frequency_pool",
+        "op": "avg_pool2d",
+        "shape": [
+          20,
+          8,
+          1,
+          101
+        ],
+        "tensor": "network.node.009.stages.0.1.frequency_pool"
+      },
+      {
+        "index": 10,
+        "node": "stages.0.1.temporal",
+        "op": "conv2d",
+        "shape": [
+          20,
+          8,
+          1,
+          101
+        ],
+        "tensor": "network.node.010.stages.0.1.temporal"
+      },
+      {
+        "index": 11,
+        "node": "stages.0.1.silu",
+        "op": "lut",
+        "shape": [
+          20,
+          8,
+          1,
+          101
+        ],
+        "tensor": "network.node.011.stages.0.1.silu"
+      },
+      {
+        "index": 12,
+        "node": "stages.0.1.pointwise",
+        "op": "conv2d",
+        "shape": [
+          20,
+          8,
+          1,
+          101
+        ],
+        "tensor": "network.node.012.stages.0.1.pointwise"
+      },
+      {
+        "index": 13,
+        "node": "stages.0.1.residual",
+        "op": "add",
+        "shape": [
+          20,
+          8,
+          20,
+          101
+        ],
+        "tensor": "network.node.013.stages.0.1.residual"
+      },
+      {
+        "index": 14,
+        "node": "stages.1.0.transition",
+        "op": "conv2d",
+        "shape": [
+          20,
+          12,
+          20,
+          101
+        ],
+        "tensor": "network.node.014.stages.1.0.transition"
+      },
+      {
+        "index": 15,
+        "node": "stages.1.0.spatial_ssn",
+        "op": "ssn_conv2d",
+        "shape": [
+          20,
+          12,
+          10,
+          101
+        ],
+        "tensor": "network.node.015.stages.1.0.spatial_ssn"
+      },
+      {
+        "index": 16,
+        "node": "stages.1.0.frequency_pool",
+        "op": "avg_pool2d",
+        "shape": [
+          20,
+          12,
+          1,
+          101
+        ],
+        "tensor": "network.node.016.stages.1.0.frequency_pool"
+      },
+      {
+        "index": 17,
+        "node": "stages.1.0.temporal",
+        "op": "conv2d",
+        "shape": [
+          20,
+          12,
+          1,
+          101
+        ],
+        "tensor": "network.node.017.stages.1.0.temporal"
+      },
+      {
+        "index": 18,
+        "node": "stages.1.0.silu",
+        "op": "lut",
+        "shape": [
+          20,
+          12,
+          1,
+          101
+        ],
+        "tensor": "network.node.018.stages.1.0.silu"
+      },
+      {
+        "index": 19,
+        "node": "stages.1.0.pointwise",
+        "op": "conv2d",
+        "shape": [
+          20,
+          12,
+          1,
+          101
+        ],
+        "tensor": "network.node.019.stages.1.0.pointwise"
+      },
+      {
+        "index": 20,
+        "node": "stages.1.0.residual",
+        "op": "add",
+        "shape": [
+          20,
+          12,
+          10,
+          101
+        ],
+        "tensor": "network.node.020.stages.1.0.residual"
+      },
+      {
+        "index": 21,
+        "node": "stages.1.1.spatial_ssn",
+        "op": "ssn_conv2d",
+        "shape": [
+          20,
+          12,
+          10,
+          101
+        ],
+        "tensor": "network.node.021.stages.1.1.spatial_ssn"
+      },
+      {
+        "index": 22,
+        "node": "stages.1.1.frequency_pool",
+        "op": "avg_pool2d",
+        "shape": [
+          20,
+          12,
+          1,
+          101
+        ],
+        "tensor": "network.node.022.stages.1.1.frequency_pool"
+      },
+      {
+        "index": 23,
+        "node": "stages.1.1.temporal",
+        "op": "conv2d",
+        "shape": [
+          20,
+          12,
+          1,
+          101
+        ],
+        "tensor": "network.node.023.stages.1.1.temporal"
+      },
+      {
+        "index": 24,
+        "node": "stages.1.1.silu",
+        "op": "lut",
+        "shape": [
+          20,
+          12,
+          1,
+          101
+        ],
+        "tensor": "network.node.024.stages.1.1.silu"
+      },
+      {
+        "index": 25,
+        "node": "stages.1.1.pointwise",
+        "op": "conv2d",
+        "shape": [
+          20,
+          12,
+          1,
+          101
+        ],
+        "tensor": "network.node.025.stages.1.1.pointwise"
+      },
+      {
+        "index": 26,
+        "node": "stages.1.1.residual",
+        "op": "add",
+        "shape": [
+          20,
+          12,
+          10,
+          101
+        ],
+        "tensor": "network.node.026.stages.1.1.residual"
+      },
+      {
+        "index": 27,
+        "node": "stages.2.0.transition",
+        "op": "conv2d",
+        "shape": [
+          20,
+          16,
+          10,
+          101
+        ],
+        "tensor": "network.node.027.stages.2.0.transition"
+      },
+      {
+        "index": 28,
+        "node": "stages.2.0.spatial_ssn",
+        "op": "ssn_conv2d",
+        "shape": [
+          20,
+          16,
+          5,
+          101
+        ],
+        "tensor": "network.node.028.stages.2.0.spatial_ssn"
+      },
+      {
+        "index": 29,
+        "node": "stages.2.0.frequency_pool",
+        "op": "avg_pool2d",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.029.stages.2.0.frequency_pool"
+      },
+      {
+        "index": 30,
+        "node": "stages.2.0.temporal",
+        "op": "conv2d",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.030.stages.2.0.temporal"
+      },
+      {
+        "index": 31,
+        "node": "stages.2.0.silu",
+        "op": "lut",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.031.stages.2.0.silu"
+      },
+      {
+        "index": 32,
+        "node": "stages.2.0.pointwise",
+        "op": "conv2d",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.032.stages.2.0.pointwise"
+      },
+      {
+        "index": 33,
+        "node": "stages.2.0.residual",
+        "op": "add",
+        "shape": [
+          20,
+          16,
+          5,
+          101
+        ],
+        "tensor": "network.node.033.stages.2.0.residual"
+      },
+      {
+        "index": 34,
+        "node": "stages.2.1.spatial_ssn",
+        "op": "ssn_conv2d",
+        "shape": [
+          20,
+          16,
+          5,
+          101
+        ],
+        "tensor": "network.node.034.stages.2.1.spatial_ssn"
+      },
+      {
+        "index": 35,
+        "node": "stages.2.1.frequency_pool",
+        "op": "avg_pool2d",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.035.stages.2.1.frequency_pool"
+      },
+      {
+        "index": 36,
+        "node": "stages.2.1.temporal",
+        "op": "conv2d",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.036.stages.2.1.temporal"
+      },
+      {
+        "index": 37,
+        "node": "stages.2.1.silu",
+        "op": "lut",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.037.stages.2.1.silu"
+      },
+      {
+        "index": 38,
+        "node": "stages.2.1.pointwise",
+        "op": "conv2d",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.038.stages.2.1.pointwise"
+      },
+      {
+        "index": 39,
+        "node": "stages.2.1.residual",
+        "op": "add",
+        "shape": [
+          20,
+          16,
+          5,
+          101
+        ],
+        "tensor": "network.node.039.stages.2.1.residual"
+      },
+      {
+        "index": 40,
+        "node": "stages.2.2.spatial_ssn",
+        "op": "ssn_conv2d",
+        "shape": [
+          20,
+          16,
+          5,
+          101
+        ],
+        "tensor": "network.node.040.stages.2.2.spatial_ssn"
+      },
+      {
+        "index": 41,
+        "node": "stages.2.2.frequency_pool",
+        "op": "avg_pool2d",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.041.stages.2.2.frequency_pool"
+      },
+      {
+        "index": 42,
+        "node": "stages.2.2.temporal",
+        "op": "conv2d",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.042.stages.2.2.temporal"
+      },
+      {
+        "index": 43,
+        "node": "stages.2.2.silu",
+        "op": "lut",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.043.stages.2.2.silu"
+      },
+      {
+        "index": 44,
+        "node": "stages.2.2.pointwise",
+        "op": "conv2d",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.044.stages.2.2.pointwise"
+      },
+      {
+        "index": 45,
+        "node": "stages.2.2.residual",
+        "op": "add",
+        "shape": [
+          20,
+          16,
+          5,
+          101
+        ],
+        "tensor": "network.node.045.stages.2.2.residual"
+      },
+      {
+        "index": 46,
+        "node": "stages.2.3.spatial_ssn",
+        "op": "ssn_conv2d",
+        "shape": [
+          20,
+          16,
+          5,
+          101
+        ],
+        "tensor": "network.node.046.stages.2.3.spatial_ssn"
+      },
+      {
+        "index": 47,
+        "node": "stages.2.3.frequency_pool",
+        "op": "avg_pool2d",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.047.stages.2.3.frequency_pool"
+      },
+      {
+        "index": 48,
+        "node": "stages.2.3.temporal",
+        "op": "conv2d",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.048.stages.2.3.temporal"
+      },
+      {
+        "index": 49,
+        "node": "stages.2.3.silu",
+        "op": "lut",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.049.stages.2.3.silu"
+      },
+      {
+        "index": 50,
+        "node": "stages.2.3.pointwise",
+        "op": "conv2d",
+        "shape": [
+          20,
+          16,
+          1,
+          101
+        ],
+        "tensor": "network.node.050.stages.2.3.pointwise"
+      },
+      {
+        "index": 51,
+        "node": "stages.2.3.residual",
+        "op": "add",
+        "shape": [
+          20,
+          16,
+          5,
+          101
+        ],
+        "tensor": "network.node.051.stages.2.3.residual"
+      },
+      {
+        "index": 52,
+        "node": "stages.3.0.transition",
+        "op": "conv2d",
+        "shape": [
+          20,
+          20,
+          5,
+          101
+        ],
+        "tensor": "network.node.052.stages.3.0.transition"
+      },
+      {
+        "index": 53,
+        "node": "stages.3.0.spatial_ssn",
+        "op": "ssn_conv2d",
+        "shape": [
+          20,
+          20,
+          5,
+          101
+        ],
+        "tensor": "network.node.053.stages.3.0.spatial_ssn"
+      },
+      {
+        "index": 54,
+        "node": "stages.3.0.frequency_pool",
+        "op": "avg_pool2d",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.054.stages.3.0.frequency_pool"
+      },
+      {
+        "index": 55,
+        "node": "stages.3.0.temporal",
+        "op": "conv2d",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.055.stages.3.0.temporal"
+      },
+      {
+        "index": 56,
+        "node": "stages.3.0.silu",
+        "op": "lut",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.056.stages.3.0.silu"
+      },
+      {
+        "index": 57,
+        "node": "stages.3.0.pointwise",
+        "op": "conv2d",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.057.stages.3.0.pointwise"
+      },
+      {
+        "index": 58,
+        "node": "stages.3.0.residual",
+        "op": "add",
+        "shape": [
+          20,
+          20,
+          5,
+          101
+        ],
+        "tensor": "network.node.058.stages.3.0.residual"
+      },
+      {
+        "index": 59,
+        "node": "stages.3.1.spatial_ssn",
+        "op": "ssn_conv2d",
+        "shape": [
+          20,
+          20,
+          5,
+          101
+        ],
+        "tensor": "network.node.059.stages.3.1.spatial_ssn"
+      },
+      {
+        "index": 60,
+        "node": "stages.3.1.frequency_pool",
+        "op": "avg_pool2d",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.060.stages.3.1.frequency_pool"
+      },
+      {
+        "index": 61,
+        "node": "stages.3.1.temporal",
+        "op": "conv2d",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.061.stages.3.1.temporal"
+      },
+      {
+        "index": 62,
+        "node": "stages.3.1.silu",
+        "op": "lut",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.062.stages.3.1.silu"
+      },
+      {
+        "index": 63,
+        "node": "stages.3.1.pointwise",
+        "op": "conv2d",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.063.stages.3.1.pointwise"
+      },
+      {
+        "index": 64,
+        "node": "stages.3.1.residual",
+        "op": "add",
+        "shape": [
+          20,
+          20,
+          5,
+          101
+        ],
+        "tensor": "network.node.064.stages.3.1.residual"
+      },
+      {
+        "index": 65,
+        "node": "stages.3.2.spatial_ssn",
+        "op": "ssn_conv2d",
+        "shape": [
+          20,
+          20,
+          5,
+          101
+        ],
+        "tensor": "network.node.065.stages.3.2.spatial_ssn"
+      },
+      {
+        "index": 66,
+        "node": "stages.3.2.frequency_pool",
+        "op": "avg_pool2d",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.066.stages.3.2.frequency_pool"
+      },
+      {
+        "index": 67,
+        "node": "stages.3.2.temporal",
+        "op": "conv2d",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.067.stages.3.2.temporal"
+      },
+      {
+        "index": 68,
+        "node": "stages.3.2.silu",
+        "op": "lut",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.068.stages.3.2.silu"
+      },
+      {
+        "index": 69,
+        "node": "stages.3.2.pointwise",
+        "op": "conv2d",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.069.stages.3.2.pointwise"
+      },
+      {
+        "index": 70,
+        "node": "stages.3.2.residual",
+        "op": "add",
+        "shape": [
+          20,
+          20,
+          5,
+          101
+        ],
+        "tensor": "network.node.070.stages.3.2.residual"
+      },
+      {
+        "index": 71,
+        "node": "stages.3.3.spatial_ssn",
+        "op": "ssn_conv2d",
+        "shape": [
+          20,
+          20,
+          5,
+          101
+        ],
+        "tensor": "network.node.071.stages.3.3.spatial_ssn"
+      },
+      {
+        "index": 72,
+        "node": "stages.3.3.frequency_pool",
+        "op": "avg_pool2d",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.072.stages.3.3.frequency_pool"
+      },
+      {
+        "index": 73,
+        "node": "stages.3.3.temporal",
+        "op": "conv2d",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.073.stages.3.3.temporal"
+      },
+      {
+        "index": 74,
+        "node": "stages.3.3.silu",
+        "op": "lut",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.074.stages.3.3.silu"
+      },
+      {
+        "index": 75,
+        "node": "stages.3.3.pointwise",
+        "op": "conv2d",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.075.stages.3.3.pointwise"
+      },
+      {
+        "index": 76,
+        "node": "stages.3.3.residual",
+        "op": "add",
+        "shape": [
+          20,
+          20,
+          5,
+          101
+        ],
+        "tensor": "network.node.076.stages.3.3.residual"
+      },
+      {
+        "index": 77,
+        "node": "classifier_depthwise",
+        "op": "conv2d",
+        "shape": [
+          20,
+          20,
+          1,
+          101
+        ],
+        "tensor": "network.node.077.classifier_depthwise"
+      },
+      {
+        "index": 78,
+        "node": "classifier_project",
+        "op": "conv2d",
+        "shape": [
+          20,
+          32,
+          1,
+          101
+        ],
+        "tensor": "network.node.078.classifier_project"
+      },
+      {
+        "index": 79,
+        "node": "classifier_pool",
+        "op": "avg_pool2d",
+        "shape": [
+          20,
+          32,
+          1,
+          1
+        ],
+        "tensor": "network.node.079.classifier_pool"
+      },
+      {
+        "index": 80,
+        "node": "logits",
+        "op": "conv2d",
+        "shape": [
+          20,
+          12,
+          1,
+          1
+        ],
+        "tensor": "network.node.080.logits"
+      }
+    ],
+    "num_correct": 20,
+    "numeric_contract_version": "bcresnet_w8a8_fpga_asic_v1",
+    "predictions_tensor": "predictions.int64",
+    "raw_pcm_tensor": "raw.pcm16",
+    "runtime_tensor_contract": {
+      "integer_only": true,
+      "tensor_count": 95
+    },
+    "sample_count": 20,
+    "samples": [
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 0,
+        "label": 5,
+        "nbytes": 31448,
+        "path": "source_files/e14a99a5_nohash_0.wav",
+        "sha256": "e445e8b0710b0c500d15231d218e77077e17be8bf65725094b9444408c88f958"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 1,
+        "label": 0,
+        "nbytes": 64080,
+        "path": "source_files/101.wav",
+        "sha256": "35af6cb44ad829dc129a5248cf52a768d7f2e91c084f5dd3481aebee5889cd59"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 2,
+        "label": 2,
+        "nbytes": 32044,
+        "path": "source_files/bdee441c_nohash_2.wav",
+        "sha256": "a6d4338e584dc2e4babb1529734fc40bbd1b97d0215d28a57cc02c0ccc1b6ac1"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 3,
+        "label": 9,
+        "nbytes": 32044,
+        "path": "source_files/c4e1f6e0_nohash_0.wav",
+        "sha256": "313df1224e6141d064409c9916b03dd6f30ede59642d6670aa668074b6e4effe"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 4,
+        "label": 10,
+        "nbytes": 32044,
+        "path": "source_files/dca2797e_nohash_0.wav",
+        "sha256": "76cd8aa4ceeed519dc114ebefaa985c9b900abcfc2ced664d657804d21e4471d"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 5,
+        "label": 6,
+        "nbytes": 32044,
+        "path": "source_files/364c0853_nohash_0.wav",
+        "sha256": "cfa9fb5e362ef17e99db5ba98e3c34ade6eeafaf0fcfbda9ceabbb48071e010b"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 6,
+        "label": 3,
+        "nbytes": 28280,
+        "path": "source_files/1657c9fa_nohash_0.wav",
+        "sha256": "3624447ae709507b75b917d8d3893399fa0bb7bd4717b6b30b1492d28c250712"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 7,
+        "label": 5,
+        "nbytes": 32044,
+        "path": "source_files/1aed7c6d_nohash_0.wav",
+        "sha256": "894c63a4086dadc5530e8e0ab4eb4d94c9e95e75d60041d5c980120e3b78f0f5"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 8,
+        "label": 7,
+        "nbytes": 31448,
+        "path": "source_files/52e228e9_nohash_0.wav",
+        "sha256": "2c991ef5f6855bdd2067c91d298039b365fe4cfbe4e67980b23a46c760c2e26d"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 9,
+        "label": 9,
+        "nbytes": 32044,
+        "path": "source_files/97ae8b25_nohash_0.wav",
+        "sha256": "0437efc22cd542d937e51f13d300c7cd743a054fa72de51af07ba36637fabe86"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 10,
+        "label": 11,
+        "nbytes": 32044,
+        "path": "source_files/6c0f6493_nohash_2.wav",
+        "sha256": "38ca9080de608417522356e582d528960843fe7ef05d785c0023854a4bd852ff"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 11,
+        "label": 3,
+        "nbytes": 32044,
+        "path": "source_files/c6ee87a7_nohash_4.wav",
+        "sha256": "e8e76f67d710c51c2e317b733a38ca7d3b42f3918980d29eb0865c6541dbe9a6"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 12,
+        "label": 10,
+        "nbytes": 32044,
+        "path": "source_files/9d32f10a_nohash_1.wav",
+        "sha256": "2ccd9fd951c54573f25e4553a9f7208923db811e40cdec7f83a614fb1168daa8"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 13,
+        "label": 11,
+        "nbytes": 32044,
+        "path": "source_files/0ab3b47d_nohash_0.wav",
+        "sha256": "433c527da16bfc34bfc672ec158b8b6b2e15291cdde1336c9a4823b26f2074f8"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 14,
+        "label": 1,
+        "nbytes": 32044,
+        "path": "source_files/zero_6c0f6493_nohash_1.wav",
+        "sha256": "c041f2176d21ecd134f31647502958f5a18ba0670c6010db0729fa2a42864f47"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 15,
+        "label": 4,
+        "nbytes": 32044,
+        "path": "source_files/439c84f4_nohash_2.wav",
+        "sha256": "56dd7e15bcbc912b98823c948e485e44b97758bf5fbe842a30b00d70e8a9f9ab"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 16,
+        "label": 11,
+        "nbytes": 26794,
+        "path": "source_files/57cb3575_nohash_1.wav",
+        "sha256": "067840c69570561c7a3fb3a5335cf2b63c10efd9170d1fbc7611b85925547974"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 17,
+        "label": 8,
+        "nbytes": 32044,
+        "path": "source_files/fd32732a_nohash_1.wav",
+        "sha256": "0e7d3e4a39e4afacccfc11bd19c0dcd6798c31ef9183666d572d7a76dd7b9a1d"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 18,
+        "label": 10,
+        "nbytes": 32044,
+        "path": "source_files/7c1d8533_nohash_4.wav",
+        "sha256": "bd51f05da5ad0d6e9684cb984976e8c01aef90ddd84e33b10ecae19d21156321"
+      },
+      {
+        "dataset_seed": 0,
+        "dataset_version": 1,
+        "index": 19,
+        "label": 2,
+        "nbytes": 32044,
+        "path": "source_files/88f8a99c_nohash_0.wav",
+        "sha256": "ec91cb7f71fdb04c47778d4fec6529f78ca37dc609352fc8cfd9c52894acde6e"
+      }
+    ]
+  },
+  "tensors": [
+    {
+      "dtype": "<i2",
+      "file": "0000_frontend.00.pcm16.bin",
+      "name": "frontend.00.pcm16",
+      "nbytes": 640000,
+      "sha256": "2ddfd69c49260622baaa860090c794e75e5f416bd0dfae40108308f2881d1654",
+      "shape": [
+        20,
+        16000
+      ]
+    },
+    {
+      "dtype": "<i2",
+      "file": "0001_frontend.01.frames_pcm16.bin",
+      "name": "frontend.01.frames_pcm16",
+      "nbytes": 1939200,
+      "sha256": "0abb10f0717b1642845a92ddceadf5057bb95c06469f53484fda214983be1c3e",
+      "shape": [
+        20,
+        101,
+        480
+      ]
+    },
+    {
+      "dtype": "<i2",
+      "file": "0002_frontend.02.windowed512_pcm16.bin",
+      "name": "frontend.02.windowed512_pcm16",
+      "nbytes": 2068480,
+      "sha256": "8c4d9533a86cc3cbb1632c988a3be56dd7ac031f1f9bd17729e7d856e2bae7e1",
+      "shape": [
+        20,
+        101,
+        512
+      ]
+    },
+    {
+      "dtype": "<i4",
+      "file": "0003_frontend.03.fft_real_int32.bin",
+      "name": "frontend.03.fft_real_int32",
+      "nbytes": 2076560,
+      "sha256": "2f259e98cdb83aa6aaf9c45507836d85ca3ab1b18b7373324216269e960a0b6f",
+      "shape": [
+        20,
+        101,
+        257
+      ]
+    },
+    {
+      "dtype": "<i4",
+      "file": "0004_frontend.04.fft_imag_int32.bin",
+      "name": "frontend.04.fft_imag_int32",
+      "nbytes": 2076560,
+      "sha256": "d12f30ae2105383e43754890f52144d3ee845bc9bfaae5ab05b27d7186cc9881",
+      "shape": [
+        20,
+        101,
+        257
+      ]
+    },
+    {
+      "dtype": "<i8",
+      "file": "0005_frontend.05.power_q30_int64.bin",
+      "name": "frontend.05.power_q30_int64",
+      "nbytes": 4153120,
+      "sha256": "5e6a4644fab4ef2c7234f3bf512c43efef9b6ee32212e4fbb06f61c88fc8414e",
+      "shape": [
+        20,
+        101,
+        257
+      ]
+    },
+    {
+      "dtype": "<i8",
+      "file": "0006_frontend.06.mel_q45_int64.bin",
+      "name": "frontend.06.mel_q45_int64",
+      "nbytes": 646400,
+      "sha256": "ec979cf97af3e7c1c2300011417b8d9186e764aecb719a45ce2555d94f1da0f2",
+      "shape": [
+        20,
+        101,
+        40
+      ]
+    },
+    {
+      "dtype": "<i8",
+      "file": "0007_frontend.07.log_mel_q20_int64.bin",
+      "name": "frontend.07.log_mel_q20_int64",
+      "nbytes": 646400,
+      "sha256": "6635a8fa519e57548a942bc4a21aed19ee1ec7df7018599f8b53a6947edb4a22",
+      "shape": [
+        20,
+        101,
+        40
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0008_frontend.08.network_input_int8.bin",
+      "name": "frontend.08.network_input_int8",
+      "nbytes": 80800,
+      "sha256": "94266cc1b63764873f16c771e42e84ffbdc2da5b656ac803e8b074048c366b46",
+      "shape": [
+        20,
+        1,
+        40,
+        101
+      ]
+    },
+    {
+      "dtype": "<i8",
+      "file": "0009_labels.int64.bin",
+      "name": "labels.int64",
+      "nbytes": 160,
+      "sha256": "d66ea8e085dbf476337673b7e154d929afdeeefb56657d86257fb25fcf313cd9",
+      "shape": [
+        20
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0010_network.input_int8.bin",
+      "name": "network.input_int8",
+      "nbytes": 80800,
+      "sha256": "94266cc1b63764873f16c771e42e84ffbdc2da5b656ac803e8b074048c366b46",
+      "shape": [
+        20,
+        1,
+        40,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0011_network.logits_int8.bin",
+      "name": "network.logits_int8",
+      "nbytes": 240,
+      "sha256": "75afc2c747cf17da935a072f233742757a4f120748ecc9d1b5b523d8dfc1f15c",
+      "shape": [
+        20,
+        12
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0012_network.node.000.head.bin",
+      "name": "network.node.000.head",
+      "nbytes": 646400,
+      "sha256": "d890c0e6ee3303184aab408d9d8ded50fbaadb243868d64c769e29ea5132acd5",
+      "shape": [
+        20,
+        16,
+        20,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0013_network.node.001.stages.0.0.transition.bin",
+      "name": "network.node.001.stages.0.0.transition",
+      "nbytes": 323200,
+      "sha256": "9c439b4a4f6e94ec44ea8c34d4684c9d23afcfd978feb3b91133259fa1d5ee97",
+      "shape": [
+        20,
+        8,
+        20,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0014_network.node.002.stages.0.0.spatial_ssn.bin",
+      "name": "network.node.002.stages.0.0.spatial_ssn",
+      "nbytes": 323200,
+      "sha256": "3ca7967f798d6861e14c51c7560576bdee7f8dc40883aa42e9b1f2e47028755b",
+      "shape": [
+        20,
+        8,
+        20,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0015_network.node.003.stages.0.0.frequency_pool.bin",
+      "name": "network.node.003.stages.0.0.frequency_pool",
+      "nbytes": 16160,
+      "sha256": "41942a32ce29b96a105a01224ae3d4fe372d42ad3ece486f34e6cc174a645fdb",
+      "shape": [
+        20,
+        8,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0016_network.node.004.stages.0.0.temporal.bin",
+      "name": "network.node.004.stages.0.0.temporal",
+      "nbytes": 16160,
+      "sha256": "d1abe557bfd8cad22d64fc6b493b4b277a3bfbaeac9029a59c7da00c3e6124e0",
+      "shape": [
+        20,
+        8,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0017_network.node.005.stages.0.0.silu.bin",
+      "name": "network.node.005.stages.0.0.silu",
+      "nbytes": 16160,
+      "sha256": "05bc6a75dfb06610ef7ecef5fe5fcc96d0b9903a7afb30a49b1046de1da04035",
+      "shape": [
+        20,
+        8,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0018_network.node.006.stages.0.0.pointwise.bin",
+      "name": "network.node.006.stages.0.0.pointwise",
+      "nbytes": 16160,
+      "sha256": "fd13a8ef1bcdfc0d7fae495403b84be0fd06098954ae573e7306f77a56480b40",
+      "shape": [
+        20,
+        8,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0019_network.node.007.stages.0.0.residual.bin",
+      "name": "network.node.007.stages.0.0.residual",
+      "nbytes": 323200,
+      "sha256": "13e06ee255f904b80324991b32c8c3989b733c02ac6d5153649b368173c6d261",
+      "shape": [
+        20,
+        8,
+        20,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0020_network.node.008.stages.0.1.spatial_ssn.bin",
+      "name": "network.node.008.stages.0.1.spatial_ssn",
+      "nbytes": 323200,
+      "sha256": "24082e1e99b8b83a88246b30b283235e7fde0a16ccefb6b90769896b0f34ceaf",
+      "shape": [
+        20,
+        8,
+        20,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0021_network.node.009.stages.0.1.frequency_pool.bin",
+      "name": "network.node.009.stages.0.1.frequency_pool",
+      "nbytes": 16160,
+      "sha256": "c39f0c3761e8e1dd36a1ec03f06520f4b2213867acc561e4a57d11c8216b16de",
+      "shape": [
+        20,
+        8,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0022_network.node.010.stages.0.1.temporal.bin",
+      "name": "network.node.010.stages.0.1.temporal",
+      "nbytes": 16160,
+      "sha256": "8ff6adf30f255c204ad3f6e8c77ddc44b8cb7c3e8b5358980652d4d15ac1e1c4",
+      "shape": [
+        20,
+        8,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0023_network.node.011.stages.0.1.silu.bin",
+      "name": "network.node.011.stages.0.1.silu",
+      "nbytes": 16160,
+      "sha256": "4830bd9fc6a54617156f9df65d360f4a32394a380aee7d6cf14cea7dea36f5d1",
+      "shape": [
+        20,
+        8,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0024_network.node.012.stages.0.1.pointwise.bin",
+      "name": "network.node.012.stages.0.1.pointwise",
+      "nbytes": 16160,
+      "sha256": "b2632522a1c7dfb418383028873b902529e22c634097fb8edcb2516db5edddab",
+      "shape": [
+        20,
+        8,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0025_network.node.013.stages.0.1.residual.bin",
+      "name": "network.node.013.stages.0.1.residual",
+      "nbytes": 323200,
+      "sha256": "76997aeb1db61e3b122af675993fbc0e97ae866ec92b8eb32d299d41cd561f47",
+      "shape": [
+        20,
+        8,
+        20,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0026_network.node.014.stages.1.0.transition.bin",
+      "name": "network.node.014.stages.1.0.transition",
+      "nbytes": 484800,
+      "sha256": "1d1567462d227a05a80a0e0809fdd82fe38a9b5760e89b197734bd5e07fbd8a0",
+      "shape": [
+        20,
+        12,
+        20,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0027_network.node.015.stages.1.0.spatial_ssn.bin",
+      "name": "network.node.015.stages.1.0.spatial_ssn",
+      "nbytes": 242400,
+      "sha256": "148b2fa89d5e9716f89e8faec18bf81cec1a8c8b8da1f3510c604c5da0cfa58c",
+      "shape": [
+        20,
+        12,
+        10,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0028_network.node.016.stages.1.0.frequency_pool.bin",
+      "name": "network.node.016.stages.1.0.frequency_pool",
+      "nbytes": 24240,
+      "sha256": "319781140ca4576d9666e9070d3a3712bca2d0960f31bd616811e75a7bbc24ec",
+      "shape": [
+        20,
+        12,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0029_network.node.017.stages.1.0.temporal.bin",
+      "name": "network.node.017.stages.1.0.temporal",
+      "nbytes": 24240,
+      "sha256": "58b8adeed5827a41eedfb7e877dadebf35cb8885197060f1b15be32b16f70d65",
+      "shape": [
+        20,
+        12,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0030_network.node.018.stages.1.0.silu.bin",
+      "name": "network.node.018.stages.1.0.silu",
+      "nbytes": 24240,
+      "sha256": "2423db98bf45fa3b911cfd90c21acea4c0de1f8335ab7e98e66958246aa53f9f",
+      "shape": [
+        20,
+        12,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0031_network.node.019.stages.1.0.pointwise.bin",
+      "name": "network.node.019.stages.1.0.pointwise",
+      "nbytes": 24240,
+      "sha256": "a38f1c15ee878b7b411824a77f59ba21fe89655360eca77c2e4628db1d9831b0",
+      "shape": [
+        20,
+        12,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0032_network.node.020.stages.1.0.residual.bin",
+      "name": "network.node.020.stages.1.0.residual",
+      "nbytes": 242400,
+      "sha256": "29dc04faf5623352634558a014168941458460b6874986ea7ff3013e04c8a3ee",
+      "shape": [
+        20,
+        12,
+        10,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0033_network.node.021.stages.1.1.spatial_ssn.bin",
+      "name": "network.node.021.stages.1.1.spatial_ssn",
+      "nbytes": 242400,
+      "sha256": "ed076a0c94e96e7ce3e0ba47a5a0108db0c27a494f5ab3d2a2463a30e770fdce",
+      "shape": [
+        20,
+        12,
+        10,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0034_network.node.022.stages.1.1.frequency_pool.bin",
+      "name": "network.node.022.stages.1.1.frequency_pool",
+      "nbytes": 24240,
+      "sha256": "7ebd37a274ce84506652da5d9b6ee05ec3f60008b388e518a2177ba0aa8431e9",
+      "shape": [
+        20,
+        12,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0035_network.node.023.stages.1.1.temporal.bin",
+      "name": "network.node.023.stages.1.1.temporal",
+      "nbytes": 24240,
+      "sha256": "450ee444b31b5a5f34767f45c7353388761b9cd6f9866c2e07cb85fdb93ba0a8",
+      "shape": [
+        20,
+        12,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0036_network.node.024.stages.1.1.silu.bin",
+      "name": "network.node.024.stages.1.1.silu",
+      "nbytes": 24240,
+      "sha256": "f9326275ac244c9d5a88b075f12993d1b956e987c76176f2d671ff9bf04baea5",
+      "shape": [
+        20,
+        12,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0037_network.node.025.stages.1.1.pointwise.bin",
+      "name": "network.node.025.stages.1.1.pointwise",
+      "nbytes": 24240,
+      "sha256": "0debc40f722a556ff86c0b853e4ea7bf3ef1a54398303e31f785f362736587cf",
+      "shape": [
+        20,
+        12,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0038_network.node.026.stages.1.1.residual.bin",
+      "name": "network.node.026.stages.1.1.residual",
+      "nbytes": 242400,
+      "sha256": "7543836f9ce0163444df19115feabb0ab5113014e87e15f53f72e172470b7879",
+      "shape": [
+        20,
+        12,
+        10,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0039_network.node.027.stages.2.0.transition.bin",
+      "name": "network.node.027.stages.2.0.transition",
+      "nbytes": 323200,
+      "sha256": "4c2c22e3ea1fa1c4223772062b3593f712e9fd0d133c05175d1f574f024535d3",
+      "shape": [
+        20,
+        16,
+        10,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0040_network.node.028.stages.2.0.spatial_ssn.bin",
+      "name": "network.node.028.stages.2.0.spatial_ssn",
+      "nbytes": 161600,
+      "sha256": "ad9c31db83f1d8ab5328f56e646bb3f7c2a64bf645557c9db455571e78acbb00",
+      "shape": [
+        20,
+        16,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0041_network.node.029.stages.2.0.frequency_pool.bin",
+      "name": "network.node.029.stages.2.0.frequency_pool",
+      "nbytes": 32320,
+      "sha256": "60e37d2c4b2bb091fa5f27dbf2609d11c01c01293bb169e19d89247bde040e11",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0042_network.node.030.stages.2.0.temporal.bin",
+      "name": "network.node.030.stages.2.0.temporal",
+      "nbytes": 32320,
+      "sha256": "c4ddc5eec4d92cb7f12405a9ce0f756521b9ce60eee896fdbffc8a394eb85be9",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0043_network.node.031.stages.2.0.silu.bin",
+      "name": "network.node.031.stages.2.0.silu",
+      "nbytes": 32320,
+      "sha256": "1ab29029bad86cb6b592b42455edcf8b68199c982bb6b139536293a6796b855b",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0044_network.node.032.stages.2.0.pointwise.bin",
+      "name": "network.node.032.stages.2.0.pointwise",
+      "nbytes": 32320,
+      "sha256": "fd81a809ce7db8cd355bd7e64bdf31e289ab1732e97b104558cff66e45314992",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0045_network.node.033.stages.2.0.residual.bin",
+      "name": "network.node.033.stages.2.0.residual",
+      "nbytes": 161600,
+      "sha256": "d8ff309bd3bea1438ff269412728c198993bc9eb03c05455b3e26a3b649ad4c9",
+      "shape": [
+        20,
+        16,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0046_network.node.034.stages.2.1.spatial_ssn.bin",
+      "name": "network.node.034.stages.2.1.spatial_ssn",
+      "nbytes": 161600,
+      "sha256": "44e6a149d2a7af7c4e74dacdc05c6ebfc7d5d9fd6700525e0432c44fce5087d3",
+      "shape": [
+        20,
+        16,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0047_network.node.035.stages.2.1.frequency_pool.bin",
+      "name": "network.node.035.stages.2.1.frequency_pool",
+      "nbytes": 32320,
+      "sha256": "6199a86538f19d562e23879ad8cf4032da3d4fcd9fcd67a308deedc6f9e3cb57",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0048_network.node.036.stages.2.1.temporal.bin",
+      "name": "network.node.036.stages.2.1.temporal",
+      "nbytes": 32320,
+      "sha256": "65225892b6be6fefe3725a800ba5c22be2951b022a6377ecde15d7a2c8db4598",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0049_network.node.037.stages.2.1.silu.bin",
+      "name": "network.node.037.stages.2.1.silu",
+      "nbytes": 32320,
+      "sha256": "df666148c987e7d4c5c5416b4290ea042a3de0d2261807f27762e7e36f43458a",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0050_network.node.038.stages.2.1.pointwise.bin",
+      "name": "network.node.038.stages.2.1.pointwise",
+      "nbytes": 32320,
+      "sha256": "18e281b0aeac618fe71408a0388a11102bd7db004e3fd8086eed52678b1bba53",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0051_network.node.039.stages.2.1.residual.bin",
+      "name": "network.node.039.stages.2.1.residual",
+      "nbytes": 161600,
+      "sha256": "51378225ab215dd2a088f7578791d5ed9d35ca42099876492e13deba7a94c391",
+      "shape": [
+        20,
+        16,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0052_network.node.040.stages.2.2.spatial_ssn.bin",
+      "name": "network.node.040.stages.2.2.spatial_ssn",
+      "nbytes": 161600,
+      "sha256": "5ce310b43bc32a7cd892e8862a0b2c8060335d258a80c45f8ea12be47159754c",
+      "shape": [
+        20,
+        16,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0053_network.node.041.stages.2.2.frequency_pool.bin",
+      "name": "network.node.041.stages.2.2.frequency_pool",
+      "nbytes": 32320,
+      "sha256": "60e646f9ff64968046ee155a562c860a91e4177ade43e361b7f940d2a7c48f9d",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0054_network.node.042.stages.2.2.temporal.bin",
+      "name": "network.node.042.stages.2.2.temporal",
+      "nbytes": 32320,
+      "sha256": "f9708149edc767ae1c225bb05de9b746300a74a6b0af46da9ad4cd4e5544d358",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0055_network.node.043.stages.2.2.silu.bin",
+      "name": "network.node.043.stages.2.2.silu",
+      "nbytes": 32320,
+      "sha256": "4c02db73cf595d8845e75f9ac41001ebfaabf9709d1ddd8e32f3df283a20eca4",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0056_network.node.044.stages.2.2.pointwise.bin",
+      "name": "network.node.044.stages.2.2.pointwise",
+      "nbytes": 32320,
+      "sha256": "32878447e58ab1c5e9a85b9eb82cdece4ce19b05e904a7fb56f2d81bb01524b5",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0057_network.node.045.stages.2.2.residual.bin",
+      "name": "network.node.045.stages.2.2.residual",
+      "nbytes": 161600,
+      "sha256": "0d255dad346b207bd492339f89cb334b57dbf8a7f20b4ec0db856df947e77f24",
+      "shape": [
+        20,
+        16,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0058_network.node.046.stages.2.3.spatial_ssn.bin",
+      "name": "network.node.046.stages.2.3.spatial_ssn",
+      "nbytes": 161600,
+      "sha256": "070a6784369e3be474905f12546f8ae0efb90b76bd1910c6d5b5bd6eebcf3f6e",
+      "shape": [
+        20,
+        16,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0059_network.node.047.stages.2.3.frequency_pool.bin",
+      "name": "network.node.047.stages.2.3.frequency_pool",
+      "nbytes": 32320,
+      "sha256": "55ab58b9394060250b228ae99cee939981c754b0cb710b3a9fd9168100878bf7",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0060_network.node.048.stages.2.3.temporal.bin",
+      "name": "network.node.048.stages.2.3.temporal",
+      "nbytes": 32320,
+      "sha256": "0ec36eaf6b07a4513227d0a95f7e3d554c1494da4c1e49b00fbb478a9e506748",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0061_network.node.049.stages.2.3.silu.bin",
+      "name": "network.node.049.stages.2.3.silu",
+      "nbytes": 32320,
+      "sha256": "f9d49346d013bcc185ab7209cf9b8c9b9f6d65fa109bba7a0e85aa414a951ce9",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0062_network.node.050.stages.2.3.pointwise.bin",
+      "name": "network.node.050.stages.2.3.pointwise",
+      "nbytes": 32320,
+      "sha256": "4b665389e254794ec1f3cd3c5d7dbeaf3629b5eba779430045aa122825321688",
+      "shape": [
+        20,
+        16,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0063_network.node.051.stages.2.3.residual.bin",
+      "name": "network.node.051.stages.2.3.residual",
+      "nbytes": 161600,
+      "sha256": "45265071a47109dd3a80a920f8a275f3c54c2a12c3b91a96a89200595b69fe0e",
+      "shape": [
+        20,
+        16,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0064_network.node.052.stages.3.0.transition.bin",
+      "name": "network.node.052.stages.3.0.transition",
+      "nbytes": 202000,
+      "sha256": "bfdd0da5249bc34b0b0ce24fb07864210f8bd5c23c54ef8f0c3c52106e0ea9ac",
+      "shape": [
+        20,
+        20,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0065_network.node.053.stages.3.0.spatial_ssn.bin",
+      "name": "network.node.053.stages.3.0.spatial_ssn",
+      "nbytes": 202000,
+      "sha256": "1991540a083f25531db8a3ce31eec2868b77f3d1a45071c58703844d4a3a510d",
+      "shape": [
+        20,
+        20,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0066_network.node.054.stages.3.0.frequency_pool.bin",
+      "name": "network.node.054.stages.3.0.frequency_pool",
+      "nbytes": 40400,
+      "sha256": "c79531bc3e4ca34a50550563906d1b903cff8a91c29e638b332239b78efeefeb",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0067_network.node.055.stages.3.0.temporal.bin",
+      "name": "network.node.055.stages.3.0.temporal",
+      "nbytes": 40400,
+      "sha256": "c0dfc5ce04ab643861948fbad38df23864c89903931bc810c8d0f678b5828648",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0068_network.node.056.stages.3.0.silu.bin",
+      "name": "network.node.056.stages.3.0.silu",
+      "nbytes": 40400,
+      "sha256": "c0b5be58c33a4fd44a8993c0a46ce7c02ff43bdc2ce7c8e7a46b1569f47017bc",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0069_network.node.057.stages.3.0.pointwise.bin",
+      "name": "network.node.057.stages.3.0.pointwise",
+      "nbytes": 40400,
+      "sha256": "dfc344022d902741ddbeec7dfce00bc25c60b6cc4cf1712ed5d3225d7a71932d",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0070_network.node.058.stages.3.0.residual.bin",
+      "name": "network.node.058.stages.3.0.residual",
+      "nbytes": 202000,
+      "sha256": "6bf4cd0294bfdead980f325dea6669f32cba3b326cc8a9157811267f6fbaa136",
+      "shape": [
+        20,
+        20,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0071_network.node.059.stages.3.1.spatial_ssn.bin",
+      "name": "network.node.059.stages.3.1.spatial_ssn",
+      "nbytes": 202000,
+      "sha256": "bf3f177381aca6423c3a0e0e50a3240d1f1a7b3f98f12083bad19ea18d9226b1",
+      "shape": [
+        20,
+        20,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0072_network.node.060.stages.3.1.frequency_pool.bin",
+      "name": "network.node.060.stages.3.1.frequency_pool",
+      "nbytes": 40400,
+      "sha256": "4b85f38e9d872dd5335a93e205d772eee47de57e8a9ece82aec5888996c7f1f3",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0073_network.node.061.stages.3.1.temporal.bin",
+      "name": "network.node.061.stages.3.1.temporal",
+      "nbytes": 40400,
+      "sha256": "799ca8896f8f6c3e9ad25a446dc1c06e347d40f946decb3e2fbaac81bf4a55c7",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0074_network.node.062.stages.3.1.silu.bin",
+      "name": "network.node.062.stages.3.1.silu",
+      "nbytes": 40400,
+      "sha256": "844e3dae43b0b14482acabd923c6fa4728fef22a08dcdfdb8ec7de37041955e6",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0075_network.node.063.stages.3.1.pointwise.bin",
+      "name": "network.node.063.stages.3.1.pointwise",
+      "nbytes": 40400,
+      "sha256": "b11802188e82f782184af744c34c1615633b64dd7944a06bceb9636d6674eda1",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0076_network.node.064.stages.3.1.residual.bin",
+      "name": "network.node.064.stages.3.1.residual",
+      "nbytes": 202000,
+      "sha256": "a4ae41869561c54053dc1c5bc7cf4a10634af8ed681c63930eaf46e476c89f78",
+      "shape": [
+        20,
+        20,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0077_network.node.065.stages.3.2.spatial_ssn.bin",
+      "name": "network.node.065.stages.3.2.spatial_ssn",
+      "nbytes": 202000,
+      "sha256": "bcf7bacdaf85ee8c271c076b6e4a6fcaf19295fe45637e45cb00f7aa12de2f0f",
+      "shape": [
+        20,
+        20,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0078_network.node.066.stages.3.2.frequency_pool.bin",
+      "name": "network.node.066.stages.3.2.frequency_pool",
+      "nbytes": 40400,
+      "sha256": "6f75d011e53936b0c4989d67e461b080dedd5b5a9e176c1a068b79c4f2311ca1",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0079_network.node.067.stages.3.2.temporal.bin",
+      "name": "network.node.067.stages.3.2.temporal",
+      "nbytes": 40400,
+      "sha256": "4303c402fe700d0d353a378c57837b6eb540f7ebb9e7090a364f42a1fdb2fe7f",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0080_network.node.068.stages.3.2.silu.bin",
+      "name": "network.node.068.stages.3.2.silu",
+      "nbytes": 40400,
+      "sha256": "4e1fdec8e03b7746e56ad4ae96e46b8253ec105ef391932dfc8c5895caf15b32",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0081_network.node.069.stages.3.2.pointwise.bin",
+      "name": "network.node.069.stages.3.2.pointwise",
+      "nbytes": 40400,
+      "sha256": "b5eaacc662d2f9eae53d05edd338b653aa2afac009fb2bde1c00ffeec8754f0c",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0082_network.node.070.stages.3.2.residual.bin",
+      "name": "network.node.070.stages.3.2.residual",
+      "nbytes": 202000,
+      "sha256": "2b77b53b0dc0b4875817c54fba235e33397dd1f357def83d61c577a1b91b292b",
+      "shape": [
+        20,
+        20,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0083_network.node.071.stages.3.3.spatial_ssn.bin",
+      "name": "network.node.071.stages.3.3.spatial_ssn",
+      "nbytes": 202000,
+      "sha256": "7707ae359887095f59334ec7c41c0013db5fd97909e1c52285234ded5c598cb8",
+      "shape": [
+        20,
+        20,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0084_network.node.072.stages.3.3.frequency_pool.bin",
+      "name": "network.node.072.stages.3.3.frequency_pool",
+      "nbytes": 40400,
+      "sha256": "e2ce3d8b6d6984459c2e5376308b4d91cf4bc73ebaa96787df2de1cc3dd7ebc2",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0085_network.node.073.stages.3.3.temporal.bin",
+      "name": "network.node.073.stages.3.3.temporal",
+      "nbytes": 40400,
+      "sha256": "57ae340d842f655af3e696e58157b458b637b37a38509b44e3c5e3b0dc819b3d",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0086_network.node.074.stages.3.3.silu.bin",
+      "name": "network.node.074.stages.3.3.silu",
+      "nbytes": 40400,
+      "sha256": "4ff7052f8e922462ade6073c2f0ed5323172d9cf1539c06a24430c87be12ea94",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0087_network.node.075.stages.3.3.pointwise.bin",
+      "name": "network.node.075.stages.3.3.pointwise",
+      "nbytes": 40400,
+      "sha256": "0618f638b5b85779a754d02f4b09c2fdc42ec181b2ca2d4d3bef5b6152065d89",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0088_network.node.076.stages.3.3.residual.bin",
+      "name": "network.node.076.stages.3.3.residual",
+      "nbytes": 202000,
+      "sha256": "66760ae874a966010b62889bd3bcf5af8379b2670b136e59980ed7a44a9e715f",
+      "shape": [
+        20,
+        20,
+        5,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0089_network.node.077.classifier_depthwise.bin",
+      "name": "network.node.077.classifier_depthwise",
+      "nbytes": 40400,
+      "sha256": "1cd1015291cfda62ec4b3be02d8829578cf03b835ea0629317087dbbade90cdc",
+      "shape": [
+        20,
+        20,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0090_network.node.078.classifier_project.bin",
+      "name": "network.node.078.classifier_project",
+      "nbytes": 64640,
+      "sha256": "ab13be9cd6c370f1d0125cfc9f657c38b0acfb9ff824e5c8ba5383aea27e1ff5",
+      "shape": [
+        20,
+        32,
+        1,
+        101
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0091_network.node.079.classifier_pool.bin",
+      "name": "network.node.079.classifier_pool",
+      "nbytes": 640,
+      "sha256": "1b302634cc611fc76f8e4d7c26fd3edbdced741275dd1dc93d44640869b62df1",
+      "shape": [
+        20,
+        32,
+        1,
+        1
+      ]
+    },
+    {
+      "dtype": "|i1",
+      "file": "0092_network.node.080.logits.bin",
+      "name": "network.node.080.logits",
+      "nbytes": 240,
+      "sha256": "75afc2c747cf17da935a072f233742757a4f120748ecc9d1b5b523d8dfc1f15c",
+      "shape": [
+        20,
+        12,
+        1,
+        1
+      ]
+    },
+    {
+      "dtype": "<i8",
+      "file": "0093_predictions.int64.bin",
+      "name": "predictions.int64",
+      "nbytes": 160,
+      "sha256": "d66ea8e085dbf476337673b7e154d929afdeeefb56657d86257fb25fcf313cd9",
+      "shape": [
+        20
+      ]
+    },
+    {
+      "dtype": "<i2",
+      "file": "0094_raw.pcm16.bin",
+      "name": "raw.pcm16",
+      "nbytes": 640000,
+      "sha256": "2ddfd69c49260622baaa860090c794e75e5f416bd0dfae40108308f2881d1654",
+      "shape": [
+        20,
+        16000
+      ]
+    }
+  ],
+  "version": 1
+}

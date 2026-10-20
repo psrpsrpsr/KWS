@@ -1,0 +1,17 @@
+{
+  "result": "PASS",
+  "candidates": [
+    {
+      "candidate": "align8_down",
+      "parameters": 7660,
+      "screened_graph_exact": true,
+      "full_causal_features": true
+    },
+    {
+      "candidate": "bn_all",
+      "parameters": 7760,
+      "screened_graph_exact": true,
+      "full_causal_features": true
+    }
+  ]
+}

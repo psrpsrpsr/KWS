@@ -1,0 +1,1714 @@
+{
+  "result": "PASS",
+  "dtype": "FP32",
+  "device": "CPU",
+  "batch": 1,
+  "results": [
+    {
+      "level": 0,
+      "variant": "baseline",
+      "cases": [
+        {
+          "frames": 1,
+          "max_abs_logit_error": 0.0,
+          "max_abs_feature_error": 0.0,
+          "first_output_input_index": null,
+          "persistent_tensor_peak_bytes": 10056,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 64
+            },
+            {
+              "name": "node2",
+              "bytes": 64
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 17,
+          "max_abs_logit_error": 4.76837158203125e-07,
+          "max_abs_feature_error": 1.1920928955078125e-06,
+          "first_output_input_index": null,
+          "persistent_tensor_peak_bytes": 22456,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 64
+            },
+            {
+              "name": "node2",
+              "bytes": 64
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 7680
+            },
+            {
+              "name": "node12",
+              "bytes": 7680
+            },
+            {
+              "name": "node13",
+              "bytes": 1200
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 101,
+          "max_abs_logit_error": 9.5367431640625e-07,
+          "max_abs_feature_error": 2.2649765014648438e-06,
+          "first_output_input_index": 58,
+          "persistent_tensor_peak_bytes": 46216,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 704
+            },
+            {
+              "name": "node2",
+              "bytes": 1344
+            },
+            {
+              "name": "node3",
+              "bytes": 1152
+            },
+            {
+              "name": "node4",
+              "bytes": 2112
+            },
+            {
+              "name": "node5",
+              "bytes": 1792
+            },
+            {
+              "name": "node6",
+              "bytes": 3072
+            },
+            {
+              "name": "node7",
+              "bytes": 3072
+            },
+            {
+              "name": "node8",
+              "bytes": 3072
+            },
+            {
+              "name": "node9",
+              "bytes": 4480
+            },
+            {
+              "name": "node10",
+              "bytes": 7680
+            },
+            {
+              "name": "node11",
+              "bytes": 7680
+            },
+            {
+              "name": "node12",
+              "bytes": 7680
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 181,
+          "max_abs_logit_error": 9.5367431640625e-07,
+          "max_abs_feature_error": 3.3974647521972656e-06,
+          "first_output_input_index": 58,
+          "persistent_tensor_peak_bytes": 46216,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 704
+            },
+            {
+              "name": "node2",
+              "bytes": 1344
+            },
+            {
+              "name": "node3",
+              "bytes": 1152
+            },
+            {
+              "name": "node4",
+              "bytes": 2112
+            },
+            {
+              "name": "node5",
+              "bytes": 1792
+            },
+            {
+              "name": "node6",
+              "bytes": 3072
+            },
+            {
+              "name": "node7",
+              "bytes": 3072
+            },
+            {
+              "name": "node8",
+              "bytes": 3072
+            },
+            {
+              "name": "node9",
+              "bytes": 4480
+            },
+            {
+              "name": "node10",
+              "bytes": 7680
+            },
+            {
+              "name": "node11",
+              "bytes": 7680
+            },
+            {
+              "name": "node12",
+              "bytes": 7680
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        }
+      ],
+      "state_bytes": 46216
+    },
+    {
+      "level": 1,
+      "variant": "8",
+      "cases": [
+        {
+          "frames": 1,
+          "max_abs_logit_error": 0.0,
+          "max_abs_feature_error": 0.0,
+          "first_output_input_index": null,
+          "persistent_tensor_peak_bytes": 10056,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 64
+            },
+            {
+              "name": "node2",
+              "bytes": 64
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 17,
+          "max_abs_logit_error": 7.748603820800781e-07,
+          "max_abs_feature_error": 1.5497207641601562e-06,
+          "first_output_input_index": null,
+          "persistent_tensor_peak_bytes": 18616,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 64
+            },
+            {
+              "name": "node2",
+              "bytes": 64
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 1792
+            },
+            {
+              "name": "node6",
+              "bytes": 3072
+            },
+            {
+              "name": "node7",
+              "bytes": 3072
+            },
+            {
+              "name": "node8",
+              "bytes": 3072
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1200
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 101,
+          "max_abs_logit_error": 9.5367431640625e-07,
+          "max_abs_feature_error": 2.1457672119140625e-06,
+          "first_output_input_index": 26,
+          "persistent_tensor_peak_bytes": 23816,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 704
+            },
+            {
+              "name": "node2",
+              "bytes": 1344
+            },
+            {
+              "name": "node3",
+              "bytes": 1152
+            },
+            {
+              "name": "node4",
+              "bytes": 2112
+            },
+            {
+              "name": "node5",
+              "bytes": 1792
+            },
+            {
+              "name": "node6",
+              "bytes": 3072
+            },
+            {
+              "name": "node7",
+              "bytes": 3072
+            },
+            {
+              "name": "node8",
+              "bytes": 3072
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 181,
+          "max_abs_logit_error": 9.5367431640625e-07,
+          "max_abs_feature_error": 2.384185791015625e-06,
+          "first_output_input_index": 26,
+          "persistent_tensor_peak_bytes": 23816,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 704
+            },
+            {
+              "name": "node2",
+              "bytes": 1344
+            },
+            {
+              "name": "node3",
+              "bytes": 1152
+            },
+            {
+              "name": "node4",
+              "bytes": 2112
+            },
+            {
+              "name": "node5",
+              "bytes": 1792
+            },
+            {
+              "name": "node6",
+              "bytes": 3072
+            },
+            {
+              "name": "node7",
+              "bytes": 3072
+            },
+            {
+              "name": "node8",
+              "bytes": 3072
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        }
+      ],
+      "state_bytes": 23816
+    },
+    {
+      "level": 2,
+      "variant": "8_4",
+      "cases": [
+        {
+          "frames": 1,
+          "max_abs_logit_error": 0.0,
+          "max_abs_feature_error": 0.0,
+          "first_output_input_index": null,
+          "persistent_tensor_peak_bytes": 10056,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 64
+            },
+            {
+              "name": "node2",
+              "bytes": 64
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 17,
+          "max_abs_logit_error": 2.980232238769531e-07,
+          "max_abs_feature_error": 9.5367431640625e-07,
+          "first_output_input_index": 10,
+          "persistent_tensor_peak_bytes": 14856,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 704
+            },
+            {
+              "name": "node2",
+              "bytes": 1344
+            },
+            {
+              "name": "node3",
+              "bytes": 1152
+            },
+            {
+              "name": "node4",
+              "bytes": 2112
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 101,
+          "max_abs_logit_error": 1.7881393432617188e-07,
+          "max_abs_feature_error": 1.9073486328125e-06,
+          "first_output_input_index": 10,
+          "persistent_tensor_peak_bytes": 14856,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 704
+            },
+            {
+              "name": "node2",
+              "bytes": 1344
+            },
+            {
+              "name": "node3",
+              "bytes": 1152
+            },
+            {
+              "name": "node4",
+              "bytes": 2112
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 181,
+          "max_abs_logit_error": 9.5367431640625e-07,
+          "max_abs_feature_error": 1.9073486328125e-06,
+          "first_output_input_index": 10,
+          "persistent_tensor_peak_bytes": 14856,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 704
+            },
+            {
+              "name": "node2",
+              "bytes": 1344
+            },
+            {
+              "name": "node3",
+              "bytes": 1152
+            },
+            {
+              "name": "node4",
+              "bytes": 2112
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        }
+      ],
+      "state_bytes": 14856
+    },
+    {
+      "level": 3,
+      "variant": "8_4_2",
+      "cases": [
+        {
+          "frames": 1,
+          "max_abs_logit_error": 2.384185791015625e-07,
+          "max_abs_feature_error": 5.960464477539063e-08,
+          "first_output_input_index": null,
+          "persistent_tensor_peak_bytes": 10056,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 64
+            },
+            {
+              "name": "node2",
+              "bytes": 64
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 17,
+          "max_abs_logit_error": 1.1920928955078125e-07,
+          "max_abs_feature_error": 9.5367431640625e-07,
+          "first_output_input_index": 6,
+          "persistent_tensor_peak_bytes": 11976,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 704
+            },
+            {
+              "name": "node2",
+              "bytes": 1344
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 101,
+          "max_abs_logit_error": 4.76837158203125e-07,
+          "max_abs_feature_error": 2.205371856689453e-06,
+          "first_output_input_index": 6,
+          "persistent_tensor_peak_bytes": 11976,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 704
+            },
+            {
+              "name": "node2",
+              "bytes": 1344
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 181,
+          "max_abs_logit_error": 9.5367431640625e-07,
+          "max_abs_feature_error": 2.0265579223632812e-06,
+          "first_output_input_index": 6,
+          "persistent_tensor_peak_bytes": 11976,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 704
+            },
+            {
+              "name": "node2",
+              "bytes": 1344
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        }
+      ],
+      "state_bytes": 11976
+    },
+    {
+      "level": 4,
+      "variant": "8_4_2_1",
+      "cases": [
+        {
+          "frames": 1,
+          "max_abs_logit_error": 2.384185791015625e-07,
+          "max_abs_feature_error": 5.960464477539063e-08,
+          "first_output_input_index": null,
+          "persistent_tensor_peak_bytes": 10056,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 64
+            },
+            {
+              "name": "node2",
+              "bytes": 64
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 17,
+          "max_abs_logit_error": 1.7881393432617188e-07,
+          "max_abs_feature_error": 9.5367431640625e-07,
+          "first_output_input_index": 4,
+          "persistent_tensor_peak_bytes": 10056,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 64
+            },
+            {
+              "name": "node2",
+              "bytes": 64
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 101,
+          "max_abs_logit_error": 4.76837158203125e-07,
+          "max_abs_feature_error": 2.384185791015625e-06,
+          "first_output_input_index": 4,
+          "persistent_tensor_peak_bytes": 10056,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 64
+            },
+            {
+              "name": "node2",
+              "bytes": 64
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 181,
+          "max_abs_logit_error": 9.5367431640625e-07,
+          "max_abs_feature_error": 2.9802322387695312e-06,
+          "first_output_input_index": 4,
+          "persistent_tensor_peak_bytes": 10056,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 64
+            },
+            {
+              "name": "node2",
+              "bytes": 64
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        }
+      ],
+      "state_bytes": 10056
+    },
+    {
+      "level": 5,
+      "variant": "full",
+      "cases": [
+        {
+          "frames": 1,
+          "max_abs_logit_error": 0.0,
+          "max_abs_feature_error": 0.0,
+          "first_output_input_index": 0,
+          "persistent_tensor_peak_bytes": 10056,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 64
+            },
+            {
+              "name": "node2",
+              "bytes": 64
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 17,
+          "max_abs_logit_error": 5.960464477539063e-08,
+          "max_abs_feature_error": 5.960464477539062e-07,
+          "first_output_input_index": 0,
+          "persistent_tensor_peak_bytes": 10056,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 64
+            },
+            {
+              "name": "node2",
+              "bytes": 64
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 101,
+          "max_abs_logit_error": 9.5367431640625e-07,
+          "max_abs_feature_error": 1.9669532775878906e-06,
+          "first_output_input_index": 0,
+          "persistent_tensor_peak_bytes": 10056,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 64
+            },
+            {
+              "name": "node2",
+              "bytes": 64
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        },
+        {
+          "frames": 181,
+          "max_abs_logit_error": 4.76837158203125e-07,
+          "max_abs_feature_error": 2.0265579223632812e-06,
+          "first_output_input_index": 0,
+          "persistent_tensor_peak_bytes": 10056,
+          "ledger": [
+            {
+              "name": "node0",
+              "bytes": 640
+            },
+            {
+              "name": "node1",
+              "bytes": 64
+            },
+            {
+              "name": "node2",
+              "bytes": 64
+            },
+            {
+              "name": "node3",
+              "bytes": 192
+            },
+            {
+              "name": "node4",
+              "bytes": 192
+            },
+            {
+              "name": "node5",
+              "bytes": 512
+            },
+            {
+              "name": "node6",
+              "bytes": 512
+            },
+            {
+              "name": "node7",
+              "bytes": 512
+            },
+            {
+              "name": "node8",
+              "bytes": 512
+            },
+            {
+              "name": "node9",
+              "bytes": 1280
+            },
+            {
+              "name": "node10",
+              "bytes": 1280
+            },
+            {
+              "name": "node11",
+              "bytes": 1280
+            },
+            {
+              "name": "node12",
+              "bytes": 1280
+            },
+            {
+              "name": "node13",
+              "bytes": 1600
+            },
+            {
+              "name": "pool",
+              "bytes": 136
+            }
+          ]
+        }
+      ],
+      "state_bytes": 10056
+    }
+  ],
+  "includes": "conv histories, separate delayed residual branches, running temporal sum (128 bytes), int64 count (8 bytes)",
+  "excludes": "model weights, frontend, Python/container overhead, temporary operator workspace",
+  "boundary": "finite utterance with explicit layer-local flush; running utterance pool, not sliding-window KWS",
+  "requested_state_bytes": [
+    14752,
+    5712
+  ],
+  "requested_state_reproduced": false
+}

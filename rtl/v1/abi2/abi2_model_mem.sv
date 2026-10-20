@@ -66,17 +66,15 @@ module abi2_model_mem (
       PARAMETER_RECORD_COUNT / SPAD_BANK_COUNT;
 
   (* ram_style = "block" *)
-  logic [31:0] weight_mem [0:SPAD_BANK_COUNT-1][0:WEIGHT_ROWS-1];
-  (* ram_style = "block" *)
   logic [127:0] parameter_mem [0:SPAD_BANK_COUNT-1][0:PARAMETER_ROWS-1];
   (* ram_style = "block" *)
   logic [7:0] lut_mem [0:LUT_BACKING_SECTION_BYTES-1];
 
-  // Keep the per-bank read registers unpacked.  Each generated memory process
+  // Keep the read registers unpacked.  Each generated memory process
   // then owns one distinct variable instead of driving a constant slice of one
   // packed variable, which is accepted inconsistently by ASIC lint/inference
   // tools.
-  logic [31:0]  weight_rd_word_q [0:SPAD_BANK_COUNT-1];
+  logic [7:0] weight_rd_byte_q [0:SPAD_BANK_COUNT-1][0:SPAD_WORD_BYTES-1];
   logic [127:0] parameter_rd_record_q [0:SPAD_BANK_COUNT-1];
   logic [1:0]   parameter_rsp_bank_q;
   logic [7:0]   lut_rd_byte_q;
@@ -129,7 +127,11 @@ module abi2_model_mem (
   always_comb begin : p_weight_response_pack
     weight_rsp_data_o = '0;
     for (integer bank = 0; bank < SPAD_BANK_COUNT; bank = bank + 1) begin
-      weight_rsp_data_o[bank*32 +: 32] = weight_rd_word_q[bank];
+      for (integer byte_index = 0; byte_index < SPAD_WORD_BYTES;
+           byte_index = byte_index + 1) begin
+        weight_rsp_data_o[(bank*SPAD_WORD_BYTES+byte_index)*8 +: 8] =
+            weight_rd_byte_q[bank][byte_index];
+      end
     end
   end
 
@@ -190,24 +192,31 @@ module abi2_model_mem (
     end
   end
 
-  // Each physical bank is owned by one process.  The integration contract must
+  // Each physical SRAM is owned by one process.  The integration contract must
   // assert load_locked_i before runtime preflight/execute starts and keep all
   // loader valids quiescent until the job is complete.  A simultaneous accepted
   // loader write and runtime read is therefore a top-level protocol violation;
   // no SRAM collision mode is part of this unit's signed-off behavior.
   generate
     for (genvar bank = 0; bank < SPAD_BANK_COUNT; bank = bank + 1) begin : g_bank
-      always_ff @(posedge clk_i) begin : p_weight_bank
-        if (weight_req_accept) begin
-          weight_rd_word_q[bank] <= weight_mem[bank][weight_req_row_i];
-        end
-        if (weight_load_accept && (weight_load_bank_i == bank)) begin
-          for (integer byte_index = 0; byte_index < SPAD_WORD_BYTES;
-               byte_index = byte_index + 1) begin
-            if (weight_load_strb_i[byte_index]) begin
-              weight_mem[bank][weight_load_row_i][byte_index*8 +: 8] <=
-                  weight_load_data_i[byte_index*8 +: 8];
-            end
+      // An explicit 512x8 SRAM per bank/byte gives every array one whole-byte
+      // write port and one synchronous read port. A procedural partial-word
+      // write loop combined with a whole-word read dissolved the former W8
+      // storage into flip-flops in Vivado. Neither SRAM nor read data resets.
+      // At the accepting edge every byte's read register and response valid
+      // update together; packing these registers adds no pipeline stage.
+      for (genvar byte_index = 0; byte_index < SPAD_WORD_BYTES;
+           byte_index = byte_index + 1) begin : g_weight_byte
+        (* ram_style = "block" *)
+        logic [7:0] mem [0:WEIGHT_ROWS-1];
+
+        always_ff @(posedge clk_i) begin : p_weight_memory
+          if (weight_req_accept) begin
+            weight_rd_byte_q[bank][byte_index] <= mem[weight_req_row_i];
+          end
+          if (weight_load_accept && (weight_load_bank_i == bank) &&
+              weight_load_strb_i[byte_index]) begin
+            mem[weight_load_row_i] <= weight_load_data_i[byte_index*8 +: 8];
           end
         end
       end

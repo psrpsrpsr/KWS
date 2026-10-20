@@ -7,7 +7,9 @@
 // K=25), so no activation precision conversion or partial-sum truncation is
 // present.  A later throughput revision may use more Macro rows and position
 // reuse without changing this command/result contract.
-module abi2_cim_dense_engine (
+module abi2_cim_dense_engine #(
+  parameter bit STREAM_SUPPORT = 1'b0
+) (
   input  logic                                      clk_i,
   input  logic                                      rst_ni,
   input  logic                                      flush_i,
@@ -17,6 +19,7 @@ module abi2_cim_dense_engine (
   input  logic                                      cmd_valid_i,
   output logic                                      cmd_ready_o,
   input  abi2_runtime_pkg::abi2_op_command_t        cmd_i,
+  input  abi2_runtime_pkg::abi2_stream_context_t    stream_context_i = '0,
 
   output logic                                      packet_valid_o,
   input  logic                                      packet_ready_i,
@@ -94,15 +97,22 @@ module abi2_cim_dense_engine (
 
   typedef enum logic [4:0] {
     ST_IDLE,
+    ST_GEOMETRY,
     ST_VALIDATE,
     ST_GROUP_SETUP,
     ST_WEIGHT_REQ,
     ST_WEIGHT_RSP,
+    ST_WEIGHT_SCATTER,
+    ST_PROG_FETCH,
     ST_PROG_READY,
     ST_PROG_PULSE,
     ST_PROG_DONE,
     ST_X_CLEAR,
     ST_X_NEXT,
+    ST_X_COORD,
+    ST_X_ROW,
+    ST_X_OFFSET,
+    ST_X_ADDR,
     ST_X_REQ,
     ST_X_RSP,
     ST_COMPUTE_READY,
@@ -118,22 +128,32 @@ module abi2_cim_dense_engine (
 
   state_e state_q;
   abi2_op_command_t cmd_q;
+  abi2_stream_context_t stream_context_q;
+  logic stream_c;
+  assign stream_c = STREAM_SUPPORT && stream_context_q.enable;
   abi2_engine_completion_t completion_q;
 
-  logic [9:0]  k_total_q;
+  logic [6:0]  k_total_q;
+  logic [5:0]  kernel_area_q;
+  logic [4:0]  input_groups_q,output_groups_q;
+  logic [6:0]  pad_h_q,pad_w_q;
   logic [12:0] position_count_q;
   logic [12:0] position_index_q;
   logic [6:0]  position_w_q;
   logic [5:0]  position_h_q;
   logic [5:0]  oc_base_q;
   logic [5:0]  valid_outputs_q;
-  logic [13:0] weight_group_base_q;
-  logic [13:0] weight_group_end_q;
   logic [8:0]  weight_line_q;
-  logic [8:0]  weight_last_line_q;
+  logic [127:0] weight_shift_q;
+  logic [3:0]  weight_byte_q,weight_skip_q;
+  logic [9:0]  weight_remaining_q;
+  logic [2:0]  weight_oc_q;
+  logic [5:0]  weight_k_q;
   logic [5:0]  program_icp_q;
+  logic [9:0]  program_row_q;
+  logic [127:0] program_data_q;
 
-  logic [9:0]  gather_k_q;
+  logic [6:0]  gather_k_q;
   logic [5:0]  gather_ic_q;
   logic [2:0]  gather_tap_h_q;
   logic [2:0]  gather_tap_w_q;
@@ -142,21 +162,12 @@ module abi2_cim_dense_engine (
   logic [31:0] produced_count_q;
   logic [31:0] macro_program_count_q;
   logic [31:0] macro_compute_count_q;
-
-  // At most 8 output channels x 64 K bytes.  Only the valid group prefix is
-  // written; all K/output tails are forced to zero while programming Macro.
-  logic [7:0] weight_cache_q [0:511];
-
-  integer pad_h_c;
-  integer pad_w_c;
-  integer dilation_c;
-  integer input_h_c;
-  integer input_w_c;
-  integer groups_c;
-  integer spad_addr_c;
+  logic signed [9:0] gather_input_h_q,gather_input_w_q;
+  logic [12:0] gather_column_q,gather_position_q,gather_base_q;
+  logic [17:0] gather_offset_q;
+  logic [12:0] gather_spad_addr_q,dst_position_base_q;
+  logic [3:0] gather_lane_q;
   logic   gather_is_padding_c;
-  logic [3:0] gather_lane_onehot_c;
-  logic [12:0] gather_spad_addr_c;
   logic emit_has_hi_c;
   logic emit_final_packet_c;
   logic [2:0] emit_lane_count_c;
@@ -190,35 +201,33 @@ module abi2_cim_dense_engine (
     end
   endtask
 
-  always_comb begin : p_gather_address
-    dilation_c = 1 << cmd_q.descriptor.dilation_log2;
-    pad_h_c = 0;
-    pad_w_c = 0;
-    if (cmd_q.descriptor.pad_mode == ABI2_PAD_MODE_SAME_ZERO) begin
-      pad_h_c = (dilation_c * (int'(cmd_q.descriptor.kernel_h) - 1)) / 2;
-      pad_w_c = (dilation_c * (int'(cmd_q.descriptor.kernel_w) - 1)) / 2;
-    end else if (cmd_q.descriptor.pad_mode ==
-                 ABI2_PAD_MODE_VALID_H_SAME_W) begin
-      pad_w_c = (dilation_c * (int'(cmd_q.descriptor.kernel_w) - 1)) / 2;
-    end
+  // Coordinate arithmetic is bounded by encoded dimensions: signed 10 bits
+  // cover 2*127 + 7*8, including negative SAME padding. Only in-range values
+  // reach row arithmetic, whose 7x6 and 13x5 products have separate registers.
+  assign gather_is_padding_c = (gather_input_h_q < 0) ||
+      (gather_input_h_q >= $signed({4'd0,cmd_q.descriptor.hin})) ||
+      (stream_c ? stream_context_q.time_zero[gather_tap_w_q] :
+       ((gather_input_w_q < 0) ||
+        (gather_input_w_q >= $signed({3'd0,cmd_q.descriptor.width}))));
 
-    input_h_c = int'(position_h_q) *
-                (cmd_q.descriptor.stride_h_2 ? 2 : 1) +
-                int'(gather_tap_h_q) * dilation_c - pad_h_c;
-    input_w_c = int'(position_w_q) *
-                (cmd_q.descriptor.stride_w_2 ? 2 : 1) +
-                int'(gather_tap_w_q) * dilation_c - pad_w_c;
-    gather_is_padding_c = (input_h_c < 0) ||
-                          (input_h_c >= int'(cmd_q.descriptor.hin)) ||
-                          (input_w_c < 0) ||
-                          (input_w_c >= int'(cmd_q.descriptor.width));
-    groups_c = (int'(cmd_q.descriptor.cin) + SPAD_BANK_COUNT - 1) /
-               SPAD_BANK_COUNT;
-    spad_addr_c = int'(cmd_q.descriptor.src_base) +
-                  ((input_w_c * int'(cmd_q.descriptor.hin)) + input_h_c) *
-                  groups_c + (int'(gather_ic_q) / SPAD_BANK_COUNT);
-    gather_spad_addr_c = spad_addr_c[12:0];
-    gather_lane_onehot_c = 4'b0001 << gather_ic_q[1:0];
+  // One byte is scattered per cycle into OC/even-odd banks. Every Macro read
+  // has one fixed port in each bank and a shared 5-bit row, rather than sixteen
+  // arbitrary reads of a 512-byte register array. Payload storage is unreset;
+  // invalid OC/K tails are explicitly zeroed at the synchronous read boundary.
+  for (genvar bank = 0; bank < 2*CIM_M; bank = bank + 1) begin : g_weight_bank
+    (* ram_style = "distributed" *) logic [7:0] mem [0:CIM_ICP-1];
+    always_ff @(posedge clk_i) begin
+      if (rst_ni && !cancel_c && !macro_err_valid_i &&
+          state_q == ST_WEIGHT_SCATTER && weight_skip_q == 0 &&
+          weight_remaining_q != 0 && {weight_oc_q,weight_k_q[0]} == 4'(bank))
+        mem[weight_k_q[5:1]] <= weight_shift_q[7:0];
+      if (rst_ni && !cancel_c && state_q == ST_PROG_FETCH) begin
+        if (6'(bank/2) < valid_outputs_q &&
+            ({program_icp_q[4:0],1'b0} + 7'(bank%2)) < k_total_q)
+          program_data_q[bank*8+:8] <= mem[program_icp_q[4:0]];
+        else program_data_q[bank*8+:8] <= 8'd0;
+      end
+    end
   end
 
   always_comb begin : p_packet
@@ -232,12 +241,8 @@ module abi2_cim_dense_engine (
     packet_o.descriptor_index = cmd_q.descriptor_index;
     packet_o.h = position_h_q;
     upper_half = (state_q == ST_EMIT_HI);
-    dst_row = int'(cmd_q.descriptor.dst_base) +
-              int'(position_index_q) *
-              ((int'(cmd_q.descriptor.cout) + SPAD_BANK_COUNT - 1) /
-               SPAD_BANK_COUNT) +
-              ((int'(oc_base_q) + (upper_half ? 4 : 0)) /
-               SPAD_BANK_COUNT);
+    dst_row = int'(dst_position_base_q) + int'(oc_base_q[5:2]) +
+              (upper_half ? 1 : 0);
     for (lane = 0; lane < SPAD_BANK_COUNT; lane = lane + 1) begin
       oc = int'(oc_base_q) + (upper_half ? 4 : 0) + lane;
       if (oc < int'(cmd_q.descriptor.cout)) begin
@@ -264,24 +269,7 @@ module abi2_cim_dense_engine (
     end
   end
 
-  always_comb begin : p_macro_program_data
-    integer lane;
-    integer k0;
-    integer k1;
-    macro_global_wdata_o = '0;
-    k0 = 2 * int'(program_icp_q);
-    k1 = k0 + 1;
-    for (lane = 0; lane < CIM_M; lane = lane + 1) begin
-      if ((lane < int'(valid_outputs_q)) && (k0 < int'(k_total_q))) begin
-        macro_global_wdata_o[(2*lane)*8 +: 8] =
-            weight_cache_q[lane*int'(k_total_q) + k0];
-      end
-      if ((lane < int'(valid_outputs_q)) && (k1 < int'(k_total_q))) begin
-        macro_global_wdata_o[(2*lane + 1)*8 +: 8] =
-            weight_cache_q[lane*int'(k_total_q) + k1];
-      end
-    end
-  end
+  assign macro_global_wdata_o = program_data_q;
 
   assign cmd_ready_o = rst_ni && !cancel_c && (state_q == ST_IDLE);
   assign packet_valid_o = !cancel_c &&
@@ -304,12 +292,12 @@ module abi2_cim_dense_engine (
        (cancel_c && (state_q == ST_WEIGHT_RSP)));
 
   assign spad_rd_req_valid_o = !cancel_c && (state_q == ST_X_REQ);
-  assign spad_rd_buffer_o = cmd_q.descriptor.src_sel;
-  assign spad_rd_lane_valid_o = gather_lane_onehot_c;
+  assign spad_rd_buffer_o = stream_c ? ABI2_BUFFER_ACT_SRC : cmd_q.descriptor.src_sel;
+  assign spad_rd_lane_valid_o = gather_lane_q;
   always_comb begin : p_spad_addresses
     spad_rd_addr_o = '0;
     for (integer lane = 0; lane < SPAD_BANK_COUNT; lane = lane + 1) begin
-      spad_rd_addr_o[lane] = gather_spad_addr_c;
+      spad_rd_addr_o[lane] = gather_spad_addr_q;
     end
   end
   assign spad_rd_rsp_ready_o = rst_ni && !hard_flush_i &&
@@ -330,17 +318,13 @@ module abi2_cim_dense_engine (
   assign macro_reuse_count_cfg_o = 8'd0;
   assign macro_global_rw_en_o = !cancel_c && (state_q == ST_PROG_PULSE);
   assign macro_global_rw_mode_o = 1'b1;
-  assign macro_global_row_addr_o = program_icp_q * CIM_R;
+  assign macro_global_row_addr_o = program_row_q;
   // Macro byte write enables are active-low.  Programming all bytes also
   // clears K/output tails, preventing residue from the prior output group.
   assign macro_global_bwen_o = 16'h0000;
 
   always_ff @(posedge clk_i or negedge rst_ni) begin : p_engine
-    integer byte_index;
-    integer absolute_byte;
-    integer cache_index;
     integer k_calc;
-    integer positions_calc;
     integer expected_calc;
     integer group_valid_calc;
     integer group_base_calc;
@@ -349,23 +333,41 @@ module abi2_cim_dense_engine (
     if (!rst_ni) begin
       state_q                 <= ST_IDLE;
       cmd_q                   <= '0;
+      stream_context_q        <= '0;
       completion_q            <= '0;
       k_total_q               <= '0;
+      kernel_area_q           <= '0;
+      input_groups_q          <= '0;
+      output_groups_q         <= '0;
+      pad_h_q                 <= '0;
+      pad_w_q                 <= '0;
       position_count_q        <= '0;
       position_index_q        <= '0;
       position_w_q            <= '0;
       position_h_q            <= '0;
       oc_base_q               <= '0;
       valid_outputs_q         <= '0;
-      weight_group_base_q     <= '0;
-      weight_group_end_q      <= '0;
       weight_line_q           <= '0;
-      weight_last_line_q      <= '0;
+      weight_byte_q           <= '0;
+      weight_skip_q           <= '0;
+      weight_remaining_q      <= '0;
+      weight_oc_q             <= '0;
+      weight_k_q              <= '0;
       program_icp_q           <= '0;
+      program_row_q           <= '0;
       gather_k_q              <= '0;
       gather_ic_q             <= '0;
       gather_tap_h_q          <= '0;
       gather_tap_w_q          <= '0;
+      gather_input_h_q        <= '0;
+      gather_input_w_q        <= '0;
+      gather_column_q         <= '0;
+      gather_position_q       <= '0;
+      gather_base_q           <= '0;
+      gather_offset_q         <= '0;
+      gather_spad_addr_q      <= '0;
+      gather_lane_q           <= '0;
+      dst_position_base_q     <= '0;
       xin_q                   <= '0;
       macro_acc_q             <= '0;
       produced_count_q        <= '0;
@@ -429,34 +431,48 @@ module abi2_cim_dense_engine (
           ST_IDLE: begin
             if (cmd_valid_i && cmd_ready_o) begin
               cmd_q                 <= cmd_i;
+              stream_context_q      <= STREAM_SUPPORT ? stream_context_i : '0;
               completion_q          <= '0;
               produced_count_q      <= '0;
               macro_program_count_q <= '0;
               macro_compute_count_q <= '0;
-              state_q               <= ST_VALIDATE;
+              state_q               <= ST_GEOMETRY;
             end
           end
 
+          ST_GEOMETRY: begin
+            // Separate the descriptor products used by validation, and cache
+            // all command-invariant geometry before entering the gather loop.
+            kernel_area_q <= cmd_q.descriptor.kernel_h * cmd_q.descriptor.kernel_w;
+            position_count_q <= cmd_q.descriptor.width * cmd_q.descriptor.hout;
+            input_groups_q <= {1'b0,cmd_q.descriptor.cin[5:2]} +
+                              5'(cmd_q.descriptor.cin[1:0] != 0);
+            output_groups_q <= {1'b0,cmd_q.descriptor.cout[5:2]} +
+                               5'(cmd_q.descriptor.cout[1:0] != 0);
+            pad_h_q <= (cmd_q.descriptor.pad_mode == ABI2_PAD_MODE_SAME_ZERO) ?
+              ((({4'd0,cmd_q.descriptor.kernel_h}-7'd1) << cmd_q.descriptor.dilation_log2) >> 1) : 7'd0;
+            pad_w_q <= ((cmd_q.descriptor.pad_mode == ABI2_PAD_MODE_SAME_ZERO) ||
+                        (cmd_q.descriptor.pad_mode == ABI2_PAD_MODE_VALID_H_SAME_W)) ?
+              ((({4'd0,cmd_q.descriptor.kernel_w}-7'd1) << cmd_q.descriptor.dilation_log2) >> 1) : 7'd0;
+            state_q <= ST_VALIDATE;
+          end
+
           ST_VALIDATE: begin
-            k_calc = int'(cmd_q.descriptor.kernel_h) *
-                     int'(cmd_q.descriptor.kernel_w) *
-                     int'(cmd_q.descriptor.cin);
-            positions_calc = int'(cmd_q.descriptor.width) *
-                             int'(cmd_q.descriptor.hout);
-            expected_calc = positions_calc * int'(cmd_q.descriptor.cout);
-            if ((cmd_q.descriptor.engine != ABI2_ENGINE_CIM) ||
+            k_calc = int'(kernel_area_q) * int'(cmd_q.descriptor.cin);
+            expected_calc = int'(position_count_q) * int'(cmd_q.descriptor.cout);
+            if ((stream_c && !abi2_stream_context_legal(cmd_q, stream_context_q)) ||
+                (cmd_q.descriptor.engine != ABI2_ENGINE_CIM) ||
                 !abi2_dense_opcode(cmd_q.descriptor.opcode) ||
                 (cmd_q.descriptor.kernel_h == 0) ||
                 (cmd_q.descriptor.kernel_w == 0) ||
-                (positions_calc == 0) ||
+                (position_count_q == 0) ||
                 (expected_calc !=
                  int'(cmd_q.descriptor.expected_output_count))) begin
               fail_command(DETAIL_BAD_COMMAND);
             end else if ((k_calc == 0) || (k_calc > CIM_N)) begin
               fail_command(DETAIL_K_GT_64);
             end else begin
-              k_total_q        <= k_calc[9:0];
-              position_count_q <= positions_calc[12:0];
+              k_total_q        <= k_calc[6:0];
               position_index_q <= '0;
               position_w_q     <= '0;
               position_h_q     <= '0;
@@ -478,10 +494,11 @@ module abi2_cim_dense_engine (
               fail_command(DETAIL_WEIGHT);
             end else begin
               valid_outputs_q     <= group_valid_calc[5:0];
-              weight_group_base_q <= group_base_calc[13:0];
-              weight_group_end_q  <= group_end_calc[13:0];
               weight_line_q       <= (group_base_calc >> 4);
-              weight_last_line_q  <= ((group_end_calc - 1) >> 4);
+              weight_skip_q       <= group_base_calc[3:0];
+              weight_remaining_q  <= 10'(group_valid_calc * int'(k_total_q));
+              weight_oc_q         <= '0;
+              weight_k_q          <= '0;
               state_q             <= ST_WEIGHT_REQ;
             end
           end
@@ -496,27 +513,38 @@ module abi2_cim_dense_engine (
               if (weight_rsp_error_i) begin
                 fail_command(DETAIL_WEIGHT);
               end else begin
-                for (byte_index = 0; byte_index < 16;
-                     byte_index = byte_index + 1) begin
-                  absolute_byte = int'(weight_line_q) * 16 + byte_index;
-                  if ((absolute_byte >= int'(weight_group_base_q)) &&
-                      (absolute_byte < int'(weight_group_end_q))) begin
-                    cache_index = absolute_byte -
-                                  int'(weight_group_base_q);
-                    weight_cache_q[cache_index] <=
-                        weight_rsp_data_i[byte_index*8 +: 8];
-                  end
-                end
-                if (weight_line_q == weight_last_line_q) begin
-                  program_icp_q <= '0;
-                  state_q       <= ST_PROG_READY;
-                end else begin
-                  weight_line_q <= weight_line_q + 1'b1;
-                  state_q       <= ST_WEIGHT_REQ;
-                end
+                weight_shift_q <= weight_rsp_data_i;
+                weight_byte_q <= '0;
+                state_q <= ST_WEIGHT_SCATTER;
               end
             end
           end
+
+          ST_WEIGHT_SCATTER: begin
+            weight_shift_q <= {8'd0,weight_shift_q[127:8]};
+            if (weight_skip_q != 0) weight_skip_q <= weight_skip_q - 1'b1;
+            else begin
+              // Sequential OC-major W8 input becomes fixed OC/parity banks.
+              // Each K/output tail is ignored by ST_PROG_FETCH, not reused.
+              weight_remaining_q <= weight_remaining_q - 1'b1;
+              if ({1'b0,weight_k_q} + 7'd1 == k_total_q) begin
+                weight_k_q <= '0;
+                weight_oc_q <= weight_oc_q + 1'b1;
+              end else weight_k_q <= weight_k_q + 1'b1;
+            end
+            if (weight_skip_q == 0 && weight_remaining_q == 1) begin
+              program_icp_q <= '0;
+              program_row_q <= '0;
+              state_q <= ST_PROG_FETCH;
+            end else if (weight_byte_q == 4'd15) begin
+              weight_line_q <= weight_line_q + 1'b1;
+              state_q <= ST_WEIGHT_REQ;
+            end else weight_byte_q <= weight_byte_q + 1'b1;
+          end
+
+          // The bank read is clocked in g_weight_bank. The ready/pulse states
+          // see a complete, held row even if Macro backpressures programming.
+          ST_PROG_FETCH: state_q <= ST_PROG_READY;
 
           ST_PROG_READY: begin
             if (macro_global_ready_i) state_q <= ST_PROG_PULSE;
@@ -533,10 +561,12 @@ module abi2_cim_dense_engine (
                 position_index_q <= '0;
                 position_w_q     <= '0;
                 position_h_q     <= '0;
+                dst_position_base_q <= cmd_q.descriptor.dst_base;
                 state_q          <= ST_X_CLEAR;
               end else begin
                 program_icp_q <= program_icp_q + 1'b1;
-                state_q       <= ST_PROG_READY;
+                program_row_q <= program_row_q + 10'(CIM_R);
+                state_q       <= ST_PROG_FETCH;
               end
             end
           end
@@ -551,14 +581,51 @@ module abi2_cim_dense_engine (
           end
 
           ST_X_NEXT: begin
+            gather_input_h_q <=
+                ($signed({4'd0,position_h_q}) <<< cmd_q.descriptor.stride_h_2) +
+                ($signed({7'd0,gather_tap_h_q}) <<< cmd_q.descriptor.dilation_log2) -
+                $signed({3'd0,pad_h_q});
+            gather_input_w_q <=
+                ($signed({3'd0,position_w_q}) <<< cmd_q.descriptor.stride_w_2) +
+                ($signed({7'd0,gather_tap_w_q}) <<< cmd_q.descriptor.dilation_log2) -
+                $signed({3'd0,pad_w_q});
+            state_q <= ST_X_COORD;
+          end
+
+          ST_X_COORD: begin
             if (gather_is_padding_c) begin
               if (gather_k_q + 1'b1 == k_total_q)
                 state_q <= ST_COMPUTE_READY;
-              else
+              else begin
                 advance_gather_index();
+                state_q <= ST_X_NEXT;
+              end
             end else begin
-              state_q <= ST_X_REQ;
+              // The legacy time-column multiply is independent of C4 groups;
+              // stream mode already has the time column's physical ring base.
+              gather_column_q <= stream_c ? 13'd0 :
+                  gather_input_w_q[6:0] * cmd_q.descriptor.hin;
+              gather_base_q <= stream_c ?
+                  stream_context_q.time_base[gather_tap_w_q] : cmd_q.descriptor.src_base;
+              gather_lane_q <= 4'b0001 << gather_ic_q[1:0];
+              state_q <= ST_X_ROW;
             end
+          end
+
+          ST_X_ROW: begin
+            gather_position_q <= gather_column_q + {7'd0,gather_input_h_q[5:0]};
+            state_q <= ST_X_OFFSET;
+          end
+
+          ST_X_OFFSET: begin
+            gather_offset_q <= gather_position_q * input_groups_q;
+            state_q <= ST_X_ADDR;
+          end
+
+          ST_X_ADDR: begin
+            gather_spad_addr_q <= gather_base_q + gather_offset_q[12:0] +
+                                  {9'd0,gather_ic_q[5:2]};
+            state_q <= ST_X_REQ;
           end
 
           ST_X_REQ: begin
@@ -569,8 +636,7 @@ module abi2_cim_dense_engine (
           ST_X_RSP: begin
             if (spad_rd_rsp_valid_i && spad_rd_rsp_ready_o) begin
               if (spad_rd_rsp_bounds_error_i ||
-                  ((spad_rd_rsp_lane_valid_i & gather_lane_onehot_c) !=
-                   gather_lane_onehot_c)) begin
+                  ((spad_rd_rsp_lane_valid_i & gather_lane_q) != gather_lane_q)) begin
                 fail_command(DETAIL_SPAD);
               end else begin
                 xin_q[gather_k_q*8 +: 8] <=
@@ -609,6 +675,7 @@ module abi2_cim_dense_engine (
                 state_q <= ST_EMIT_HI;
               end else if (position_index_q + 1'b1 < position_count_q) begin
                 position_index_q <= position_index_q + 1'b1;
+                dst_position_base_q <= dst_position_base_q + {8'd0,output_groups_q};
                 if (position_h_q + 1'b1 < cmd_q.descriptor.hout) begin
                   position_h_q <= position_h_q + 1'b1;
                 end else begin

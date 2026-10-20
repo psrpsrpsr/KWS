@@ -1,0 +1,333 @@
+{
+  "bundle_sha256": "1b3c19380ac036b80766dee8cacdfeaedff660d3eb0db5fbd224dc721b7452c8",
+  "endianness": "little",
+  "format": "hw_qat_integer_bundle",
+  "metadata": {
+    "fft": {
+      "algorithm": "radix2_DIT",
+      "butterfly_state": "int32",
+      "complex_multiply_narrowing": "one_RNE_after_complex_MAC",
+      "complex_multiply_temporary": "int64",
+      "external_frame_input_order": "natural",
+      "input_permutation": "explicit_bit_reverse_before_first_DIT_stage",
+      "internal_DIT_input_order": "bit_reversed",
+      "length": 512,
+      "normalization": "none_unnormalized_DFT",
+      "output_bins": 257,
+      "output_order": "natural",
+      "retained_bin_indices_inclusive": [
+        0,
+        256
+      ],
+      "stage_scaling": "none_at_every_stage",
+      "twiddle": "signed_Q1.15",
+      "twiddle_fraction_bits": 15
+    },
+    "frontend_format": "bcresnet_fixed_logmel_frontend_v1",
+    "input": {
+      "channels": 1,
+      "dtype": "int16",
+      "name": "pcm16",
+      "normalization_for_float_adapter": "sat_int16(RNE(waveform*32768))",
+      "sample_rate_hz": 16000,
+      "shape": [
+        null,
+        1,
+        16000
+      ]
+    },
+    "log": {
+      "epsilon_float_reference": 1e-06,
+      "epsilon_integer_domain": 35184372,
+      "execution_order": [
+        "positive_q45=mel_q45+epsilon_q45",
+        "exponent=floor_log2(positive_q45)",
+        "index=top_12_fractional_mantissa_bits",
+        "ln_q20=exponent*ln2_q20+midpoint_lut_q20[index]",
+        "log_mel_q20=ln_q20-45ln2_q20"
+      ],
+      "format": "signed_Q20",
+      "function": "natural_log",
+      "leading_exponent": "floor_log2_integer",
+      "mantissa_index": "take_12_bits_after_leading_one_and_truncate_all_lower_bits",
+      "mantissa_lut_entries": 4096,
+      "mantissa_lut_sampling": "bin_midpoint",
+      "mel_denominator_power_of_two": 45,
+      "subtract_denominator_ln_q20": 32706787
+    },
+    "mel": {
+      "accumulator": "int64_Q45_relative_to_normalized_waveform",
+      "channels": 40,
+      "coefficient_format": "signed_Q1.15_nonnegative",
+      "coefficient_fraction_bits": 15,
+      "coefficient_layout": [
+        "frequency_bin",
+        "mel_channel"
+      ],
+      "f_max_hz": 8000,
+      "f_min_hz": 0,
+      "input_bins": 257,
+      "normalization": "none",
+      "normalized_waveform_fraction_bits": 45,
+      "post_accumulation_shift": "none",
+      "scale": "HTK"
+    },
+    "numeric_contract": {
+      "endianness": "little",
+      "fixed_point_domains": {
+        "log": "Q20",
+        "mel": "Q45",
+        "network_boundary": "signed_int8_scale_times_code",
+        "pcm_normalized": "Q15",
+        "power": "Q30",
+        "window_and_fft": "Q15_unscaled_fft_sum"
+      },
+      "right_shift_negative_values": "mathematical_RNE_not_truncation",
+      "rounding": "round_to_nearest_ties_to_even",
+      "runtime_signal_processing": "integer_only",
+      "saturation": {
+        "fft_each_stage": "signed_int32",
+        "frontend_output_network_input": "signed_int8",
+        "window_output": "signed_int16"
+      },
+      "signed_representation": "twos_complement"
+    },
+    "output": {
+      "dtype": "int8",
+      "execution_order": [
+        "product_int64=log_mel_q20*output_multiplier_int32",
+        "code=RNE(product_int64/2**output_shift)",
+        "network_input_int8=sat_int8(code)"
+      ],
+      "layout": "NCHW",
+      "multiplier": 1233805362,
+      "name": "network_input_int8",
+      "network_input_scale": 0.1087835505604744,
+      "qmax": 127,
+      "qmin": -128,
+      "requant_formula": "sat_int8(RNE(log_q20*multiplier/2**shift))",
+      "right_shift": 47,
+      "shape": [
+        null,
+        1,
+        40,
+        101
+      ],
+      "zero_point": 0
+    },
+    "padding_and_framing": {
+      "frame_count": 101,
+      "hop_length": 160,
+      "left_samples": 256,
+      "padding": "reflect",
+      "reflect_excludes_edge_sample": true,
+      "right_samples": 256,
+      "window": "symmetric_hamming",
+      "window_fraction_bits": 15,
+      "window_length": 480,
+      "window_periodic": false,
+      "zero_pad_right_per_frame": 32
+    },
+    "power": {
+      "dtype": "int64",
+      "formula": "real_squared_plus_imag_squared",
+      "normalized_waveform_fraction_bits": 30,
+      "one_sided_bin_energy_doubling": false,
+      "rescaling": "none"
+    },
+    "tensor_roles": {
+      "coeff.hamming_q15": {
+        "dtype": "int16",
+        "runtime_required": true,
+        "shape": [
+          480
+        ]
+      },
+      "coeff.log_mantissa_lut_q20": {
+        "dtype": "int32",
+        "runtime_required": true,
+        "shape": [
+          4096
+        ]
+      },
+      "coeff.mel_q15": {
+        "dtype": "int16",
+        "runtime_required": true,
+        "shape": [
+          257,
+          40
+        ]
+      },
+      "coeff.twiddle_imag_q15": {
+        "dtype": "int16",
+        "runtime_required": true,
+        "shape": [
+          256
+        ]
+      },
+      "coeff.twiddle_real_q15": {
+        "dtype": "int16",
+        "runtime_required": true,
+        "shape": [
+          256
+        ]
+      },
+      "constant.epsilon_mel_q45": {
+        "dtype": "int64",
+        "runtime_required": true,
+        "shape": []
+      },
+      "constant.ln2_q20": {
+        "dtype": "int32",
+        "runtime_required": true,
+        "shape": []
+      },
+      "constant.mel_log_denominator_q20": {
+        "dtype": "int64",
+        "runtime_required": true,
+        "shape": []
+      },
+      "fft.bit_reverse": {
+        "dtype": "int64",
+        "runtime_required": true,
+        "shape": [
+          512
+        ]
+      },
+      "metadata.network_input_scale": {
+        "dtype": "float32",
+        "runtime_required": false,
+        "shape": []
+      },
+      "requant.output_multiplier": {
+        "dtype": "int32",
+        "runtime_required": true,
+        "shape": []
+      },
+      "requant.output_shift": {
+        "dtype": "int32",
+        "runtime_required": true,
+        "shape": []
+      }
+    },
+    "window": {
+      "coefficient_format": "signed_Q1.15",
+      "formula": "sat_int16(RNE(pcm16*hamming_q15/2**15))",
+      "multiply_temporary": "int64",
+      "rounding_point_count": 1,
+      "zero_padding_occurs_after_narrowing": true
+    }
+  },
+  "tensors": [
+    {
+      "dtype": "<i2",
+      "file": "0000_coeff.hamming_q15.bin",
+      "name": "coeff.hamming_q15",
+      "nbytes": 960,
+      "sha256": "f628ad26bd2157b6e4c3078d819a3db3cc112e6cb508c5d40ce25640942d3c1d",
+      "shape": [
+        480
+      ]
+    },
+    {
+      "dtype": "<i4",
+      "file": "0001_coeff.log_mantissa_lut_q20.bin",
+      "name": "coeff.log_mantissa_lut_q20",
+      "nbytes": 16384,
+      "sha256": "ff0affc1cec8f6333be10c2d1463d6cdd5edf7eccb26be0221dce108b96c6960",
+      "shape": [
+        4096
+      ]
+    },
+    {
+      "dtype": "<i2",
+      "file": "0002_coeff.mel_q15.bin",
+      "name": "coeff.mel_q15",
+      "nbytes": 20560,
+      "sha256": "658e00de9b248232e97e1399417391e047080d8a2223189bb2379515a2707598",
+      "shape": [
+        257,
+        40
+      ]
+    },
+    {
+      "dtype": "<i2",
+      "file": "0003_coeff.twiddle_imag_q15.bin",
+      "name": "coeff.twiddle_imag_q15",
+      "nbytes": 512,
+      "sha256": "43130dff94bf74d2c62e6ac391d3aa0400a6b050cb28304aedd4cd0a3a15a294",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "dtype": "<i2",
+      "file": "0004_coeff.twiddle_real_q15.bin",
+      "name": "coeff.twiddle_real_q15",
+      "nbytes": 512,
+      "sha256": "be39407377570871a4093ab464664d33e2fc4efcd6d456edede88bf4b1c88244",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "dtype": "<i8",
+      "file": "0005_constant.epsilon_mel_q45.bin",
+      "name": "constant.epsilon_mel_q45",
+      "nbytes": 8,
+      "sha256": "59c9c382b93aa1a4c838bcd1809eecf16f32efb367a6726dd33dabe52cb24617",
+      "shape": []
+    },
+    {
+      "dtype": "<i4",
+      "file": "0006_constant.ln2_q20.bin",
+      "name": "constant.ln2_q20",
+      "nbytes": 4,
+      "sha256": "92c75ffb7af684f0752ae91a29485c9cc633571fff016eb7a38060636f31492d",
+      "shape": []
+    },
+    {
+      "dtype": "<i8",
+      "file": "0007_constant.mel_log_denominator_q20.bin",
+      "name": "constant.mel_log_denominator_q20",
+      "nbytes": 8,
+      "sha256": "8ad71ddaaeeaaa3b95e46d2e0c86e8ccbf28b8e6f40d378eb646b176dcc832fb",
+      "shape": []
+    },
+    {
+      "dtype": "<i8",
+      "file": "0008_fft.bit_reverse.bin",
+      "name": "fft.bit_reverse",
+      "nbytes": 4096,
+      "sha256": "d6c1dcf6360948a04129fb61329804bd50dad192e5f35d39282e86ac90a8d473",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "dtype": "<f4",
+      "file": "0009_metadata.network_input_scale.bin",
+      "name": "metadata.network_input_scale",
+      "nbytes": 4,
+      "sha256": "d3112e352948c637748afff123308eb8456cfa24e6c3334702cb01f7381593de",
+      "shape": []
+    },
+    {
+      "dtype": "<i4",
+      "file": "0010_requant.output_multiplier.bin",
+      "name": "requant.output_multiplier",
+      "nbytes": 4,
+      "sha256": "28b5490cb58c95979a2e06338ae0ca2f15c8361e2bea855233467906b78df6d9",
+      "shape": []
+    },
+    {
+      "dtype": "<i4",
+      "file": "0011_requant.output_shift.bin",
+      "name": "requant.output_shift",
+      "nbytes": 4,
+      "sha256": "bce941d196c26696f1f5d701d21a8a9e414e81d6e15a48f3663313e3cd7cc4b9",
+      "shape": []
+    }
+  ],
+  "version": 1
+}

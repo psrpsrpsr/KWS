@@ -1,0 +1,7 @@
+key,unit,window,frame,decision,mark,frame_mark,ratio_mark,ratio_every_hop,even_interval_hops
+mac,MAC,2482156,24572,384,counted,,counted,99.46129,101
+rtl_read,activation bytes,1192826,11777.52,3296,RTL,model (a column of the window run; a start on one column is not simulated),RTL over model,79.13385,101
+rtl_written,activation bytes,418588,4144,44,RTL,model (a column of the window run; a start on one column is not simulated),RTL over model,99.94938,101
+rtl_cycles,cycles,2634409,33796.6,3052,RTL,model (a column of the window run; a start on one column is not simulated),RTL over model,71.49278,77.85862
+ref_read,activation bytes,736120,9280,3264,counted,,counted,58.68304,78.97155
+ref_written,activation bytes,524032,5188,44,counted,,counted,100.159,101

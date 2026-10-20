@@ -1,0 +1,23 @@
+{
+  "result": "PASS",
+  "cases": [
+    {
+      "logit_error": 0.0,
+      "feature_error": 0.0,
+      "state_bytes": 2248
+    },
+    {
+      "logit_error": 0.0,
+      "feature_error": 0.0,
+      "state_bytes": 2248
+    },
+    {
+      "logit_error": 0.0,
+      "feature_error": 0.0,
+      "state_bytes": 2248
+    }
+  ],
+  "actual_state_bytes": 2248,
+  "scale_metadata_bytes": 324,
+  "state_scope": "INT8 histories/residuals + INT32 pooling sum + INT64 count; metadata separately reported"
+}

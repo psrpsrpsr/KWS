@@ -1,0 +1,773 @@
+{
+  "byte_order": "exact_binary_storage_order",
+  "encoding": "one_unsigned_byte_per_line_uppercase_hex",
+  "entries": [
+    {
+      "byte_lines": 32320,
+      "dtype": "|i1",
+      "mem_file": "0000_input.mem",
+      "mem_sha256": "63bb6790ecaf4e3252bcb6dbe1fae6e567102688e399f09ba63ec291069eba5f",
+      "source_bin": "0000_input.bin",
+      "source_sha256": "2cebdc63781696c1025b82ce2c95cded4091fc89bcdb7e2a24cabd52678bd6f2",
+      "tensor": "input"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i8",
+      "mem_file": "0001_labels.mem",
+      "mem_sha256": "e04565bbd97398965a9ca2e5ab1b8ba87b0a4a207bad9f80fccd9470ac39f904",
+      "source_bin": "0001_labels.bin",
+      "source_sha256": "696a103d7cadf820083d9060a0b404883c61a74b6cc263960de5d87a215bd40f",
+      "tensor": "labels"
+    },
+    {
+      "byte_lines": 96,
+      "dtype": "|i1",
+      "mem_file": "0002_logits.mem",
+      "mem_sha256": "30b0ed61ea18042dfa5748f5e4a51718cd11c873955939e48fa53fc14e014bba",
+      "source_bin": "0002_logits.bin",
+      "source_sha256": "72a778bca8ffbe672ef284c88a907e12708d69cd4165f8efb8c0a1917a5e2772",
+      "tensor": "logits"
+    },
+    {
+      "byte_lines": 258560,
+      "dtype": "|i1",
+      "mem_file": "0003_node.000.head.mem",
+      "mem_sha256": "dd2577298d853806820dd819a1aa27302daeac5d56b2a67702a6a56fd68b172e",
+      "source_bin": "0003_node.000.head.bin",
+      "source_sha256": "3ae80cfb0249eb76f0018aa9c1395197a654d61429a7571e4f7186ced92d0df5",
+      "tensor": "node.000.head"
+    },
+    {
+      "byte_lines": 129280,
+      "dtype": "|i1",
+      "mem_file": "0004_node.001.stages.0.0.transition.mem",
+      "mem_sha256": "d2a5eca67a6757670250b54d211bca9c7f896f1ec55802d314bdaf7c5a73962d",
+      "source_bin": "0004_node.001.stages.0.0.transition.bin",
+      "source_sha256": "daad55c8d38459540ddea05c650b354044162e8040a64b4491e01d712b7b81d7",
+      "tensor": "node.001.stages.0.0.transition"
+    },
+    {
+      "byte_lines": 129280,
+      "dtype": "|i1",
+      "mem_file": "0005_node.002.stages.0.0.spatial_ssn.mem",
+      "mem_sha256": "6dd6e34560ba4bddb3666dd376eb71b65ac042400b879b2e0376fa5fdfb3e872",
+      "source_bin": "0005_node.002.stages.0.0.spatial_ssn.bin",
+      "source_sha256": "51f2c4a4c6aaa69e4577f6bdd93f6696340ba3c2a8fb15cd7fc57c8b896074f9",
+      "tensor": "node.002.stages.0.0.spatial_ssn"
+    },
+    {
+      "byte_lines": 6464,
+      "dtype": "|i1",
+      "mem_file": "0006_node.003.stages.0.0.frequency_pool.mem",
+      "mem_sha256": "093e2d4fdaa6904c412373771e17606b9495114262474c53e425125882386b6e",
+      "source_bin": "0006_node.003.stages.0.0.frequency_pool.bin",
+      "source_sha256": "004c98a469583eae58613cdde0f9d05cdf711e57ae9a095b74d14e2d72588de8",
+      "tensor": "node.003.stages.0.0.frequency_pool"
+    },
+    {
+      "byte_lines": 6464,
+      "dtype": "|i1",
+      "mem_file": "0007_node.004.stages.0.0.temporal.mem",
+      "mem_sha256": "7588cd1744e93bfd191185df5fff7a0ba13a1bf6f2d93203d34733ef1424b689",
+      "source_bin": "0007_node.004.stages.0.0.temporal.bin",
+      "source_sha256": "d85613fcdf2baff1e6d165e97d6497536c6bfacfa51d11e132eb1908beb4c16a",
+      "tensor": "node.004.stages.0.0.temporal"
+    },
+    {
+      "byte_lines": 6464,
+      "dtype": "|i1",
+      "mem_file": "0008_node.005.stages.0.0.silu.mem",
+      "mem_sha256": "4239de82965b24838cf9658cc2c54dcfcc0a1880531f5558bf7b8f829c8ebe81",
+      "source_bin": "0008_node.005.stages.0.0.silu.bin",
+      "source_sha256": "9aead9376d6443854e1cc4525abad4fc2f2add4794884db8a729b829867937ae",
+      "tensor": "node.005.stages.0.0.silu"
+    },
+    {
+      "byte_lines": 6464,
+      "dtype": "|i1",
+      "mem_file": "0009_node.006.stages.0.0.pointwise.mem",
+      "mem_sha256": "6ea298ab9c51e2ba3c92723118999c8f09cde5aa1c95019cc8260b8e058cc617",
+      "source_bin": "0009_node.006.stages.0.0.pointwise.bin",
+      "source_sha256": "18cf554fded9a35fd52244f3bb8868e6c178045b6b62848c9781c2cf2b8d2cfd",
+      "tensor": "node.006.stages.0.0.pointwise"
+    },
+    {
+      "byte_lines": 129280,
+      "dtype": "|i1",
+      "mem_file": "0010_node.007.stages.0.0.residual.mem",
+      "mem_sha256": "58f6afc3fa7f77236bd5fba8d87ccb5e663ddae11668b69025ece737d15d2449",
+      "source_bin": "0010_node.007.stages.0.0.residual.bin",
+      "source_sha256": "df600f18936287651d6c2b6035243d7674f1a6ed15af94ca47a4d33e31b4480c",
+      "tensor": "node.007.stages.0.0.residual"
+    },
+    {
+      "byte_lines": 129280,
+      "dtype": "|i1",
+      "mem_file": "0011_node.008.stages.0.1.spatial_ssn.mem",
+      "mem_sha256": "54d70c7b8f28865bbd12dd8d58b880b9b37d7269377e255fd255841e90e446bf",
+      "source_bin": "0011_node.008.stages.0.1.spatial_ssn.bin",
+      "source_sha256": "d3befa9f5a404888352a846c414f16e8540283ab9a50dd845b75c23d55e41177",
+      "tensor": "node.008.stages.0.1.spatial_ssn"
+    },
+    {
+      "byte_lines": 6464,
+      "dtype": "|i1",
+      "mem_file": "0012_node.009.stages.0.1.frequency_pool.mem",
+      "mem_sha256": "58989280dfd1b7ef1ecc20bf109009413fe52c2e45a4dafd3cce4889f4a025a3",
+      "source_bin": "0012_node.009.stages.0.1.frequency_pool.bin",
+      "source_sha256": "72efa025963fd47608803f8ad8e37dfa7805baa48062f95fe7336542fa0e4ffe",
+      "tensor": "node.009.stages.0.1.frequency_pool"
+    },
+    {
+      "byte_lines": 6464,
+      "dtype": "|i1",
+      "mem_file": "0013_node.010.stages.0.1.temporal.mem",
+      "mem_sha256": "3547e93075373aae07fa2e25b5dcb1b6fff6ad0a8ddf8fb334683abfa879cd35",
+      "source_bin": "0013_node.010.stages.0.1.temporal.bin",
+      "source_sha256": "86aaabd9cd450da35d4cf2b07de8a6f9e08500d677259e7b5babfc028e48a465",
+      "tensor": "node.010.stages.0.1.temporal"
+    },
+    {
+      "byte_lines": 6464,
+      "dtype": "|i1",
+      "mem_file": "0014_node.011.stages.0.1.silu.mem",
+      "mem_sha256": "bbe06fd59ed304c2f9f2665b0e9c906673401abae0609a0a20b0c1a56ed2f8d3",
+      "source_bin": "0014_node.011.stages.0.1.silu.bin",
+      "source_sha256": "5e87ac49107dae519e2a9301e68b52177314ebcac7b97f4e73096fb7fb588635",
+      "tensor": "node.011.stages.0.1.silu"
+    },
+    {
+      "byte_lines": 6464,
+      "dtype": "|i1",
+      "mem_file": "0015_node.012.stages.0.1.pointwise.mem",
+      "mem_sha256": "c28c059b1c235c355bf95557eb65b879cb821bba431ecc966a6b1e1f1f8bc1cc",
+      "source_bin": "0015_node.012.stages.0.1.pointwise.bin",
+      "source_sha256": "6e5e9863809c7d909753c1e8cb8e3d887fcc6f092ef10332baa2d8fa45cc6d7e",
+      "tensor": "node.012.stages.0.1.pointwise"
+    },
+    {
+      "byte_lines": 129280,
+      "dtype": "|i1",
+      "mem_file": "0016_node.013.stages.0.1.residual.mem",
+      "mem_sha256": "4430c71b9e34d5d3e466d4346bbe3c78a08a43a8bd1ebb6f1fabd6d8d2c84406",
+      "source_bin": "0016_node.013.stages.0.1.residual.bin",
+      "source_sha256": "f8e17fff91e9b1945a8e5e37c3e7bd50492d279927d12dc62a1043161a7114e6",
+      "tensor": "node.013.stages.0.1.residual"
+    },
+    {
+      "byte_lines": 193920,
+      "dtype": "|i1",
+      "mem_file": "0017_node.014.stages.1.0.transition.mem",
+      "mem_sha256": "32cf24ecf5396241728d51744d6669bf066c926dbe8223ffabca5f23931ab477",
+      "source_bin": "0017_node.014.stages.1.0.transition.bin",
+      "source_sha256": "d7608c4812ecb2ce8b1804762266a3e35636db00a5e6f42280ba3d03f41728a4",
+      "tensor": "node.014.stages.1.0.transition"
+    },
+    {
+      "byte_lines": 96960,
+      "dtype": "|i1",
+      "mem_file": "0018_node.015.stages.1.0.spatial_ssn.mem",
+      "mem_sha256": "4d79d7d3f4e367a17d4cc5a505ec683bedb018bbd6c38d0476c9b80eaab84672",
+      "source_bin": "0018_node.015.stages.1.0.spatial_ssn.bin",
+      "source_sha256": "77f6148c42c8e7e21e477ddd83e26c02dc295d378f1e7e68ef86ee2413803161",
+      "tensor": "node.015.stages.1.0.spatial_ssn"
+    },
+    {
+      "byte_lines": 9696,
+      "dtype": "|i1",
+      "mem_file": "0019_node.016.stages.1.0.frequency_pool.mem",
+      "mem_sha256": "d64b604b6074856367a18d9ddb8ff651b0af83b1ee60c73c83b14b9256b838b4",
+      "source_bin": "0019_node.016.stages.1.0.frequency_pool.bin",
+      "source_sha256": "118b388743215c0f66af5313b37a84915c4987cddaa42f553c5ef00382b6c6a2",
+      "tensor": "node.016.stages.1.0.frequency_pool"
+    },
+    {
+      "byte_lines": 9696,
+      "dtype": "|i1",
+      "mem_file": "0020_node.017.stages.1.0.temporal.mem",
+      "mem_sha256": "da98330121ac23a703121b468816a6923b1e61a32a9898da4030d808a6ed77a5",
+      "source_bin": "0020_node.017.stages.1.0.temporal.bin",
+      "source_sha256": "85c496c8983495d8f9a8ad701d47e9a1d19218a7815eb7eb2680f4c343db13a8",
+      "tensor": "node.017.stages.1.0.temporal"
+    },
+    {
+      "byte_lines": 9696,
+      "dtype": "|i1",
+      "mem_file": "0021_node.018.stages.1.0.silu.mem",
+      "mem_sha256": "c5c569afab633a2e9c88ca6834d3010d4ed7bd6d9fd426f3ff1a102826ab4442",
+      "source_bin": "0021_node.018.stages.1.0.silu.bin",
+      "source_sha256": "5c9d64b35acddd87bea757ea70ccef66b4fabdbcb72699e663a072a290f48c81",
+      "tensor": "node.018.stages.1.0.silu"
+    },
+    {
+      "byte_lines": 9696,
+      "dtype": "|i1",
+      "mem_file": "0022_node.019.stages.1.0.pointwise.mem",
+      "mem_sha256": "2686a299fb222136c07443ea5f2418d9c9445ec583479779bc306153435052e5",
+      "source_bin": "0022_node.019.stages.1.0.pointwise.bin",
+      "source_sha256": "3e7c9d1da2917fd91ce2fd5f4728af253589b85fb4560c7e89bea3c4c38ae9fe",
+      "tensor": "node.019.stages.1.0.pointwise"
+    },
+    {
+      "byte_lines": 96960,
+      "dtype": "|i1",
+      "mem_file": "0023_node.020.stages.1.0.residual.mem",
+      "mem_sha256": "33f7cb54f8841247bc76b2066614d15e7d65d19d0ac1043a054da94146528f7f",
+      "source_bin": "0023_node.020.stages.1.0.residual.bin",
+      "source_sha256": "64ec94c3e866010b158bb5bab94d7330a14c926c4ab900276d90d5b1d5dde10d",
+      "tensor": "node.020.stages.1.0.residual"
+    },
+    {
+      "byte_lines": 96960,
+      "dtype": "|i1",
+      "mem_file": "0024_node.021.stages.1.1.spatial_ssn.mem",
+      "mem_sha256": "45bf2bae93824f8ae898b2002ef397caf311a60e78591a08766cd76167e9d974",
+      "source_bin": "0024_node.021.stages.1.1.spatial_ssn.bin",
+      "source_sha256": "def24bdaf5c19cc320c978f4525df77aeac646100a4656c4176e9418f24a6a10",
+      "tensor": "node.021.stages.1.1.spatial_ssn"
+    },
+    {
+      "byte_lines": 9696,
+      "dtype": "|i1",
+      "mem_file": "0025_node.022.stages.1.1.frequency_pool.mem",
+      "mem_sha256": "7ecb18265481079bd090cea767909cf2a70e2a6bcf2387a6c1b38023cd2f1f7b",
+      "source_bin": "0025_node.022.stages.1.1.frequency_pool.bin",
+      "source_sha256": "2ca3c23d02d6bfd858280638899617c2004b1f33172019d538ee5262cb214f3d",
+      "tensor": "node.022.stages.1.1.frequency_pool"
+    },
+    {
+      "byte_lines": 9696,
+      "dtype": "|i1",
+      "mem_file": "0026_node.023.stages.1.1.temporal.mem",
+      "mem_sha256": "a571371d4043fb2f1c81604de8bf4247ef860c4764587803243e94d1302297c4",
+      "source_bin": "0026_node.023.stages.1.1.temporal.bin",
+      "source_sha256": "8ba730587802e549b1daa1d60889a151f949aa09ee0614a96483756d456ea7df",
+      "tensor": "node.023.stages.1.1.temporal"
+    },
+    {
+      "byte_lines": 9696,
+      "dtype": "|i1",
+      "mem_file": "0027_node.024.stages.1.1.silu.mem",
+      "mem_sha256": "f2927d4f45c387be172ea201cb9330b761a9e5b062c50b846a896f2dea888c35",
+      "source_bin": "0027_node.024.stages.1.1.silu.bin",
+      "source_sha256": "6a87c7bffb6436915504690b4e07905eade6afc04d5e3774aaffed225223e325",
+      "tensor": "node.024.stages.1.1.silu"
+    },
+    {
+      "byte_lines": 9696,
+      "dtype": "|i1",
+      "mem_file": "0028_node.025.stages.1.1.pointwise.mem",
+      "mem_sha256": "066c4bd7aa9cb01bfd87e417016e6d28f8ad9d347b8a2fa95967a106fdeb7077",
+      "source_bin": "0028_node.025.stages.1.1.pointwise.bin",
+      "source_sha256": "3b29e3fc1f16916e3d7a011c459554db36541313ceb0800e222fce04116ecf45",
+      "tensor": "node.025.stages.1.1.pointwise"
+    },
+    {
+      "byte_lines": 96960,
+      "dtype": "|i1",
+      "mem_file": "0029_node.026.stages.1.1.residual.mem",
+      "mem_sha256": "e13361e1e0569e30fe7220f9726de19a5a8da20f3e8bbdbec9a439fe17d5d66c",
+      "source_bin": "0029_node.026.stages.1.1.residual.bin",
+      "source_sha256": "82ad02fa60bcb6d2417cfc6a36bb2f34bfbf608c935823cd8f99e83b948ded44",
+      "tensor": "node.026.stages.1.1.residual"
+    },
+    {
+      "byte_lines": 129280,
+      "dtype": "|i1",
+      "mem_file": "0030_node.027.stages.2.0.transition.mem",
+      "mem_sha256": "8d329a75c42ee47c67b37c257bbe3b033fc8422212fb9f0c16b8a19b2376e343",
+      "source_bin": "0030_node.027.stages.2.0.transition.bin",
+      "source_sha256": "05e573b069f9459fa0418ed5724687ec05fd36b6543fb1f58e4cca672863a039",
+      "tensor": "node.027.stages.2.0.transition"
+    },
+    {
+      "byte_lines": 64640,
+      "dtype": "|i1",
+      "mem_file": "0031_node.028.stages.2.0.spatial_ssn.mem",
+      "mem_sha256": "07f77bc157eab1db34dbc6e4f5ce08b497f9f10d18224b14226994f48433fba5",
+      "source_bin": "0031_node.028.stages.2.0.spatial_ssn.bin",
+      "source_sha256": "4ea9c58baf7a36c9a287ac1052d99b697218c6e29a9d25771998d51e884c877a",
+      "tensor": "node.028.stages.2.0.spatial_ssn"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0032_node.029.stages.2.0.frequency_pool.mem",
+      "mem_sha256": "876a492c798a9fd8e49846595cacf5f24406adecc2c1523681de9bdfca1ec2fc",
+      "source_bin": "0032_node.029.stages.2.0.frequency_pool.bin",
+      "source_sha256": "b6a6f53c58f57907ca64c176b41170068d59a63e1079b46a8c6b4fe66220dcb6",
+      "tensor": "node.029.stages.2.0.frequency_pool"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0033_node.030.stages.2.0.temporal.mem",
+      "mem_sha256": "2cde767986e3a3e9fd1708f1d5290a3f4e32660410ca87369c71779139deb5a3",
+      "source_bin": "0033_node.030.stages.2.0.temporal.bin",
+      "source_sha256": "a915ec1c50bc96c5f2f36b274c8b995c5454b544c6382d9a9d447be5459528aa",
+      "tensor": "node.030.stages.2.0.temporal"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0034_node.031.stages.2.0.silu.mem",
+      "mem_sha256": "23778e41561365984a36abe1cbf3a35609a150bfb48ac75973850e8e1ed3394c",
+      "source_bin": "0034_node.031.stages.2.0.silu.bin",
+      "source_sha256": "55ff6aa52df27347eaa6e7fe29aa974ae7a74048081b926b8576a0866e7d801d",
+      "tensor": "node.031.stages.2.0.silu"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0035_node.032.stages.2.0.pointwise.mem",
+      "mem_sha256": "945845f340af5448468687159904189764922d6c572a8508f3360413e114acd7",
+      "source_bin": "0035_node.032.stages.2.0.pointwise.bin",
+      "source_sha256": "7111941c39551ba0559dffbc2f32c2c6221b388691098c80459a14d62093acdc",
+      "tensor": "node.032.stages.2.0.pointwise"
+    },
+    {
+      "byte_lines": 64640,
+      "dtype": "|i1",
+      "mem_file": "0036_node.033.stages.2.0.residual.mem",
+      "mem_sha256": "f9d937b1fbff54f1adcb7f2e56c8b10e7b919800810319f22a5b8d008460372d",
+      "source_bin": "0036_node.033.stages.2.0.residual.bin",
+      "source_sha256": "404837a81a954afce6abc433ccfa836c209e181fd5c9667cfc2f47174a870a64",
+      "tensor": "node.033.stages.2.0.residual"
+    },
+    {
+      "byte_lines": 64640,
+      "dtype": "|i1",
+      "mem_file": "0037_node.034.stages.2.1.spatial_ssn.mem",
+      "mem_sha256": "f52ed63a685bbca98c47d219194349bcb8ef1760da2a74e8ff64d70ab36f09c5",
+      "source_bin": "0037_node.034.stages.2.1.spatial_ssn.bin",
+      "source_sha256": "3eb6b42b4b16358305238a72d23fc84fc8b3fc30fd4d4c9b0f48a38bcf640f54",
+      "tensor": "node.034.stages.2.1.spatial_ssn"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0038_node.035.stages.2.1.frequency_pool.mem",
+      "mem_sha256": "916922b658570a6da89db95ec1f21088e643515cff47eade9a10957bf385e3d0",
+      "source_bin": "0038_node.035.stages.2.1.frequency_pool.bin",
+      "source_sha256": "4dd7b6983d14c3a0b1fe012b76b313c22095980ef7700270ead155ec3c794c50",
+      "tensor": "node.035.stages.2.1.frequency_pool"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0039_node.036.stages.2.1.temporal.mem",
+      "mem_sha256": "c3ecc1cad343d55f04d8ab9f962e6552afde96ed418b91f23eaecb4e6808adf0",
+      "source_bin": "0039_node.036.stages.2.1.temporal.bin",
+      "source_sha256": "6f950e3aef6b0bbd19e4a28e6794b77dd0d6dc2562f5016c737ffd77de9fd1fd",
+      "tensor": "node.036.stages.2.1.temporal"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0040_node.037.stages.2.1.silu.mem",
+      "mem_sha256": "6b91899246ca443c33f5b84d475384f25ba52cdb0909f33ac0e8be2a10efe8a1",
+      "source_bin": "0040_node.037.stages.2.1.silu.bin",
+      "source_sha256": "b687186c11bcf7a84fdc7940f0528b5041f7b03c33e2d134d84a658a98d459f1",
+      "tensor": "node.037.stages.2.1.silu"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0041_node.038.stages.2.1.pointwise.mem",
+      "mem_sha256": "2a04f383cc8e15ab5deb8723c8a3a853600b025640fe86be5874cf18075bb06c",
+      "source_bin": "0041_node.038.stages.2.1.pointwise.bin",
+      "source_sha256": "00ace362e0d929d8c789b77bd37caa80769d84b752de242ac36c275f7972ec18",
+      "tensor": "node.038.stages.2.1.pointwise"
+    },
+    {
+      "byte_lines": 64640,
+      "dtype": "|i1",
+      "mem_file": "0042_node.039.stages.2.1.residual.mem",
+      "mem_sha256": "913331abe2dafef005f3336ad3abc31084b48351422f8c30060b2f3da3ece848",
+      "source_bin": "0042_node.039.stages.2.1.residual.bin",
+      "source_sha256": "a7c0ee441f9d4e1743c629ee40685629f432da05c3c9a2e70d225e1143ec30b2",
+      "tensor": "node.039.stages.2.1.residual"
+    },
+    {
+      "byte_lines": 64640,
+      "dtype": "|i1",
+      "mem_file": "0043_node.040.stages.2.2.spatial_ssn.mem",
+      "mem_sha256": "3c807bad837f2c7bc9e71b8b92378e9b980f99f3efbf77e676fc1b63f67f954d",
+      "source_bin": "0043_node.040.stages.2.2.spatial_ssn.bin",
+      "source_sha256": "cab7981f8f37c572b85f74000fad77ce97e5fbdbe4f2a0a420401275c19c74fa",
+      "tensor": "node.040.stages.2.2.spatial_ssn"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0044_node.041.stages.2.2.frequency_pool.mem",
+      "mem_sha256": "6508969ef21dee3794fd94a86ab1ef7d4fac53efac28adde12eea4a57040c7b2",
+      "source_bin": "0044_node.041.stages.2.2.frequency_pool.bin",
+      "source_sha256": "70940c3f5bfe89078eee44076ed0c449468dae8f25a15adefa66224c39832ccd",
+      "tensor": "node.041.stages.2.2.frequency_pool"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0045_node.042.stages.2.2.temporal.mem",
+      "mem_sha256": "7bd71a5a5bf732407dbb9963828a8732dcde00b5e0ac85e3d82122573e119227",
+      "source_bin": "0045_node.042.stages.2.2.temporal.bin",
+      "source_sha256": "007d832cdb5e714bf810483976979d5f876f2a7cacef51c358feedefd61c282c",
+      "tensor": "node.042.stages.2.2.temporal"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0046_node.043.stages.2.2.silu.mem",
+      "mem_sha256": "2f89914048fa4e09a1334263b4cb44d7e77c7ec9bbc855f3226a760d8a36b06f",
+      "source_bin": "0046_node.043.stages.2.2.silu.bin",
+      "source_sha256": "0b10b6970d109613511fb0819269d0fb8d24f830ca923578986bc1538235650b",
+      "tensor": "node.043.stages.2.2.silu"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0047_node.044.stages.2.2.pointwise.mem",
+      "mem_sha256": "cfa1e7f33e128ceb7bef6199c63ef17446242c2f2805cf5c7ae44bee5bef4d66",
+      "source_bin": "0047_node.044.stages.2.2.pointwise.bin",
+      "source_sha256": "d7ac896eaaf1272dfd686541b978fde2561f0e396f7a96c315c580b452c79cc9",
+      "tensor": "node.044.stages.2.2.pointwise"
+    },
+    {
+      "byte_lines": 64640,
+      "dtype": "|i1",
+      "mem_file": "0048_node.045.stages.2.2.residual.mem",
+      "mem_sha256": "a2e372fe9c41cf2a5d20d563c739cd80c29983d920312d730a5abc8688be65fd",
+      "source_bin": "0048_node.045.stages.2.2.residual.bin",
+      "source_sha256": "ad85ff2624329124dcd645a37cf6cb32ca680447e829d33e13e3db2e160e42ba",
+      "tensor": "node.045.stages.2.2.residual"
+    },
+    {
+      "byte_lines": 64640,
+      "dtype": "|i1",
+      "mem_file": "0049_node.046.stages.2.3.spatial_ssn.mem",
+      "mem_sha256": "5300e3c217defc7548fe7761e6de5e1ab80185c855425f188d08afa4a52013ac",
+      "source_bin": "0049_node.046.stages.2.3.spatial_ssn.bin",
+      "source_sha256": "d3875ab4c1b030595b3ea5e7a1fec04d330d9084d35e0db7dcae4c2e380c4180",
+      "tensor": "node.046.stages.2.3.spatial_ssn"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0050_node.047.stages.2.3.frequency_pool.mem",
+      "mem_sha256": "979c985e26c8e6780ef482a73a14b9608edb943b939a8dcdc99b06013d9d89a4",
+      "source_bin": "0050_node.047.stages.2.3.frequency_pool.bin",
+      "source_sha256": "63a09094d47f262d040a66156a47fbb6c3c21d160062668f48bb7e4ce1e6d643",
+      "tensor": "node.047.stages.2.3.frequency_pool"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0051_node.048.stages.2.3.temporal.mem",
+      "mem_sha256": "f602873df0b9cc15363c5652b468aced5c5df32fa2a75228decfa414b2a03e78",
+      "source_bin": "0051_node.048.stages.2.3.temporal.bin",
+      "source_sha256": "c366e663ebd5a2cd404abfde83cd4751d228145912b97d68c3f1359531aa8f79",
+      "tensor": "node.048.stages.2.3.temporal"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0052_node.049.stages.2.3.silu.mem",
+      "mem_sha256": "fda9214265af4986492967ff227329a704f89451b16aefa5ddf05356cd89d736",
+      "source_bin": "0052_node.049.stages.2.3.silu.bin",
+      "source_sha256": "d64f7f876c1144c876c327451823d6d1c9675759a9a3b82ba5d11c3e4ba87839",
+      "tensor": "node.049.stages.2.3.silu"
+    },
+    {
+      "byte_lines": 12928,
+      "dtype": "|i1",
+      "mem_file": "0053_node.050.stages.2.3.pointwise.mem",
+      "mem_sha256": "0cdd03064f41a0b8df86ff4effb6db93b3fabe029ebb3c0e2e8c6ab7f2382bf1",
+      "source_bin": "0053_node.050.stages.2.3.pointwise.bin",
+      "source_sha256": "a60b8348a70ff5180bca9e2208f64113886614b7a507437b820870e1e931cd85",
+      "tensor": "node.050.stages.2.3.pointwise"
+    },
+    {
+      "byte_lines": 64640,
+      "dtype": "|i1",
+      "mem_file": "0054_node.051.stages.2.3.residual.mem",
+      "mem_sha256": "945be4ab468f6a86da1aa0ba21181800f5509f100ac550dc36ad5dad7e288d24",
+      "source_bin": "0054_node.051.stages.2.3.residual.bin",
+      "source_sha256": "c0931ccabf0de6b1959124397f191090574373f1b0b87e4da4b9b68c012e4bab",
+      "tensor": "node.051.stages.2.3.residual"
+    },
+    {
+      "byte_lines": 80800,
+      "dtype": "|i1",
+      "mem_file": "0055_node.052.stages.3.0.transition.mem",
+      "mem_sha256": "655ada0fab328826e649cdc32574e0a0e542eae2b622c1eaca0f3e395ac80c1c",
+      "source_bin": "0055_node.052.stages.3.0.transition.bin",
+      "source_sha256": "f9c0790d84d4bf3b1d7e2f182dddf42976b5e3034e6cd479d3a6c3924aef506a",
+      "tensor": "node.052.stages.3.0.transition"
+    },
+    {
+      "byte_lines": 80800,
+      "dtype": "|i1",
+      "mem_file": "0056_node.053.stages.3.0.spatial_ssn.mem",
+      "mem_sha256": "0b39196af473917ac96726b478a47f64e5a964dfea3e5386195652c9c0b84b49",
+      "source_bin": "0056_node.053.stages.3.0.spatial_ssn.bin",
+      "source_sha256": "c56b6a398a57b087c499151cd271a9ab750a321b0f1b2e1d1929c9dc5fd4c3b2",
+      "tensor": "node.053.stages.3.0.spatial_ssn"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0057_node.054.stages.3.0.frequency_pool.mem",
+      "mem_sha256": "925aa8b21561a3b3aacc88e1bc0d1394c77728b6701fd1699e94418c487474c2",
+      "source_bin": "0057_node.054.stages.3.0.frequency_pool.bin",
+      "source_sha256": "b57fe0105d7892dbfea59f2971cb4b37a3f3d033cff62abe1abd49e40a9d82b6",
+      "tensor": "node.054.stages.3.0.frequency_pool"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0058_node.055.stages.3.0.temporal.mem",
+      "mem_sha256": "67dc5dae6ad496acdb087e70d03efcb9b87fb86381a985aec3c4e5f6bb77ae18",
+      "source_bin": "0058_node.055.stages.3.0.temporal.bin",
+      "source_sha256": "e4f1c698e648cf533eeafee62c16d99f7178cc44407e6664723ed8d5974b10a1",
+      "tensor": "node.055.stages.3.0.temporal"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0059_node.056.stages.3.0.silu.mem",
+      "mem_sha256": "d84d2b79ba0e8986d7100bb49c65b62717f6a781d84586c854b15122dba55415",
+      "source_bin": "0059_node.056.stages.3.0.silu.bin",
+      "source_sha256": "debb74a7f6db4497b5631ed0361c69d037d7b4a8718fdc1ce5b97b85fa84b8ac",
+      "tensor": "node.056.stages.3.0.silu"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0060_node.057.stages.3.0.pointwise.mem",
+      "mem_sha256": "e3821997ddb8cdca0764bc1d1398ff3717625eda3ac365d31ed482a9a31961c7",
+      "source_bin": "0060_node.057.stages.3.0.pointwise.bin",
+      "source_sha256": "725919ad0ad6d0d7848cf32bc992030fbc0035e066153b2b92a260959d42cc30",
+      "tensor": "node.057.stages.3.0.pointwise"
+    },
+    {
+      "byte_lines": 80800,
+      "dtype": "|i1",
+      "mem_file": "0061_node.058.stages.3.0.residual.mem",
+      "mem_sha256": "09af3a33621f601f779f34ef56e003631113080857cbd6c14f69a22c2adf1542",
+      "source_bin": "0061_node.058.stages.3.0.residual.bin",
+      "source_sha256": "7d8ec40a92017df511f8bb46e7474e33f069ce49ff8a713058aed88d088b8ef3",
+      "tensor": "node.058.stages.3.0.residual"
+    },
+    {
+      "byte_lines": 80800,
+      "dtype": "|i1",
+      "mem_file": "0062_node.059.stages.3.1.spatial_ssn.mem",
+      "mem_sha256": "60b5a4e96436a82df72ea20fd09f1393a77e83fa3cfb73dd1e05dedde872879c",
+      "source_bin": "0062_node.059.stages.3.1.spatial_ssn.bin",
+      "source_sha256": "fa563b4abe57df88cd26e134ef7e7b00544eb31e122a6dda95bea78c71d3e9e4",
+      "tensor": "node.059.stages.3.1.spatial_ssn"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0063_node.060.stages.3.1.frequency_pool.mem",
+      "mem_sha256": "096fcefa80aafbab9acf2323df15e075205804476434b2c2938661cc00e1d247",
+      "source_bin": "0063_node.060.stages.3.1.frequency_pool.bin",
+      "source_sha256": "e746fa9eaba678a5f3f0970acc4710d409470e5e902af3690b12ef47f853ad10",
+      "tensor": "node.060.stages.3.1.frequency_pool"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0064_node.061.stages.3.1.temporal.mem",
+      "mem_sha256": "6d83dcf7ba5d64edd285c6fbad554ba700df879879cd7bdef134807c3184d750",
+      "source_bin": "0064_node.061.stages.3.1.temporal.bin",
+      "source_sha256": "9564841d49415ac5e9e3cf2563d48e63abd4ad10351421fb0f6108a98a9883ec",
+      "tensor": "node.061.stages.3.1.temporal"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0065_node.062.stages.3.1.silu.mem",
+      "mem_sha256": "8f8f2f41fa6298a145666875c57719eb64f31db4e340b7558117eb769c364253",
+      "source_bin": "0065_node.062.stages.3.1.silu.bin",
+      "source_sha256": "a98d5a7d7bc8ae6d7d06a55ed67b384fcda18f66a8f25f31a8829c49a63d4191",
+      "tensor": "node.062.stages.3.1.silu"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0066_node.063.stages.3.1.pointwise.mem",
+      "mem_sha256": "df1e417eae79ca4244588b80128b8afcc2b028efedc610d0a0c6986f635322ce",
+      "source_bin": "0066_node.063.stages.3.1.pointwise.bin",
+      "source_sha256": "bb881646c21a54feb40d6abd4b54168bae9f14c65cfb2956f801099710cfc3ce",
+      "tensor": "node.063.stages.3.1.pointwise"
+    },
+    {
+      "byte_lines": 80800,
+      "dtype": "|i1",
+      "mem_file": "0067_node.064.stages.3.1.residual.mem",
+      "mem_sha256": "bcd3c9aa8ed5adadf41bc97f40e0a02993f89f1a9bed2294ee50c0b935463d40",
+      "source_bin": "0067_node.064.stages.3.1.residual.bin",
+      "source_sha256": "0dcb81888215ca8a89e486f324b44a4d05703224db48a626411b270a44be8b2b",
+      "tensor": "node.064.stages.3.1.residual"
+    },
+    {
+      "byte_lines": 80800,
+      "dtype": "|i1",
+      "mem_file": "0068_node.065.stages.3.2.spatial_ssn.mem",
+      "mem_sha256": "85a063b64ef831b1e5a58f4252c3fd1aa8dec80764cf18393b2dd923c2336462",
+      "source_bin": "0068_node.065.stages.3.2.spatial_ssn.bin",
+      "source_sha256": "37f81bd0d9891d6425841b4af30f89f916390d68196b452128eaa113a6bf96e3",
+      "tensor": "node.065.stages.3.2.spatial_ssn"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0069_node.066.stages.3.2.frequency_pool.mem",
+      "mem_sha256": "2327aa79e9dc8c607d2280ae048f3755427273d641978425212ddcb213025f69",
+      "source_bin": "0069_node.066.stages.3.2.frequency_pool.bin",
+      "source_sha256": "7282debcc9241a980f8421981c0ff7ac3c05f0b3da29b63673c5fd44d07f94d8",
+      "tensor": "node.066.stages.3.2.frequency_pool"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0070_node.067.stages.3.2.temporal.mem",
+      "mem_sha256": "b95e524653dacf4e09e2f8e9646f2ddc95e8229aecc3a5595e80f04c6585c096",
+      "source_bin": "0070_node.067.stages.3.2.temporal.bin",
+      "source_sha256": "377da0f90b0ad2eac9df2d32eae0e523c499e8dceae5df4b1a52431b89ad76bb",
+      "tensor": "node.067.stages.3.2.temporal"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0071_node.068.stages.3.2.silu.mem",
+      "mem_sha256": "88e171b3b6b44a59eb05d37cab64fef1a5ff35d598c8243b8d14d233aabefda9",
+      "source_bin": "0071_node.068.stages.3.2.silu.bin",
+      "source_sha256": "ba80160cfbe5b1a25abaf1756bcc1016b4fc21066865b52b67a8a94fdf100863",
+      "tensor": "node.068.stages.3.2.silu"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0072_node.069.stages.3.2.pointwise.mem",
+      "mem_sha256": "ac6c06ec5b6e334f597110b1e100919382b2dfec034cc3ff813a93b4e1d26c18",
+      "source_bin": "0072_node.069.stages.3.2.pointwise.bin",
+      "source_sha256": "a3d830c8dc2986fd71e566b36ba71761a1391f63ae4bc0089d19f8a756ad5981",
+      "tensor": "node.069.stages.3.2.pointwise"
+    },
+    {
+      "byte_lines": 80800,
+      "dtype": "|i1",
+      "mem_file": "0073_node.070.stages.3.2.residual.mem",
+      "mem_sha256": "224b1b1bc2be4c1c33944b88252003560f00f7f5718bcac8a013132474ec9f94",
+      "source_bin": "0073_node.070.stages.3.2.residual.bin",
+      "source_sha256": "8397c48770df27e84c6cd634a12d9ac4ff260d8af5b874a7a0eab56ecb48fed7",
+      "tensor": "node.070.stages.3.2.residual"
+    },
+    {
+      "byte_lines": 80800,
+      "dtype": "|i1",
+      "mem_file": "0074_node.071.stages.3.3.spatial_ssn.mem",
+      "mem_sha256": "d223a44247a48d326cac1368a08989dc2f621f713e380b9b6f8a63c76e7a1f13",
+      "source_bin": "0074_node.071.stages.3.3.spatial_ssn.bin",
+      "source_sha256": "06c040ef4c2df7f1ba8786553a7cd6bff24be5fbfecfcb7989d9d45a6b1fa225",
+      "tensor": "node.071.stages.3.3.spatial_ssn"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0075_node.072.stages.3.3.frequency_pool.mem",
+      "mem_sha256": "34fe48b55f99e43d9994439ce11e511c2d95066548b3285e69572789db4b5268",
+      "source_bin": "0075_node.072.stages.3.3.frequency_pool.bin",
+      "source_sha256": "dcff0aa91b1b2c3635c33c85306ae9d14e8d5d0990aeaf97d9ecd5649181276c",
+      "tensor": "node.072.stages.3.3.frequency_pool"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0076_node.073.stages.3.3.temporal.mem",
+      "mem_sha256": "fe577010c1be25f23f6997e4a0c932234504062ecf6e68670a581457102effa5",
+      "source_bin": "0076_node.073.stages.3.3.temporal.bin",
+      "source_sha256": "2f708d882977086cdb22850b8ca7a5902d5a718342532f83a3c61f4e5611f1a0",
+      "tensor": "node.073.stages.3.3.temporal"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0077_node.074.stages.3.3.silu.mem",
+      "mem_sha256": "ff372175f38aaf76dc183214d22aeb88ba3d582b2b82c33563eb38f97a726d11",
+      "source_bin": "0077_node.074.stages.3.3.silu.bin",
+      "source_sha256": "800dc07644d35fa63c3a80b84a19ebe0e58d951e56639071375ecb6836f94a6b",
+      "tensor": "node.074.stages.3.3.silu"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0078_node.075.stages.3.3.pointwise.mem",
+      "mem_sha256": "6d62717f71e91309e0668a0a43658cb29f789da894dd8f7a324bf9391e247ca0",
+      "source_bin": "0078_node.075.stages.3.3.pointwise.bin",
+      "source_sha256": "956483a6dfdfa2aa8295f33192d22bdc7d1323dbc94e26152884f84211f635b1",
+      "tensor": "node.075.stages.3.3.pointwise"
+    },
+    {
+      "byte_lines": 80800,
+      "dtype": "|i1",
+      "mem_file": "0079_node.076.stages.3.3.residual.mem",
+      "mem_sha256": "e094e82abb66567fbe9bda601b4216a16fef2d7d7dac68185b8cc475e35657e7",
+      "source_bin": "0079_node.076.stages.3.3.residual.bin",
+      "source_sha256": "7ef8e66b3e8e72b7d8bcdb9e72b3ee78a2140cfe1b159c1276861cd703715b5e",
+      "tensor": "node.076.stages.3.3.residual"
+    },
+    {
+      "byte_lines": 16160,
+      "dtype": "|i1",
+      "mem_file": "0080_node.077.classifier_depthwise.mem",
+      "mem_sha256": "fa41b1cde1620765acc24cda85363184f03200f13eeb628117bf65d5063abc2c",
+      "source_bin": "0080_node.077.classifier_depthwise.bin",
+      "source_sha256": "2fd7dc32ecf2da131f291d4be167f04126bdc73cf9d5e2b9411bda2b5336bb76",
+      "tensor": "node.077.classifier_depthwise"
+    },
+    {
+      "byte_lines": 25856,
+      "dtype": "|i1",
+      "mem_file": "0081_node.078.classifier_project.mem",
+      "mem_sha256": "f9a653186ab232d9ec7d537668b229c8b2bd66ef67c9c540c10473a6f38c6e72",
+      "source_bin": "0081_node.078.classifier_project.bin",
+      "source_sha256": "40c8ac09fc6bdf17a59fc2046c4825d86cdb3d9e0a3d3de976d3c4ac498db4e4",
+      "tensor": "node.078.classifier_project"
+    },
+    {
+      "byte_lines": 256,
+      "dtype": "|i1",
+      "mem_file": "0082_node.079.classifier_pool.mem",
+      "mem_sha256": "312f9cdb7992021cf630531c860bd9746bc85cefa1d9fc85a9f4e79aa6f972bf",
+      "source_bin": "0082_node.079.classifier_pool.bin",
+      "source_sha256": "e6255897f7172d1ca521fec7713f11d0e94d950ff2d4828512a545bfe2645907",
+      "tensor": "node.079.classifier_pool"
+    },
+    {
+      "byte_lines": 96,
+      "dtype": "|i1",
+      "mem_file": "0083_node.080.logits.mem",
+      "mem_sha256": "30b0ed61ea18042dfa5748f5e4a51718cd11c873955939e48fa53fc14e014bba",
+      "source_bin": "0083_node.080.logits.bin",
+      "source_sha256": "72a778bca8ffbe672ef284c88a907e12708d69cd4165f8efb8c0a1917a5e2772",
+      "tensor": "node.080.logits"
+    },
+    {
+      "byte_lines": 64,
+      "dtype": "<i8",
+      "mem_file": "0084_predictions.mem",
+      "mem_sha256": "e04565bbd97398965a9ca2e5ab1b8ba87b0a4a207bad9f80fccd9470ac39f904",
+      "source_bin": "0084_predictions.bin",
+      "source_sha256": "696a103d7cadf820083d9060a0b404883c61a74b6cc263960de5d87a215bd40f",
+      "tensor": "predictions"
+    }
+  ],
+  "format": "fpga_byte_mem_index_v1",
+  "selection": "integer_only"
+}

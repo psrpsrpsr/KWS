@@ -1,0 +1,135 @@
+network,variant,tensor,reader,kind,frames,frame_bytes,bytes,period,reader_period,read_frames,touched_frames,cold_bytes,cold_bytes_running,flag_hop
+dscnn_s,as published,input,conv1,line,9,10,90,1,2,9,9,0,0,8
+dscnn_s,as published,conv1,dw1,line,2,320,640,2,2,2,2,0,0,11
+dscnn_s,as published,pw1,dw2,line,2,320,640,2,2,2,2,0,0,15
+dscnn_s,as published,pw2,dw3,line,2,320,640,2,2,2,2,0,0,19
+dscnn_s,as published,pw3,dw4,line,2,320,640,2,2,2,2,0,0,23
+dscnn_s,as published,pw4,pool,window,25,320,8000,2,2,24,25,0,7680,73
+dscnn_s,causal,input,conv1,line,9,10,90,1,2,9,9,0,0,8
+dscnn_s,causal,conv1,dw1,line,2,320,640,2,2,2,2,0,0,12
+dscnn_s,causal,pw1,dw2,line,2,320,640,2,2,2,2,0,0,16
+dscnn_s,causal,pw2,dw3,line,2,320,640,2,2,2,2,0,0,20
+dscnn_s,causal,pw3,dw4,line,2,320,640,2,2,2,2,0,0,24
+dscnn_s,causal,pw4,pool,window,25,320,8000,2,2,24,25,0,7680,74
+dscnn_m,as published,input,conv1,line,9,10,90,1,2,9,9,0,0,8
+dscnn_m,as published,conv1,dw1,line,2,1720,3440,2,4,2,2,0,0,11
+dscnn_m,as published,pw1,dw2,line,2,860,1720,4,4,2,2,0,0,19
+dscnn_m,as published,pw2,dw3,line,2,860,1720,4,4,2,2,0,0,27
+dscnn_m,as published,pw3,dw4,line,2,860,1720,4,4,2,2,0,0,35
+dscnn_m,as published,pw4,pool,window,13,860,11180,4,4,12,13,0,10320,87
+dscnn_m,causal,input,conv1,line,9,10,90,1,2,9,9,0,0,8
+dscnn_m,causal,conv1,dw1,line,2,1720,3440,2,4,2,2,0,0,12
+dscnn_m,causal,pw1,dw2,line,2,860,1720,4,4,2,2,0,0,20
+dscnn_m,causal,pw2,dw3,line,2,860,1720,4,4,2,2,0,0,28
+dscnn_m,causal,pw3,dw4,line,2,860,1720,4,4,2,2,0,0,36
+dscnn_m,causal,pw4,pool,window,13,860,11180,4,4,12,13,0,10320,88
+dscnn_l,as published,input,conv1,line,9,10,90,1,2,9,9,0,0,8
+dscnn_l,as published,conv1,dw1,line,2,2760,5520,2,4,2,2,0,0,11
+dscnn_l,as published,pw1,dw2,line,2,1380,2760,4,4,2,2,0,0,19
+dscnn_l,as published,pw2,dw3,line,2,1380,2760,4,4,2,2,0,0,27
+dscnn_l,as published,pw3,dw4,line,2,1380,2760,4,4,2,2,0,0,35
+dscnn_l,as published,pw4,dw5,line,2,1380,2760,4,4,2,2,0,0,43
+dscnn_l,as published,pw5,pool,window,13,1380,17940,4,4,12,13,0,16560,95
+dscnn_l,causal,input,conv1,line,9,10,90,1,2,9,9,0,0,8
+dscnn_l,causal,conv1,dw1,line,2,2760,5520,2,4,2,2,0,0,12
+dscnn_l,causal,pw1,dw2,line,2,1380,2760,4,4,2,2,0,0,20
+dscnn_l,causal,pw2,dw3,line,2,1380,2760,4,4,2,2,0,0,28
+dscnn_l,causal,pw3,dw4,line,2,1380,2760,4,4,2,2,0,0,36
+dscnn_l,causal,pw4,dw5,line,2,1380,2760,4,4,2,2,0,0,44
+dscnn_l,causal,pw5,pool,window,13,1380,17940,4,4,12,13,0,16560,96
+tcresnet8,as published,input,conv1,line,2,40,80,1,1,2,2,0,0,1
+tcresnet8,as published,conv1,b1a,line,8,16,128,1,2,8,8,0,0,9
+tcresnet8,as published,b1a,b1b,line,8,24,192,2,2,8,8,0,0,24
+tcresnet8,as published,b1sc,b1sc_add,delay,7,24,168,2,2,1,1,144,144,15
+tcresnet8,as published,b1sc_add,b2a,line,8,24,192,2,4,8,8,0,0,40
+tcresnet8,as published,b2a,b2b,line,8,32,256,4,4,8,8,0,0,70
+tcresnet8,as published,b2sc,b2sc_add,delay,6,32,192,4,4,1,1,160,160,46
+tcresnet8,as published,b2sc_add,b3a,line,8,32,256,4,8,8,8,0,0,102
+tcresnet8,as published,b3a,b3b,line,8,48,384,8,8,8,8,0,0,166
+tcresnet8,as published,b3sc,b3sc_add,delay,6,48,288,8,8,1,1,240,240,118
+tcresnet8,as published,b3sc_add,pool,window,13,48,624,8,8,12,13,0,576,270
+tcresnet8,causal,input,conv1,line,2,40,80,1,1,2,2,0,0,1
+tcresnet8,causal,conv1,b1a,line,8,16,128,1,2,8,8,0,0,9
+tcresnet8,causal,b1a,b1b,line,8,24,192,2,2,8,8,0,0,24
+tcresnet8,causal,b1sc_add,b2a,line,8,24,192,2,4,8,8,0,0,40
+tcresnet8,causal,b2a,b2b,line,8,32,256,4,4,8,8,0,0,72
+tcresnet8,causal,b2sc_add,b3a,line,8,32,256,4,8,8,8,0,0,104
+tcresnet8,causal,b3a,b3b,line,8,48,384,8,8,8,8,0,0,168
+tcresnet8,causal,b3sc_add,pool,window,13,48,624,8,8,12,13,0,576,272
+bcresnet1_table,as published,input,head,line,4,40,160,1,1,4,4,0,0,3
+bcresnet1_table,as published,s0b0.mean_f,s0b0.dw_t,line,2,8,16,1,1,2,2,0,0,5
+bcresnet1_table,as published,s0b0.dw_f,s0b0.add_bc,delay,1,160,160,1,1,1,1,0,0,4
+bcresnet1_table,as published,s0b1.mean_f,s0b1.dw_t,line,2,8,16,1,1,2,2,0,0,7
+bcresnet1_table,as published,s0b1.dw_f,s0b1.add_bc,delay,1,160,160,1,1,1,1,0,0,6
+bcresnet1_table,as published,s0b0.add_bc,s0b1.add_id,delay,1,160,160,1,1,1,1,0,0,6
+bcresnet1_table,as published,s1b0.mean_f,s1b0.dw_t,line,4,12,48,1,1,2,2,24,24,11
+bcresnet1_table,as published,s1b0.dw_f,s1b0.add_bc,delay,2,120,240,1,1,1,1,120,120,9
+bcresnet1_table,as published,s1b1.mean_f,s1b1.dw_t,line,4,12,48,1,1,2,2,24,24,15
+bcresnet1_table,as published,s1b1.dw_f,s1b1.add_bc,delay,2,120,240,1,1,1,1,120,120,13
+bcresnet1_table,as published,s1b0.add_bc,s1b1.add_id,delay,2,120,240,1,1,1,1,120,120,13
+bcresnet1_table,as published,s2b0.mean_f,s2b0.dw_t,line,8,16,128,1,1,2,2,96,96,23
+bcresnet1_table,as published,s2b0.dw_f,s2b0.add_bc,delay,4,80,320,1,1,1,1,240,240,19
+bcresnet1_table,as published,s2b1.mean_f,s2b1.dw_t,line,8,16,128,1,1,2,2,96,96,31
+bcresnet1_table,as published,s2b1.dw_f,s2b1.add_bc,delay,4,80,320,1,1,1,1,240,240,27
+bcresnet1_table,as published,s2b0.add_bc,s2b1.add_id,delay,4,80,320,1,1,1,1,240,240,27
+bcresnet1_table,as published,s2b2.mean_f,s2b2.dw_t,line,8,16,128,1,1,2,2,96,96,39
+bcresnet1_table,as published,s2b2.dw_f,s2b2.add_bc,delay,4,80,320,1,1,1,1,240,240,35
+bcresnet1_table,as published,s2b1.add_id,s2b2.add_id,delay,4,80,320,1,1,1,1,240,240,35
+bcresnet1_table,as published,s2b3.mean_f,s2b3.dw_t,line,8,16,128,1,1,2,2,96,96,47
+bcresnet1_table,as published,s2b3.dw_f,s2b3.add_bc,delay,4,80,320,1,1,1,1,240,240,43
+bcresnet1_table,as published,s2b2.add_id,s2b3.add_id,delay,4,80,320,1,1,1,1,240,240,43
+bcresnet1_table,as published,s3b0.mean_f,s3b0.dw_t,line,16,20,320,1,1,2,2,280,280,63
+bcresnet1_table,as published,s3b0.dw_f,s3b0.add_bc,delay,8,100,800,1,1,1,1,700,700,55
+bcresnet1_table,as published,s3b1.mean_f,s3b1.dw_t,line,16,20,320,1,1,2,2,280,280,79
+bcresnet1_table,as published,s3b1.dw_f,s3b1.add_bc,delay,8,100,800,1,1,1,1,700,700,71
+bcresnet1_table,as published,s3b0.add_bc,s3b1.add_id,delay,8,100,800,1,1,1,1,700,700,71
+bcresnet1_table,as published,s3b2.mean_f,s3b2.dw_t,line,16,20,320,1,1,2,2,280,280,95
+bcresnet1_table,as published,s3b2.dw_f,s3b2.add_bc,delay,8,100,800,1,1,1,1,700,700,87
+bcresnet1_table,as published,s3b1.add_id,s3b2.add_id,delay,8,100,800,1,1,1,1,700,700,87
+bcresnet1_table,as published,s3b3.mean_f,s3b3.dw_t,line,16,20,320,1,1,2,2,280,280,111
+bcresnet1_table,as published,s3b3.dw_f,s3b3.add_bc,delay,8,100,800,1,1,1,1,700,700,103
+bcresnet1_table,as published,s3b2.add_id,s3b3.add_id,delay,8,100,800,1,1,1,1,700,700,103
+bcresnet1_table,as published,s3b3.add_id,tail.dw,line,4,100,400,1,1,4,4,0,0,115
+bcresnet1_table,as published,tail.pw,pool,window,101,32,3232,1,1,100,101,0,3200,216
+bcresnet1_table,causal,input,head,line,4,40,160,1,1,4,4,0,0,3
+bcresnet1_table,causal,s0b0.mean_f,s0b0.dw_t,line,2,8,16,1,1,2,2,0,0,5
+bcresnet1_table,causal,s0b1.mean_f,s0b1.dw_t,line,2,8,16,1,1,2,2,0,0,7
+bcresnet1_table,causal,s1b0.mean_f,s1b0.dw_t,line,4,12,48,1,1,2,2,24,24,11
+bcresnet1_table,causal,s1b1.mean_f,s1b1.dw_t,line,4,12,48,1,1,2,2,24,24,15
+bcresnet1_table,causal,s2b0.mean_f,s2b0.dw_t,line,8,16,128,1,1,2,2,96,96,23
+bcresnet1_table,causal,s2b1.mean_f,s2b1.dw_t,line,8,16,128,1,1,2,2,96,96,31
+bcresnet1_table,causal,s2b2.mean_f,s2b2.dw_t,line,8,16,128,1,1,2,2,96,96,39
+bcresnet1_table,causal,s2b3.mean_f,s2b3.dw_t,line,8,16,128,1,1,2,2,96,96,47
+bcresnet1_table,causal,s3b0.mean_f,s3b0.dw_t,line,16,20,320,1,1,2,2,280,280,63
+bcresnet1_table,causal,s3b1.mean_f,s3b1.dw_t,line,16,20,320,1,1,2,2,280,280,79
+bcresnet1_table,causal,s3b2.mean_f,s3b2.dw_t,line,16,20,320,1,1,2,2,280,280,95
+bcresnet1_table,causal,s3b3.mean_f,s3b3.dw_t,line,16,20,320,1,1,2,2,280,280,111
+bcresnet1_table,causal,s3b3.add_id,tail.dw,line,4,100,400,1,1,4,4,0,0,115
+bcresnet1_table,causal,tail.pw,pool,window,101,32,3232,1,1,100,101,0,3200,216
+bcresnet1_table,add order early,input,head,line,4,40,160,1,1,4,4,0,0,3
+bcresnet1_table,add order early,s0b0.mean_f,s0b0.dw_t,line,2,8,16,1,1,2,2,0,0,5
+bcresnet1_table,add order early,s0b0.dw_f,s0b0.add_bc,delay,1,160,160,1,1,1,1,0,0,4
+bcresnet1_table,add order early,s0b1.mean_f,s0b1.dw_t,line,2,8,16,1,1,2,2,0,0,7
+bcresnet1_table,add order early,s0b1.add_id,s0b1.add_bc,delay,1,160,160,1,1,1,1,0,0,6
+bcresnet1_table,add order early,s1b0.mean_f,s1b0.dw_t,line,4,12,48,1,1,2,2,24,24,11
+bcresnet1_table,add order early,s1b0.dw_f,s1b0.add_bc,delay,2,120,240,1,1,1,1,120,120,9
+bcresnet1_table,add order early,s1b1.mean_f,s1b1.dw_t,line,4,12,48,1,1,2,2,24,24,15
+bcresnet1_table,add order early,s1b1.add_id,s1b1.add_bc,delay,2,120,240,1,1,1,1,120,120,13
+bcresnet1_table,add order early,s2b0.mean_f,s2b0.dw_t,line,8,16,128,1,1,2,2,96,96,23
+bcresnet1_table,add order early,s2b0.dw_f,s2b0.add_bc,delay,4,80,320,1,1,1,1,240,240,19
+bcresnet1_table,add order early,s2b1.mean_f,s2b1.dw_t,line,8,16,128,1,1,2,2,96,96,31
+bcresnet1_table,add order early,s2b1.add_id,s2b1.add_bc,delay,4,80,320,1,1,1,1,240,240,27
+bcresnet1_table,add order early,s2b2.mean_f,s2b2.dw_t,line,8,16,128,1,1,2,2,96,96,39
+bcresnet1_table,add order early,s2b2.add_id,s2b2.add_bc,delay,4,80,320,1,1,1,1,240,240,35
+bcresnet1_table,add order early,s2b3.mean_f,s2b3.dw_t,line,8,16,128,1,1,2,2,96,96,47
+bcresnet1_table,add order early,s2b3.add_id,s2b3.add_bc,delay,4,80,320,1,1,1,1,240,240,43
+bcresnet1_table,add order early,s3b0.mean_f,s3b0.dw_t,line,16,20,320,1,1,2,2,280,280,63
+bcresnet1_table,add order early,s3b0.dw_f,s3b0.add_bc,delay,8,100,800,1,1,1,1,700,700,55
+bcresnet1_table,add order early,s3b1.mean_f,s3b1.dw_t,line,16,20,320,1,1,2,2,280,280,79
+bcresnet1_table,add order early,s3b1.add_id,s3b1.add_bc,delay,8,100,800,1,1,1,1,700,700,71
+bcresnet1_table,add order early,s3b2.mean_f,s3b2.dw_t,line,16,20,320,1,1,2,2,280,280,95
+bcresnet1_table,add order early,s3b2.add_id,s3b2.add_bc,delay,8,100,800,1,1,1,1,700,700,87
+bcresnet1_table,add order early,s3b3.mean_f,s3b3.dw_t,line,16,20,320,1,1,2,2,280,280,111
+bcresnet1_table,add order early,s3b3.add_id,s3b3.add_bc,delay,8,100,800,1,1,1,1,700,700,103
+bcresnet1_table,add order early,s3b3.add_bc,tail.dw,line,4,100,400,1,1,4,4,0,0,115
+bcresnet1_table,add order early,tail.pw,pool,window,101,32,3232,1,1,100,101,0,3200,216

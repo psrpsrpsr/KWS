@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>window stream</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#f4f6f5; --surface:#fcfcfb; --surface-2:#eef1ef; --ink:#111715; --ink-2:#47514d; --muted:#7a8480;
+  --line:#dce1de; --axis:#c3c9c5; --accent:#0b6b5d; --accent-soft:#dcece8;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#14875f; --s4:#6b4fc8; --s5:#b87700;
+  --warn-ink:#8a4b00; --warn-bg:#fdf1dc; --bad:#d03b3b; --bad-bg:#fbe7e6; --good:#0ca30c;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono","Noto Sans Mono CJK SC",monospace;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#0d1110; --surface:#151a18; --surface-2:#1c2220; --ink:#eef3f0; --ink-2:#b6c0bb; --muted:#87918c;
+  --line:#29302d; --axis:#3a423e; --accent:#45b8a4; --accent-soft:#173430;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#8f7be8; --s5:#c98500;
+  --warn-ink:#f2c27a; --warn-bg:#2e2413; --bad:#e66767; --bad-bg:#3a1c1b; --good:#0ca30c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+code, .mono { font-family: var(--mono); font-size: 0.93em; }
+a { color: var(--accent); }
+.top { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); padding: 8px 20px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.top h1 { font-size: 16px; margin: 0 8px 0 0; }
+nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; align-items: center; }
+nav a { text-decoration: none; }
+main { max-width: 1240px; margin: 0 auto; padding: 16px 20px 60px; }
+section { margin-bottom: 26px; scroll-margin-top: 110px; }
+section > h2 { font-size: 18px; margin: 0 0 6px; }
+section > h2 .id { color: var(--accent); margin-right: 8px; font-family: var(--mono); }
+.lead { color: var(--ink-2); margin: 0 0 12px; max-width: 90em; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.panel h3 { font-size: 14.5px; margin: 0 0 8px; line-height: 1.45; }
+.cap { color: var(--ink-2); font-size: 12.5px; margin: 6px 0 0; }
+.ev { font-size: 11px; font-weight: 400; border-radius: 4px; padding: 1px 6px; margin-right: 6px; border: 1px solid var(--axis); color: var(--ink-2); white-space: nowrap; }
+.ev.s { background: var(--warn-bg); color: var(--warn-ink); border-color: transparent; }
+.ev.m { background: var(--accent-soft); color: var(--ink); border-color: transparent; }
+.ev.c { background: #e6eefb; color: #1d4f9c; border-color: transparent; }
+.ev.r, .ev.t { background: #e3f3e3; color: #19661c; border-color: transparent; }
+.ev.l { background: var(--surface-2); color: var(--ink-2); border-color: var(--axis); }
+.ev.i { background: none; color: var(--ink-2); border: 1px dashed var(--ink-2); }
+:root[data-theme="dark"] .ev.c { background: #172a47; color: #8db8f2; }
+:root[data-theme="dark"] .ev.r, :root[data-theme="dark"] .ev.t { background: #17341a; color: #8fd693; }
+.badge { font-size: 12px; border-radius: 99px; padding: 2px 10px; border: 1px solid var(--axis); color: var(--ink-2); }
+.badge.ok { border-color: var(--good); color: var(--good); }
+.badge.bad { border-color: var(--bad); color: var(--bad); background: var(--bad-bg); }
+.cols2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+.cols53 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); gap: 14px; margin-bottom: 14px; }
+.cols2 > .panel, .cols53 > .panel { margin-bottom: 0; }
+@media (max-width: 900px) { .cols2, .cols53 { grid-template-columns: minmax(0, 1fr); } }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin-top: 6px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.legend i.f { opacity: 0.3; }
+.legend i.l { height: 0; width: 18px; border-top: 2px solid var(--ink-2); border-radius: 0; vertical-align: 3px; background: none !important; }
+.legend i.d { height: 0; width: 18px; border-top: 2px dashed var(--ink-2); border-radius: 0; vertical-align: 3px; background: none !important; }
+.legend i.p { height: 0; width: 18px; border-top: 2px dotted var(--ink-2); border-radius: 0; vertical-align: 3px; background: none !important; }
+.legend i.h { background: none !important; border: 1.5px dashed var(--ink-2); }
+.legend i.t { width: 0; height: 0; background: none !important; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 8px solid var(--ink-2); border-radius: 0; }
+.legend i.x { background: repeating-linear-gradient(45deg, var(--axis) 0 2px, transparent 2px 5px) !important; border: 1px solid var(--axis); }
+.legend i.n { display: none; }
+.legend i.v { width: 0; height: 12px; border-left: 2px solid var(--ink); border-radius: 0; background: none !important; }
+#tip { position: fixed; z-index: 50; display: none; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12px; padding: 5px 8px; border-radius: 6px; white-space: pre-wrap; max-width: 36em; }
+#err { display: none; background: var(--bad-bg); color: var(--bad); padding: 8px 20px; font-family: var(--mono); font-size: 12.5px; white-space: pre-wrap; }
+.ctl { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; margin-bottom: 8px; }
+.ctl .scope { color: var(--ink-2); font-size: 12.5px; flex-basis: 100%; }
+.kbar { position: sticky; top: 42px; z-index: 15; padding: 8px 16px; border-color: var(--accent); }
+.kbar .ctl { margin-bottom: 0; }
+button { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+button.on { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+input[type=range] { flex: 1 1 220px; min-width: 160px; accent-color: var(--accent); }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--sans); fill: var(--ink); }
+svg text.m { font-family: var(--mono); }
+svg text.dim { fill: var(--ink-2); }
+svg text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
+.question { font-size: 15px; margin: 0 0 4px; }
+ol.find { margin: 10px 0; padding-left: 1.4em; }
+ol.find li { margin-bottom: 7px; }
+ol.ask { margin: 4px 0 0; padding-left: 1.4em; font-size: 13.5px; }
+.consts { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin: 0 0 10px; }
+.consts .src { display: block; margin-top: 4px; font-size: 12px; opacity: 0.85; }
+.count { font-size: 13px; margin: 8px 0 0; padding: 6px 10px; background: var(--surface-2); border-radius: 6px; }
+.stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin: 6px 0; }
+.stat { border-radius: 8px; padding: 6px 10px; background: var(--surface-2); border-left: 4px solid var(--axis); }
+.stat span { display: block; font-size: 12px; color: var(--ink-2); }
+.stat b { font-family: var(--mono); font-size: 19px; font-weight: 600; }
+.stat.w { border-left-color: var(--s2); } .stat.s { border-left-color: var(--s1); }
+ul.plain { margin: 0; padding-left: 1.3em; font-size: 13.5px; }
+.foot { color: var(--muted); font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="top" id="top">
+  <h1 id="title"></h1>
+  <span id="badge" class="badge"></span>
+  <button id="theme"></button>
+  <nav id="nav"></nav>
+</div>
+<div id="err"></div>
+<div id="tip"></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--axis)" stroke-width="2"/></pattern>
+</defs></svg>
+<main>
+<section id="s0">
+  <div class="panel">
+    <p class="question" id="question"></p>
+    <p class="cap" id="scopeLine"></p>
+    <ol class="find" id="findings"></ol>
+    <p class="cap" id="constsNote"></p>
+    <div style="margin-top:10px"><b id="openH"></b><ol class="ask" id="openList"></ol></div>
+  </div>
+</section>
+<div class="panel kbar" id="kbar">
+  <div class="ctl">
+    <b id="kLabel"></b><button id="kPrev"></button><input type="range" id="kRange"><button id="kNext"></button><span id="kVal" class="mono"></span>
+    <span class="scope" id="kScope"></span>
+  </div>
+</div>
+<section id="s1">
+  <h2><span class="id">①</span><span id="s1H"></span></h2>
+  <p class="lead" id="s1Lead"></p>
+  <div class="cols53">
+    <div class="panel">
+      <div class="ctl">
+        <button id="anPlay"></button><button id="anPrev"></button><button id="anNext"></button><input type="range" id="anRange">
+        <span class="scope" id="anScope"></span>
+      </div>
+      <svg id="anSvg" viewBox="0 0 720 338"></svg>
+      <div class="legend" id="anLegend"></div>
+      <p class="cap" id="anCap"></p>
+    </div>
+    <div class="panel">
+      <h3 id="cumH"></h3>
+      <p class="cap" id="anT" style="margin-top:0"></p>
+      <div class="stats">
+        <div class="stat w"><span id="anMwL"></span><b id="anMw"></b></div>
+        <div class="stat s"><span id="anMsL"></span><b id="anMs"></b></div>
+      </div>
+      <p class="count" id="anRatio"></p>
+      <svg id="cumSvg" viewBox="0 0 440 230" style="margin-top:8px"></svg>
+      <p class="cap" id="cumCap"></p>
+    </div>
+  </div>
+</section>
+<section id="s2">
+  <h2><span class="id">②</span><span id="s2H"></span></h2>
+  <p class="lead" id="s2Lead"></p>
+  <div class="panel">
+    <svg id="barSvg" viewBox="0 0 1160 316"></svg>
+    <div class="legend" id="barLegend"></div>
+    <p class="cap" id="s2Cap"></p>
+    <p class="cap" id="s2Cap2"></p>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="id">③</span><span id="s3H"></span></h2>
+  <p class="lead" id="s3Lead"></p>
+  <div class="panel">
+    <svg id="ivSvg" viewBox="0 0 1160 470"></svg>
+    <div class="legend" id="ivLegend"></div>
+    <p class="count" id="ivRead"></p>
+    <p class="cap" id="s3Cap"></p>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="id">④</span><span id="s4H"></span></h2>
+  <p class="lead" id="s4Lead"></p>
+  <p class="consts" id="pwConsts"></p>
+  <div class="panel">
+    <div class="ctl">
+      <button id="pwCommon"></button>
+      <span class="scope" id="pwScope"></span>
+    </div>
+    <svg id="pwSvg" viewBox="0 0 1160 412"></svg>
+    <div class="legend" id="pwLegend"></div>
+    <p class="count" id="pwRead"></p>
+    <p class="cap" id="pwCap"></p>
+    <p class="cap" id="pwCap2"></p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="id">⑤</span><span id="s5H"></span></h2>
+  <p class="lead" id="s5Lead"></p>
+  <div class="cols2">
+    <div class="panel"><h3 id="recH"></h3><svg id="recSvg" viewBox="0 0 560 250"></svg><div class="legend" id="recLegend"></div><p class="cap" id="recCap"></p></div>
+    <div class="panel"><h3 id="coldH"></h3><svg id="coldSvg" viewBox="0 0 560 250"></svg><div class="legend" id="coldLegend"></div><p class="cap" id="coldCap"></p></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="id">⑥</span><span id="s6H"></span></h2>
+  <p class="lead" id="s6Lead"></p>
+  <div class="panel">
+    <svg id="stSvg" viewBox="0 0 1160 286"></svg>
+    <div class="legend" id="stLegend"></div>
+    <p class="cap" id="s6Cap"></p>
+  </div>
+</section>
+<section id="s7">
+  <h2><span class="id">◌</span><span id="s7H"></span></h2>
+  <div class="panel"><ul class="plain" id="notYet"></ul></div>
+  <p class="foot" id="cmd"></p>
+</section>
+</main>
+<script>
+const D = {"command":"~/miniforge3/envs/py312/bin/python -B scripts/window_stream.py","depends":["configs/kws_patterns.json","results/access_trace/access_trace.json","results/exec_plane/exec_plane.json","results/hw/nc_probe/descriptors.csv","results/kws_patterns/kws_patterns.json","results/stream/stream_eval.json","results/stream_chain/stream_chain.json"],"placeholder":"every uW is a first-order model on the placeholder constants of configs/memcim.json as results/kws_patterns prices them (memory price set `scheme`); no process data","network":{"key":"bcresnet1_table","variant":"as published","name":"BC-ResNet-1 (public table)","mark":"literature verified","window_frames":101,"window_mark":"literature unverified"},"per_decision":[{"key":"mac","unit":"MAC","window":2482156,"frame":24572,"decision":384,"mark":"counted","source":"results/exec_plane facts","frame_mark":null,"ratio_mark":"counted","ratio_every_hop":99.46129,"even_interval_hops":101.0},{"key":"rtl_read","unit":"activation bytes","window":1192826,"frame":11777.52,"decision":3296,"mark":"RTL","frame_mark":"model (a column of the window run; a start on one column is not simulated)","source":"results/hw/nc_probe descriptors.csv, run cimp: the existing whole-window data path; per frame = a column of every descriptor but ['FC', 'GAP_W']","ratio_mark":"RTL over model","ratio_every_hop":79.13385,"even_interval_hops":101.0},{"key":"rtl_written","unit":"activation bytes","window":418588,"frame":4144.0,"decision":44,"mark":"RTL","frame_mark":"model (a column of the window run; a start on one column is not simulated)","source":"results/hw/nc_probe descriptors.csv, run cimp: the existing whole-window data path; per frame = a column of every descriptor but ['FC', 'GAP_W']","ratio_mark":"RTL over model","ratio_every_hop":99.94938,"even_interval_hops":101.0},{"key":"rtl_cycles","unit":"cycles","window":2634409,"frame":33796.6,"decision":3052.0,"mark":"RTL","frame_mark":"model (a column of the window run; a start on one column is not simulated)","source":"results/exec_plane baseline: the cycles of that run, per frame = the per-call part of every descriptor plus one column","ratio_mark":"RTL over model","ratio_every_hop":71.49278,"even_interval_hops":77.85862},{"key":"ref_read","unit":"activation bytes","window":736120,"frame":9280.0,"decision":3264.0,"mark":"counted","source":"kwsnpu.streamform reference designs G0 and G2 of the public table; G0 reads a tensor once per reader, G2 once per tap in time, so the read ratio is on the low side","frame_mark":null,"ratio_mark":"counted","ratio_every_hop":58.68304,"even_interval_hops":78.97155},{"key":"ref_written","unit":"activation bytes","window":524032,"frame":5188.0,"decision":44.0,"mark":"counted","source":"kwsnpu.streamform reference designs G0 and G2 of the public table; G0 reads a tensor once per reader, G2 once per tap in time, so the read ratio is on the low side","frame_mark":null,"ratio_mark":"counted","ratio_every_hop":100.159,"even_interval_hops":101.0}],"storage":{"mark":"counted","unit":"bytes of activations","window":{"input":4040,"peak_live":49288,"total":53328,"source":"kwsnpu.streamform G0: the input window plus the peak of the tensors alive at once when the nodes run in graph order, nothing in place"},"stream":{"state":14752,"newest":2456,"scratch":680,"total":17888,"source":"results/access_trace builds.lean: rings, the newest frame of every ring, scratch"},"state_counted":14752,"window_over_stream":2.981216,"window_over_state":3.614967,"input_over_stream":0.2258497},"cycles":{"clock_hz":3072000.0,"hop_s":0.01,"frame_cycles_budget":30720,"window":{"cycles":2634409,"seconds":0.857555,"mark":"RTL","clock_every_hop_hz":263440900.0,"min_interval_hops":86},"stream_same_path":{"cycles":36848.6,"call":10873,"column":25975.6,"mark":"model (a column of the RTL window run; a start on one column is not simulated)","clock_hz":3684860.0,"window_over_frame":71.49278,"window_over_column":101.4186},"stream_scheme":{"cycles":1601.56,"mark":"model","clock_hz":160156.0,"busy_share":0.05213411,"source":"results/stream_chain npu.cycles (the scheme's design)"}},"power":{"mark":"model","unit":"uW","hop_s":0.01,"groups":["compute","state_traffic","scratch_traffic","state_retention","requant","parameters","weights"],"prices":{"mac_pj":0.06,"requant_pj":0.169445,"param_pj":0.2419657,"weight_pj_byte":0.02228532,"read_pj_bit":0.01767767,"write_pj_bit":0.0212132,"ret_pw_bit":1.0},"window_every_hop":{"compute":14.89294,"state_traffic":0.0,"scratch_traffic":19.30343,"state_retention":0.426624,"requant":8.811004,"parameters":0.01664724,"weights":0.01516293,"total":43.4658},"window_every_hop_input_only":{"compute":14.89294,"state_traffic":0.0,"scratch_traffic":19.30343,"state_retention":0.03232,"requant":8.811004,"parameters":0.01664724,"weights":0.01516293,"total":43.0715},"stream_every_hop":{"compute":0.149736,"state_traffic":0.1297569,"scratch_traffic":0.136432,"state_retention":0.118016,"requant":0.08797584,"parameters":0.01664724,"weights":0.01516293,"total":0.6537269},"decision_nodes":{"compute":0.002304,"state_traffic":0.04525484,"scratch_traffic":0.001651801,"state_retention":0.0,"requant":0.000745558,"parameters":0.0002903588,"weights":0.0008557563,"total":0.05110231},"decision_node_names":["cls","pool"],"held":{"window_all":53328,"window_input_only":4040,"stream":14752},"crossover_hops":{"all_same":244.2495,"all_stream_every_hop":189.514,"input_same":75.37739,"input_stream_every_hop":69.26086},"crossover_first_hops":{"all_same":245,"all_stream_every_hop":190,"input_same":76,"input_stream_every_hop":70},"retention_limit_pw_bit":1.570305,"nodes_after_mean":{"compute":0.002304,"state_traffic":0.0,"scratch_traffic":0.0006561951,"state_retention":0.0,"requant":0.000203334,"parameters":0.0002903588,"weights":0.0008557563,"total":0.004309644},"running_sum_saving_uw":0.03979586,"conventions":"G0 (window) reads a tensor once per reader, G2 (stream) once per tap in time: on one convention the window form would read more, so its uW are on the low side. G2 has no running sum: the mean over time reads its whole window at every decision; running_sum_saving_uw is what the running sum of the built design saves at one decision per hop (form F7 of results/kws_patterns), after which only nodes_after_mean follow the decision interval","common":{"frontend_uw":0.4980273,"controller_uw":0.01583868,"scheme_npu_uw":0.6759498,"note":"the front end and the controller run every hop in both forms; scheme_npu_uw is the scheme's own bill of the stream form (results/full_bill), a finer model than G2"}},"interval":{"note":"decision intervals of the tables; the reach is that of the stream form and is measured only at the intervals of results/stream (1, 5, 10, 20, 25, 32, 50), the other rows carry none","rows":[{"interval_hops":1,"decisions_per_s":100.0,"mac_ratio":99.46129,"rtl_cycles_ratio":71.49278,"rtl_cycles_ratio_mark":"RTL over model","reach_clips":3988,"reach_of":4072,"reach_fraction":0.9793713,"window_clock_hz":263440900.0,"window_fits_clock":false,"window_uw":43.4658,"window_input_only_uw":43.0715,"stream_uw":0.6537269,"stream_running_uw":0.6139311},{"interval_hops":2,"decisions_per_s":50.0,"mac_ratio":50.11622,"rtl_cycles_ratio":37.2907,"rtl_cycles_ratio_mark":"RTL over model","reach_clips":null,"reach_of":null,"reach_fraction":null,"window_clock_hz":131720400.0,"window_fits_clock":false,"window_uw":21.94621,"window_input_only_uw":21.55191,"stream_uw":0.6281758,"stream_running_uw":0.6117763},{"interval_hops":5,"decisions_per_s":20.0,"mac_ratio":20.14018,"rtl_cycles_ratio":15.31321,"rtl_cycles_ratio_mark":"RTL over model","reach_clips":3970,"reach_of":4072,"reach_fraction":0.9749509,"window_clock_hz":52688180.0,"window_fits_clock":false,"window_uw":9.034459,"window_input_only_uw":8.640155,"stream_uw":0.6128451,"stream_running_uw":0.6104834},{"interval_hops":10,"decisions_per_s":10.0,"mac_ratio":10.0858,"rtl_cycles_ratio":7.725131,"rtl_cycles_ratio_mark":"RTL over model","reach_clips":3966,"reach_of":4072,"reach_fraction":0.9739686,"window_clock_hz":26344090.0,"window_fits_clock":false,"window_uw":4.730542,"window_input_only_uw":4.336238,"stream_uw":0.6077349,"stream_running_uw":0.6100524},{"interval_hops":20,"decisions_per_s":5.0,"mac_ratio":5.046838,"rtl_cycles_ratio":3.879927,"rtl_cycles_ratio_mark":"RTL over model","reach_clips":3956,"reach_of":4072,"reach_fraction":0.9715128,"window_clock_hz":13172040.0,"window_fits_clock":false,"window_uw":2.578583,"window_input_only_uw":2.184279,"stream_uw":0.6051797,"stream_running_uw":0.6098369},{"interval_hops":25,"decisions_per_s":4.0,"mac_ratio":4.038101,"rtl_cycles_ratio":3.106735,"rtl_cycles_ratio_mark":"RTL over model","reach_clips":3953,"reach_of":4072,"reach_fraction":0.970776,"window_clock_hz":10537640.0,"window_fits_clock":false,"window_uw":2.148191,"window_input_only_uw":1.753887,"stream_uw":0.6046687,"stream_running_uw":0.6097938},{"interval_hops":32,"decisions_per_s":3.125,"mac_ratio":3.155197,"rtl_cycles_ratio":2.429049,"rtl_cycles_ratio_mark":"RTL over model","reach_clips":3951,"reach_of":4072,"reach_fraction":0.9702849,"window_clock_hz":8232528.0,"window_fits_clock":false,"window_uw":1.771598,"window_input_only_uw":1.377294,"stream_uw":0.6042216,"stream_running_uw":0.6097561},{"interval_hops":50,"decisions_per_s":2.0,"mac_ratio":2.019681,"rtl_cycles_ratio":1.556168,"rtl_cycles_ratio_mark":"RTL over model","reach_clips":3920,"reach_of":4072,"reach_fraction":0.9626719,"window_clock_hz":5268818.0,"window_fits_clock":false,"window_uw":1.287408,"window_input_only_uw":0.8931035,"stream_uw":0.6036467,"stream_running_uw":0.6097076},{"interval_hops":75,"decisions_per_s":1.333333,"mac_ratio":1.346594,"rtl_cycles_ratio":1.038069,"rtl_cycles_ratio_mark":"RTL over model","reach_clips":null,"reach_of":null,"reach_fraction":null,"window_clock_hz":3512545.0,"window_fits_clock":false,"window_uw":1.00048,"window_input_only_uw":0.6061757,"stream_uw":0.603306,"stream_running_uw":0.6096789},{"interval_hops":86,"decisions_per_s":1.162791,"mac_ratio":1.174387,"rtl_cycles_ratio":0.9054321,"rtl_cycles_ratio_mark":"RTL over model","reach_clips":null,"reach_of":null,"reach_fraction":null,"window_clock_hz":3063266.0,"window_fits_clock":true,"window_uw":0.9270795,"window_input_only_uw":0.5327755,"stream_uw":0.6032188,"stream_running_uw":0.6096715},{"interval_hops":101,"decisions_per_s":0.990099,"mac_ratio":1.0,"rtl_cycles_ratio":0.7710821,"rtl_cycles_ratio_mark":"RTL over model","reach_clips":null,"reach_of":null,"reach_fraction":null,"window_clock_hz":2608326.0,"window_fits_clock":true,"window_uw":0.8527545,"window_input_only_uw":0.4584505,"stream_uw":0.6031306,"stream_running_uw":0.6096641},{"interval_hops":150,"decisions_per_s":0.6666667,"mac_ratio":0.6733674,"rtl_cycles_ratio":0.5193468,"rtl_cycles_ratio_mark":"RTL over model","reach_clips":null,"reach_of":null,"reach_fraction":null,"window_clock_hz":1756273.0,"window_fits_clock":true,"window_uw":0.7135518,"window_input_only_uw":0.3192478,"stream_uw":0.6029653,"stream_running_uw":0.6096502},{"interval_hops":200,"decisions_per_s":0.5,"mac_ratio":0.5050387,"rtl_cycles_ratio":0.3895687,"rtl_cycles_ratio_mark":"RTL over model","reach_clips":null,"reach_of":null,"reach_fraction":null,"window_clock_hz":1317204.0,"window_fits_clock":true,"window_uw":0.6418199,"window_input_only_uw":0.2475159,"stream_uw":0.6028801,"stream_running_uw":0.609643},{"interval_hops":300,"decisions_per_s":0.3333333,"mac_ratio":0.3367012,"rtl_cycles_ratio":0.2597516,"rtl_cycles_ratio_mark":"RTL over model","reach_clips":null,"reach_of":null,"reach_fraction":null,"window_clock_hz":878136.3,"window_fits_clock":true,"window_uw":0.5700879,"window_input_only_uw":0.1757839,"stream_uw":0.602795,"stream_running_uw":0.6096358}]},"recognition":{"mark":"measured","source":"results/stream stream_eval.json (public test set, existing weights, clips joined in time)","clips":4890,"isolated_correct":4716,"decisions":488901,"rows":[{"offset_hops":0,"windows":4890,"isolated":4716,"window_rerun":4713,"stream":4689,"stream_minus_window":-24,"logits_identical":3},{"offset_hops":25,"windows":4889,"isolated":4715,"window_rerun":4133,"stream":4429,"stream_minus_window":296,"logits_identical":7}]},"cold_start":{"window_frames":101,"window_pj":430391.8,"stream_frames":217,"stream_pj":1052112.0,"stream_over_window":2.444544,"decisions_even":2.462751,"decisions_first":3,"mark":"model (energy), counted (frames)","unit":"pJ, input frames","lag_hops":58,"clean_from":216,"full_from":158,"hop_pj":4846.086,"decision_pj":511.0231,"settle_hops":217,"full":{"window_frames":101,"window_pj":430391.8,"stream_frames":159,"stream_pj":771038.7,"stream_over_window":1.791481,"decisions_even":1.801457,"decisions_first":2},"conditions":{"full":"the first stream decision that pools a whole window of computed frames; its first pooled frames read zeros before the start, as the window form reads the zero padding of its left edge: the condition under which the two forms are alike","clean":"the first stream decision that depends on nothing before the start (the top-level fields): stricter than what the window form's first decision meets"},"note":"retention is left out on both sides; how many of the stream decisions before either point are wrong is not measured"},"state":{"mark":"model","unit":"bytes, uW, 1 / s","rows":[{"kind":"line","bytes":2480,"retention_uw":0.01984,"read_uw":0.0131239,"write_uw":0.005498461,"reads_per_byte_s":37.41935,"leak_ceiling":1.938627},{"kind":"delay","bytes":9040,"retention_uw":0.07232,"read_uw":0.02969849,"write_uw":0.03563818,"reads_per_byte_s":23.23009,"leak_ceiling":1.903438},{"kind":"window","bytes":3232,"retention_uw":0.025856,"read_uw":0.04525484,"write_uw":0.0005430579,"reads_per_byte_s":99.0099,"leak_ceiling":2.771268},{"kind":"all","bytes":14752,"retention_uw":0.118016,"read_uw":0.08807722,"write_uw":0.0416797,"reads_per_byte_s":42.218,"leak_ceiling":2.099486}],"rows_running":[{"kind":"line","bytes":2480,"retention_uw":0.01984,"read_uw":0.0131239,"write_uw":0.005498461,"reads_per_byte_s":37.41935,"leak_ceiling":1.938627},{"kind":"delay","bytes":9040,"retention_uw":0.07232,"read_uw":0.02969849,"write_uw":0.03563818,"reads_per_byte_s":23.23009,"leak_ceiling":1.903438},{"kind":"window","bytes":3232,"retention_uw":0.025856,"read_uw":0.0004525484,"write_uw":0.0005430579,"reads_per_byte_s":0.990099,"leak_ceiling":1.038506},{"kind":"all","bytes":14752,"retention_uw":0.118016,"read_uw":0.04327494,"write_uw":0.0416797,"reads_per_byte_s":20.74295,"leak_ceiling":1.719857}],"built_has_running_sum":true,"built_basis":"results/frame_plane/frame_plane.md: the frame machine keeps a running sum of the window pool","breakeven":{"extra_pw_bit":1.0,"saved_pj_bit":0.01767767,"reads_per_s":56.56854,"note":"a cell that leaks one more retention of the price list per bit and saves one read of the price list at every delivery; both are placeholders"},"note":"`rows`: the window ring is read whole by the mean over time at every decision (G2, one decision per hop here; the read falls with the decision interval). `rows_running`: the mean is a running sum, only the oldest frame of the window ring is read per hop; the sum is a register outside the ring and is not in the rows"},"checks":[{"key":"mac_adds_up","ok":true,"detail":"2482156 = 101 x 24572 + 384; the public-table graph counts the same window and hop MAC"},{"key":"rtl_cycles_match_probe","ok":true,"detail":"window 2634409 cycles in results/exec_plane and over the 69 descriptors of results/hw/nc_probe"},{"key":"rtl_bytes_match_exec_plane","ok":true,"detail":"per frame read 15073.5, written 4188.0"},{"key":"first_order_matches_kws_patterns","ok":true,"detail":"G0 43.4658 and G2 0.6537269 uW at one decision per hop"},{"key":"state_matches","ok":true,"detail":"14752 B of state in the graph, results/access_trace and results/exec_plane"},{"key":"clean_matches_settle","ok":true,"detail":"first clean decision at input frame 216; a constant input stops every node at hop 217"},{"key":"interval_monotone","ok":true,"detail":"both forms fall with the interval"},{"key":"crossover_brackets","ok":true,"detail":"same interval: the window form is the cheaper one from 245 hops (all retained, equal at 244.25), from 76 (input only, equal at 75.38); the interval before is not cheaper"},{"key":"cold_start_order","ok":true,"detail":"a full window is pooled from input frame 158, nothing before the start is read from 216"},{"key":"running_sum_only_changes_window_reads","ok":true,"detail":"line and delay rings are read alike; the built design has the running sum (results/kws_patterns built_has F7)"},{"key":"state_kinds_add_up","ok":true,"detail":"14752 B; traffic 0.1298 and retention 0.1180 uW of the stream form"},{"key":"reach_carried","ok":true,"detail":"7 measured intervals, the reach falls with the interval"}],"zh":{"title":"整窗重算与流式","nav":{"s0":"结论","s1":"① 动画","s2":"② 一次判决","s3":"③ 随判决间隔","s4":"④ 一阶 µW","s5":"⑤ 识别与冷启动","s6":"⑥ 状态的代价","s7":"还没有量的"},"theme":"深色 / 浅色","ev":{"c":"计数","m":"模型","r":"实测","t":"RTL 仿真实测","s":"假设","l":"文献","i":"示意"},"badge":{"wait":"核对中…","ok":"{n} 项核对通过","bad":"有核对未通过"},"ctl":{"play":"播放","pause":"暂停","prev":"上一个 hop","next":"下一个 hop","shorter":"更短","longer":"更长"},"unit":{"mac":"MAC","x":"倍","byte":"byte","uw":"µW"},"markZh":{"literature verified":"已对照原文","literature unverified":"未对照原文"},"question":"问的是：同一个关键词识别网络在连续输入上用整窗重算或者用流式执行，一次判决各要付出多少，这个差别随判决间隔怎样变化。","scopeLine":"{ev_l}网络是 {net}（{net_mark}），window {win} 帧（{win_mark}），hop {hop_ms} ms。整窗重算：每次判决把 {win} 帧的 window 从头算一遍。流式：每个 hop 只算每个张量新增的一列，后面的 hop 要读的内容留在 ring buffer 里。","findings":["{ev_c}每个 hop 判决一次时，整窗重算的一次判决是 {w_mac} MAC，流式的一个 hop 加判决节点是 {s_mac} MAC，前者是后者的 {mac_ratio} 倍；判决间隔为 {even} 个 hop 时两者的 MAC 相等，间隔更长时整窗重算的 MAC 更少。activation 存储是 {w_store} byte 对 {s_store} byte（{store_ratio} 倍）。","{ev_t}在现有的整窗 datapath 上，一次整窗重算是 {w_cyc} 周期，在 {clock} MHz 下要 {sec} s：这个时钟下最短每 {kmin} 个 hop 判决一次，每个 hop 判决一次需要 {mhz_one} MHz。{ev_m}把这次仿真按列折算成流式的一个 hop（一列加上每次调用的固定部分；从单独一列启动没有仿真过，它不是一个流式设计）是 {s_cyc} 周期，需要 {s_mhz} MHz。","{ev_m}一阶 µW（计数乘占位价格，不含前端和控制器，说明在图 4）：每个 hop 判决一次时整窗重算是 {w_uw} µW，流式是 {s_uw} µW。两种形式都每 k 个 hop 判决一次时，输入 window 和中间张量一直保留的整窗重算从 k = {f_all} 个 hop 起低于流式，只保留输入 window 时从 {f_in} 个 hop 起；后一种没有计入把其余存储关掉再打开的代价。","{ev_r}公开测试集、现有权重、clip 按时间拼接：window 对齐 clip 时整窗重算判对 {a_w} 个，流式判对 {a_s} 个（共 {a_n} 个 window）；window 后移 {off} 个 hop 时是 {b_w} 个和 {b_s} 个（共 {b_n} 个）。{ev_c}冷启动：整窗重算收到 {cw} 帧输入后有第一个判决；流式在同等条件下（第一个对一整个 window 已算出的帧做 pooling 的判决）要 {cf} 帧，要求不依赖启动前任何内容时要 {cs} 帧。"],"constsNote":"{ev_s}本页的每个 µW 和 nJ 都依赖占位的能耗常数，不是功耗数字；常数的名字和数值在图 4 上方。","openH":"还没有定的","open":["整窗重算每隔 k 个 hop 判决一次时能判到多少关键词没有量：图 3 的 reach 只属于流式，并且只量到 {reach_max} 个 hop。","µW 是一阶计数乘占位价格，不含时钟树、控制和逻辑的漏电；“只保留输入 window”那条线还没有计入把其余存储关掉再打开的代价。","冷启动时，流式在图 5 的两个时刻之前已经在输出判决，其中有多少是错的没有量。"],"kLabel":"判决间隔 k","kVal":"k = {k} 个 hop（每 {ms} ms 判决一次，每秒 {dps} 次）","kScope":"驱动：图 1 的判决节奏和累计 MAC，图 3、图 4 里标出当前 k 的竖线和图下的读数。图 2、图 5 和图 6 不随它变化。","s1H":"两种形式在同一段输入上","s1Lead":"上面是整窗重算，下面是流式，横向是时间，输入从右边进来。每一格宽一个 hop，window 宽 {win} 个 hop，横向按真实比例画；纵向的几行张量和各行 ring buffer 的深度是示意。","anScope":"驱动：本图和右边的累计 MAC（播放、单步、拖动）。判决间隔 k 在上方的控制条里设置。","anim":{"w":"整窗重算","s":"流式","rows":["输入特征","中间张量","中间张量","中间张量","pooling 的输入","判决"],"idle":"还没有开始","wNow":"本 hop 有判决：重算 window 的全部 {n} 列","wIdle":"本 hop 没有判决：只收下一帧输入","sNow":"本 hop：算新的一列，并运行判决节点","sHop":"本 hop：算新的一列","start":"开始计数","axis":"hop","now":"现在：第 {t} 个 hop"},"anLegend":{"wNow":"整窗重算在本 hop 计算的列","wKeep":"整窗重算保留的输入 window","wGone":"上一次判决算过的范围","sNow":"流式在本 hop 计算的一列","sKeep":"流式留在 ring buffer 里的状态（深度为示意）"},"anCap":"{ev_i}动画画的是每个 hop 计算哪些列，不是计算要花的时间；整窗重算一次要多少周期在图 3。底下一行的小格是判决所在的 hop，空心的一格是下一次判决。计数从动画的第一个 hop 开始，这之前的输入视为已经在流里。","cumH":"到现在为止花掉的 MAC","anT":"已过 {t} 个 hop，判决 {nd} 次（k = {k}）","anMwL":"整窗重算","anMsL":"流式","anRatio":"{ev_c}到现在为止，整窗重算花掉的 MAC 是流式的 {r} 倍。","anRatioNone":"{ev_c}还没有判决：整窗重算还没有花 MAC。","cumY":"累计 MAC（百万）","cumX":"hop","cumCap":"{ev_c}整窗重算每次判决加 {w_mac} MAC；流式每个 hop 加 {f_mac} MAC，每次判决再加 {d_mac} MAC。走到有判决的那个 hop 时，上面的倍数等于图 3 里这个 k 的 MAC 比。","s2H":"一次判决各要多少","s2Lead":"每一行两根条：整窗重算把整个 window 算一次，流式是一个 hop 加判决节点。每根条后面写着这个数的来历。横轴是对数轴，各行的单位写在行名里；对数轴上两根条末端的距离就是右边的倍数。","barRow":{"mac":"计算量（MAC）","rtl_read":"读 activation（byte）","rtl_written":"写 activation（byte）","rtl_cycles":"周期","storage":"activation 存储（byte）"},"barRatioH":"整窗重算 / 流式","barLegend":{"w":"整窗重算：一次判决（存储一行：括号里是输入 window 加同时存活的张量的峰值）","s":"流式：括号里是一个 hop（不含判决节点）加判决节点（存储一行：状态、各 ring buffer 最新的一帧、scratch buffer）","kind":"倍数下面写着它由哪两种数相除得到"},"barTip":"{name}，{form}：{v}（{kind}）","s2Cap":"{ev_t}{ev_m}读、写、周期三行：整窗重算一侧是现有整窗 datapath 的 RTL 仿真；流式一侧是把这次整窗仿真按列折算得到的（模型），从单独一列启动没有仿真过，它不是一个流式设计。所以这三行的倍数是仿真加按列折算，不是量出来的倍数。周期一行里，流式的 {s_cyc} 周期中有 {call} 周期是每个 descriptor 每次调用都要付的固定部分，不随列数减少，所以周期的倍数（{cyc_ratio}）低于 MAC 的倍数（{mac_ratio}）；去掉这部分是 {col_ratio} 倍。","s2Cap2":"{ev_c}存储一行：整窗重算是输入 window {w_in} byte，加上按图的顺序执行、不做原地覆盖时同时存活的张量的峰值 {w_peak} byte；流式是状态 {s_state} byte、各 ring buffer 最新的一帧 {s_new} byte 和 scratch buffer {s_scr} byte。存储不随判决间隔变化。","s3H":"随判决间隔 k 的变化","s3Lead":"三个小图共用横轴（判决间隔 k，对数轴），各有自己的纵轴。竖线是上方控制条里的 k。","ivA":"MAC 的倍数：整窗重算 / 流式（计数，对数轴）","ivB":"流式的 reach：能判到的关键词 clip 的比例（实测，只在量过的间隔上有点）","ivC":"整窗重算需要的时钟，MHz（由 RTL 仿真实测的周期数换算，对数轴）","ivX":"判决间隔 k（hop，对数轴）","ivMark":"k = {k}","ivEq":"两者相等（k = {even} 个 hop）","ivNone":"没有量（只量到 {reach_max} 个 hop）","ivShade":"需要的时钟高于 {clock} MHz","ivClock":"{clock} MHz","ivKmin":"最短 {kmin} 个 hop","ivTipA":"k = {k} 个 hop：MAC 是流式的 {v} 倍","ivTipB":"k = {k} 个 hop：流式的 reach {v}（{n} / {of} 个关键词 clip）","ivTipC":"k = {k} 个 hop：整窗重算需要 {v} MHz","ivLegend":{"line":"MAC 的倍数","reach":"流式的 reach（连线只连接量过的间隔）","clock":"整窗重算需要的时钟","ref":"参考线","none":"没有量，或者这个时钟下做不到"},"ivRead":"{ev_c}k = {k} 个 hop：整窗重算的 MAC 是流式的 {mac} 倍。{ev_r}流式的 reach：{reach}。{ev_t}整窗重算需要 {mhz} MHz，{fits}。","reachVal":"{pct}（{n} / {of} 个关键词 clip）","reachNone":"在这个间隔上没有量","fitsYes":"不高于 {clock} MHz，现有 datapath 在这个时钟下来得及","fitsNo":"高于 {clock} MHz，现有 datapath 在这个时钟下来不及","s3Cap":"reach 的含义：一个关键词 clip 上流式连续判对的 hop 数不少于 k 时，每 k 个 hop 判决一次，不论从哪个 hop 起算都有一次判决落在判对的那一段里。它是流式的 reach，只量到 {reach_max} 个 hop；整窗重算在这些间隔下能判到多少没有量。时钟一图用的是现有整窗 datapath 的 {w_cyc} 周期，别的整窗设计周期数会不同。","s4H":"一阶 µW 随判决间隔的变化","s4Lead":"三条线经过各个判决间隔上的数：整窗重算（输入 window 和中间张量一直保留）、整窗重算（只保留输入 window）、流式（判决节点每 k 个 hop 运行一次，其余节点每个 hop 运行）。","pwConsts":"{ev_m}{ev_s}这张图的每个 µW 都是一阶计数乘占位价格，不是功耗数字。价格取自 configs/memcim.json 的占位常数（results/kws_patterns 的价目），没有工艺数据：MAC {mac_pj} pJ，requant {requant_pj} pJ，读 {read_pj} pJ/bit，写 {write_pj} pJ/bit，保持 {ret_pw} pW/bit，每组参数 {param_pj} pJ，读权重 {weight_pj} pJ/byte。没有计入：时钟树、控制、逻辑的漏电、把存储关掉再打开的代价。这些数只用来比较两种形式的高低。","pwSrc":"结果文件里的原话：{text}","pwBtn":"加上前端 {fe} µW 和控制器 {ct} µW","pwScope":"驱动：本图三条线和点线的高度，以及图下的读数。前端和控制器在两种形式里相同，所以交点的位置不变。","pwY":"µW（模型，对数轴）","pwShade":"{clock} MHz 下现有 datapath 的整窗重算来不及（短于 {kmin} 个 hop）","pwRowSame":"同间隔的交点","pwRowEvery":"流式每 hop 判决","pwLabAll":"中间张量一直保留","pwLabIn":"只保留输入 window","pwSeries":{"window_uw":"整窗重算，中间张量一直保留","window_input_only_uw":"整窗重算，只保留输入 window","stream_uw":"流式"},"pwTip":"{name}，k = {k} 个 hop：{v} µW（模型）","pwTipX":"{row}，{which}：{x} 个 hop","pwLegend":{"all":"整窗重算，输入 window 和中间张量一直保留","input":"整窗重算，只保留输入 window","stream":"流式，每 k 个 hop 判决一次","every":"流式每个 hop 都判决时的高度","same":"交点：实心是两种形式都每 k 个 hop 判决一次，空心是流式仍然每个 hop 判决","shade":"{clock} MHz 下整窗重算来不及的间隔"},"pwRead":"{ev_m}k = {k} 个 hop：整窗重算 {w} µW（中间张量一直保留）或 {wi} µW（只保留输入 window），流式 {s} µW；{with}。","withCommon":"已加上前端和控制器的 {c} µW","withoutCommon":"不含前端和控制器","pwCap":"{ev_m}标记画在两种形式相等的位置。两种形式都每 k 个 hop 判决一次时，整窗重算从 k = {f_all} 个 hop 起更低（中间张量一直保留，相等在 {x_all}），或从 {f_in} 个 hop 起更低（只保留输入 window，相等在 {x_in}）；流式仍然每个 hop 判决时，从 {g_all} 和 {g_in} 个 hop 起。{shade}实线一直保留 {held_all} byte，虚线只保留 {held_in} byte，流式保留 {held_s} byte 的状态；虚线没有计入判决之间把其余存储关掉再打开的代价。","pwInShade":"这 {of} 个起点里有 {n} 个短于 {kmin} 个 hop，落在阴影里：在 {clock} MHz 下，现有 datapath 的整窗重算做不到这样的间隔。","pwOutShade":"这些起点都不在阴影里。","s5H":"识别与冷启动","s5Lead":"左边是两种执行方式在同一批 window 上判对的个数；右边是从启动到第一个判决要多少帧输入，流式按两种条件各画一个标记。","recH":"判对的 window 数","recRow":"window 后移 {off} 个 hop，共 {n} 个 window","recDiff":"流式 − 整窗重算：{d}","recIso":"孤立 clip 判对 {n} 个","recTip":"{form}：判对 {n} / {of}（{p}）","recLegend":{"w":"整窗重算：把这个 window 重新算一遍","s":"流式：同一时刻的流式判决","iso":"孤立 clip 判对的个数"},"recCap":"{ev_r}公开测试集的 {clips} 个 clip 按时间拼接，现有权重，没有重新训练；流式一共 {decisions} 次判决。后移为零时 window 对齐 clip，后移不为零时 window 的末尾在 clip 结束之后。两种执行方式的 logits 逐个数值相同的 window 分别是 {same} 个。只量了这两个位置；整窗重算每隔 k 个 hop 判决一次时能判到多少没有量。","coldH":"冷启动：到第一个判决","coldAxis":"从启动算起的输入帧","coldWv":"{n} 帧输入，一次整窗计算，{nj} nJ","coldLag":"lag {n}","coldWin":"window {n}","coldDirty":"▽ 之前的流式判决都读到过启动前的零","coldLegend":{"w":"整窗重算：只收输入","s":"流式：每个 hop 都计算","full":"▼ 第一个判决（流式：同等条件）","clean":"▽ 流式第一个不依赖启动前内容的判决"},"coldCap":"{ev_c}帧数。{ev_m}能量是一阶计数乘占位价格，两边都不含保持。同等条件（▼）：流式第一个对一整个 window 已算出的帧做 pooling 的判决在第 {full} 帧输入（从零数起：一个 lag {lag} 帧加一个 window）；它最早的几帧读到启动前的零，和整窗重算读左边缘补的零是同一种情况。到那时流式花掉的能量是整窗重算的 {r_full} 倍；从那以后每个 hop 判决一次，从第 {n_full} 次判决起流式花掉的更少（{e_full} 次时相等）。更严的条件（▽）：第一个不依赖启动前任何内容的判决在第 {clean} 帧（两个 lag 加一个 window），{r_clean} 倍，从第 {n_clean} 次判决起更少（{e_clean} 次时相等）。这两个时刻之前的流式判决有多少是错的没有量。","s6H":"流式为它的状态付出什么","s6Lead":"流式的状态按 ring buffer 的种类分开。每类两根条：没有 running sum 的参考设计（对时间的平均在每次判决时读整个 window buffer，这里每个 hop 判决一次），和带 running sum 的设计（每个 hop 只读 window buffer 里最旧的一帧，和放在 ring buffer 之外的寄存器）。","stVar":{"ref":"参考设计","run":"带 running sum"},"stKind":{"line":"line buffer","delay":"delay buffer","window":"window buffer","all":"全部状态"},"stPart":{"retention_uw":"保持","read_uw":"读","write_uw":"写"},"stAxis":"µW（模型）","stLeakH":"漏电最多可放宽到（上限）","stReadH":"每 byte 每秒被读的次数（对数轴）","stLegendBe":"平衡点：每 byte 每秒读 {be} 次","stTip":"{kind}，{variant}，{part}：{v} µW（模型）","stTipRead":"{kind}，{variant}：每 byte 每秒读 {v} 次（平衡点 {be}）","s6Cap":"{ev_m}{ev_s}占位价格。中间一列是 1 +（读 + 写）/ 保持：假设一种 cell 把这类 ring buffer 的访存能量全部省掉、其余都不变，它每 bit 的漏电最多可以是原来的多少倍而不多花；这是偏乐观的上限。右边是 ring buffer 里每个 byte 每秒被读的次数：每 bit 多付一份保持（{extra} pW）换每次送数省一次读（{saved} pJ/bit），要每秒读 {be} 次以上才不多花。{run}{ref}{built}价目里没有一次访存在 bit 之外的开销（外围电路、译码、预充）。","stRunNone":"带 running sum 时没有哪一类 ring buffer 读得这样频繁。","stRunSome":"带 running sum 时超过这个次数的是 {names}。","stRefNone":"参考设计里也没有。","stRefSome":"参考设计里超过的是 {names}。","stBuiltYes":"逐帧执行模型带 running sum。","stBuiltNo":"逐帧执行模型没有 running sum。","s7H":"还没有量的","notYet":["整窗重算每隔 k 个 hop 判决一次时能判到多少关键词：现在只有图 5 的两个 window 位置。","流式的 reach 在 {reach_max} 个 hop 以上的判决间隔。","冷启动期间，图 5 的两个时刻之前有多少流式判决是错的。","判决之间把存储关掉再打开的代价。","时钟树、控制和逻辑的漏电。","一次访存里与 bit 数无关的固定部分（外围电路、译码、预充）没有价格；在留在存储里的 activation 上直接计算的 cell 没有模型。"],"cmd":"生成命令：<code>{cmd}<\/code>。输入：{deps}。","barPath":"现有整窗 datapath","colModel":"按列折算（模型）","ratioMixed":"仿真 + 按列折算","pwCap2":"{ev_m}中间张量一直保留时，保持的价格到每 bit {limit} pW 或更高就不再有交点（这里用的是 {ret} pW）。流式这条线是没有 running sum 的参考设计：对时间的平均在每次判决时读整个 window buffer；带 running sum 的设计在每个 hop 判决一次时少 {save} µW，之后只有分类器（{after} µW）随判决间隔变化。两边读的计法不同：整窗重算的一个张量每个读者读一次，流式每个时间上的 tap 读一次；按同一种计法整窗重算读得更多，所以它的 µW 偏低。","coldFull":"同等条件：{n} 个 hop 和一次判决，{nj} nJ","coldClean":"更严的条件：{n} 个 hop 和一次判决，{nj} nJ"}};
+window.addEventListener('error', function (e) {
+  const el = document.getElementById('err');
+  el.style.display = 'block';
+  el.textContent += (e.message || String(e)) + '\n';
+});
+const Z = D.zh;
+const Q = new URLSearchParams(location.search);
+const NS = 'http://www.w3.org/2000/svg';
+function $(id) {
+  const el = document.getElementById(id);
+  if (!el) throw new Error('no element ' + id);
+  return el;
+}
+function S(parent, tag, attrs, text) {
+  const el = document.createElementNS(NS, tag);
+  for (const k in (attrs || {})) el.setAttribute(k, attrs[k]);
+  if (text !== undefined) el.textContent = text;
+  if (parent) parent.appendChild(el);
+  return el;
+}
+function H(parent, tag, cls, html) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (html !== undefined) el.innerHTML = html;
+  if (parent) parent.appendChild(el);
+  return el;
+}
+function clear(el) {
+  while (el.firstChild) el.removeChild(el.firstChild);
+  return el;
+}
+function ok(x) {
+  if (typeof x !== 'number' || !isFinite(x)) throw new Error('not a number: ' + x);
+  return x;
+}
+function num(x, sig) {
+  ok(x);
+  const v = Number(x.toPrecision(sig || 3));
+  if (Math.abs(v) >= 1000) return v.toLocaleString('en-US', {maximumFractionDigits: 0});
+  return String(v);
+}
+function int(x) {
+  return Math.round(ok(x)).toLocaleString('en-US');
+}
+function one(x) {
+  return ok(x).toLocaleString('en-US', {maximumFractionDigits: 1});
+}
+function pct(x) {
+  return (ok(x) * 100).toFixed(2) + '%';
+}
+function lo(a) { return Math.min.apply(null, a.map(ok)); }
+function hi(a) { return Math.max.apply(null, a.map(ok)); }
+function sum(a) { return a.reduce(function (s, x) { return s + ok(x); }, 0); }
+function byKey(rows, k) {
+  const r = rows.find(function (x) { return x.key === k; });
+  if (!r) throw new Error('missing row ' + k);
+  return r;
+}
+function need(o, k) {
+  if (!o || o[k] === undefined || o[k] === null) throw new Error('missing text or field: ' + k);
+  return o[k];
+}
+function evSpan(k) {
+  return '<span class="ev ' + k + '">' + need(Z.ev, k) + '</span>';
+}
+function fillT(t, sub) {
+  if (typeof t !== 'string') throw new Error('text missing');
+  return t.replace(/\{(\w+)\}/g, function (m, k) {
+    if (k.slice(0, 3) === 'ev_') return evSpan(k.slice(3));
+    if (!sub || sub[k] === undefined || sub[k] === null) throw new Error('text placeholder not filled: ' + k);
+    return String(sub[k]);
+  });
+}
+function put(id, key, sub) {
+  $(id).innerHTML = fillT(need(Z, key), sub);
+}
+const tip = $('tip');
+function hover(el, text) {
+  el.addEventListener('mousemove', function (e) {
+    tip.style.display = 'block';
+    tip.textContent = text;
+    tip.style.left = Math.max(4, Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = Math.min(e.clientY + 16, innerHeight - tip.offsetHeight - 8) + 'px';
+  });
+  el.addEventListener('mouseleave', function () { tip.style.display = 'none'; });
+}
+function logScale(d0, d1, r0, r1) {
+  const a = Math.log(d0), b = Math.log(d1);
+  return function (v) { return r0 + (Math.log(ok(v)) - a) / (b - a) * (r1 - r0); };
+}
+function linScale(d0, d1, r0, r1) {
+  return function (v) { return r0 + (ok(v) - d0) / (d1 - d0) * (r1 - r0); };
+}
+function decades(values) {
+  const e0 = Math.floor(Math.log10(lo(values)) + 1e-9), e1 = Math.ceil(Math.log10(hi(values)) - 1e-9);
+  const out = [];
+  for (let e = e0; e <= e1; e++) out.push(Math.pow(10, e));
+  return out;
+}
+function legend(id, items) {
+  const el = clear($(id));
+  items.forEach(function (it) {
+    const s = H(el, 'span');
+    const i = H(s, 'i', it.cls || '');
+    if (it.color) {
+      i.style.background = it.color;
+      i.style.borderColor = it.color;
+    }
+    s.appendChild(document.createTextNode(it.text));
+  });
+}
+function path(points) {
+  return points.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+}
+function animator(range, playBtn, render) {
+  let timer = null;
+  function stop() {
+    if (timer) clearInterval(timer);
+    timer = null;
+    playBtn.textContent = Z.ctl.play;
+  }
+  function move(by) {
+    let v = Number(range.value) + by;
+    if (v > Number(range.max)) v = Number(range.min);
+    if (v < Number(range.min)) v = Number(range.max);
+    range.value = v;
+    render();
+  }
+  playBtn.textContent = Z.ctl.play;
+  playBtn.addEventListener('click', function () {
+    if (timer) return stop();
+    timer = setInterval(function () { move(1); }, 40);
+    playBtn.textContent = Z.ctl.pause;
+  });
+  range.addEventListener('input', function () { stop(); render(); });
+  return {stop: stop, move: function (by) { stop(); move(by); }};
+}
+const PC = [];
+function check(key, good) {
+  PC.push({key: key, ok: !!good});
+}
+function close(a, b) {
+  return Math.abs(ok(a) - ok(b)) <= 1e-5 * Math.max(Math.abs(a), Math.abs(b), 1e-12);
+}
+
+const P = D.per_decision, IV = D.interval.rows, CY = D.cycles, PW = D.power, ST = D.storage, RC = D.recognition, CS = D.cold_start;
+const MAC = byKey(P, 'mac'), RCY = byKey(P, 'rtl_cycles');
+const WIN = D.network.window_frames, HOP_MS = PW.hop_s * 1000;
+const CLOCK = num(CY.clock_hz / 1e6, 4), KMIN = CY.window.min_interval_hops;
+const KS = IV.map(function (r) { return r.interval_hops; });
+const REACH = IV.filter(function (r) { return r.reach_clips !== null; });
+const REACH_MAX = hi(REACH.map(function (r) { return r.interval_hops; }));
+const COMMON = PW.common.frontend_uw + PW.common.controller_uw;
+const XO = PW.crossover_hops, XF = PW.crossover_first_hops, SR = D.state, CF = CS.full;
+const CW = 'var(--s2)', CSM = 'var(--s1)';
+const EVK = {counted: 'c', RTL: 't', measured: 'r', model: 'm'};
+const KX0 = 124, KX1 = 1116;
+const kx = logScale(KS[0], KS[KS.length - 1], KX0, KX1);
+const RENDER = [];
+let ki = IV.indexOf(REACH[Math.floor(REACH.length / 2)]);
+if (KS.indexOf(Number(Q.get('k'))) >= 0) ki = KS.indexOf(Number(Q.get('k')));
+let common = Q.get('common') === '1';
+function K() { return IV[ki]; }
+function byKind(rows, k) {
+  const r = rows.find(function (x) { return x.kind === k; });
+  if (!r) throw new Error('missing kind ' + k);
+  return r;
+}
+function markName(m) {
+  return need(Z.ev, need(EVK, m));
+}
+function kAxis(svg, y, y0) {
+  IV.forEach(function (r) {
+    S(svg, 'line', {x1: kx(r.interval_hops), x2: kx(r.interval_hops), y1: y0, y2: y - 14, stroke: 'var(--line)'});
+    S(svg, 'text', {x: kx(r.interval_hops), y: y, 'text-anchor': 'middle', 'font-size': 11, class: 'm dim'}, r.interval_hops);
+  });
+  S(svg, 'text', {x: (KX0 + KX1) / 2, y: y + 20, 'text-anchor': 'middle', 'font-size': 12, class: 'dim'}, Z.ivX);
+}
+function kMark(svg, y0, y1, ys, yt) {
+  const x = kx(K().interval_hops), end = x > KX1 - 90;
+  S(svg, 'line', {x1: x, x2: x, y1: y0, y2: y1, stroke: 'var(--accent)', 'stroke-width': 1.5});
+  ys.forEach(function (y) {
+    S(svg, 'circle', {cx: x, cy: y, r: 6, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2});
+  });
+  S(svg, 'text', {x: x + (end ? -8 : 8), y: yt, 'text-anchor': end ? 'end' : 'start', 'font-size': 12, 'font-weight': 600, class: 'halo'},
+    fillT(Z.ivMark, {k: K().interval_hops}));
+}
+
+function pageChecks() {
+  check('mac_window_is_frames_plus_decision', MAC.window === WIN * MAC.frame + MAC.decision);
+  check('ratio_is_window_over_frame_plus_decision', P.every(function (r) {
+    return close(r.window / (r.frame + r.decision), r.ratio_every_hop);
+  }));
+  check('storage_parts_add_up', ST.window.input + ST.window.peak_live === ST.window.total
+    && ST.stream.state + ST.stream.newest + ST.stream.scratch === ST.stream.total
+    && close(ST.window.total / ST.stream.total, ST.window_over_stream));
+  const sp = CY.stream_same_path;
+  check('stream_frame_cycles_add_up', close(RCY.frame + RCY.decision, sp.cycles) && close(sp.call + sp.column, sp.cycles)
+    && close(CY.window.cycles / sp.column, sp.window_over_column) && RCY.window === CY.window.cycles);
+  check('interval_mac_ratio', IV.every(function (r) {
+    return close(MAC.window / (r.interval_hops * MAC.frame + MAC.decision), r.mac_ratio);
+  }));
+  check('interval_window_clock', IV.every(function (r) {
+    return close(CY.window.cycles / (r.interval_hops * CY.hop_s), r.window_clock_hz)
+      && r.window_fits_clock === (r.interval_hops >= KMIN) && r.window_fits_clock === (r.window_clock_hz <= CY.clock_hz);
+  }));
+  check('reach_fraction_and_range', REACH.every(function (r) { return close(r.reach_clips / r.reach_of, r.reach_fraction); })
+    && IV.every(function (r) { return (r.reach_clips !== null) === (r.reach_fraction !== null) && (r.interval_hops <= REACH_MAX || r.reach_clips === null); }));
+  check('first_row_is_one_decision_per_hop', IV[0].interval_hops === 1 && close(IV[0].window_uw, PW.window_every_hop.total)
+    && close(IV[0].window_input_only_uw, PW.window_every_hop_input_only.total) && close(IV[0].stream_uw, PW.stream_every_hop.total));
+  check('power_groups_add_up', [PW.window_every_hop, PW.window_every_hop_input_only, PW.stream_every_hop, PW.decision_nodes].every(function (g) {
+    return Math.abs(sum(PW.groups.map(function (k) { return g[k]; })) - g.total) < 1e-5 * g.total;
+  }));
+  check('crossovers_bracket_the_rows', IV.every(function (r) {
+    return (r.window_uw > r.stream_uw) === (r.interval_hops < XO.all_same)
+      && (r.window_input_only_uw > r.stream_uw) === (r.interval_hops < XO.input_same)
+      && (r.window_uw > PW.stream_every_hop.total) === (r.interval_hops < XO.all_stream_every_hop)
+      && (r.window_input_only_uw > PW.stream_every_hop.total) === (r.interval_hops < XO.input_stream_every_hop);
+  }));
+  check('recognition_difference', RC.rows.every(function (r) {
+    return r.stream - r.window_rerun === r.stream_minus_window && r.window_rerun <= r.windows && r.stream <= r.windows;
+  }));
+  check('cold_start_adds_up', 2 * CS.lag_hops + CS.window_frames === CS.stream_frames && CS.clean_from + 1 === CS.stream_frames
+    && CS.window_frames === WIN && close(CS.stream_frames * CS.hop_pj + CS.decision_pj, CS.stream_pj)
+    && close(CS.stream_pj / CS.window_pj, CS.stream_over_window)
+    && CS.lag_hops + CS.window_frames === CF.stream_frames && CS.full_from + 1 === CF.stream_frames
+    && close(CF.stream_frames * CS.hop_pj + CS.decision_pj, CF.stream_pj) && close(CF.stream_pj / CF.window_pj, CF.stream_over_window)
+    && CS.decisions_first === Math.floor(CS.decisions_even) + 1 && CF.decisions_first === Math.floor(CF.decisions_even) + 1);
+  check('crossover_first_is_floor_plus_one', Object.keys(XO).every(function (key) { return XF[key] === Math.floor(ok(XO[key])) + 1; }));
+  check('state_kinds_add_up', [SR.rows, SR.rows_running].every(function (rows) {
+    const all = byKind(rows, 'all'), parts = rows.filter(function (r) { return r.kind !== 'all'; });
+    return ['bytes', 'retention_uw', 'read_uw', 'write_uw'].every(function (f) {
+      return Math.abs(sum(parts.map(function (r) { return r[f]; })) - all[f]) <= 1e-5 * all[f];
+    });
+  }));
+}
+
+function first() {
+  document.title = Z.title;
+  $('title').textContent = Z.title;
+  Object.keys(Z.nav).forEach(function (k) {
+    const a = H($('nav'), 'a', '', Z.nav[k]);
+    a.setAttribute('href', '#' + k);
+  });
+  $('theme').textContent = Z.theme;
+  put('question', 'question');
+  put('scopeLine', 'scopeLine', {net: D.network.name, net_mark: need(Z.markZh, D.network.mark), win: WIN,
+    win_mark: need(Z.markZh, D.network.window_mark), hop_ms: HOP_MS});
+  const a = RC.rows[0], b = RC.rows[1], sp = CY.stream_same_path;
+  const subs = [
+    {w_mac: int(MAC.window), s_mac: int(MAC.frame + MAC.decision), mac_ratio: num(MAC.ratio_every_hop), even: num(MAC.even_interval_hops),
+      w_store: int(ST.window.total), s_store: int(ST.stream.total), store_ratio: num(ST.window_over_stream)},
+    {w_cyc: int(CY.window.cycles), clock: CLOCK, sec: num(CY.window.seconds), kmin: KMIN, mhz_one: num(CY.window.clock_every_hop_hz / 1e6),
+      s_cyc: one(sp.cycles), s_mhz: num(sp.clock_hz / 1e6)},
+    {w_uw: num(PW.window_every_hop.total), s_uw: num(PW.stream_every_hop.total), f_all: XF.all_same, f_in: XF.input_same},
+    {a_w: int(a.window_rerun), a_s: int(a.stream), a_n: int(a.windows), off: b.offset_hops, b_w: int(b.window_rerun), b_s: int(b.stream),
+      b_n: int(b.windows), cw: CS.window_frames, cf: CF.stream_frames, cs: CS.stream_frames}
+  ];
+  if (Z.findings.length !== subs.length || a.offset_hops !== 0) throw new Error('findings and their numbers differ');
+  Z.findings.forEach(function (t, i) { H($('findings'), 'li', '', fillT(t, subs[i])); });
+  put('constsNote', 'constsNote');
+  put('openH', 'openH');
+  Z.open.forEach(function (t) { H($('openList'), 'li', '', fillT(t, {reach_max: REACH_MAX})); });
+  put('s7H', 's7H');
+  Z.notYet.forEach(function (t) { H($('notYet'), 'li', '', fillT(t, {reach_max: REACH_MAX})); });
+  put('cmd', 'cmd', {cmd: D.command, deps: D.depends.join('、')});
+}
+
+function kControl() {
+  const range = $('kRange');
+  range.min = 0;
+  range.max = IV.length - 1;
+  range.step = 1;
+  range.value = ki;
+  put('kLabel', 'kLabel');
+  put('kScope', 'kScope');
+  $('kPrev').textContent = Z.ctl.shorter;
+  $('kNext').textContent = Z.ctl.longer;
+  function set(i) {
+    ki = Math.max(0, Math.min(IV.length - 1, i));
+    range.value = ki;
+    const r = K();
+    put('kVal', 'kVal', {k: r.interval_hops, ms: num(r.interval_hops * HOP_MS), dps: num(r.decisions_per_s)});
+    RENDER.forEach(function (f) { f(); });
+  }
+  range.addEventListener('input', function () { set(Number(range.value)); });
+  $('kPrev').addEventListener('click', function () { set(ki - 1); });
+  $('kNext').addEventListener('click', function () { set(ki + 1); });
+  $('kbar').style.top = ($('top').offsetHeight || 42) + 'px';
+  set(ki);
+}
+
+function animSection() {
+  put('s1H', 's1H');
+  put('s1Lead', 's1Lead', {win: WIN});
+  put('anScope', 'anScope');
+  put('anCap', 'anCap');
+  put('cumH', 'cumH');
+  put('anMwL', 'anMwL');
+  put('anMsL', 'anMsL');
+  put('cumCap', 'cumCap', {w_mac: int(MAC.window), f_mac: int(MAC.frame), d_mac: int(MAC.decision)});
+  legend('anLegend', [{color: CW, text: Z.anLegend.wNow}, {color: CW, cls: 'f', text: Z.anLegend.wKeep}, {cls: 'h', text: Z.anLegend.wGone},
+    {color: CSM, text: Z.anLegend.sNow}, {color: CSM, cls: 'f', text: Z.anLegend.sKeep}]);
+  const T = 2 * hi(KS), range = $('anRange'), k0 = K().interval_hops;
+  range.min = 0;
+  range.max = T;
+  range.step = 1;
+  range.value = Q.get('t') === null ? k0 * Math.ceil(WIN / k0) : Math.max(0, Math.min(T, Math.round(Number(Q.get('t')))));
+  /* the rows of the drawing and the depth of their rings (as a share of the window) are synthetic: labelled on the page */
+  const names = Z.anim.rows, nT = names.length - 1;
+  const depth = [0.04, 0.1, 0.2, 0.1, 1].map(function (f) { return Math.max(1, Math.round(f * WIN) - 1); });
+  const X0 = 96, X1 = 712, SPAN = 2 * WIN, px = (X1 - X0) / SPAN, PAST = Math.round(SPAN * 0.8), RH = 18, PY = [30, 194];
+  if (depth.length !== nT) throw new Error('rows of the animation and their depths differ');
+  function draw() {
+    const t = Number(range.value), k = K().interval_hops, nd = Math.floor(t / k), td = nd * k, hit = t > 0 && t === td;
+    const svg = clear($('anSvg')), left = t - PAST, bottom = PY[1] + names.length * RH;
+    function xOf(h) { return X0 + (h - left) * px; }
+    function span(h0, h1, y, hgt, attrs) {
+      const a = Math.max(h0, left), b = Math.min(h1, left + SPAN - 1);
+      if (b < a) return;
+      const at = {x: xOf(a).toFixed(1), y: y, width: ((b - a + 1) * px).toFixed(1), height: hgt};
+      for (const key in attrs) at[key] = attrs[key];
+      S(svg, 'rect', at);
+    }
+    [0, 1].forEach(function (f) {
+      const y0 = PY[f], color = f ? CSM : CW, yd = y0 + nT * RH;
+      const status = t === 0 ? Z.anim.idle : f ? (hit ? Z.anim.sNow : Z.anim.sHop) : (hit ? fillT(Z.anim.wNow, {n: WIN}) : Z.anim.wIdle);
+      S(svg, 'text', {x: X0, y: y0 - 8, 'font-size': 13, 'font-weight': 600}, f ? Z.anim.s : Z.anim.w);
+      S(svg, 'text', {x: X1, y: y0 - 8, 'text-anchor': 'end', 'font-size': 11.5, class: 'dim'}, status);
+      names.forEach(function (nm, r) {
+        S(svg, 'rect', {x: X0, y: y0 + r * RH, width: X1 - X0, height: RH - 2, fill: 'var(--surface-2)'});
+        S(svg, 'text', {x: X0 - 6, y: y0 + r * RH + 12, 'text-anchor': 'end', 'font-size': 11, class: 'dim'}, nm);
+      });
+      for (let h = Math.ceil(left / 10) * 10; h < left + SPAN; h += 10) {
+        S(svg, 'line', {x1: xOf(h).toFixed(1), x2: xOf(h).toFixed(1), y1: y0, y2: y0 + names.length * RH - 2, stroke: h % 50 ? 'var(--line)' : 'var(--axis)'});
+      }
+      if (f === 0) {
+        span(t - WIN + 1, t, y0, RH - 2, {fill: color, opacity: 0.3});
+        if (hit) span(t - WIN + 1, t, y0, nT * RH - 2, {fill: color});
+        else if (td > 0) span(td - WIN + 1, td, y0, nT * RH - 2, {fill: 'none', stroke: color, 'stroke-dasharray': '4 3'});
+      } else {
+        depth.forEach(function (dp, r) {
+          span(t - dp, t - 1, y0 + r * RH, RH - 2, {fill: color, opacity: 0.3});
+          if (t > 0) span(t, t, y0 + r * RH, RH - 2, {fill: color});
+        });
+      }
+      for (let h = Math.max(k, Math.ceil(left / k) * k); h <= t; h += k) span(h, h, yd, RH - 2, {fill: color});
+      span(td + k, td + k, yd, RH - 2, {fill: 'none', stroke: 'var(--ink-2)', 'stroke-width': 0.8});
+    });
+    if (left <= 0) {
+      S(svg, 'line', {x1: xOf(0) + px, x2: xOf(0) + px, y1: PY[0], y2: bottom, stroke: 'var(--ink-2)', 'stroke-dasharray': '2 3'});
+      S(svg, 'text', {x: (xOf(0) + px / 2).toFixed(1), y: bottom + 26, 'text-anchor': 'middle', 'font-size': 11, class: 'dim'}, Z.anim.start);
+    }
+    for (let h = Math.max(0, Math.ceil(left / 50) * 50); h < left + SPAN; h += 50) {
+      S(svg, 'text', {x: (xOf(h) + px / 2).toFixed(1), y: bottom + 12, 'text-anchor': 'middle', 'font-size': 11, class: 'm dim'}, int(h));
+    }
+    S(svg, 'text', {x: X0 - 6, y: bottom + 12, 'text-anchor': 'end', 'font-size': 11, class: 'dim'}, Z.anim.axis);
+    const xn = xOf(t) + px;
+    S(svg, 'line', {x1: xn, x2: xn, y1: PY[0] - 4, y2: bottom, stroke: 'var(--ink)', 'stroke-width': 1.2});
+    S(svg, 'text', {x: xn - 5, y: 154, 'text-anchor': 'end', 'font-size': 11.5, 'font-weight': 600, class: 'halo'}, fillT(Z.anim.now, {t: int(t)}));
+    const mw = nd * MAC.window, ms = t * MAC.frame + nd * MAC.decision;
+    put('anT', 'anT', {t: int(t), nd: int(nd), k: k});
+    $('anMw').textContent = int(mw) + ' ' + Z.unit.mac;
+    $('anMs').textContent = int(ms) + ' ' + Z.unit.mac;
+    $('anRatio').innerHTML = mw > 0 ? fillT(Z.anRatio, {r: num(mw / ms)}) : fillT(Z.anRatioNone, {});
+    cumulative(t, k, T, mw, ms);
+  }
+  function cumulative(t, k, T, mw, ms) {
+    const svg = clear($('cumSvg')), n = Math.floor(T / k);
+    const top = Math.max(n * MAC.window, T * MAC.frame + n * MAC.decision);
+    const x = linScale(0, T, 56, 428), y = linScale(0, top, 186, 26);
+    [0, 0.5, 1].forEach(function (f) {
+      S(svg, 'line', {x1: 56, x2: 428, y1: y(f * top), y2: y(f * top), stroke: 'var(--line)'});
+      S(svg, 'text', {x: 50, y: y(f * top) + 4, 'text-anchor': 'end', 'font-size': 11, class: 'm dim'}, num(f * top / 1e6));
+      S(svg, 'text', {x: x(f * T), y: 202, 'text-anchor': 'middle', 'font-size': 11, class: 'm dim'}, int(f * T));
+    });
+    S(svg, 'text', {x: 56, y: 10, 'font-size': 11, class: 'dim'}, Z.cumY);
+    S(svg, 'text', {x: 428, y: 222, 'text-anchor': 'end', 'font-size': 11, class: 'dim'}, Z.cumX);
+    let dw = 'M' + x(0) + ' ' + y(0);
+    const ps = [[x(0), y(0)]];
+    for (let i = 1; i <= n; i++) {
+      dw += ' H' + x(i * k).toFixed(1) + ' V' + y(i * MAC.window).toFixed(1);
+      ps.push([x(i * k), y(i * k * MAC.frame + i * MAC.decision)]);
+    }
+    ps.push([x(T), y(T * MAC.frame + n * MAC.decision)]);
+    S(svg, 'path', {d: dw + ' H' + x(T), fill: 'none', stroke: CW, 'stroke-width': 2});
+    S(svg, 'path', {d: path(ps), fill: 'none', stroke: CSM, 'stroke-width': 2});
+    S(svg, 'line', {x1: x(t), x2: x(t), y1: 26, y2: 186, stroke: 'var(--ink)', 'stroke-width': 1});
+    S(svg, 'circle', {cx: x(t), cy: y(mw), r: 4.5, fill: CW, stroke: 'var(--surface)', 'stroke-width': 2});
+    S(svg, 'circle', {cx: x(t), cy: y(ms), r: 4.5, fill: CSM, stroke: 'var(--surface)', 'stroke-width': 2});
+    const ew = y(n * MAC.window), es = y(T * MAC.frame + n * MAC.decision), near = Math.abs(ew - es) < 22;
+    S(svg, 'text', {x: 424, y: ew + (near && ew > es ? 15 : -6), 'text-anchor': 'end', 'font-size': 11.5, class: 'halo'}, Z.anim.w);
+    S(svg, 'text', {x: 424, y: es + (near && es >= ew ? 15 : -6), 'text-anchor': 'end', 'font-size': 11.5, class: 'halo'}, Z.anim.s);
+  }
+  const an = animator(range, $('anPlay'), draw);
+  $('anPrev').textContent = Z.ctl.prev;
+  $('anNext').textContent = Z.ctl.next;
+  $('anPrev').addEventListener('click', function () { an.move(-1); });
+  $('anNext').addEventListener('click', function () { an.move(1); });
+  RENDER.push(draw);
+  draw();
+}
+
+function barSection() {
+  put('s2H', 's2H');
+  put('s2Lead', 's2Lead');
+  const sp = CY.stream_same_path;
+  put('s2Cap', 's2Cap', {s_cyc: one(sp.cycles), call: int(sp.call), cyc_ratio: num(RCY.ratio_every_hop), mac_ratio: num(MAC.ratio_every_hop),
+    col_ratio: num(sp.window_over_column)});
+  put('s2Cap2', 's2Cap2', {w_in: int(ST.window.input), w_peak: int(ST.window.peak_live), s_state: int(ST.stream.state),
+    s_new: int(ST.stream.newest), s_scr: int(ST.stream.scratch)});
+  legend('barLegend', [{color: CW, text: Z.barLegend.w}, {color: CSM, text: Z.barLegend.s}, {cls: 'n', text: Z.barLegend.kind}]);
+  const rows = Object.keys(Z.barRow).map(function (key) {
+    if (key === 'storage') {
+      return {key: key, w: ST.window.total, s: ST.stream.total, wp: [ST.window.input, ST.window.peak_live],
+        sp: [ST.stream.state, ST.stream.newest, ST.stream.scratch], ratio: ST.window_over_stream, mark: ST.mark, fm: null};
+    }
+    const r = byKey(P, key);
+    if (r.frame_mark && r.frame_mark.indexOf('model') !== 0) throw new Error('frame mark without a text: ' + r.frame_mark);
+    return {key: key, w: r.window, s: r.frame + r.decision, wp: [], sp: [r.frame, r.decision], ratio: r.ratio_every_hop, mark: r.mark,
+      fm: r.frame_mark || null};
+  });
+  const svg = clear($('barSvg')), X0 = 296, X1 = 900, GH = 54;
+  const ticks = decades(rows.map(function (r) { return r.s; }).concat(rows.map(function (r) { return r.w; })));
+  const x = logScale(ticks[0], ticks[ticks.length - 1], X0, X1), yb = 22 + rows.length * GH;
+  ticks.forEach(function (t) {
+    S(svg, 'line', {x1: x(t), x2: x(t), y1: 18, y2: yb, stroke: t === ticks[0] ? 'var(--axis)' : 'var(--line)'});
+    S(svg, 'text', {x: x(t), y: yb + 14, 'text-anchor': 'middle', 'font-size': 11, class: 'm dim'}, int(t));
+  });
+  S(svg, 'text', {x: 1150, y: 12, 'text-anchor': 'end', 'font-size': 11.5, class: 'dim'}, Z.barRatioH);
+  rows.forEach(function (r, i) {
+    const y0 = 26 + i * GH;
+    S(svg, 'text', {x: X0 - 10, y: y0 + 14, 'text-anchor': 'end', 'font-size': 13}, need(Z.barRow, r.key));
+    if (r.fm) S(svg, 'text', {x: X0 - 10, y: y0 + 31, 'text-anchor': 'end', 'font-size': 11, class: 'dim'}, Z.barPath);
+    [[r.w, r.wp, CW, Z.anim.w, markName(r.mark)], [r.s, r.sp, CSM, Z.anim.s, r.fm ? Z.colModel : markName(r.mark)]].forEach(function (b, j) {
+      const parts = b[1].length ? '（' + b[1].map(one).join(' + ') + '）' : '';
+      const bar = S(svg, 'rect', {x: X0, y: y0 + j * 20, width: x(b[0]) - X0, height: 16, rx: 3, fill: b[2]});
+      S(svg, 'text', {x: x(b[0]) + 7, y: y0 + j * 20 + 12, 'font-size': 11.5, class: 'm'}, one(b[0]) + parts + ' · ' + b[4]);
+      hover(bar, fillT(Z.barTip, {name: need(Z.barRow, r.key), form: b[3], v: one(b[0]) + parts, kind: b[4]}));
+    });
+    S(svg, 'text', {x: 1150, y: y0 + 15, 'text-anchor': 'end', 'font-size': 14, 'font-weight': 600, class: 'm'}, num(r.ratio) + ' ' + Z.unit.x);
+    S(svg, 'text', {x: 1150, y: y0 + 32, 'text-anchor': 'end', 'font-size': 11, class: 'dim'}, r.fm ? Z.ratioMixed : markName(r.mark));
+    if (i) S(svg, 'line', {x1: 20, x2: 1150, y1: y0 - 9, y2: y0 - 9, stroke: 'var(--line)'});
+  });
+}
+
+function intervalSection() {
+  put('s3H', 's3H');
+  put('s3Lead', 's3Lead');
+  put('s3Cap', 's3Cap', {reach_max: REACH_MAX, w_cyc: int(CY.window.cycles)});
+  legend('ivLegend', [{cls: 'l', text: Z.ivLegend.line}, {color: CSM, text: Z.ivLegend.reach}, {color: CW, text: Z.ivLegend.clock},
+    {cls: 'd', text: Z.ivLegend.ref}, {cls: 'x', text: Z.ivLegend.none}]);
+  const B = [[30, 136], [182, 280], [326, 428]];
+  function draw() {
+    const svg = clear($('ivSvg')), r = K();
+    kAxis(svg, 446, B[0][0]);
+    [Z.ivA, Z.ivB, fillT(Z.ivC, {})].forEach(function (t, i) {
+      S(svg, 'text', {x: KX0 - 14, y: B[i][0] - 10, 'font-size': 12.5, 'font-weight': 600}, t);
+      S(svg, 'line', {x1: KX0 - 14, x2: KX1 + 14, y1: B[i][1], y2: B[i][1], stroke: 'var(--axis)'});
+    });
+    const ta = decades(IV.map(function (q) { return q.mac_ratio; }));
+    const ya = logScale(ta[0], ta[ta.length - 1], B[0][1], B[0][0]);
+    ta.forEach(function (t) {
+      S(svg, 'text', {x: KX0 - 20, y: ya(t) + 4, 'text-anchor': 'end', 'font-size': 11, class: 'm dim'}, num(t));
+    });
+    S(svg, 'line', {x1: KX0 - 14, x2: KX1 + 14, y1: ya(1), y2: ya(1), stroke: 'var(--ink-2)', 'stroke-dasharray': '5 4'});
+    S(svg, 'text', {x: KX0 - 8, y: ya(1) - 5, 'font-size': 11, class: 'dim'}, fillT(Z.ivEq, {even: num(MAC.even_interval_hops)}));
+    S(svg, 'path', {d: path(IV.map(function (q) { return [kx(q.interval_hops), ya(q.mac_ratio)]; })), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2});
+    IV.forEach(function (q) {
+      const c = S(svg, 'circle', {cx: kx(q.interval_hops), cy: ya(q.mac_ratio), r: 4, fill: 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 1.5});
+      hover(c, fillT(Z.ivTipA, {k: q.interval_hops, v: num(q.mac_ratio)}));
+    });
+    S(svg, 'text', {x: kx(IV[0].interval_hops) - 4, y: ya(IV[0].mac_ratio) + 19, 'font-size': 11.5, class: 'm halo'}, num(IV[0].mac_ratio) + ' ' + Z.unit.x);
+    const fr = REACH.map(function (q) { return q.reach_fraction; });
+    const b0 = Math.floor(lo(fr) * 100 - 0.5) / 100, b1 = Math.ceil(hi(fr) * 100 + 0.5) / 100;
+    const yr = linScale(b0, b1, B[1][1], B[1][0]);
+    [b0, (b0 + b1) / 2, b1].forEach(function (t) {
+      S(svg, 'line', {x1: KX0 - 14, x2: KX1 + 14, y1: yr(t), y2: yr(t), stroke: 'var(--line)'});
+      S(svg, 'text', {x: KX0 - 20, y: yr(t) + 4, 'text-anchor': 'end', 'font-size': 11, class: 'm dim'}, num(t * 100) + '%');
+    });
+    const xn = kx(REACH_MAX) + 14;
+    S(svg, 'rect', {x: xn, y: B[1][0], width: KX1 + 14 - xn, height: B[1][1] - B[1][0], fill: 'url(#hatch)'});
+    S(svg, 'text', {x: (xn + KX1 + 14) / 2, y: (B[1][0] + B[1][1]) / 2 + 4, 'text-anchor': 'middle', 'font-size': 12, class: 'halo'},
+      fillT(Z.ivNone, {reach_max: REACH_MAX}));
+    S(svg, 'path', {d: path(REACH.map(function (q) { return [kx(q.interval_hops), yr(q.reach_fraction)]; })), fill: 'none', stroke: CSM, 'stroke-width': 1.5, opacity: 0.55});
+    REACH.forEach(function (q, i) {
+      const c = S(svg, 'circle', {cx: kx(q.interval_hops), cy: yr(q.reach_fraction), r: 4.5, fill: CSM, stroke: 'var(--surface)', 'stroke-width': 1.5});
+      hover(c, fillT(Z.ivTipB, {k: q.interval_hops, v: pct(q.reach_fraction), n: int(q.reach_clips), of: int(q.reach_of)}));
+      if (i === 0 || i === REACH.length - 1) {
+        S(svg, 'text', {x: kx(q.interval_hops) + 9, y: yr(q.reach_fraction) + (i ? 4 : 15), 'font-size': 11.5, class: 'm halo'}, pct(q.reach_fraction));
+      }
+    });
+    const tc = decades(IV.map(function (q) { return q.window_clock_hz / 1e6; }).concat([CY.clock_hz / 1e6]));
+    const yc = logScale(tc[0], tc[tc.length - 1], B[2][1], B[2][0]), yk = yc(CY.clock_hz / 1e6);
+    tc.forEach(function (t) {
+      S(svg, 'line', {x1: KX0 - 14, x2: KX1 + 14, y1: yc(t), y2: yc(t), stroke: 'var(--line)'});
+      S(svg, 'text', {x: KX0 - 20, y: yc(t) + 4, 'text-anchor': 'end', 'font-size': 11, class: 'm dim'}, num(t));
+    });
+    S(svg, 'rect', {x: KX0 - 14, y: B[2][0], width: kx(KMIN) - KX0 + 14, height: yk - B[2][0], fill: 'url(#hatch)'});
+    S(svg, 'text', {x: KX0 + 150, y: B[2][0] + 16, 'font-size': 12, class: 'halo'}, fillT(Z.ivShade, {clock: CLOCK}));
+    S(svg, 'line', {x1: KX0 - 14, x2: KX1 + 14, y1: yk, y2: yk, stroke: 'var(--ink-2)', 'stroke-dasharray': '5 4'});
+    S(svg, 'text', {x: KX0 - 8, y: yk + 14, 'font-size': 11, class: 'dim halo'}, fillT(Z.ivClock, {clock: CLOCK}));
+    S(svg, 'line', {x1: kx(KMIN), x2: kx(KMIN), y1: B[2][0], y2: B[2][1], stroke: 'var(--ink-2)', 'stroke-dasharray': '5 4'});
+    S(svg, 'text', {x: kx(KMIN) - 6, y: B[2][1] - 8, 'text-anchor': 'end', 'font-size': 11, class: 'dim halo'}, fillT(Z.ivKmin, {kmin: KMIN}));
+    S(svg, 'path', {d: path(IV.map(function (q) { return [kx(q.interval_hops), yc(q.window_clock_hz / 1e6)]; })), fill: 'none', stroke: CW, 'stroke-width': 2});
+    IV.forEach(function (q) {
+      const c = S(svg, 'circle', {cx: kx(q.interval_hops), cy: yc(q.window_clock_hz / 1e6), r: 4, fill: CW, stroke: 'var(--surface)', 'stroke-width': 1.5});
+      hover(c, fillT(Z.ivTipC, {k: q.interval_hops, v: num(q.window_clock_hz / 1e6)}));
+    });
+    const ys = [ya(r.mac_ratio), yc(r.window_clock_hz / 1e6)];
+    if (r.reach_fraction !== null) ys.push(yr(r.reach_fraction));
+    kMark(svg, B[0][0], B[2][1], ys, B[2][1] - 6);
+    put('ivRead', 'ivRead', {k: r.interval_hops, mac: num(r.mac_ratio), mhz: num(r.window_clock_hz / 1e6),
+      reach: r.reach_clips === null ? Z.reachNone : fillT(Z.reachVal, {pct: pct(r.reach_fraction), n: int(r.reach_clips), of: int(r.reach_of)}),
+      fits: fillT(r.window_fits_clock ? Z.fitsYes : Z.fitsNo, {clock: CLOCK})});
+  }
+  RENDER.push(draw);
+  draw();
+}
+
+function powerSection() {
+  put('s4H', 's4H');
+  put('s4Lead', 's4Lead');
+  const pr = PW.prices;
+  $('pwConsts').innerHTML = fillT(Z.pwConsts, {mac_pj: num(pr.mac_pj), requant_pj: num(pr.requant_pj), read_pj: num(pr.read_pj_bit),
+    write_pj: num(pr.write_pj_bit), ret_pw: num(pr.ret_pw_bit), param_pj: num(pr.param_pj), weight_pj: num(pr.weight_pj_byte)})
+    + '<span class="src">' + fillT(Z.pwSrc, {text: '<code>' + D.placeholder + '</code>'}) + '</span>';
+  put('pwScope', 'pwScope');
+  const inShade = Object.keys(XF).filter(function (key) { return ok(XF[key]) < KMIN; }).length;
+  put('pwCap', 'pwCap', {x_all: num(XO.all_same), x_in: num(XO.input_same), f_all: XF.all_same, f_in: XF.input_same, g_all: XF.all_stream_every_hop, g_in: XF.input_stream_every_hop,
+    shade: inShade ? fillT(Z.pwInShade, {n: inShade, of: Object.keys(XF).length, kmin: KMIN, clock: CLOCK}) : Z.pwOutShade,
+    held_all: int(PW.held.window_all), held_in: int(PW.held.window_input_only), held_s: int(PW.held.stream)});
+  put('pwCap2', 'pwCap2', {limit: num(PW.retention_limit_pw_bit), ret: num(pr.ret_pw_bit), save: num(PW.running_sum_saving_uw),
+    after: num(PW.nodes_after_mean.total)});
+  legend('pwLegend', [{cls: 'l', color: CW, text: Z.pwLegend.all}, {cls: 'd', color: CW, text: Z.pwLegend.input}, {cls: 'l', color: CSM, text: Z.pwLegend.stream},
+    {cls: 'p', color: CSM, text: Z.pwLegend.every}, {cls: 't', text: Z.pwLegend.same}, {cls: 'x', text: fillT(Z.pwLegend.shade, {clock: CLOCK})}]);
+  const SER = [{key: 'window_uw', color: CW, dash: 'none'}, {key: 'window_input_only_uw', color: CW, dash: '7 5'}, {key: 'stream_uw', color: CSM, dash: 'none'}];
+  const Y0 = 64, Y1 = 360;
+  function draw() {
+    const svg = clear($('pwSvg')), r = K(), add = common ? COMMON : 0;
+    const all = [];
+    SER.forEach(function (s) { IV.forEach(function (q) { all.push(q[s.key]); }); });
+    /* one axis for both positions of the toggle, so that the curves are seen to move */
+    const d0 = lo(all) * 0.75, d1 = (hi(all) + COMMON) * 1.35, y = logScale(d0, d1, Y1, Y0);
+    kAxis(svg, 378, Y0);
+    for (let e = Math.floor(Math.log10(d0)); e <= Math.ceil(Math.log10(d1)); e++) {
+      [1, 2, 5].forEach(function (m) {
+        const t = m * Math.pow(10, e);
+        if (t < d0 || t > d1) return;
+        S(svg, 'line', {x1: KX0 - 14, x2: KX1 + 14, y1: y(t), y2: y(t), stroke: 'var(--line)'});
+        S(svg, 'text', {x: KX0 - 20, y: y(t) + 4, 'text-anchor': 'end', 'font-size': 11, class: 'm dim'}, num(t));
+      });
+    }
+    S(svg, 'text', {x: 8, y: Y0 - 8, 'font-size': 11.5, class: 'dim'}, Z.pwY);
+    S(svg, 'rect', {x: KX0 - 14, y: Y0, width: kx(KMIN) - KX0 + 14, height: Y1 - Y0, fill: 'url(#hatch)', opacity: 0.6});
+    S(svg, 'text', {x: KX0 - 4, y: Y1 - 10, 'font-size': 12, class: 'halo'}, fillT(Z.pwShade, {clock: CLOCK, kmin: KMIN}));
+    [['all_same', 'input_same', 12, Z.pwRowSame, 'var(--ink-2)'], ['all_stream_every_hop', 'input_stream_every_hop', 31, Z.pwRowEvery, 'none']].forEach(function (row) {
+      S(svg, 'text', {x: KX0 - 20, y: row[2] + 4, 'text-anchor': 'end', 'font-size': 11, class: 'dim'}, row[3]);
+      row.slice(0, 2).forEach(function (key, j) {
+        const x = kx(ok(XO[key]));
+        S(svg, 'line', {x1: x, x2: x, y1: row[2] + 5, y2: Y1, stroke: 'var(--ink-2)', 'stroke-width': 1, 'stroke-dasharray': j ? '7 5' : row[4] === 'none' ? '2 3' : 'none',
+          opacity: row[4] === 'none' ? 0.6 : 1});
+        const m = S(svg, 'path', {d: 'M' + (x - 5) + ' ' + (row[2] - 5) + ' h10 l-5 9 z', fill: row[4], stroke: 'var(--ink-2)', 'stroke-width': 1.2});
+        S(svg, 'text', {x: x + (row[4] === 'none' ? -9 : 9), y: row[2] + 4, 'text-anchor': row[4] === 'none' ? 'end' : 'start', 'font-size': 11.5, class: 'm'}, num(XO[key]));
+        hover(m, fillT(Z.pwTipX, {row: row[3], which: j ? Z.pwLabIn : Z.pwLabAll, x: num(XO[key])}));
+      });
+    });
+    const ye = y(PW.stream_every_hop.total + add);
+    S(svg, 'line', {x1: KX0 - 14, x2: KX1 + 14, y1: ye, y2: ye, stroke: CSM, 'stroke-width': 1.2, 'stroke-dasharray': '2 3'});
+    SER.forEach(function (s) {
+      S(svg, 'path', {d: path(IV.map(function (q) { return [kx(q.interval_hops), y(q[s.key] + add)]; })), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-dasharray': s.dash});
+      IV.forEach(function (q) {
+        const c = S(svg, 'circle', {cx: kx(q.interval_hops), cy: y(q[s.key] + add), r: 3.5, fill: s.color, stroke: 'var(--surface)', 'stroke-width': 1.2});
+        hover(c, fillT(Z.pwTip, {name: need(Z.pwSeries, s.key), k: q.interval_hops, v: num(q[s.key] + add)}));
+      });
+    });
+    const q1 = IV[2], qe = IV[IV.length - 1];
+    S(svg, 'text', {x: kx(q1.interval_hops) + 10, y: y(q1.window_uw + add) - 8, 'font-size': 12, class: 'halo'}, Z.anim.w);
+    S(svg, 'text', {x: kx(q1.interval_hops), y: y(q1.stream_uw + add) + 18, 'text-anchor': 'middle', 'font-size': 12, class: 'halo'}, Z.anim.s);
+    S(svg, 'text', {x: kx(IV[IV.length - 2].interval_hops) - 10, y: y(qe.window_input_only_uw + add) + 4, 'text-anchor': 'end', 'font-size': 11.5, class: 'halo'}, Z.pwLabIn);
+    S(svg, 'text', {x: kx(IV[IV.length - 3].interval_hops), y: y(IV[IV.length - 3].window_uw + add) - 9, 'text-anchor': 'middle', 'font-size': 11.5, class: 'halo'}, Z.pwLabAll);
+    kMark(svg, Y0, Y1, SER.map(function (s) { return y(r[s.key] + add); }), Y0 + 11);
+    $('pwCommon').className = common ? 'on' : '';
+    put('pwCommon', 'pwBtn', {fe: num(PW.common.frontend_uw), ct: num(PW.common.controller_uw)});
+    put('pwRead', 'pwRead', {k: r.interval_hops, w: num(r.window_uw + add), wi: num(r.window_input_only_uw + add), s: num(r.stream_uw + add),
+      with: common ? fillT(Z.withCommon, {c: num(COMMON)}) : Z.withoutCommon});
+  }
+  $('pwCommon').addEventListener('click', function () {
+    common = !common;
+    draw();
+  });
+  RENDER.push(draw);
+  draw();
+}
+
+function lastSection() {
+  put('s5H', 's5H');
+  put('s5Lead', 's5Lead');
+  put('recH', 'recH');
+  put('coldH', 'coldH');
+  put('recCap', 'recCap', {clips: int(RC.clips), decisions: int(RC.decisions),
+    same: RC.rows.map(function (r) { return int(r.logits_identical); }).join(' 和 ')});
+  legend('recLegend', [{color: CW, text: Z.recLegend.w}, {color: CSM, text: Z.recLegend.s}, {cls: 'v', text: Z.recLegend.iso}]);
+  const svg = clear($('recSvg')), X0 = 78, X1 = 430;
+  const x = linScale(0, hi(RC.rows.map(function (r) { return r.windows; })), X0, X1);
+  RC.rows.forEach(function (r, i) {
+    const y0 = 34 + i * 100, d = r.stream_minus_window;
+    S(svg, 'text', {x: 8, y: y0 - 10, 'font-size': 12.5, 'font-weight': 600}, fillT(Z.recRow, {off: r.offset_hops, n: int(r.windows)}));
+    S(svg, 'text', {x: 552, y: y0 - 10, 'text-anchor': 'end', 'font-size': 12, class: 'm'},
+      fillT(Z.recDiff, {d: (d < 0 ? '−' : '+') + int(Math.abs(d))}));
+    [[r.window_rerun, CW, Z.anim.w], [r.stream, CSM, Z.anim.s]].forEach(function (b, j) {
+      const y = y0 + j * 26;
+      S(svg, 'rect', {x: X0, y: y, width: x(r.windows) - X0, height: 20, rx: 3, fill: 'var(--surface-2)'});
+      const bar = S(svg, 'rect', {x: X0, y: y, width: x(b[0]) - X0, height: 20, rx: 3, fill: b[1]});
+      S(svg, 'text', {x: X0 - 8, y: y + 14, 'text-anchor': 'end', 'font-size': 11.5, class: 'dim'}, b[2]);
+      S(svg, 'text', {x: x(r.windows) + 8, y: y + 14, 'font-size': 12, class: 'm'}, int(b[0]) + ' / ' + int(r.windows));
+      hover(bar, fillT(Z.recTip, {form: b[2], n: int(b[0]), of: int(r.windows), p: pct(b[0] / r.windows)}));
+    });
+    S(svg, 'line', {x1: x(r.isolated), x2: x(r.isolated), y1: y0 - 4, y2: y0 + 50, stroke: 'var(--ink)', 'stroke-width': 2});
+    S(svg, 'text', {x: x(r.isolated) - 6, y: y0 + 63, 'text-anchor': 'end', 'font-size': 11, class: 'dim'}, fillT(Z.recIso, {n: int(r.isolated)}));
+  });
+  put('coldCap', 'coldCap', {full: CS.full_from, clean: CS.clean_from, lag: CS.lag_hops, r_full: num(CF.stream_over_window),
+    r_clean: num(CS.stream_over_window), n_full: CF.decisions_first, n_clean: CS.decisions_first, e_full: num(CF.decisions_even),
+    e_clean: num(CS.decisions_even)});
+  legend('coldLegend', [{color: CW, cls: 'f', text: Z.coldLegend.w}, {color: CSM, cls: 'f', text: Z.coldLegend.s}, {cls: 'n', text: Z.coldLegend.full},
+    {cls: 'n', text: Z.coldLegend.clean}]);
+  const cs = clear($('coldSvg')), C0 = 78, C1 = 540, cx = linScale(0, CS.stream_frames, C0, C1);
+  function mark(xm, ym, solid) {
+    S(cs, 'path', {d: 'M' + (xm - 6) + ' ' + (ym - 12) + ' h12 l-6 10 z', fill: solid ? 'var(--ink-2)' : 'var(--surface)', stroke: 'var(--ink-2)', 'stroke-width': 1.3});
+  }
+  [0, CS.window_frames, CF.stream_frames, CS.stream_frames].forEach(function (f) {
+    S(cs, 'line', {x1: cx(f), x2: cx(f), y1: 26, y2: 208, stroke: 'var(--line)'});
+    S(cs, 'text', {x: cx(f), y: 222, 'text-anchor': 'middle', 'font-size': 11, class: 'm dim'}, int(f));
+  });
+  S(cs, 'text', {x: C1, y: 242, 'text-anchor': 'end', 'font-size': 11.5, class: 'dim'}, Z.coldAxis);
+  S(cs, 'text', {x: C0 - 8, y: 57, 'text-anchor': 'end', 'font-size': 12}, Z.anim.w);
+  S(cs, 'rect', {x: C0, y: 42, width: cx(CS.window_frames) - C0, height: 22, rx: 3, fill: CW, opacity: 0.3});
+  mark(cx(CS.window_frames), 40, true);
+  S(cs, 'text', {x: cx(CS.window_frames) + 12, y: 57, 'font-size': 12, class: 'halo'}, fillT(Z.coldWv, {n: CS.window_frames, nj: num(CS.window_pj / 1e3, 4)}));
+  S(cs, 'text', {x: C0 - 8, y: 161, 'text-anchor': 'end', 'font-size': 12}, Z.anim.s);
+  let at = 0;
+  [[CS.lag_hops, Z.coldLag], [CS.window_frames, Z.coldWin], [CS.lag_hops, Z.coldLag]].forEach(function (seg) {
+    S(cs, 'rect', {x: cx(at) + 1, y: 146, width: cx(at + seg[0]) - cx(at) - 2, height: 22, rx: 3, fill: CSM, opacity: 0.3});
+    S(cs, 'text', {x: (cx(at) + cx(at + seg[0])) / 2, y: 161, 'text-anchor': 'middle', 'font-size': 11.5}, fillT(seg[1], {n: seg[0]}));
+    at += seg[0];
+  });
+  mark(cx(CF.stream_frames), 144, true);
+  mark(cx(CS.stream_frames), 144, false);
+  S(cs, 'text', {x: cx(CF.stream_frames) - 12, y: 139, 'text-anchor': 'end', 'font-size': 12, class: 'halo'},
+    fillT(Z.coldFull, {n: CF.stream_frames, nj: num(CF.stream_pj / 1e3, 4)}));
+  S(cs, 'text', {x: C1 - 12, y: 114, 'text-anchor': 'end', 'font-size': 12, class: 'halo'}, fillT(Z.coldClean, {n: CS.stream_frames, nj: num(CS.stream_pj / 1e3, 4)}));
+  S(cs, 'line', {x1: C0, x2: cx(CS.stream_frames) - 8, y1: 180, y2: 180, stroke: 'var(--ink-2)', 'stroke-dasharray': '3 3'});
+  S(cs, 'text', {x: C0, y: 196, 'font-size': 11.5, class: 'dim'}, Z.coldDirty);
+}
+
+function stateSection() {
+  put('s6H', 's6H');
+  put('s6Lead', 's6Lead');
+  const be = SR.breakeven;
+  const VAR = [[SR.rows, Z.stVar.ref], [SR.rows_running, Z.stVar.run]];
+  const PARTS = [['retention_uw', 'var(--s3)'], ['read_uw', 'var(--s4)'], ['write_uw', 'var(--s5)']];
+  function over(rows) {
+    return rows.filter(function (r) { return r.kind !== 'all' && r.reads_per_byte_s > be.reads_per_s; }).map(function (r) { return need(Z.stKind, r.kind); });
+  }
+  const o0 = over(SR.rows), o1 = over(SR.rows_running);
+  put('s6Cap', 's6Cap', {be: num(be.reads_per_s), extra: num(be.extra_pw_bit), saved: num(be.saved_pj_bit),
+    run: o1.length ? fillT(Z.stRunSome, {names: o1.join('、')}) : Z.stRunNone, ref: o0.length ? fillT(Z.stRefSome, {names: o0.join('、')}) : Z.stRefNone,
+    built: SR.built_has_running_sum ? Z.stBuiltYes : Z.stBuiltNo});
+  legend('stLegend', PARTS.map(function (q) { return {color: q[1], text: need(Z.stPart, q[0])}; }).concat([
+    {cls: 'd', text: fillT(Z.stLegendBe, {be: num(be.reads_per_s)})}]));
+  const svg = clear($('stSvg')), X0 = 250, X1 = 640, XL = 752, R0 = 870, R1 = 1110, GH = 54, yb = 36 + SR.rows.length * GH;
+  const every = SR.rows.concat(SR.rows_running);
+  const tot = function (r) { return sum(PARTS.map(function (q) { return r[q[0]]; })); };
+  const step = Math.pow(10, Math.floor(Math.log10(hi(every.map(tot))))) / 2, top = Math.ceil(hi(every.map(tot)) / step - 1e-9) * step;
+  const x = linScale(0, top, X0, X1);
+  for (let t = 0; t <= top + 1e-9; t += step) {
+    S(svg, 'line', {x1: x(t), x2: x(t), y1: 30, y2: yb, stroke: t ? 'var(--line)' : 'var(--axis)'});
+    S(svg, 'text', {x: x(t), y: yb + 14, 'text-anchor': 'middle', 'font-size': 11, class: 'm dim'}, num(t));
+  }
+  const dec = decades(every.map(function (r) { return r.reads_per_byte_s; }).concat([be.reads_per_s]));
+  const rx = logScale(dec[0], dec[dec.length - 1], R0, R1);
+  dec.forEach(function (t) {
+    S(svg, 'line', {x1: rx(t), x2: rx(t), y1: 30, y2: yb, stroke: 'var(--line)'});
+    S(svg, 'text', {x: rx(t), y: yb + 14, 'text-anchor': 'middle', 'font-size': 11, class: 'm dim'}, num(t));
+  });
+  S(svg, 'line', {x1: rx(be.reads_per_s), x2: rx(be.reads_per_s), y1: 22, y2: yb, stroke: 'var(--ink-2)', 'stroke-dasharray': '5 4'});
+  S(svg, 'text', {x: rx(be.reads_per_s), y: 18, 'text-anchor': 'middle', 'font-size': 11, class: 'dim'}, num(be.reads_per_s));
+  S(svg, 'text', {x: X0, y: 12, 'font-size': 11.5, class: 'dim'}, Z.stAxis);
+  S(svg, 'text', {x: XL, y: 12, 'text-anchor': 'middle', 'font-size': 11.5, class: 'dim'}, Z.stLeakH);
+  S(svg, 'text', {x: R0, y: 12, 'font-size': 11.5, class: 'dim'}, Z.stReadH);
+  SR.rows.forEach(function (r0, i) {
+    const y0 = 40 + i * GH;
+    if (i) S(svg, 'line', {x1: 20, x2: 1150, y1: y0 - 9, y2: y0 - 9, stroke: r0.kind === 'all' ? 'var(--axis)' : 'var(--line)'});
+    S(svg, 'text', {x: 20, y: y0 + 14, 'font-size': 13}, need(Z.stKind, r0.kind));
+    S(svg, 'text', {x: 20, y: y0 + 31, 'font-size': 11, class: 'm dim'}, int(r0.bytes) + ' ' + Z.unit.byte);
+    VAR.forEach(function (v, j) {
+      const r = byKind(v[0], r0.kind), y = y0 + j * 20;
+      let at = 0;
+      S(svg, 'text', {x: X0 - 8, y: y + 12, 'text-anchor': 'end', 'font-size': 11, class: 'dim'}, v[1]);
+      PARTS.forEach(function (q) {
+        const seg = S(svg, 'rect', {x: (x(at) + 1).toFixed(1), y: y, width: Math.max(0.5, x(at + r[q[0]]) - x(at) - 2).toFixed(1), height: 16, rx: 2, fill: q[1]});
+        hover(seg, fillT(Z.stTip, {kind: need(Z.stKind, r.kind), variant: v[1], part: need(Z.stPart, q[0]), v: num(r[q[0]])}));
+        at += r[q[0]];
+      });
+      S(svg, 'text', {x: x(at) + 7, y: y + 12, 'font-size': 11.5, class: 'm'}, num(at) + ' ' + Z.unit.uw);
+      S(svg, 'text', {x: XL, y: y + 12, 'text-anchor': 'middle', 'font-size': 12, class: 'm'}, num(r.leak_ceiling) + ' ' + Z.unit.x);
+      const dot = S(svg, 'circle', {cx: rx(r.reads_per_byte_s), cy: y + 8, r: 4.5, fill: 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 1.5});
+      const below = r.reads_per_byte_s <= be.reads_per_s && rx(r.reads_per_byte_s) > R0 + 60;
+      S(svg, 'text', {x: rx(r.reads_per_byte_s) + (below ? -9 : 9), y: y + 12, 'text-anchor': below ? 'end' : 'start', 'font-size': 11.5, class: 'm halo'},
+        num(r.reads_per_byte_s));
+      hover(dot, fillT(Z.stTipRead, {kind: need(Z.stKind, r.kind), variant: v[1], v: num(r.reads_per_byte_s), be: num(be.reads_per_s)}));
+    });
+  });
+}
+
+function badge() {
+  const bad = D.checks.filter(function (c) { return !c.ok; }).concat(PC.filter(function (c) { return !c.ok; }));
+  const el = $('badge');
+  el.className = 'badge ' + (bad.length ? 'bad' : 'ok');
+  el.textContent = bad.length ? Z.badge.bad + '：' + bad.map(function (c) { return c.key; }).join(', ') : fillT(Z.badge.ok, {n: D.checks.length + PC.length});
+  el.title = D.checks.length + ' + ' + PC.length;
+}
+function theme(t) {
+  document.documentElement.dataset.theme = t;
+}
+$('theme').addEventListener('click', function () { theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); });
+theme(Q.get('theme') === 'dark' ? 'dark' : 'light');
+$('badge').textContent = Z.badge.wait;
+[pageChecks, first, animSection, barSection, intervalSection, powerSection, lastSection, stateSection, kControl].forEach(function (f) {
+  try {
+    f();
+  } catch (e) {
+    check('section_' + f.name + '_rendered', false);
+    const el = $('err');
+    el.style.display = 'block';
+    el.textContent += f.name + ': ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e) + '\n';
+  }
+});
+(Q.get('click') || '').split(',').filter(Boolean).forEach(function (id) { $(id).click(); });
+badge();
+document.body.dataset.tops = Object.keys(Z.nav).map(function (k) { return Math.round($(k).getBoundingClientRect().top + scrollY); }).join(',');
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "candidate": "W1 channels [8,8,16,16]",
+  "selected_indices": {
+    "1": [
+      0,
+      2,
+      3,
+      4,
+      7,
+      8,
+      10,
+      11
+    ],
+    "3": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      8,
+      9,
+      10,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "source_checkpoint": "E:\\vivado\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\NebulaCore-feature-nc-a0-abi2-w8a8-e2e\\targets\\nc_a0_single_macro\\rtl\\v1\\research\\bcresnet_setup\\runs\\w1_channels_seed0\\best.pth",
+  "source_sha256": "64d098930491aefcf54682c6f37642f12d246faad6c9c59079e05dc0ecea0b06",
+  "teacher_checkpoint": "E:\\bcresnet_runtime\\runs\\gscv1_tau1_seed0\\best.pth",
+  "teacher_sha256": "7c7513c1471500d8f0b9221732b4b978750e5ab5e54ecf7fb829cafde1e562d7",
+  "seed": 0,
+  "data_seed": 0,
+  "epochs": 20,
+  "temperature": 2.0,
+  "alpha": 0.5,
+  "learning_rate": 0.001,
+  "optimizer": "fresh SGD momentum=0.9 weight_decay=0.0001; cosine eta_min=lr/100",
+  "loss": "CE control; KD=(1-alpha)*CE+alpha*T*T*KL(teacher || student)",
+  "paired_inputs": true,
+  "paired_dropout": true,
+  "official_test_used": false,
+  "validation": "augment=False, seed=4242; highest accuracy, earliest tie; includes epoch 0",
+  "train_samples": 22246,
+  "validation_samples": 3093,
+  "smoke": false,
+  "index_sha256": {
+    "train": "14b2b1ee8fa3b0c50a2d69dc9db82934148e5a154d8f3c7cedf70461e0d9cd0b",
+    "valid": "ba28e2ad519311718c1cf5c4d8a141a15412aba459b1ac9823d8fffe06d8efef"
+  },
+  "script_sha256": "d6261f726cf9ebcdefd183f9b5b187151554515594d771aea7d0115f1fb3dab7",
+  "torch": "2.7.1+cu118",
+  "model_source_sha256": "fd0ff54c7e9c508dbbcbb5d0b237f63707e6d20dfe22f8cc739a62ffc8cb4bcd",
+  "arm": "ce"
+}

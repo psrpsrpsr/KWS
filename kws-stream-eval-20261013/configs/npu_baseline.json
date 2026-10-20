@@ -1,0 +1,12 @@
+{
+  "name": "baseline-16x16",
+  "pe_rows": 16,
+  "pe_cols": 16,
+  "dataflow": "weight_stationary",
+  "freq_mhz": 200,
+  "sram_kb": 256,
+  "ext_bw_bytes_per_cycle": 4,
+  "dtype_bytes": 1,
+  "energy_pj": {"mac_int8": 0.2, "sram_byte": 1.0, "ext_byte": 50.0},
+  "assumed": ["energy_pj values are placeholders, not measured or sourced"]
+}

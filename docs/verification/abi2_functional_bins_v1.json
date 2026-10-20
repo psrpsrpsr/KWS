@@ -1,0 +1,651 @@
+{
+  "schema": "abi2-functional-v1",
+  "scope": "First plan projections; not complete NPU/KWS coverage; no automatic waivers",
+  "bins": [
+    {
+      "id": 0,
+      "group": "csr",
+      "name": "write.rw.aw_first"
+    },
+    {
+      "id": 1,
+      "group": "csr",
+      "name": "write.rw.w_first"
+    },
+    {
+      "id": 2,
+      "group": "csr",
+      "name": "write.rw.same_cycle"
+    },
+    {
+      "id": 3,
+      "group": "csr",
+      "name": "write.ro.aw_first"
+    },
+    {
+      "id": 4,
+      "group": "csr",
+      "name": "write.ro.w_first"
+    },
+    {
+      "id": 5,
+      "group": "csr",
+      "name": "write.ro.same_cycle"
+    },
+    {
+      "id": 6,
+      "group": "csr",
+      "name": "write.unmapped.aw_first"
+    },
+    {
+      "id": 7,
+      "group": "csr",
+      "name": "write.unmapped.w_first"
+    },
+    {
+      "id": 8,
+      "group": "csr",
+      "name": "write.unmapped.same_cycle"
+    },
+    {
+      "id": 9,
+      "group": "csr",
+      "name": "write.unaligned.aw_first"
+    },
+    {
+      "id": 10,
+      "group": "csr",
+      "name": "write.unaligned.w_first"
+    },
+    {
+      "id": 11,
+      "group": "csr",
+      "name": "write.unaligned.same_cycle"
+    },
+    {
+      "id": 12,
+      "group": "csr",
+      "name": "write.zero_strobe.aw_first"
+    },
+    {
+      "id": 13,
+      "group": "csr",
+      "name": "write.zero_strobe.w_first"
+    },
+    {
+      "id": 14,
+      "group": "csr",
+      "name": "write.zero_strobe.same_cycle"
+    },
+    {
+      "id": 15,
+      "group": "csr",
+      "name": "write.sparse_strobe.aw_first"
+    },
+    {
+      "id": 16,
+      "group": "csr",
+      "name": "write.sparse_strobe.w_first"
+    },
+    {
+      "id": 17,
+      "group": "csr",
+      "name": "write.sparse_strobe.same_cycle"
+    },
+    {
+      "id": 18,
+      "group": "csr",
+      "name": "write.descriptor.aw_first"
+    },
+    {
+      "id": 19,
+      "group": "csr",
+      "name": "write.descriptor.w_first"
+    },
+    {
+      "id": 20,
+      "group": "csr",
+      "name": "write.descriptor.same_cycle"
+    },
+    {
+      "id": 21,
+      "group": "csr",
+      "name": "write.portal.aw_first"
+    },
+    {
+      "id": 22,
+      "group": "csr",
+      "name": "write.portal.w_first"
+    },
+    {
+      "id": 23,
+      "group": "csr",
+      "name": "write.portal.same_cycle"
+    },
+    {
+      "id": 24,
+      "group": "csr",
+      "name": "read.rw"
+    },
+    {
+      "id": 25,
+      "group": "csr",
+      "name": "read.ro"
+    },
+    {
+      "id": 26,
+      "group": "csr",
+      "name": "read.unmapped"
+    },
+    {
+      "id": 27,
+      "group": "csr",
+      "name": "read.unaligned"
+    },
+    {
+      "id": 28,
+      "group": "start",
+      "name": "accepted_idle"
+    },
+    {
+      "id": 29,
+      "group": "start",
+      "name": "rejected_idle"
+    },
+    {
+      "id": 30,
+      "group": "start",
+      "name": "rejected_busy"
+    },
+    {
+      "id": 31,
+      "group": "terminal",
+      "name": "success.overlapping_start_false"
+    },
+    {
+      "id": 32,
+      "group": "terminal",
+      "name": "success.overlapping_start_true"
+    },
+    {
+      "id": 33,
+      "group": "terminal",
+      "name": "error.overlapping_start_false"
+    },
+    {
+      "id": 34,
+      "group": "terminal",
+      "name": "error.overlapping_start_true"
+    },
+    {
+      "id": 35,
+      "group": "terminal",
+      "name": "aborted.overlapping_start_false"
+    },
+    {
+      "id": 36,
+      "group": "terminal",
+      "name": "aborted.overlapping_start_true"
+    },
+    {
+      "id": 37,
+      "group": "dma",
+      "name": "input.split_false.first"
+    },
+    {
+      "id": 38,
+      "group": "dma",
+      "name": "input.split_false.last"
+    },
+    {
+      "id": 39,
+      "group": "dma",
+      "name": "input.split_true.first"
+    },
+    {
+      "id": 40,
+      "group": "dma",
+      "name": "input.split_true.last"
+    },
+    {
+      "id": 41,
+      "group": "dma",
+      "name": "output.split_false.first"
+    },
+    {
+      "id": 42,
+      "group": "dma",
+      "name": "output.split_false.last"
+    },
+    {
+      "id": 43,
+      "group": "dma",
+      "name": "output.split_true.first"
+    },
+    {
+      "id": 44,
+      "group": "dma",
+      "name": "output.split_true.last"
+    },
+    {
+      "id": 45,
+      "group": "error",
+      "name": "rresp_2.first"
+    },
+    {
+      "id": 46,
+      "group": "error",
+      "name": "rresp_2.middle"
+    },
+    {
+      "id": 47,
+      "group": "error",
+      "name": "rresp_2.last"
+    },
+    {
+      "id": 48,
+      "group": "error",
+      "name": "rresp_3.first"
+    },
+    {
+      "id": 49,
+      "group": "error",
+      "name": "rresp_3.middle"
+    },
+    {
+      "id": 50,
+      "group": "error",
+      "name": "rresp_3.last"
+    },
+    {
+      "id": 51,
+      "group": "error",
+      "name": "wrong_rid.first"
+    },
+    {
+      "id": 52,
+      "group": "error",
+      "name": "wrong_rid.middle"
+    },
+    {
+      "id": 53,
+      "group": "error",
+      "name": "wrong_rid.last"
+    },
+    {
+      "id": 54,
+      "group": "error",
+      "name": "early_rlast.first"
+    },
+    {
+      "id": 55,
+      "group": "error",
+      "name": "early_rlast.middle"
+    },
+    {
+      "id": 56,
+      "group": "error",
+      "name": "missing_rlast.last"
+    },
+    {
+      "id": 57,
+      "group": "error",
+      "name": "bresp_2.aligned"
+    },
+    {
+      "id": 58,
+      "group": "error",
+      "name": "bresp_2.first_split"
+    },
+    {
+      "id": 59,
+      "group": "error",
+      "name": "bresp_2.last_split"
+    },
+    {
+      "id": 60,
+      "group": "error",
+      "name": "bresp_3.aligned"
+    },
+    {
+      "id": 61,
+      "group": "error",
+      "name": "bresp_3.first_split"
+    },
+    {
+      "id": 62,
+      "group": "error",
+      "name": "bresp_3.last_split"
+    },
+    {
+      "id": 63,
+      "group": "error",
+      "name": "wrong_bid"
+    },
+    {
+      "id": 64,
+      "group": "abort_recovery",
+      "name": "ar.next_success"
+    },
+    {
+      "id": 65,
+      "group": "abort_recovery",
+      "name": "read.next_success"
+    },
+    {
+      "id": 66,
+      "group": "abort_recovery",
+      "name": "compute.next_success"
+    },
+    {
+      "id": 67,
+      "group": "abort_recovery",
+      "name": "aw.next_success"
+    },
+    {
+      "id": 68,
+      "group": "abort_recovery",
+      "name": "w.next_success"
+    },
+    {
+      "id": 69,
+      "group": "abort_recovery",
+      "name": "b.next_success"
+    },
+    {
+      "id": 70,
+      "group": "abort_recovery",
+      "name": "completion.next_success"
+    },
+    {
+      "id": 71,
+      "group": "reset_recovery",
+      "name": "hard.ar.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 72,
+      "group": "reset_recovery",
+      "name": "hard.ar.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 73,
+      "group": "reset_recovery",
+      "name": "hard.read.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 74,
+      "group": "reset_recovery",
+      "name": "hard.read.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 75,
+      "group": "reset_recovery",
+      "name": "hard.compute.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 76,
+      "group": "reset_recovery",
+      "name": "hard.compute.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 77,
+      "group": "reset_recovery",
+      "name": "hard.aw.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 78,
+      "group": "reset_recovery",
+      "name": "hard.aw.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 79,
+      "group": "reset_recovery",
+      "name": "hard.w.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 80,
+      "group": "reset_recovery",
+      "name": "hard.w.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 81,
+      "group": "reset_recovery",
+      "name": "hard.b.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 82,
+      "group": "reset_recovery",
+      "name": "hard.b.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 83,
+      "group": "reset_recovery",
+      "name": "hard.descriptor.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 84,
+      "group": "reset_recovery",
+      "name": "hard.descriptor.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 85,
+      "group": "reset_recovery",
+      "name": "hard.parameter.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 86,
+      "group": "reset_recovery",
+      "name": "hard.parameter.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 87,
+      "group": "reset_recovery",
+      "name": "hard.configuration.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 88,
+      "group": "reset_recovery",
+      "name": "hard.configuration.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 89,
+      "group": "reset_recovery",
+      "name": "flush.ar.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 90,
+      "group": "reset_recovery",
+      "name": "flush.ar.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 91,
+      "group": "reset_recovery",
+      "name": "flush.read.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 92,
+      "group": "reset_recovery",
+      "name": "flush.read.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 93,
+      "group": "reset_recovery",
+      "name": "flush.compute.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 94,
+      "group": "reset_recovery",
+      "name": "flush.compute.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 95,
+      "group": "reset_recovery",
+      "name": "flush.aw.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 96,
+      "group": "reset_recovery",
+      "name": "flush.aw.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 97,
+      "group": "reset_recovery",
+      "name": "flush.w.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 98,
+      "group": "reset_recovery",
+      "name": "flush.w.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 99,
+      "group": "reset_recovery",
+      "name": "flush.b.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 100,
+      "group": "reset_recovery",
+      "name": "flush.b.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 101,
+      "group": "reset_recovery",
+      "name": "flush.descriptor.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 102,
+      "group": "reset_recovery",
+      "name": "flush.descriptor.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 103,
+      "group": "reset_recovery",
+      "name": "flush.parameter.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 104,
+      "group": "reset_recovery",
+      "name": "flush.parameter.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 105,
+      "group": "reset_recovery",
+      "name": "flush.configuration.epoch_id_reuse_false.next_success"
+    },
+    {
+      "id": 106,
+      "group": "reset_recovery",
+      "name": "flush.configuration.epoch_id_reuse_true.next_success"
+    },
+    {
+      "id": 107,
+      "group": "reload",
+      "name": "normal.reuse"
+    },
+    {
+      "id": 108,
+      "group": "reload",
+      "name": "normal.program_changed"
+    },
+    {
+      "id": 109,
+      "group": "reload",
+      "name": "normal.model_changed"
+    },
+    {
+      "id": 110,
+      "group": "reload",
+      "name": "normal.both_changed"
+    },
+    {
+      "id": 111,
+      "group": "reload",
+      "name": "after_hard.reuse"
+    },
+    {
+      "id": 112,
+      "group": "reload",
+      "name": "after_hard.program_changed"
+    },
+    {
+      "id": 113,
+      "group": "reload",
+      "name": "after_hard.model_changed"
+    },
+    {
+      "id": 114,
+      "group": "reload",
+      "name": "after_hard.both_changed"
+    },
+    {
+      "id": 115,
+      "group": "reload",
+      "name": "after_flush.reuse"
+    },
+    {
+      "id": 116,
+      "group": "reload",
+      "name": "after_flush.program_changed"
+    },
+    {
+      "id": 117,
+      "group": "reload",
+      "name": "after_flush.model_changed"
+    },
+    {
+      "id": 118,
+      "group": "reload",
+      "name": "after_flush.both_changed"
+    },
+    {
+      "id": 119,
+      "group": "backpressure_recovery",
+      "name": "abort.AR.wait_2_to_31.next_success"
+    },
+    {
+      "id": 120,
+      "group": "backpressure_recovery",
+      "name": "abort.R.wait_2_to_31.next_success"
+    },
+    {
+      "id": 121,
+      "group": "backpressure_recovery",
+      "name": "abort.AW.wait_2_to_31.next_success"
+    },
+    {
+      "id": 122,
+      "group": "backpressure_recovery",
+      "name": "abort.W.wait_2_to_31.next_success"
+    },
+    {
+      "id": 123,
+      "group": "backpressure_recovery",
+      "name": "abort.B.wait_2_to_31.next_success"
+    },
+    {
+      "id": 124,
+      "group": "backpressure_recovery",
+      "name": "reset.AR.wait_2_to_31.next_success"
+    },
+    {
+      "id": 125,
+      "group": "backpressure_recovery",
+      "name": "reset.R.wait_2_to_31.next_success"
+    },
+    {
+      "id": 126,
+      "group": "backpressure_recovery",
+      "name": "reset.AW.wait_2_to_31.next_success"
+    },
+    {
+      "id": 127,
+      "group": "backpressure_recovery",
+      "name": "reset.W.wait_2_to_31.next_success"
+    },
+    {
+      "id": 128,
+      "group": "backpressure_recovery",
+      "name": "reset.B.wait_2_to_31.next_success"
+    }
+  ]
+}

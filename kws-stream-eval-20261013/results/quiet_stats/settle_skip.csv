@@ -1,0 +1,16 @@
+start_frame,floor,variant,role,executed_hops,skipped_hops,hop_counter,hops_compared,values_compared,equal,decisions_equal,first_difference_hop,first_difference_node_index,first_difference_what
+1000,-72,"skip after the outputs settle, hop counter stopped",check,190,210,stopped,300,1323600,True,True,,,
+1000,-72,"skip after every ring is uniform, hop counter running",check,191,209,running,300,1323600,True,True,,,
+1000,-72,"one hop earlier, hop counter stopped",probe,189,211,stopped,300,1323600,True,True,,,
+1000,-72,"two hops earlier, hop counter stopped",probe,188,212,stopped,300,1323600,False,True,0,79,window sum
+1000,-72,"after the outputs settle, hop counter running",probe,190,210,running,300,1323600,False,False,95,79,window sum
+8000,-72,"skip after the outputs settle, hop counter stopped",check,197,203,stopped,300,1323600,True,True,,,
+8000,-72,"skip after every ring is uniform, hop counter running",check,198,202,running,300,1323600,True,True,,,
+8000,-72,"one hop earlier, hop counter stopped",probe,196,204,stopped,300,1323600,True,True,,,
+8000,-72,"two hops earlier, hop counter stopped",probe,195,205,stopped,300,1323600,False,True,0,79,window sum
+8000,-72,"after the outputs settle, hop counter running",probe,197,203,running,300,1323600,False,False,0,79,window sum
+15000,-72,"skip after the outputs settle, hop counter stopped",check,199,201,stopped,300,1323600,True,True,,,
+15000,-72,"skip after every ring is uniform, hop counter running",check,200,200,running,300,1323600,True,True,,,
+15000,-72,"one hop earlier, hop counter stopped",probe,198,202,stopped,300,1323600,True,True,,,
+15000,-72,"two hops earlier, hop counter stopped",probe,197,203,stopped,300,1323600,False,True,0,79,window sum
+15000,-72,"after the outputs settle, hop counter running",probe,199,201,running,300,1323600,False,False,2,79,window sum

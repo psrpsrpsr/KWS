@@ -5,3 +5,14 @@
 *.jpeg binary
 *.gif binary
 *.pdf binary
+
+# Reviewed research/evaluation packages contain byte-level SHA-256 manifests.
+# Preserve their original bytes, including line endings, across checkouts.
+algorithm/** -text
+kws-stream-eval-20261013/** -text
+generated/stream/** -text
+*.zip binary
+*.pth binary
+*.npz binary
+*.npy binary
+*.bin binary

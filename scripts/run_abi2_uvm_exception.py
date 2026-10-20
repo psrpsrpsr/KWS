@@ -15,6 +15,8 @@ from run_abi2_uvm_w3 import job_evidence as full_evidence
 from run_abi2_uvm_compute_abort import job_evidence as phase_evidence
 sys.path.insert(0,str(ROOT))
 from tools.abi2_uvm_fixture import authenticate, publish_assets
+from tools.abi2_functional_coverage import parse as parse_coverage, aggregate as aggregate_coverage
+from tools.abi2_coverage_provenance import validate_seed
 
 
 # Registry is executable traceability: case -> suite, test, stimulus, evidence.
@@ -86,14 +88,22 @@ def main():
     p.add_argument("--group",action="append",choices=tuple(dict.fromkeys(v[0] for v in CASES.values())))
     p.add_argument("--baseline",default="docs/verification/abi2_verification_baseline_recovery_final.json")
     p.add_argument("--workers", type=int, choices=range(1,7), default=1)
-    p.add_argument("--seed",type=int,default=1)
+    p.add_argument("--seed",type=int,action="append",help="Repeat for a reproducible multi-seed campaign")
     p.add_argument("--stage-timeout",type=int,default=1200)
+    p.add_argument("--coverage",action="store_true",help="Observe functional bins and retain native statement/branch databases")
+    p.add_argument("--coverage-mode",choices=("functional","native"),default="functional",
+                   help="native additionally enables experimental statement/branch instrumentation")
     a=p.parse_args()
-    if a.seed<0 or a.stage_timeout<=0: p.error("invalid seed/timeout")
+    seeds=list(dict.fromkeys(a.seed or [1]))
+    if any(seed<0 for seed in seeds) or a.stage_timeout<=0: p.error("invalid seed/timeout")
     sys.stdout.reconfigure(errors="replace")
     work=ROOT/"build"/f"abi2-uvm-exception-{datetime.now():%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:8]}"
     work.mkdir(parents=True)
     r={"passed":False,"scope":"Exception closure regression; selected groups/cases only; no random/audio signoff claim","started_utc":datetime.now(timezone.utc).isoformat(),"command":sys.argv,"stages":[],"runs":[],"sources":[],"installed_inputs":[]}
+    r['coverage_mode']=a.coverage_mode if a.coverage else None
+    if a.coverage:
+        r['required_named_groups']=True
+        r['coverage_model']='abi2-observed-named-v3-observed-generation-transition'
     report_lock = Lock()
     stopped = Event()
     def save(): (work/"report.json").write_text(json.dumps(r,indent=2)+"\n",encoding="utf-8")
@@ -131,29 +141,62 @@ def main():
 
         selected=list(dict.fromkeys(a.case or [k for k,v in CASES.items() if not a.group or v[0] in a.group]))
         r["selected_cases"]=selected
-        r["workers"]=min(a.workers,len(selected))
+        selected_runs=[dict(case=case,seed=seed) for seed in seeds for case in selected]
+        r["selected_runs"]=selected_runs
+        r["workers"]=min(a.workers,len(selected_runs))
         queue=Queue()
-        for case in selected: queue.put(case)
+        for row in selected_runs: queue.put(row)
         compile_cmd=cmd+[str(s) for s in sources]
         def worker(worker_id):
             cwd=work/f"worker_{worker_id}"
             cwd.mkdir()
             try:
                 stage(f"compile_worker_{worker_id}",compile_cmd,cwd)
-                stage(f"elaborate_worker_{worker_id}",[str(toolpaths["xelab"]),"abi2_uvm_exception_top","--snapshot","exception_snapshot","--timescale","1ns/1ps","--uvm_version","1.2","-L","uvm","--mt","off"],cwd)
+                elab=[str(toolpaths["xelab"]),"abi2_uvm_exception_top","--snapshot","exception_snapshot","--timescale","1ns/1ps","--uvm_version","1.2","-L","uvm","--mt","off"]
+                if a.coverage and a.coverage_mode=='native': elab += ["--cc_type","sb","--cc_dir",cwd.as_posix(),"--cc_db","exception_snapshot"]
+                stage(f"elaborate_worker_{worker_id}",elab,cwd)
+                snapshot_files=[p for p in (cwd/'xsim.dir/exception_snapshot').iterdir()
+                    if p.is_file() and p.suffix in ('.exe','.dll','.mem','.rtti','.reloc','.svtype','.type','.xdbg','.dbg')]
+                if not snapshot_files: raise ValueError('missing compiled snapshot files')
+                with report_lock:
+                    r.setdefault('compiled_snapshots',[]).append(dict(worker=worker_id,cwd=str(cwd),
+                        snapshot='exception_snapshot',files=source_inventory(snapshot_files,[])))
+                    save()
                 while not stopped.is_set():
-                    try: case=queue.get_nowait()
+                    try: chosen=queue.get_nowait()
                     except Empty: break
+                    case=chosen['case'];seed=chosen['seed']
                     group,suite,test,jobs,plus,_=CASES[case]
-                    simcmd=[str(toolpaths["xsim"]),"exception_snapshot","--R","--onerror","quit","--onfinish","quit","--nosignalhandlers","--sv_seed",str(a.seed)]
-                    for arg in (f"ABI2_FIXTURE_DIR={assetdir.as_posix()}",f"ABI2_W3_JOBS={jobs}",f"UVM_TESTNAME={test}",*plus):
+                    simcmd=[str(toolpaths["xsim"]),"exception_snapshot","--R","--onerror","quit","--onfinish","quit","--nosignalhandlers","--sv_seed",str(seed)]
+                    if a.coverage:
+                        covdir=cwd/"coverage"/f'{case}_seed{seed}';covdir.mkdir(parents=True)
+                        tcl=covdir/"collect.tcl"
+                        tcl.write_text("run all\nwrite_xsim_coverage -cov_db_dir {"+covdir.as_posix()+"} -cov_db_name observed\nputs ABI2_COVERAGE_SAVED\nquit\n")
+                        simcmd=[str(toolpaths["xsim"]),"exception_snapshot","--tclbatch",tcl.as_posix(),"--onerror","quit","--onfinish","stop","--nosignalhandlers","--sv_seed",str(seed),"--cov_db_dir",covdir.as_posix(),"--cov_db_name","observed","--testplusarg","ABI2_FUNCTIONAL_COVERAGE"]
+                        if a.coverage_mode=='functional':
+                            simcmd=[str(toolpaths["xsim"]),"exception_snapshot","--R","--onerror","quit","--onfinish","quit","--nosignalhandlers","--sv_seed",str(seed),"--cov_db_dir",covdir.as_posix(),"--cov_db_name","observed","--testplusarg","ABI2_FUNCTIONAL_COVERAGE"]
+                    for arg in (f"ABI2_FIXTURE_DIR={assetdir.as_posix()}",f"ABI2_W3_JOBS={jobs}",f"UVM_TESTNAME={test}",f"BP_SEED={seed}",*plus):
                         simcmd += ["--testplusarg",f'"{arg}"']
-                    s,log=run_stage(simcmd,cwd,f"run_{a.seed}_{case}",a.stage_timeout)
+                    s,log=run_stage(simcmd,cwd,f"run_{seed}_{case}",a.stage_timeout)
                     v=evaluate_uvm(log,s["exit_code"],suite,s["timeout"])
                     ok=v["passed"] and evidence(log,case)
+                    coverage={}
+                    if a.coverage:
+                        try:
+                            coverage['functional_coverage']=parse_coverage(log)
+                            if coverage['functional_coverage']['named_groups_status']!='native_verified':
+                                raise ValueError('current campaign requires all native named groups')
+                            validate_seed(simcmd,seed,log,case.startswith('covbp_'))
+                            dbs=[covdir/"xsim.covdb/observed/xsim.covinfo"]
+                            if a.coverage_mode=='native':dbs.append(covdir/"xsim.codeCov/observed/xsim.CCInfo")
+                            if (a.coverage_mode=='native' and len(re.findall(r'^ABI2_COVERAGE_SAVED$',log,re.M))!=1) or any(not p.is_file() or p.stat().st_size==0 for p in dbs):
+                                raise ValueError('missing explicit coverage export or nonempty database')
+                            coverage['coverage_databases']=source_inventory(dbs,[])
+                        except Exception as exc:
+                            ok=False;coverage['coverage_failure']=str(exc)
                     with report_lock:
-                        r["runs"].append({"case":case,"suite":suite,"seed":a.seed,"worker":worker_id,"stage":s,"verdict":v,"passed":ok})
-                        print(f"[{'PASS' if ok else 'FAIL'}] {case}: {v}",flush=True)
+                        r["runs"].append({"case":case,"suite":suite,"seed":seed,"worker":worker_id,"stage":s,"verdict":v,"passed":ok,**coverage})
+                        print(f"[{'PASS' if ok else 'FAIL'}] {case} seed={seed}: {v}",flush=True)
                         if not ok:
                             stopped.set()
                             print(log[-6000:],flush=True)
@@ -166,7 +209,16 @@ def main():
         with ThreadPoolExecutor(max_workers=r["workers"]) as executor:
             list(executor.map(worker,range(r["workers"])))
         r["changed_inputs"]=[e["path"] for e in r["sources"]+r["installed_inputs"] if sha256_file(Path(e["path"]))!=e["sha256"]]
-        r["passed"]=bool(len(r["runs"])==len(selected) and all(x["passed"] for x in r["runs"]) and not r["changed_inputs"] and not r.get("worker_failures"))
+        r["passed"]=bool(len(r["runs"])==len(selected_runs) and all(x["passed"] for x in r["runs"]) and not r["changed_inputs"] and not r.get("worker_failures"))
+        if a.coverage:
+            r['functional_coverage']=aggregate_coverage(r['runs'])
+            collected=a.coverage_mode=='native' and any(x['passed'] and x.get('coverage_databases') for x in r['runs'])
+            r['code_coverage']={'statement':'native database collected; report pending' if collected else 'no passing collection',
+                                'branch':'native database collected; report pending' if collected else 'no passing collection',
+                                'toggle':'unsupported in installed XSim 2021.1 probe',
+                                'fsm':'unsupported in installed XSim 2021.1 probe',
+                                'scope':'raw work-library coverage includes DUT and TB; no DUT percentage claimed',
+                                'report_limitation':'xcrg access violation in minimal probe; generator not invoked here'}
     except Exception as exc:
         r["failure"]=f"{type(exc).__name__}: {exc}"; print(r["failure"],flush=True)
     finally:

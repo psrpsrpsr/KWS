@@ -1,0 +1,68 @@
+[
+  {
+    "variant": "baseline",
+    "seed0_accuracy_pct": 96.7280163599182,
+    "seed1_accuracy_pct": null,
+    "seed2_accuracy_pct": null,
+    "completed_seeds": 1,
+    "mean_accuracy_pct": 96.7280163599182,
+    "standard_error_pp": null,
+    "fp32_persistent_state_bytes": 46216,
+    "lookahead_frames": 58
+  },
+  {
+    "variant": "8",
+    "seed0_accuracy_pct": 95.93047034764827,
+    "seed1_accuracy_pct": null,
+    "seed2_accuracy_pct": null,
+    "completed_seeds": 1,
+    "mean_accuracy_pct": 95.93047034764827,
+    "standard_error_pp": null,
+    "fp32_persistent_state_bytes": 23816,
+    "lookahead_frames": 26
+  },
+  {
+    "variant": "8_4",
+    "seed0_accuracy_pct": 96.56441717791411,
+    "seed1_accuracy_pct": null,
+    "seed2_accuracy_pct": null,
+    "completed_seeds": 1,
+    "mean_accuracy_pct": 96.56441717791411,
+    "standard_error_pp": null,
+    "fp32_persistent_state_bytes": 14856,
+    "lookahead_frames": 10
+  },
+  {
+    "variant": "8_4_2",
+    "seed0_accuracy_pct": 96.44171779141104,
+    "seed1_accuracy_pct": null,
+    "seed2_accuracy_pct": null,
+    "completed_seeds": 1,
+    "mean_accuracy_pct": 96.44171779141104,
+    "standard_error_pp": null,
+    "fp32_persistent_state_bytes": 11976,
+    "lookahead_frames": 6
+  },
+  {
+    "variant": "8_4_2_1",
+    "seed0_accuracy_pct": 96.09406952965236,
+    "seed1_accuracy_pct": null,
+    "seed2_accuracy_pct": null,
+    "completed_seeds": 1,
+    "mean_accuracy_pct": 96.09406952965236,
+    "standard_error_pp": null,
+    "fp32_persistent_state_bytes": 10056,
+    "lookahead_frames": 4
+  },
+  {
+    "variant": "full",
+    "seed0_accuracy_pct": 96.23721881390593,
+    "seed1_accuracy_pct": 96.44171779141104,
+    "seed2_accuracy_pct": 96.09406952965236,
+    "completed_seeds": 3,
+    "mean_accuracy_pct": 96.25766871165644,
+    "standard_error_pp": 0.10087695014961297,
+    "fp32_persistent_state_bytes": 10056,
+    "lookahead_frames": 0
+  }
+]

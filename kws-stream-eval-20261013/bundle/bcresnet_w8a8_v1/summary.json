@@ -1,0 +1,50 @@
+{
+  "format": "bcresnet_hw_export_summary_v1",
+  "golden_bundle": {
+    "accuracy_percent": 100.0,
+    "bundle_sha256": "0259f5964d693d363f9f8d2192cb676f25a5ff4cf8c52967088fc6545e22653c",
+    "directory": "E:\\24212020150\\kws soc\\qualcomm-kws\\bcresnet-main\\artifacts\\bcresnet_w8a8_v1\\golden",
+    "dtype_counts": {
+      "<i8": 2,
+      "|i1": 83
+    },
+    "manifest": "E:\\24212020150\\kws soc\\qualcomm-kws\\bcresnet-main\\artifacts\\bcresnet_w8a8_v1\\golden\\manifest.json",
+    "manifest_sha256": "b99f4f9a000dda147c57b23a474610f1239481706ba2d12291794c691e9a83ee",
+    "mem": {
+      "directory": "E:\\24212020150\\kws soc\\qualcomm-kws\\bcresnet-main\\artifacts\\bcresnet_w8a8_v1\\golden\\mem",
+      "file_count": 85,
+      "index": "E:\\24212020150\\kws soc\\qualcomm-kws\\bcresnet-main\\artifacts\\bcresnet_w8a8_v1\\golden\\mem\\index.json",
+      "index_sha256": "90fb4b9133bc09661e8bf168895e45dddc6f64e1b283c779a43951e8b4071f16",
+      "total_byte_lines": 3529920
+    },
+    "node_capture_count": 81,
+    "num_correct": 8,
+    "num_samples": 8,
+    "tensor_count": 85,
+    "total_tensor_bytes": 3529920,
+    "verified": true
+  },
+  "mem": {
+    "directory": "E:\\24212020150\\kws soc\\qualcomm-kws\\bcresnet-main\\artifacts\\bcresnet_w8a8_v1\\mem",
+    "file_count": 290,
+    "index": "E:\\24212020150\\kws soc\\qualcomm-kws\\bcresnet-main\\artifacts\\bcresnet_w8a8_v1\\mem\\index.json",
+    "index_sha256": "21c29beb6ddaf640c071baefc26a32cefd61dac4308ac45348b70d6b9e2782b6",
+    "total_byte_lines": 31740
+  },
+  "model_bundle": {
+    "bundle_sha256": "196c0577b0aecaf5943b672b24e0b450bc4fe9ad78aaa70001b0bb7fe51b9f07",
+    "directory": "E:\\24212020150\\kws soc\\qualcomm-kws\\bcresnet-main\\artifacts\\bcresnet_w8a8_v1",
+    "dtype_counts": {
+      "<f8": 126,
+      "<i4": 222,
+      "<i8": 12,
+      "|i1": 56
+    },
+    "manifest": "E:\\24212020150\\kws soc\\qualcomm-kws\\bcresnet-main\\artifacts\\bcresnet_w8a8_v1\\manifest.json",
+    "manifest_sha256": "f4893bbff1696393b384129598173977eb948e0f56b8d2ebd513314c61e1f282",
+    "tensor_count": 416,
+    "total_tensor_bytes": 37900,
+    "verified": true
+  },
+  "numeric_contract_version": "bcresnet_w8a8_fpga_asic_v1"
+}

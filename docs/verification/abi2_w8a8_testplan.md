@@ -1,5 +1,15 @@
 # ABI2 / W8A8 系统验证 Testplan
 
+2026-10-13 KWS 执行观察增量：TP-NUM-02 / R03 / R10 的固定程序指令映射获得[真实 DUT 证据](../../output/abi2_kws_execution_coverage_20261013.md)，独立 138/138 个 descriptor 接受/成功退休 bins 命中，完整数值 scoreboard 与来源审计通过。该分母与下述 129 bins 分开；17 个边界标签不是中间 tensor 数值比较，算术边界、其他程序/模型与整个 TP-NUM-02 仍不据此整体关闭。
+
+2026-10-13：[功能覆盖闭合报告](../../output/abi2_functional_coverage_progress_20261013.md)与独立审计确认，76/76 次通过运行命中当前声明的 **129/129 项功能义务（100%）**，没有通过豁免减少分母。补齐错误 beat 位置、abort/reset 恢复、实际在途配置取消、跨 epoch job ID 同/异及 model/program generation 变化；mixed seed 1/7/19/73 与五种定向背压 profile 均有实际事件证据。此前一次 simulator exit=3 的失败尝试保留，原 case 同冻结源码真实重跑 PASS，失败日志不贡献覆盖。此节点仅关闭这 129 项有界义务；不是全 NPU/KWS、全量算子/数值交叉、本轮 100-audio 或整体 M3/M4 签核。生产 RTL 未改。
+
+2026-10-12：[本轮功能覆盖报告](../../output/abi2_functional_coverage_progress_20261012.md)将第 5 节的首批投影落实为 129 个原生 covergroup bins 与独立事件计数；9/9 项固定快照真实 UVM 通过，实际命中 63 项并经审计。CSR/START/DMA 本轮投影全命中，不代表完整需求交叉已闭合；66 项未命中且未自动豁免。statement/branch 原始库已探测，报告/退出工具故障尚未解决；toggle/FSM 本机选项不可用，均不以自制比例替代原生指标。生产 RTL 未改。
+
+2026-09-22：TP-AUDIO-02 本轮固定 100 条 AXI/UVM 集合已验收，见[验收清单](abi2_audio_closure.md)与[最终报告](../../output/abi2_uvm_audio100_report_20260922.md)。100/100 任务、1200/1200 logits bytes、400/400 padding bytes 通过；分类 97/100 单独统计。50 个两任务批次均施加五通道有界随机延迟，每批只装载/COMMIT 一次；不是单次连续 100-job。数据重认证、6 项参考正负测、65 项 host、两任务零背压 smoke 及联合源码/原始日志审计通过。生产 RTL 和 D01–D12 未改。TP-AUDIO-01 core-only 重跑、最终全量 RTL suite 和完整 M3/M4 仍不据此签核；下文旧日期的“100-audio 未关闭”保留历史范围，以本条增量为准。
+
+2026-09-21 后续有界随机背压节点已验收：[阶段报告](../../output/abi2_bounded_backpressure_report_20260921.md)与[验收清单](abi2_backpressure_closure.md)。TP-DMA-02 的本轮预声明 60/60 项实际命中、新增 19/19 次真实 DUT 仿真（14 正常 + 5 恢复）、12 项 UVC/checker 自测、重跑 59 项定向 DUT 与 45 项 host 均通过，五通道独立性、同 seed 重放及联合源码/原始日志审计通过。生产 RTL 和 D01–D12 未改。仅关闭清单列出的有限背压与恢复交叉，不关闭所有随机错误组合、最终全量 RTL suite 或最新版 AXI/UVM 100-audio；历史条目的待办应结合此增量阅读。
+
 2026-09-21 已完成本轮有界定向异常／恢复节点：[阶段报告](../../output/abi2_exception_matrix_report_20260920.md)与[59 项用例索引](abi2_exception_matrix_cases.md)。同一 recovery-final 基线的 59/59 项真实 DUT UVM（55＋4）、23 项 RTL 单测、58 组 DMA-only、21 项 checker 自测、28 项 host 测试通过，联合源码／原始日志审计通过。共同 hard flush 的 loader、preflight 与执行子模块永久等待缺陷已修复，D01–D12 不变。本结论仅关闭报告列举的定向集合；随机交叉、任意配置半事务组合、全量最终 RTL suite 与最新版 100-audio 未关闭，整个 M3/M4 不整体签核。下文旧状态均保留其历史日期范围。
 
 配置推进（2026-09-20）：D12 基线新增 TP-LOAD-03 的 11 类 COMMIT 拒绝、原 active 推理及修复重提交后推理；TP-PREF-01 新增首/中/末 descriptor 非法 opcode 的 accepted START 失败和修复后第四项完整推理，两个 DUT suite 均 PASS。详见 [配置/preflight 报告](../../output/abi2_uvm_config_preflight_report_20260920.md)。未修改 RTL，不关闭非法参数/全部 reset/随机矩阵。
@@ -26,7 +36,7 @@ D10 批准与执行（2026-09-20）：用户选择仅匹配 RID 的 late RLAST �
 
 执行更新（2026-09-16）：[W3c 报告](../../output/abi2_uvm_stage_w3c_report.md)记录两不同输入连续任务、跨 4 KiB、collector 顺序修复及正负测。D05 现已获用户批准：保留 CSR 的保守限制，base + length（末尾后一地址）必须能用 64 bit 表示；参考模型和边界测试同步，RTL 不变。决策关闭不代表整个 testplan 闭合，下文历史记录保留各自范围。
 
-版本：1.14（新增定向异常／恢复节点验收记录；D01–D12 不变）。更新日期：2026-09-21。统一规则见 [Spec MD](../../spec/abi2/abi2_interface_contract_spec.md) / [PDF](../../output/pdf/abi2_interface_contract_spec_v1_6.pdf)。
+版本：1.16（新增固定 100 条 AXI/UVM 语音节点验收记录；D01–D12 不变）。更新日期：2026-09-22。统一规则见 [Spec MD](../../spec/abi2/abi2_interface_contract_spec.md) / [PDF](../../output/pdf/abi2_interface_contract_spec_v1_6.pdf)。
 
 最新执行：[busy 配置/staging 报告](../../output/abi2_uvm_busy_config_report.md)已通过受保护 busy 写拒绝、inactive staging、idle recommit 和连续两任务；下文早期阶段“尚未闭合”保留历史范围，当前未闭合项仍包括完整异常恢复、随机交叉及最新版 100-audio。
 
@@ -146,6 +156,8 @@ D01-D09 的用户决策均已明确；决策批准不代表测试闭合。按工
 | TP-REG-01 | M4/P0 | R10 | 同一最终源码快照全量 ABI2 RTL suite＋现有 AXI directed tests＋上述必需UVM case；记录所有退出码/marker/seed/输入哈希，无遗漏必需项 |
 
 ## 5. 覆盖率、oracle 和误报控制
+
+2026-10-13 已执行实现：15 个原生 covergroup（含 `checkpoints` 总账）、25 个 coverpoint、8 个 cross。命名组与总账描述同一组义务的不同属性/交叉投影，不累加分母；跨运行采用兼容源码下稳定 bin ID 的命中并集，不平均百分比，也不冒充原生合并数据库。76 次通过运行均有原生百分比与事件计数一致性检查。额外背压观察集合 60/60 单独报告，不加到 129。statement/branch 仍因本机报告/退出工具问题没有有效 DUT 百分比，toggle/FSM 本机选项探针不可用，四类原生代码指标均保持 N/A。
 
 必要功能 bins：CSR 访问类别×AW/W 顺序；任务结果×是否已有运行任务；成功/拒绝 START；输入/输出方向×4 KiB split×首末 burst；合法背压位置×恢复阶段；error 类型×实际 beat 位置；abort 命中阶段×下一任务结果；reset epoch×job ID 复用；model/program generation×reload方式。只交叉可达组合，未命中项用定向补齐；不可达必须说明原因并评审。
 
