@@ -1,0 +1,36 @@
+{
+  "releases/kws-causal-characterization-v0.1-20261020": {
+    "archive_statistics.json": "8a1e3667f04232c0cfae804a10d87c9b002b185d23f0d8a0c184d14b74a99122",
+    "asset_selection.json": "f952afa166c5cef432d4bbbaf8721d743d5226a9845f58613130e18bcefb6aa0",
+    "assets.zip": "afbf359cb0ab7ece8deaf25c486bd50ab3a0722e190309d623e471df33eb1b89",
+    "assets_manifest.json": "3530612bd5ab083d8c9abd00f4f3750a7e45176e0edfe0fb56c8bc562c7e456e",
+    "excluded_files.json": "32a5d9050de5a13744e31e5917ce0d3cfd2aae2f437543cb864c3751bd38967e",
+    "README.md": "f3ccc2648b9a7c17d7c1826079b9a2a7cd6f05ae82e416fa8112a94e3769a196",
+    "verification.json": "4f7ee5a2fff45f676ce028db9aeb5bd8a68f9c1441a6f14e9277d07a4eba2538",
+    "verification.log": "044daa460f7bcea69bc2cbd2dda7972689a58a67a379386af6385e2f769edaaf"
+  },
+  "releases/kws-causal-fixed-fe-v0.2-20261020/model-assets": {
+    "asset_selection.json": "d05351661fac9ca5bfa6c78ff964b92b51c6f6ce75d67d514eb85fccab5e6ea7",
+    "assets.zip": "ccd92e6d25113b702cd9e20b8706168a746f52fb2e7c9e53db6f14baa0e43108",
+    "assets_manifest.json": "f30acc477b185c72b0e6c89b398fd25c185bb3e2edd84bbe7294f74a3702b77e",
+    "README.md": "1441f9cb034944e6f4ceb865ea120cd292b4fe29e26d236c31ce6f1e7fabac34",
+    "verification.command.json": "dec44c9d97b9acae73e33206da62bc8103a4d405f872baaf34a0c10db68e3d29",
+    "verification.log": "cd75f1dbf9c271d3074a2f0bafa66a709eb77ffcf1dd85d2be516aa298722195"
+  },
+  "releases/kws-causal-fixed-fe-v0.2-20261020/rtl-evidence": {
+    "asset_selection.json": "282a573bd89aad1675066e57d7719cea3023d8ae3e7bd393e8dee331f504cb1f",
+    "assets.zip": "400c413399a2f00ae12275e9bd19cb6acd80f1e52fcb1461526f9c7570055876",
+    "assets_manifest.json": "1a337cbcc4e536a0a68014e658de8e0265dcf7db61d68949c24d8addcd521a40",
+    "README.md": "1a290c76a97bd846e780c8797d52b95b97be9a3521a3ae1f6a86ea747017dfb5",
+    "verification.command.json": "c4c735721ecffc9bb86a354696451ce41bc23d16a3fb0a2edfcf82d40157ad9b",
+    "verification.log": "97d2dc7eb70dc934671a4616f648156302f53b00a84404e09a82a8b5dcf969ab"
+  },
+  "releases/kws-causal-fixed-fe-v0.2-20261020/checker-evidence": {
+    "asset_selection.json": "6cc586062fd33de76f2218e14be529ed4124bb581552aacaeb3f0f1cbc766028",
+    "assets.zip": "4c76213fff1c59dd94a7a8332e72c3aeb5a5e8d4f0cc392bb93e8f58611e7b96",
+    "assets_manifest.json": "5fedbe3b0a1e07edd52cdd541e1ae8e5b72ee6d1ec198554ee26bf560ada6926",
+    "README.md": "ed898d5ed863d497a4f2372c68819e835fa791110ee8ee76b99a303377b7e1a1",
+    "verification.command.json": "d3bada7179a20dd7c39f92617c6834790a04b849e09c5757008d8ec13b4b7149",
+    "verification.log": "60eabf1321b24d412e96056e84affe283ddab76e1a504e0b5bee9be8a768a6f3"
+  }
+}

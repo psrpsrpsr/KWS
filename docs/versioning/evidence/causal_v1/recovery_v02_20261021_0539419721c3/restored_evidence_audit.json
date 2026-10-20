@@ -1,0 +1,132 @@
+{
+  "format": "restored_CAF1_evidence_audit",
+  "status": "PASS",
+  "timestamp_utc": "2026-10-20T16:29:33.668222+00:00",
+  "checkout": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.2-r1-20261021",
+  "expected_commit": "58beded14092255545767c26fd2daf3f5c44e707",
+  "path_policy": "Old absolute paths are remapped to this restored checkout; original build files are not read.",
+  "mode3_report": {
+    "path": "build/kws-stream-rtl-20261020-230729-34b96346/report.json",
+    "sha256": "d49aa27b2159f83b3bca8c38bacb7b1c87093eb73a6291bd2b61b66879b2c187"
+  },
+  "source_snapshot_file_count": 54,
+  "current_source_match_count": 54,
+  "git_DUT_blob_count": 47,
+  "selected_ROM": {
+    "profile": "causal_hold_whc_c4_depth_includes_newest",
+    "schedule_sha256": "500423b0d59b9b02c6f51ecd397f355fbf75f3b6149d0c26a22d2eb67a612be0",
+    "image_sha256": "471da8c85136cfe378605ca193ec355638417b87976414cd76b085f0c76af41f",
+    "include_sha256": "caedc0c2cb6ce82d1403b26a0c784dd8a0c27b8d844be961453866121e1b7a46"
+  },
+  "matching_STA_DUT_files": [
+    "generated/abi2/kws_npu_abi2_pkg.sv",
+    "generated/stream/kws_stream_schedule.svh",
+    "generated/stream/kws_stream_selected_schedule.svh",
+    "rtl/v1/abi2/abi2_cim_dense_engine.sv",
+    "rtl/v1/abi2/abi2_copy_engine.sv",
+    "rtl/v1/abi2/abi2_desc_decode.sv",
+    "rtl/v1/abi2/abi2_desc_to_runtime.sv",
+    "rtl/v1/abi2/abi2_descriptor_store.sv",
+    "rtl/v1/abi2/abi2_execute_fabric.sv",
+    "rtl/v1/abi2/abi2_input_loader.sv",
+    "rtl/v1/abi2/abi2_job_sequencer.sv",
+    "rtl/v1/abi2/abi2_kws_core.sv",
+    "rtl/v1/abi2/abi2_kws_job_controller.sv",
+    "rtl/v1/abi2/abi2_mac4_acc32.sv",
+    "rtl/v1/abi2/abi2_model_mem.sv",
+    "rtl/v1/abi2/abi2_nfu_engine.sv",
+    "rtl/v1/abi2/abi2_output_math.sv",
+    "rtl/v1/abi2/abi2_output_writer.sv",
+    "rtl/v1/abi2/abi2_param_program_reader.sv",
+    "rtl/v1/abi2/abi2_param_record_decode.sv",
+    "rtl/v1/abi2/abi2_postop_lane.sv",
+    "rtl/v1/abi2/abi2_program_preflight.sv",
+    "rtl/v1/abi2/abi2_runtime_pkg.sv",
+    "rtl/v1/abi2/abi2_shared_postop.sv",
+    "rtl/v1/abi2/abi2_spad_commit.sv",
+    "rtl/v1/abi2/activation_spad_a8.sv",
+    "rtl/v1/frontend/kws_fe_continuous_frame_win.sv",
+    "rtl/v1/frontend/kws_fe_continuous_pcm_ring.sv",
+    "rtl/v1/frontend/kws_fe_continuous_top.sv",
+    "rtl/v1/frontend/kws_fe_energy_mac.sv",
+    "rtl/v1/frontend/kws_fe_fft512.sv",
+    "rtl/v1/frontend/kws_fe_fft_butterfly.sv",
+    "rtl/v1/frontend/kws_fe_hamming_table.svh",
+    "rtl/v1/frontend/kws_fe_log_frame.sv",
+    "rtl/v1/frontend/kws_fe_log_quant.sv",
+    "rtl/v1/frontend/kws_fe_log_table.svh",
+    "rtl/v1/frontend/kws_fe_mel_table.svh",
+    "rtl/v1/frontend/kws_fe_mul32.sv",
+    "rtl/v1/frontend/kws_fe_power_mel.sv",
+    "rtl/v1/frontend/kws_fe_rne_sat.sv",
+    "rtl/v1/frontend/kws_fe_shared_mul.sv",
+    "rtl/v1/frontend/kws_fe_sram_sp.sv",
+    "rtl/v1/frontend/kws_fe_twiddle_table.svh",
+    "rtl/v1/stream/kws_npu_stream_top.sv",
+    "rtl/v1/stream/kws_pcm_stream_top.sv",
+    "rtl/v1/stream/kws_stream_ctrl.sv",
+    "rtl/v1/stream/kws_stream_profile.svh",
+    "rtl/v1/stream/kws_stream_state_store.sv"
+  ],
+  "acceptance_summary_sha256": "3b5a7f008f79abd968ef1bede86f1a663be5606b5c1f614ee9e96c8d8a3caff2",
+  "checker_audits": [
+    {
+      "name": "gap",
+      "report": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.2-r1-20261021\\build\\kws-stream-rtl-20261020-235958-cdf7de9c\\report.json",
+      "evidence": {
+        "expected_failure": "GAP INT32 mismatch",
+        "fatal_messages": [
+          "GAP INT32 mismatch frame=0 channel=0"
+        ],
+        "process_audit": "completed_clean_processes",
+        "logs": [
+          {
+            "path": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.2-r1-20261021\\build\\kws-stream-rtl-20261020-235958-cdf7de9c\\03-xsim.log",
+            "exists": true,
+            "bytes": 1092,
+            "sha256": "2071ce51f2f62cefed1b8e7b0a48c3fc47d5eb694c444af13a601f2eb8850905"
+          }
+        ]
+      }
+    },
+    {
+      "name": "logits",
+      "report": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.2-r1-20261021\\build\\kws-stream-rtl-20261021-000025-551f7d6c\\report.json",
+      "evidence": {
+        "expected_failure": "LOGIT mismatch",
+        "fatal_messages": [
+          "LOGIT mismatch decision=0 byte=0"
+        ],
+        "process_audit": "completed_clean_processes",
+        "logs": [
+          {
+            "path": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.2-r1-20261021\\build\\kws-stream-rtl-20261021-000025-551f7d6c\\03-xsim.log",
+            "exists": true,
+            "bytes": 1195,
+            "sha256": "a5e080230641a0936594411cb15ce77f289eac9d2ed1ef46881432110ce6c416"
+          }
+        ]
+      }
+    },
+    {
+      "name": "window",
+      "report": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.2-r1-20261021\\build\\kws-stream-rtl-20261021-000434-def50345\\report.json",
+      "evidence": {
+        "expected_failure": "output metadata mismatch",
+        "fatal_messages": [
+          "output metadata mismatch beat=0 end=4294967295"
+        ],
+        "process_audit": "completed_clean_processes",
+        "logs": [
+          {
+            "path": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.2-r1-20261021\\build\\kws-stream-rtl-20261021-000434-def50345\\03-xsim.log",
+            "exists": true,
+            "bytes": 1327,
+            "sha256": "09676cc12fe945ac323203cab9fcb75c0706ffa260867d9275fc9102727ecabd"
+          }
+        ]
+      }
+    }
+  ],
+  "scope": "Restored historical RTL logs/source identity audit only; no new RTL execution or physical signoff."
+}

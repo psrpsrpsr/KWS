@@ -41,6 +41,8 @@ characterization模型及特征域证据；v0.2使用独立CAF1/CFP1身份保存
 CAF1完整资产分为`model-assets`、`rtl-evidence`、`checker-evidence`三个标准子归档；
 完整并集与恢复顺序见[CAF1 release README](../../releases/kws-causal-fixed-fe-v0.2-20261020/README.md)。
 版本名保留2026-10-20启动日期，最终验证/归档跨至2026-10-21。
+CAF1独立恢复已在`58beded`完成：四包6,241文件、12条finite及54份PCM来源身份
+检查通过。首次换行失败和修复后的成功证据均保存；最终交接标签只追加文档及证据。
 
 ## 2. 三层保存机制
 
@@ -82,8 +84,9 @@ canonical/golden、FE系数、独立参考源码。
 
 ### 2.3 Git bundle 提供独立本地历史备份
 
-本次完成后生成 `build/version-backups/kws-history-20261020.bundle`。
-它保存创建时的 Git 分支、标签和历史，可在原 `.git` 丢失时用于新目录恢复。
+最初基线冻结时生成 `build/version-backups/kws-history-20261020.bundle`。
+它保存创建时的 Git 分支、标签和历史，不会自动纳入之后的CAF1提交与标签；
+可在原 `.git` 丢失时用于恢复其已保存的历史。
 它不是远端备份，且位于本机被忽略的目录；清理前应复制到用户管理的独立磁盘。
 未复制出本机之前，不宣称能抵御磁盘损坏。
 

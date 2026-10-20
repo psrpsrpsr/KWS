@@ -1,0 +1,8 @@
+test_empty_and_broadcast_shapes_do_not_pass (tools.test_validate_kws_causal_finite.FiniteComparatorTests.test_empty_and_broadcast_shapes_do_not_pass) ... ok
+test_equal_bytes_with_wrong_signedness_do_not_pass (tools.test_validate_kws_causal_finite.FiniteComparatorTests.test_equal_bytes_with_wrong_signedness_do_not_pass) ... ok
+test_single_bit_corruption_is_numeric_failure (tools.test_validate_kws_causal_finite.FiniteComparatorTests.test_single_bit_corruption_is_numeric_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK

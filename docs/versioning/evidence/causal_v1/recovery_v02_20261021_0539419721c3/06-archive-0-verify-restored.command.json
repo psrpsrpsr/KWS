@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "E:\\miniconda\\python.exe",
+    "-B",
+    "tools/kws_revision_archive.py",
+    "verify",
+    "--archive-dir",
+    "releases/kws-causal-characterization-v0.1-20261020",
+    "--check-worktree"
+  ],
+  "cwd": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-causal-v0.2-r1-20261021",
+  "timeout_seconds": 1800,
+  "started_utc": "2026-10-20T16:27:41.500854+00:00",
+  "timed_out": false,
+  "interrupted": false,
+  "returncode": 0,
+  "tree_cleanup_confirmed": null,
+  "launcher_pid": 28436,
+  "elapsed_seconds": 31.015450500000952,
+  "log_bytes": 47,
+  "log_sha256": "8d9877d0c620dbca647a8c8fba5670cc3bc2f10f7031efc0bd64cc07c13f31c4"
+}

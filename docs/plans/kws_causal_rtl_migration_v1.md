@@ -1,6 +1,6 @@
 # KWS 全因果网络迁移到现有 NPU RTL：实施与交接计划 v1
 
-日期：2026-10-20启动，2026-10-21收尾。文档状态：**因果RTL及固定FE PCM功能验收、检查器负例已通过；归档恢复收尾中。原计划保留，最新阶段状态见第15节。**
+日期：2026-10-20启动，2026-10-21收尾。文档状态：**因果RTL及固定FE PCM功能验收、检查器负例、版本归档与独立恢复已完成。产品触发指标与物理签核另行推进。原计划保留，最新阶段状态见第15节。**
 
 本计划推荐的实施与恢复基线为 **`kws-noncausal-baseline-r1-20261020`**，对应 commit **`5c02e2def78311d01eae035d32b600bae3703b4b`**；本计划自身版本为 **`kws-causal-plan-v1.0-20261020`**。原历史 tag **`kws-noncausal-baseline-20261020`** 保持不动。r1 只补齐原基线 commit `acd89c6` 遗漏的 29 个被 ignore、但算法 manifest 需要的日志/证据文件，RTL、模型、schedule 和 release 资产均未变化，详见[r1 版本记录](../versioning/versions/kws-noncausal-baseline-r1-20261020.md)。新对话必须先执行第 2 节的检查，确认 tag、commit 与基线归档一致；后续阶段从 r1 比较，新增结果使用独立目录与模型身份。版本操作遵循[版本机制](../versioning/README.md)，阶段事实登记于[版本账本](../versioning/CHANGELOG.md)。
 
@@ -577,7 +577,7 @@ FE profile/table SHA：
 | G3 | v0.1/v0.2软件通过 | 零未来依赖、continuous调度与生命周期 |
 | G4 | v0.1/v0.2与旧回归通过 | 两版均实际6步通过，含数值故障注入；旧ABI32项通过 |
 | G5 | 固定FE适配、离线评估与实际PCM功能通过 | 3秒25MHz/16kHz零deadline miss；连续触发指标另行定义，不宣称复现v2成绩 |
-| G6 | 实测吞吐、RAM/MAC账本和组合综合已形成，归档恢复进行中 | 物理时序/功耗不签核，不推送 |
+| G6 | 实测吞吐、RAM/MAC账本、组合综合与独立恢复完成 | 物理时序/功耗不签核，不推送 |
 
 ## 15. 实施进展（2026-10-20至21，characterization v0.1 / fixed-FE v0.2）
 
@@ -611,7 +611,10 @@ FE profile/table SHA：
   两版独立NPU及CAF1组合PCM top综合已执行；组合top为25,014 Slice LUT、
   16,615 FF、95 DSP、28.5个36Kb等效BRAM。25MHz条件下setup WNS 17.995ns，
   临时I/O预算的hold WHS -0.389ns；未布局布线或物理签核。
-  v0.1已归档2,488文件并完成隔离恢复，v0.2最终证据归档恢复进行中。
+  v0.1已归档2,488文件，v0.2另归档3,753文件；两版均完成隔离恢复。
+  CAF1首次恢复发现filelist换行转换，原失败完整保留；精确保留其原始字节后，
+  新checkout的25步复验全部通过，12条finite零差异、54份PCM来源原字节一致。
+  本地交接标签为`kws-causal-fixed-fe-v0.2-20261020`，详细提交及SHA见版本记录。
 
 本次PCM功能验收使用真实DUT FE输出进入DUT NPU；固定FE有限分类精度与连续
 服务能力分别测量。连续检测阈值、FAR/FRR、误唤醒/小时尚未定义，因此不将本轮

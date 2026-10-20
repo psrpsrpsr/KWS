@@ -1,7 +1,9 @@
 # kws-causal-fixed-fe-v0.2-20261020
 
-状态：**校准、完整验证/测试集、RTL/实时PCM、检查器负例与综合测量已完成；归档恢复收尾中**。
+状态：**因果RTL、固定FE校准、完整验证/测试集、实时PCM功能、检查器负例、综合测量及独立恢复已完成**。
 实施分支 `codex/causal-rtl-v1`；基于同轮v0.1因果RTL，未改旧release或源交付包。
+本地交接标签为`kws-causal-fixed-fe-v0.2-20261020`；不包含产品触发指标或物理签核，
+未推送远端。标签解析实际最终提交号；独立恢复的代码提交及证据见第7节。
 
 ## 1. 已批准路线和版本身份
 
@@ -283,4 +285,18 @@ verify/restore/check-worktree、ABI生成检查、12条finite及3项比较器测
 
 修复仅为该filelist增加精确的Git原字节保留属性，并将已经用于仿真的原始CRLF字节
 纳入新提交；不修改文件内容语义、DUT、release或原报告，也不放宽恢复审核条件。
-修复后的独立checkout复验完成后追加实际提交及结果。
+修复提交为`58beded14092255545767c26fd2daf3f5c44e707`。基于该提交新建
+`build/recovery-causal-v0.2-r1-20261021`，严格复验25步全部通过：
+
+- 四包合计6,241文件恢复，恢复前后全部归档及逐文件检查通过。
+- ABI生成物检查通过；重新执行12条finite，5,023,056个descriptor A8、
+  223,008个PRE_LUT值及144个logits零差异；byte-flip命中，3项比较器测试通过。
+- 恢复后的MODE3历史记录54份来源全部原字节匹配；47份Git DUT blob、
+  CAF1 ROM及STA共同48份DUT一致，三个补充checker负例重新审核通过。
+- checkout初末clean，HEAD、所有release及3,284个tracked文件均未改变。
+
+[第二轮恢复报告](../evidence/causal_v1/recovery_v02_20261021_0539419721c3/report.json)
+SHA-256=`2a471fe797d0aaf307e281f10e4f7cb7c2a80cabd220f94865214c8132ac5c03`。
+原驱动脚本及56份证据文件的字节大小/SHA一并保存。此轮重新执行的是有限样例及
+软件检查；PCM、STA和RTL负例复核恢复出的历史证据，没有重跑EDA或准确率。
+最终交接提交只补文档和恢复证据，生产RTL、模型与release保持上述已验证身份。
