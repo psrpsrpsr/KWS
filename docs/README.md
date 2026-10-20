@@ -1,5 +1,9 @@
 # Documentation index
 
+- [当前 RTL 架构基线（2026-10-20）](architecture/kws_current_rtl_baseline_20261020.md)：完整记录 ABI2 整窗、持续特征流、连续 PCM、模块/存储/数值/恢复及现有验证边界。
+- [全因果网络 RTL 迁移计划 v1](plans/kws_causal_rtl_migration_v1.md)：供新对话接手的逐文件修改计划、时间/数值契约及 G0–G6 门禁；尚未实施因果 RTL。
+- [版本管理与恢复](versioning/README.md) / [变更总账](versioning/CHANGELOG.md)：代码基线 tag、模型资产恢复、历史对比及每轮迭代记录要求。
+
 - [KWS 固定程序执行覆盖](../output/abi2_kws_execution_coverage_20261013.md)：2026-10-13，独立真实 DUT 作业与审计通过，69 条 descriptor 的接受/成功退休共 138/138 bins；19 CIM/50 NFU 与最终数值匹配。新增 1 个 covergroup、2 个 coverpoint、1 个 cross，与 ABI2 的 129 bins 分开统计；17 个网络边界标签不代表中间 tensor 数值覆盖。配套[方法与范围](verification/abi2_kws_execution_coverage.md)。
 
 - [ABI2 功能覆盖闭合与 XSim 工具结论](../output/abi2_functional_coverage_progress_20261013.md)：2026-10-13，同一兼容快照的 76/76 次通过运行及独立审计，当前声明的 129/129 项功能义务全命中（100%）；包含定向恢复和 mixed seed 1/7/19/73。实现 15 个原生 covergroup、25 个 coverpoint、8 个 cross，同一义务的重复投影不累加。原生代码覆盖百分比仍为 N/A；这不是整个 NPU/KWS 或本轮 100-audio 签核。历史失败尝试保留，仅真实通过运行计入。

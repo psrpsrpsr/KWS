@@ -1,0 +1,10 @@
+test_conflict_rejected_before_other_files_are_written (tools.test_kws_revision_archive.RevisionArchiveTests.test_conflict_rejected_before_other_files_are_written) ... ok
+test_corrupt_archive_fails_before_restore (tools.test_kws_revision_archive.RevisionArchiveTests.test_corrupt_archive_fails_before_restore) ... ok
+test_parent_file_conflict_rejected_before_other_writes (tools.test_kws_revision_archive.RevisionArchiveTests.test_parent_file_conflict_rejected_before_other_writes) ... ok
+test_rejects_traversal_drives_and_source_code_paths (tools.test_kws_revision_archive.RevisionArchiveTests.test_rejects_traversal_drives_and_source_code_paths) ... ok
+test_restores_exact_bytes_and_is_idempotent (tools.test_kws_revision_archive.RevisionArchiveTests.test_restores_exact_bytes_and_is_idempotent) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.219s
+
+OK

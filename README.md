@@ -1,5 +1,12 @@
 # Single-Macro NPU RTL
 
+> **Current KWS entry point (2026-10-20):** this README's v0.1 description below is
+> historical. The repository now includes ABI2/W8A8 and continuous PCM/feature
+> streaming. Read the [current RTL architecture](docs/architecture/kws_current_rtl_baseline_20261020.md),
+> [causal migration plan](docs/plans/kws_causal_rtl_migration_v1.md), and
+> [version/recovery guide](docs/versioning/README.md).
+> The causal migration is planned, not yet implemented.
+
 This repository is the v0.1 integration baseline for a single-Macro NPU. The
 target transaction is:
 

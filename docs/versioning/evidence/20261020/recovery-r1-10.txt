@@ -1,0 +1,3 @@
+PASS: all packaged file hashes 182
+PASS: reported counts/accuracy/confusion matrices 47
+PASS: all 8 training runs, best selection, hashes, fixed indexes, stage values and SE coverage

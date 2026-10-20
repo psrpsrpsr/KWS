@@ -1,0 +1,1 @@
+[PASS] ABI2 RTL policy: 24 source(s), ASIC-safe initialization

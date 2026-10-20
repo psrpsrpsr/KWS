@@ -1,0 +1,59 @@
+# KWS 版本变更总账
+
+总账说明每次改动的目的与范围；Git commit/tag提供实际代码差异和恢复锚点。
+最后更新：2026-10-20。当前全因果RTL迁移尚未实施。
+
+## 2026-10-20 — 迁移计划与架构文档 v1.0
+
+- 标签：`kws-causal-plan-v1.0-20261020`；父基线：
+  `kws-noncausal-baseline-r1-20261020`（`5c02e2d`）。
+- 新增当前RTL架构记录、全因果迁移计划、版本制度、逐版记录模板和新对话入口。
+- 恢复演练原始TXT/JSON证据与SHA一起保存，Git属性禁止改写其换行。
+- 迁移计划覆盖模型/前端/整数域适配、ABI、导出编译、时间调度、状态存储、
+  RTL控制、独立参考、TB、恢复、性能测量和G0–G6门禁。
+- 明确首判决与历史预热是不同边界；有限语句状态不能代替持续滑窗容量。
+- 本版未改变RTL、生产模型、调度或ABI。详细内容与实际检查见
+  [本版记录](versions/kws-causal-plan-v1.0-20261020.md)。
+
+## 2026-10-20 — 基线恢复完整性修订 r1
+
+- 标签：`kws-noncausal-baseline-r1-20261020`；
+  commit：`5c02e2def78311d01eae035d32b600bae3703b4b`；父提交：`acd89c6`。
+- 首次独立恢复演练发现29个算法manifest要求的原始日志被`*.log`规则忽略。
+  精确补齐29个原文件，合计2,234,577 B，包括必须存在的空日志。
+- 不修改交付manifest/checker，不移动旧标签；RTL、模型、调度、release均不变。
+- 推荐恢复与因果迁移以r1为基线。失败记录与修复后复验同时保留，见
+  [r1记录](versions/kws-noncausal-baseline-r1-20261020.md)。
+
+## 2026-10-20 — 冻结现有非因果RTL与恢复资产
+
+- 标签：`kws-noncausal-baseline-20261020`；
+  commit：`acd89c69c34a090307c4e341020157800fbb0e07`；父提交：`6d52906`。
+- 将工作区已有但尚未提交的连续FE、stream NPU、ABI2相关优化、TB、脚本、
+  规范和实验交付资料纳入Git。**这些是此前已完成工作的冻结，不是本次重新实现。**
+- 保存生产镜像、认证fixture、流式fixture和关键历史证据；新增按SHA校验、
+  不覆盖冲突文件的恢复工具及5项保护测试。
+- 为哈希认证的交付包和生成ROM设置保留原始字节的Git属性。
+- 此版本仍为58-hop前视、101帧滑动GAP的非因果模型。详细范围见
+  [基线记录](versions/kws-noncausal-baseline-20261020.md)。
+
+## 既有 Git 历史索引
+
+以下日期和标题来自本仓库已有提交，保留其原始历史，不倒填未存在的细分提交。
+2026-09-21之后到本次冻结前的工作，部分有逐日实验文档但没有独立Git提交；
+因此不能凭文档日期声称能恢复每一天的完整代码。部分历史runner保留了局部
+源快照，可用于定位对应仿真版本，覆盖范围以其manifest为准。
+
+| 日期 | commit | 原始提交内容 |
+|---|---|---|
+| 2026-08-05 | `2bea439` | Initial single-Macro NPU RTL scaffold |
+| 2026-08-05 | `0d0ddb9` | Add XSIM regression and VCS-ready flow |
+| 2026-08-10 | `6dfa04f` | complete provisional single-macro data path |
+| 2026-09-01 | `e4806b4` | descriptor-driven KWS NPU v1.1 N64/M8 baseline |
+| 2026-09-02 | `e23e64b` | full69 RTL trace and ABI2 W8A8 toolchain |
+| 2026-09-07 | `cb8cdb6` | complete ABI2 W8A8 69-op RTL E2E |
+| 2026-09-21 | `6d52906` | current ABI2 RTL, UVM verification and interface docs |
+
+查看任一旧提交：`git show --stat <commit>`。恢复代码与资产的步骤见
+[版本管理说明](README.md)；本次新增release不能自动补齐所有更早版本当时的
+未保存外部模型、数据和EDA环境。

@@ -1,0 +1,131 @@
+{
+  "baseline_commit": "acd89c69c34a090307c4e341020157800fbb0e07",
+  "method": "git archive of baseline tag into new empty directory; no use of original build",
+  "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+  "target": "build/versioning-20261020/restored-baseline",
+  "results": [
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "releases/kws-noncausal-baseline-20261020"
+      ],
+      "returncode": 0,
+      "seconds": 1.495,
+      "log": "build/versioning-20261020/recovery-01.log"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "releases/kws-noncausal-baseline-20261020"
+      ],
+      "returncode": 0,
+      "seconds": 8.742,
+      "log": "build/versioning-20261020/recovery-02.log"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "releases/kws-noncausal-baseline-20261020"
+      ],
+      "returncode": 0,
+      "seconds": 51.434,
+      "log": "build/versioning-20261020/recovery-03.log"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "releases/kws-noncausal-baseline-20261020",
+        "--check-worktree"
+      ],
+      "returncode": 0,
+      "seconds": 1.164,
+      "log": "build/versioning-20261020/recovery-04.log"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "tools.test_kws_revision_archive"
+      ],
+      "returncode": 0,
+      "seconds": 0.618,
+      "log": "build/versioning-20261020/recovery-05.log"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/abi2/gen_abi2.py",
+        "--check"
+      ],
+      "returncode": 0,
+      "seconds": 0.554,
+      "log": "build/versioning-20261020/recovery-06.log"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "scripts/check_abi2_rtl_policy.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.585,
+      "log": "build/versioning-20261020/recovery-07.log"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "tools.test_kws_stream_schedule",
+        "tools.test_kws_stream_reference",
+        "tools.test_kws_stream_assets",
+        "tools.test_kws_continuous_fe_reference"
+      ],
+      "returncode": 0,
+      "seconds": 113.411,
+      "log": "build/versioning-20261020/recovery-08.log"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "algorithm/review_1019/review_check.py"
+      ],
+      "returncode": 0,
+      "seconds": 4.859,
+      "log": "build/versioning-20261020/recovery-09.log"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "algorithm/causal_review_1019/review_check.py"
+      ],
+      "returncode": 1,
+      "seconds": 1.942,
+      "log": "build/versioning-20261020/recovery-10.log"
+    }
+  ]
+}
