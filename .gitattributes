@@ -11,6 +11,8 @@
 algorithm/** -text
 kws-stream-eval-20261013/** -text
 generated/stream/** -text
+# The authenticated CAF1 ROM retains its generated CRLF bytes.
+generated/stream/kws_stream_caf1_schedule.svh whitespace=cr-at-eol
 # Version recovery evidence also records original-byte SHA-256 identities.
 docs/versioning/evidence/**/*.txt -text whitespace=cr-at-eol
 docs/versioning/evidence/**/*.json -text whitespace=cr-at-eol
