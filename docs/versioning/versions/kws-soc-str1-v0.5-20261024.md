@@ -133,4 +133,11 @@ XSim兼容宏省略不支持的断言，无SVA签核结论。后续需可兼容�
 PDF 为[SoC架构与运行流程](../../../output/pdf/kws_str1_soc_architecture.pdf)，8页，
 已逐页目视和文字边界验收；SHA256为
 `5702cc15ceca90ec4aea426a11fc3c6861d1899f8d0b0e10cf684f765140f549`。
-本地提交后独立恢复信息将在下方追加；未推送远端。
+源码及交付归档提交为 `65e3834fb4cbe2de1d47a014794e0379ffdb842a`。
+在独立检出 `build/recovery-soc-str1-v05-20261024` 恢复全部8包、14492资产成功；
+21份运行报告的冻结来源SHA、1176项当前源码/SoC集成资料原字节匹配。
+schema、正式清单生成检查及67项C主机mock复验通过；没有重跑EDA或把完整展开失败改为通过。
+证据见[recovery.json](../evidence/kws-soc-str1-v0.5-20261024/recovery.json)、
+[recovery.log](../evidence/kws-soc-str1-v0.5-20261024/recovery.log)和
+[恢复环境驱动报告](../evidence/kws-soc-str1-v0.5-20261024/recovery_driver.json)。
+最终标签为 `kws-soc-str1-v0.5-20261024`；仅本地版本保存，未推送远端。

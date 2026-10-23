@@ -1,0 +1,93 @@
+{
+  "schema": "kws_str1_host_driver_test_v1",
+  "passed": true,
+  "scope": "C host protocol mock; not RISC-V execution or SoC CPU firmware",
+  "sources": [
+    {
+      "path": "sw/kws_soc_driver.c",
+      "sha256": "37d8a6cc7d4dce56ba8b3871f2ca2c2eeb18ca9e886ceaa14b3cef4d3e8e0e11",
+      "bytes": 3611
+    },
+    {
+      "path": "sw/kws_stream_host.c",
+      "sha256": "9af9474274a599f2bf99db266ad3811fe3b5d86b96833504243958a08c9c094a",
+      "bytes": 16283
+    },
+    {
+      "path": "sw/include/kws_soc_driver.h",
+      "sha256": "d55863194b4a10ac1518de2584294bfd7b6b4960bd05f22e9143c98e7c69685d",
+      "bytes": 1661
+    },
+    {
+      "path": "sw/include/kws_stream_host.h",
+      "sha256": "3a70c18d457ece97efb63bbe8b17b69e5815e7ea6f9c2f6d497768a68e41b548",
+      "bytes": 4465
+    },
+    {
+      "path": "sw/include/kws_stream_soc_v1.h",
+      "sha256": "b674a829e8f85fc8ecd005130a3adc38880226996652658ad26d0c055214e392",
+      "bytes": 6666
+    },
+    {
+      "path": "tests/str1_driver_test.c",
+      "sha256": "1ed1433ff006d063cf6937370c4504df9645ef44eebd0c03e25ef7b95ff1f8e7",
+      "bytes": 13250
+    },
+    {
+      "path": "spec/soc/kws_stream_soc_v1.json",
+      "sha256": "3f495139e2bc48bd24413169b5f36eba4bc75efa10142cfd9de94ad5de5aa32c",
+      "bytes": 7681
+    },
+    {
+      "path": "generated/soc/kws_soc_pkg.sv",
+      "sha256": "34f0be8c725138985983c3c60e7dfd85828c7950c95db5df9bad61458b47f6ae",
+      "bytes": 7965
+    },
+    {
+      "path": "tools/gen_kws_soc_abi.py",
+      "sha256": "281f70126e1bdf4fd71f0526e7bdf0c805e8432b2a9f74a4c5df07d63811212b",
+      "bytes": 1935
+    },
+    {
+      "path": "tools/str1_driver_check.py",
+      "sha256": "4f19e4430cdff7e131fb63b468f5662c89db076978fc2c941c6b44b89a8b0af8",
+      "bytes": 2904
+    }
+  ],
+  "steps": [
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-str1-v05-20261024\\build\\str1-driver-20261024-025311-582980\\source\\tools\\gen_kws_soc_abi.py",
+        "--check"
+      ],
+      "returncode": 0,
+      "log": "step-0.log"
+    },
+    {
+      "command": [
+        "E:\\wenxian\\mingw64\\bin\\gcc.EXE",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-IE:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-str1-v05-20261024\\build\\str1-driver-20261024-025311-582980\\source\\sw\\include",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-str1-v05-20261024\\build\\str1-driver-20261024-025311-582980\\source\\sw\\kws_soc_driver.c",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-str1-v05-20261024\\build\\str1-driver-20261024-025311-582980\\source\\sw\\kws_stream_host.c",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-str1-v05-20261024\\build\\str1-driver-20261024-025311-582980\\source\\tests\\str1_driver_test.c",
+        "-o",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-str1-v05-20261024\\build\\str1-driver-20261024-025311-582980\\str1_driver_test.exe"
+      ],
+      "returncode": 0,
+      "log": "step-1.log"
+    },
+    {
+      "command": [
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-str1-v05-20261024\\build\\str1-driver-20261024-025311-582980\\str1_driver_test.exe"
+      ],
+      "returncode": 0,
+      "log": "step-2.log"
+    }
+  ]
+}

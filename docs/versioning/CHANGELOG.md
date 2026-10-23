@@ -15,6 +15,8 @@
   全SoC源编译完成，但完整展开仍被原fpnew包的XSim兼容问题阻挡，不宣称整芯片demo。
   8页PDF、失败保留和独立恢复结果见[本版记录](versions/kws-soc-str1-v0.5-20261024.md)。
 - 模型/Hamming FE/算术/ROM不变；不宣称CPU boot、实体Macro或物理签核；未推送远端。
+- 交付提交`65e3834`独立恢复通过：8包14492资产、21份报告来源SHA、1176项源码/集成资料原字节，
+  schema/清单生成和67项C主机mock复验均通过；完整展开的failed状态保持不变。
 
 ## 2026-10-23 — NPU侧SoC wrapper v0.4与实际SoC边界检查
 
