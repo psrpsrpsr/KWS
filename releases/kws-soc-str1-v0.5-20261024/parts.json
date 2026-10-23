@@ -1,0 +1,64 @@
+{
+  "version": "kws-soc-str1-v0.5-20261024",
+  "parts": [
+    {
+      "name": "part-01",
+      "files": 5459,
+      "original_bytes": 67100439,
+      "archive_bytes": 15280623,
+      "archive_sha256": "3ecdfe673af26595c15c639958e3f95107bbe2f8a9ccdf46d9d62a7a26120171"
+    },
+    {
+      "name": "part-02",
+      "files": 5230,
+      "original_bytes": 64474635,
+      "archive_bytes": 14579502,
+      "archive_sha256": "7a89de6c9a4a52c5810525b3259077a03c07fab003bb984aaf30a09432f60449"
+    },
+    {
+      "name": "part-03",
+      "files": 292,
+      "original_bytes": 66506908,
+      "archive_bytes": 15433778,
+      "archive_sha256": "5d8b90337fa00dcfae0cc7e346c80828ca7ea7bbb6d5ff8a4f784949a830ef7b"
+    },
+    {
+      "name": "part-04",
+      "files": 506,
+      "original_bytes": 65693170,
+      "archive_bytes": 15097115,
+      "archive_sha256": "9009c37bb48c3e9d64d8b513a24c258390fd20991e00cf10251e10f35aefc261"
+    },
+    {
+      "name": "part-05",
+      "files": 416,
+      "original_bytes": 65016573,
+      "archive_bytes": 14733625,
+      "archive_sha256": "046645faeb65914dd05d754b3ac75aed430c9588bf3eebc26b1ad52758057cb5"
+    },
+    {
+      "name": "part-06",
+      "files": 537,
+      "original_bytes": 66897544,
+      "archive_bytes": 15506733,
+      "archive_sha256": "db35e42d15f09d1fac8150264b33b3830177a9eaa2c30f3db86101f7a59f48bb"
+    },
+    {
+      "name": "part-07",
+      "files": 597,
+      "original_bytes": 66328099,
+      "archive_bytes": 15166239,
+      "archive_sha256": "17acd92e185f718b91bc1c7a403d2e2e69d312e69e0378d6f693cf5299ba622a"
+    },
+    {
+      "name": "part-08",
+      "files": 1455,
+      "original_bytes": 62541528,
+      "archive_bytes": 15371869,
+      "archive_sha256": "5af3c600f450353698058f1d829b2076a9d0d30b9fa1e1757f16d1c605c6ee7c"
+    }
+  ],
+  "files": 14492,
+  "original_bytes": 524558896,
+  "archive_bytes": 121169484
+}

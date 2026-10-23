@@ -41,10 +41,13 @@ for pattern in ('kws-stream-rtl-20261024-*/report.json', 'kws-soc-compile-202610
 
 acceptance = json.loads((root/'build/kws_soc_str1_v1/acceptance.json').read_text())
 matched = set()
-for name in acceptance['final_source_reports']:
+for name in acceptance.get('source_identity_reports', acceptance['final_source_reports']):
     path = root/name
     report = json.loads(path.read_text())
-    assert report['status'] in ('passed', 'elaborated'), name
+    if name in acceptance['final_source_reports']:
+        assert report['status'] in ('passed', 'elaborated'), name
+    else:
+        assert name == acceptance['full_soc_report'] and report['status'] == acceptance['full_soc']['status'], name
     for rel, digest in report.get('source_hashes', {}).items():
         if rel.startswith(('rtl/', 'generated/', 'soc/')) and '__pycache__' not in Path(rel).parts:
             assert (root/rel).is_file(), ('Missing production source', name, rel)

@@ -1,7 +1,8 @@
 """Freeze and compile the official grouped SoC RTL manifest with XSim.
 
 This is a language/elaboration check, never functional or physical signoff.
-Each group retains its own defines/includes. Failed evidence is retained.
+Each group retains its own defines/includes, plus the existing XSIM assertion
+compatibility guards selected by this XSim-only runner. Failed evidence is retained.
 """
 from pathlib import Path
 import argparse
@@ -38,7 +39,9 @@ def main():
         shutil.copy2(ROOT/rel, dst)
     hashes = tree_hashes(snap)
     report = {'status': 'running', 'passed': False, 'functional_execution': False,
-              'manifest': args.manifest, 'source_hashes': hashes, 'commands': []}
+              'manifest': args.manifest, 'source_hashes': hashes, 'commands': [],
+              'tool_defines': ['XSIM'],
+              'assertion_scope': 'Existing XSIM guards omit unsupported concurrent assertions; no assertion signoff.'}
     rp = out/'report.json'
     def save():
         rp.write_text(json.dumps(report, indent=2)+'\n')
@@ -64,7 +67,7 @@ def main():
             if group['file_type'] == 'vhdl':
                 run('xvhdl', ['--2008', *files])
             else:
-                opts = ['--sv']
+                opts = ['--sv', '-d', 'XSIM']
                 for key, val in group['defines']:
                     opts += ['-d', key if val is None else f'{key}={val}']
                 for path in group['incdirs']:
@@ -77,7 +80,8 @@ def main():
             report['completed_groups'] = index+1
             save()
             print('COMPILED_GROUP', index+1, '/', len(groups), flush=True)
-        run('xelab', [args.top, '-s', 'kws_soc_compile', '--debug', 'typical', '--mt', '2'], 600)
+        run('xelab', [args.top, '-s', 'kws_soc_compile', '--debug', 'typical',
+                      '--timescale', '1ns/1ps', '-dup_entity_as_module', '--mt', '2'], 600)
         report['status'] = 'elaborated'
     except (RuntimeError, OSError) as exc:
         report['status'] = 'failed'

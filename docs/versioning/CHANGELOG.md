@@ -1,7 +1,8 @@
 # KWS 版本变更总账
 
 总账说明每次改动的目的与范围；Git commit/tag提供实际代码差异和恢复锚点。
-最后更新：2026-10-24。SoC、NPU及连接已升级STR1 1.1；最终系统回归与交付归档正在收尾。
+最后更新：2026-10-24。SoC、NPU及连接已升级STR1 1.1；模块与子系统联调通过。
+全SoC硬件分组编译通过，完整展开受XSim 2021.1原浮点库兼容问题阻断。
 
 ## 2026-10-24 — STR1 1.1 SoC 联合实现 v0.5
 
@@ -9,8 +10,10 @@
 - 正式清单选择根目录CAF1，默认开启三使能，保留原SoC快照；补入原清单漏列的GPIO和CPU wrapper。
 - 修改mailbox流式准入、能力bit1、audio-ready、DMA停机顺序，区分外部quiesce与CPU reclaim。
   处理CLAIM/RELEASE回收竞争，真实I2S配置和串行接收，64位计数、错误发布及ring消费。
-- 新增C11会话驱动和7组模块回归；模块回归、67项C mock和26项Python测试通过。
-  最终完整子系统场景、全SoC展开、PDF与独立恢复结果见[本版记录](versions/kws-soc-str1-v0.5-20261024.md)。
+- 新增C11会话驱动；7个模块top、7个SoC子系统场景、67项C mock和26项Python测试通过。
+  连续20640 PCM生成28条记录并完成ring回绕，后续两条finite通过；首输出约1.0192秒、间隔约10ms。
+  全SoC源编译完成，但完整展开仍被原fpnew包的XSim兼容问题阻挡，不宣称整芯片demo。
+  8页PDF、失败保留和独立恢复结果见[本版记录](versions/kws-soc-str1-v0.5-20261024.md)。
 - 模型/Hamming FE/算术/ROM不变；不宣称CPU boot、实体Macro或物理签核；未推送远端。
 
 ## 2026-10-23 — NPU侧SoC wrapper v0.4与实际SoC边界检查

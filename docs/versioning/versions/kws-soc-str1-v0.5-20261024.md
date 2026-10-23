@@ -8,7 +8,8 @@
 
 正式 `soc/pulp_npu_v2/rtl.json` / `sim.json` 已选根目录新 CAF1 wrapper，三项使能默认开启。
 RTL 705 唯一项；SIM 804 项、803 唯一项，保留原 SIM 重复项及各组 defines/incdirs。
-补入原清单遗漏但原工程已有的 gpio_input_stage。旧内置 NPU 不混编；adapter 仍处于原工程目录。
+补入原清单遗漏但原工程已有的 gpio_input_stage 和 cv32e40p_wrapper。
+旧内置 NPU 不混编；adapter 仍处于原工程目录。
 用户原始 SoC 1036 个文件、13603246 B 已先冻结；原 `filelists.zip` 不变，新增独立 CAF1 清单 ZIP。
 本版将完整用户 SoC 工程纳入 Git，便于独立恢复整体依赖。
 
@@ -35,15 +36,36 @@ CPU C11 会话 API 提供准备、提交、模糊 START 回复恢复、ring 消�
 ## 实际验收
 
 每次报告保留实际命令、冻结源码/fixture SHA 和退出状态；XSim 为 Windows Vivado 2021.1。
-以下目录均相对 `build/`。系统与全清单最终运行结果将在完成后补齐。
+以下目录均相对 `build/`。生产实现提交为 `e13d979fc9edd186c94fc5ed4ecc3e8e22a41b3b`。
 
 | 运行 | 结果和范围 |
 |---|---|
 | `kws-stream-rtl-20261024-015802-6cc45995` | 最终7个unit tops全部PASS；resource含pre/held CLAIM与RELEASE回收；writer/CDC/格式器/descriptor通过；lifecycle112检查、10终止会话、64位进位；mailbox5接受17拒绝；manager回收和超时隔离；APB竞争29检查 |
+| `kws-stream-rtl-20261024-020212-2b633336` | 最终7个SoC子系统场景全部PASS；6种停机/重启各2会话；连续流及随后2条finite，长场景497检查 |
+| `kws-soc-compile-20261024-024047-f77cd21e` | 正式RTL清单所有硬件源分组编译通过；排除2个未实例化DPI测试驱动。pulpissimo完整展开仍FAILED，XSim 2021.1在原fpnew_pkg.sv:340结构体数组字段访问处失败；未执行整芯片仿真 |
 | `str1-driver-20261024-014134-842959` | C11主机mock67检查通过；最终写部分成功后的计数不可信、模糊START/ACK、ring回绕等；非CPU指令执行 |
 | `kws_soc_str1_v1/python_unit_tests.log` | default-profile、runner lifecycle、causal feature validation共26项单元测试通过 |
 | `kws_soc_str1_v1/final_manifest_audit/audit.json` | RTL705/SIM804、无缺失、TXT同序、各一份canonical CAF1 NPU |
 | `str1-ram-ledger-20261024-015344-901046.json` | 容量账本140252B，记录来源SHA与计算公式 |
+
+最终系统运行 `kws-stream-rtl-20261024-020212-2b633336` 的6个停机/重启场景均通过：
+
+| 场景 | 两次会话观测 |
+|---|---|
+| ABORT / 监听期CPU reclaim | 各300 PCM、599槽；正常完成取消并可重启 |
+| held CLAIM与启动期reclaim竞争 | 第一会话0 PCM/0槽，529周期观测完成；第二会话1200 PCM/7帧，无sticky fault |
+| 实际计算忙时reclaim | 两次均在600 PCM、120特征字节、fabric_busy=1/core_phase=9触发；各535周期观测完成 |
+| 软件STOP | 301/302 PCM，各40特征字节；各59110周期观测完成 |
+| 外部quiesce | 各300 PCM、599槽；534周期观测完成，资源归还和外部ACK成立 |
+
+上述周期从TB发起停止操作计至完成读取、检查并ACK后的显示点，含软件轮询开销；
+25MHz下535周期=21.4us，59110周期=2364.4us，不是最坏硬件排空上界。
+manager联调预算显式设为1000000周期；unit另用小预算验证超时隔离，默认65535未作最坏保证。
+
+第7个连续场景通过20640 PCM、41279槽、5120特征字节、28条记录，完成16槽ring回绕。
+同一次仿真接着通过seq101/102两条有限窗任务，497项检查在39884357周期完成。
+首PCM至首条logits最后一拍为25480230周期；25MHz时1.0192092秒。
+输出间隔250000～250004周期，即10～10.00016ms；不含CPU装载且不是最坏延迟保证。
 
 中间数值运行 `kws-stream-rtl-20261024-013218-e95ef130` 已通过20640PCM、5120特征字节、
 28记录及2条finite，497检查。它先于最终错误发布/早期回收修复，保留历史源码身份；
@@ -55,6 +77,18 @@ CPU C11 会话 API 提供准备、提交、模糊 START 回复恢复、ring 消�
 - 原清单带两个未被硬件顶层实例化的 DPI tbtools，XSim 不支持其中 virtual 语法；
   显式 `--exclude-unused-tbtools` 排除这两个测试驱动，不删除硬件 RTL。
 - 随后展开发现清单漏列 gpio_input_stage，补入原有源文件，不使用空壳替代。
+- 再次展开指出默认CPU分支引用的cv32e40p_wrapper未列入RTL清单；补入已有文件，
+  不更换CPU逻辑或定义宏绕过，SIM原本已有该依赖。
+- 补齐依赖后，默认展开触发XSim不支持的default disable iff断言语法；
+  XSim专用runner补入原工程已有的XSIM兼容宏。正式JSON分组定义不改，
+  该宏省略工具不支持的断言，不把编译展开当作SVA验证。
+- 进一步展开要求混合timescale设计给出默认单位；runner与模块回归一致使用
+  `--timescale 1ns/1ps`，不改生成包或硬件功能；前次错误日志继续保留。
+- 完整展开继续遇到fpnew_pkg.sv:340的`FP_ENCODINGS[fmt].exp_bits`兼容问题；
+  按工具建议加入`-dup_entity_as_module`后仍报XSIM43-3254/43-4542，保留failed状态。
+  该文件与收到的原始SoC原字节相同，SHA256为
+  `69001fae0d82846c80c2f56bb8830a38acd2703590de132a8700865eea4acb1d`。
+  本机未找到更新工具或原SIM所用VCS入口；没有通过删除CPU/FPU或替换空壳取得通过。
 - 初始独立 I2S 测试缺少 edge_propagator 依赖；补完整清单后暴露真实禁用 TX 写值问题并修复。
 - 主联调曾因冻结时新增 supported 输入未接上而手动停止；后改用实际动态 supported 信号。
 - 一组四种停机测试已通过，但随后长场景因 TB 未为两条 finite 留够看门狗预算而被提前手动停止；
@@ -83,11 +117,20 @@ CLAIM/RELEASE竞争有专用退休处理；启动配置写或START若在reclaim�
 仍可能被拒绝并进入隔离。本版没有任意启动拍都无故障取消的保证。
 
 本轮系统测试使用真实协议控制模块与真实串行I2S接收器；CPU访问、部分互连/APB运输、
-L2和Macro为行为模型。完整清单编译/展开不代表CPU执行，功能仿真不代表综合CDC/STA/功耗签核。
+L2和Macro为行为模型。完整清单仅完成硬件源编译，完整展开尚未通过；SIM804仅审计，未整表运行。
+XSim兼容宏省略不支持的断言，无SVA签核结论。后续需可兼容原SoC的工具继续完整展开及CPU执行。
+功能仿真不代表综合CDC/STA/功耗签核。
 
 ## 归档、PDF和恢复
 
 本版归档保存原始SoC、成功/失败运行、模型fixture、冻结源码、命令/日志、软件检查及容量账本。
 使用 `releases/kws-soc-str1-v0.5-20261024/part-*/` 的 SHA 清单恢复，不覆盖旧 release。
-PDF 为[SoC架构与运行流程](../../../output/pdf/kws_str1_soc_architecture.pdf)，8页，需最终事实渲染验收。
-本地提交与独立恢复信息待本轮最终验收补齐；未推送远端。
+共8包14492资产，原始524558896 B、ZIP合计121169484 B；各包SHA和恢复说明见
+[release README](../../../releases/kws-soc-str1-v0.5-20261024/README.md)。
+验收汇总 `build/kws_soc_str1_v1/acceptance.json` 与证据一起归档，绑定2份最终功能报告和
+1份完整展开失败报告；1176项当前源码/SoC集成资料与对应冻结原字节一致。
+
+PDF 为[SoC架构与运行流程](../../../output/pdf/kws_str1_soc_architecture.pdf)，8页，
+已逐页目视和文字边界验收；SHA256为
+`5702cc15ceca90ec4aea426a11fc3c6861d1899f8d0b0e10cf684f765140f549`。
+本地提交后独立恢复信息将在下方追加；未推送远端。

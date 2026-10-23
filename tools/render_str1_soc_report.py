@@ -150,15 +150,16 @@ class Report:
             x+=w
         y=top-29
         for i,row in enumerate(rows):
+            height=row_height[i] if isinstance(row_height,(list,tuple)) else row_height
             self.c.setFillColor(BG if i%2==0 else colors.white)
-            self.c.rect(M,y-row_height,CW,row_height,stroke=0,fill=1)
+            self.c.rect(M,y-height,CW,height,stroke=0,fill=1)
             x=M
             for text,w in zip(row,widths):
                 used=self.para(str(text),x+9,y-8,w-18,size,INK,leading=size*1.35)
-                if used>row_height-12:raise ValueError(f'Table row overflow: {text}')
+                if used>height-12:raise ValueError(f'Table row overflow: {text}')
                 x+=w
-            self.line(M,y-row_height,W-M,y-row_height,LINE,.5)
-            y-=row_height
+            self.line(M,y-height,W-M,y-height,LINE,.5)
+            y-=height
         return y
 
     def cover(self):
@@ -228,7 +229,7 @@ class Report:
         y=277
         y=self.bullet('发布顺序','NPU 写完整 32 B 记录 → 等待该写的 B 响应 → 更新 producer。CPU 读 producer → acquire → 复制记录 → release → 更新 consumer。',y)
         y=self.bullet('容量与身份','ring 槽数为至少 2 的 2 次幂；producer - consumer 使用 uint32 模运算。队列满报错并停止，绝不覆盖未读记录。task_seq 与 generation 防止跨任务误认。',y)
-        self.para('终态统计只在 mailbox 零错误完成后可信。所有非零错误（含取消）均返回 control_valid=0、计数=0；不能仅凭内存中的终态字判断整个写回成功。',M,139,CW,9.5,ORANGE)
+        self.para('终态统计只在 mailbox 零错误完成后可信。所有非零错误（含取消）由驱动返回 control_valid=0、计数=0；不能仅凭内存中的终态字判断整个写回成功。',M,139,CW,9.5,ORANGE)
         self.para('描述符不得跨 4 KiB；descriptor、control、ring 须互不重叠且各自落在单个合法 L2 区间。STR1 普通输入/输出地址与长度为零，最终 mailbox bytes=0。',M,91,CW,8.8,MUTED)
 
     def startup(self):
@@ -239,7 +240,7 @@ class Report:
         left=[
             ('1  分配与检查','无活动任务；预留 L2 descriptor / control / ring；建立 CPU 命令锁。'),
             ('2  装载并发布 CAF1','装入权重、参数与 LUT，声明匹配 SHA；成功发布获得 generation。'),
-            ('3  授权并提供 I2S','检查资源空闲与无故障；AUTHORIZE → OFFER；等待 manager 完成。'),
+            ('3  授权并提供 I2S','AUTHORIZE；无主时先 RECLAIM 给 CPU；再 OFFER，等待 manager 完成。'),
             ('4  初始化任务身份','锁内读取 seq+1，写 descriptor/control，consumer=0、stop=0，执行 release。'),
             ('5  提交并核对 START','flags=1、audio=1、resource=0x10；核对 accepted 与实际 seq，解除命令锁。'),
         ]
@@ -288,7 +289,7 @@ class Report:
         steps=[
             ('停止 I2S 源','等待 active 撤销，读取停止后的 64 位 COUNT_LO / COUNT_HI。'),
             ('证明输入已退休','retired slots = 冻结 COUNT；FIFO / 格式器为空并满足同步稳定周期。'),
-            ('排空 FE 与计算后端','结束当前处理，保留正常已完成结果；错误包也必须收敛到终态。'),
+            ('排空 FE 与计算后端','正常 STOP 收尾；取消可丢弃未发布结果，已发布记录不回撤。'),
             ('完成结果与终态写回','记录 B → producer；封存终态 payload，等待最终控制写 B。'),
             ('排空事件并处理资源','正常 STOP / ABORT / 外部 quiesce：NPU RELEASE。<br/>CPU RECLAIM：NPU 先 ACK，manager 再撤销 grant。'),
             ('一次最终 mailbox 完成','等待 DMA、控制路径、资源全部退休；CPU 消费剩余记录并按 seq ACK。'),
@@ -300,7 +301,7 @@ class Report:
             if i<5:self.arrow(W/2,top-ht,W/2,top-ht-15,TEAL)
             top-=ht+15
         self.para('避免死锁：quiesce 立即通知 NPU；DMA guard 在 backend idle 后才封口。外部 quiesce 与 CPU reclaim 分开传递，避免双方同时等待对方释放所有权。',M,139,CW,9.8)
-        self.para('control burst 可能部分写入后 B 失败；取消 / SoC 故障还可能覆盖 AXI 错误。所有非零 mailbox error 均使 control_valid=0、计数=0。超时保留隔离，不能伪造 idle/ACK。',M,91,CW,9.3,ORANGE)
+        self.para('control burst 可能部分写入后 B 失败；取消 / SoC 故障还可能覆盖 AXI 错误。非零 mailbox error 下，驱动返回 control_valid=0、计数=0。超时保留隔离，不能伪造 idle/ACK。',M,91,CW,9.3,ORANGE)
 
     def resources(self):
         self.start('容量、计算量与链路速率','06 / resources and timing')
@@ -330,10 +331,14 @@ class Report:
         metrics=self.f.get('metrics',{})
         first=metrics.get('first_logits_ms')
         interval=metrics.get('logits_interval_ms')
+        interval_max=metrics.get('logits_interval_max_ms')
         stop=metrics.get('stop_to_complete_us')
-        values=[('首 logits',f'{first:.3f} ms' if isinstance(first,(int,float)) else '待本轮测量'),
-                ('logits 间隔',f'{interval:.3f} ms' if isinstance(interval,(int,float)) else '待本轮测量'),
-                ('停止至完成',f'{stop:.3f} us' if isinstance(stop,(int,float)) else '待本轮测量')]
+        interval_text=f'{interval:.5f}'.rstrip('0').rstrip('.')+' ms' if isinstance(interval,(int,float)) else '待本轮测量'
+        if isinstance(interval,(int,float)) and isinstance(interval_max,(int,float)):
+            interval_text=f'{interval:g}~{interval_max:.5f} ms'
+        values=[('首 logits',f'{first:.4f} ms' if isinstance(first,(int,float)) else '待本轮测量'),
+                ('logits 间隔',interval_text),
+                ('停止至完成',f'{stop:.1f} us' if isinstance(stop,(int,float)) else '待本轮测量')]
         for i,(title,body) in enumerate(values):self.box(M+i*(CW+12)/3,143,(CW-24)/3,53,title,body,PALE,BLUE,10.2)
         self.para(self.f.get('metric_note','延迟测量需说明起点、时钟与测试模式；单次观测不构成最坏时延保证。'),M,77,CW,8.8,MUTED)
 
@@ -341,7 +346,8 @@ class Report:
         self.start('本轮证据与后续边界','07 / acceptance and next steps')
         verification=self.f.get('verification',[])[:6]
         rows=[[v['name'],v['result'],v.get('detail','')] for v in verification]
-        bottom=self.table(['验证项','结果','证明范围'],rows,[128,91,CW-219],724,55,9.2)
+        heights=[50,55,50,50,50,75] if len(rows)==6 else 55
+        bottom=self.table(['验证项','结果','证明范围'],rows,[128,91,CW-219],724,heights,9.2)
         self.para(self.f['test_clock'],M,bottom-14,CW,9.2,MUTED)
         y=bottom-56
         self.text('运行边界与平台后续工作',M,y,12.0,BLUE);y-=18
