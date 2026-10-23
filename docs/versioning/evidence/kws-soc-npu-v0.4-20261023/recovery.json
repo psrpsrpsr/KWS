@@ -1,0 +1,395 @@
+{
+  "checkout": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023",
+  "parts": 9,
+  "production_sources_matched": 61,
+  "reports": [
+    {
+      "run": "kws-stream-rtl-20261023-161004-7c4bf5a5",
+      "status": "failed",
+      "passed": false
+    },
+    {
+      "run": "kws-stream-rtl-20261023-161416-41913bac",
+      "status": "failed",
+      "passed": false
+    },
+    {
+      "run": "kws-stream-rtl-20261023-161723-9f99544e",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "run": "kws-stream-rtl-20261023-162121-457bff16",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "run": "kws-stream-rtl-20261023-162818-2ca0effe",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "run": "kws-stream-rtl-20261023-163242-d651c91c",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "run": "kws-stream-rtl-20261023-165139-e84eca6b",
+      "status": "failed",
+      "passed": false
+    },
+    {
+      "run": "kws-stream-rtl-20261023-165201-99664e37",
+      "status": "compiled",
+      "passed": false
+    },
+    {
+      "run": "kws-stream-rtl-20261023-170206-d1b0bf00",
+      "status": "failed",
+      "passed": false
+    },
+    {
+      "run": "kws-stream-rtl-20261023-170226-4fe3548b",
+      "status": "failed",
+      "passed": false
+    },
+    {
+      "run": "kws-stream-rtl-20261023-170407-32b51ecd",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "run": "kws-stream-rtl-20261023-170812-cefd1062",
+      "status": "failed",
+      "passed": false
+    },
+    {
+      "run": "kws-stream-rtl-20261023-172100-5b8dbf83",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "run": "kws-stream-rtl-20261023-172143-93a2d443",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "run": "kws-stream-rtl-20261023-173127-0e7ce770",
+      "status": "failed",
+      "passed": false
+    },
+    {
+      "run": "kws-stream-rtl-20261023-173152-743a7a8f",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "run": "kws-stream-rtl-20261023-173938-f0710c3f",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "run": "kws-stream-rtl-20261023-174040-bea65f06",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "run": "kws-stream-rtl-20261023-174238-70d8e684",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "run": "kws-stream-rtl-20261023-174343-434e6485",
+      "status": "failed",
+      "passed": false
+    },
+    {
+      "run": "kws-stream-rtl-20261023-174433-157b67e1",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "run": "kws-stream-rtl-20261023-174526-97bae2db",
+      "status": "passed",
+      "passed": true
+    },
+    {
+      "run": "kws-stream-rtl-20261023-175522-73b39d2a",
+      "status": "passed",
+      "passed": true
+    }
+  ],
+  "checks": [
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-01"
+      ],
+      "exit_code": 0,
+      "output": "RESTORED created=614 identical=0\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-01",
+        "--check-worktree"
+      ],
+      "exit_code": 0,
+      "output": "PASS 614 asset hashes; worktree_checked=True\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-02"
+      ],
+      "exit_code": 0,
+      "output": "RESTORED created=518 identical=0\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-02",
+        "--check-worktree"
+      ],
+      "exit_code": 0,
+      "output": "PASS 518 asset hashes; worktree_checked=True\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-03"
+      ],
+      "exit_code": 0,
+      "output": "RESTORED created=628 identical=0\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-03",
+        "--check-worktree"
+      ],
+      "exit_code": 0,
+      "output": "PASS 628 asset hashes; worktree_checked=True\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-04"
+      ],
+      "exit_code": 0,
+      "output": "RESTORED created=554 identical=0\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-04",
+        "--check-worktree"
+      ],
+      "exit_code": 0,
+      "output": "PASS 554 asset hashes; worktree_checked=True\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-05"
+      ],
+      "exit_code": 0,
+      "output": "RESTORED created=642 identical=0\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-05",
+        "--check-worktree"
+      ],
+      "exit_code": 0,
+      "output": "PASS 642 asset hashes; worktree_checked=True\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-06"
+      ],
+      "exit_code": 0,
+      "output": "RESTORED created=299 identical=0\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-06",
+        "--check-worktree"
+      ],
+      "exit_code": 0,
+      "output": "PASS 299 asset hashes; worktree_checked=True\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-07"
+      ],
+      "exit_code": 0,
+      "output": "RESTORED created=14 identical=0\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-07",
+        "--check-worktree"
+      ],
+      "exit_code": 0,
+      "output": "PASS 14 asset hashes; worktree_checked=True\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-08"
+      ],
+      "exit_code": 0,
+      "output": "RESTORED created=178 identical=0\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-08",
+        "--check-worktree"
+      ],
+      "exit_code": 0,
+      "output": "PASS 178 asset hashes; worktree_checked=True\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-09"
+      ],
+      "exit_code": 0,
+      "output": "RESTORED created=178 identical=0\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\releases\\kws-soc-npu-v0.4-20261023\\part-09",
+        "--check-worktree"
+      ],
+      "exit_code": 0,
+      "output": "PASS 178 asset hashes; worktree_checked=True\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/gen_kws_soc_abi.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "PASS STR1 bindings\n"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "scripts.test_kws_runner_lifecycle.RunnerLifecycleTests.test_stream_include_directory_freezes_nested_headers"
+      ],
+      "exit_code": 0,
+      "output": "[PASS] mock\nREPORT E:\\24212020150\\intern\\achieve_memory\\build\\recovery-soc-v04-20261023\\build\\runner-lifecycle-tests\\b8680cdaf00748f5b9fd0a81531d6bcc\\repo\\build\\kws-stream-rtl-20261023-180124-6f6fce35\\report.json\ntest_stream_include_directory_freezes_nested_headers (scripts.test_kws_runner_lifecycle.RunnerLifecycleTests.test_stream_include_directory_freezes_nested_headers) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.681s\n\nOK\n"
+    },
+    {
+      "command": [
+        "E:/wenxian/mingw64/bin/gcc.exe",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fsyntax-only",
+        "sw/kws_soc_driver.c"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "output": "58933dd0835b0764d9b07c92d8257ba5a463c538\n"
+    }
+  ],
+  "all_passed": true,
+  "scope": "Independent restore, original report source/fixture hashes, schema, nested include unit test and C syntax; no EDA rerun"
+}

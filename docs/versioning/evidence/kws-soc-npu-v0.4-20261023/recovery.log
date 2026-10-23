@@ -1,0 +1,51 @@
+RESTORED created=614 identical=0
+
+PASS 614 asset hashes; worktree_checked=True
+
+RESTORED created=518 identical=0
+
+PASS 518 asset hashes; worktree_checked=True
+
+RESTORED created=628 identical=0
+
+PASS 628 asset hashes; worktree_checked=True
+
+RESTORED created=554 identical=0
+
+PASS 554 asset hashes; worktree_checked=True
+
+RESTORED created=642 identical=0
+
+PASS 642 asset hashes; worktree_checked=True
+
+RESTORED created=299 identical=0
+
+PASS 299 asset hashes; worktree_checked=True
+
+RESTORED created=14 identical=0
+
+PASS 14 asset hashes; worktree_checked=True
+
+RESTORED created=178 identical=0
+
+PASS 178 asset hashes; worktree_checked=True
+
+RESTORED created=178 identical=0
+
+PASS 178 asset hashes; worktree_checked=True
+
+PASS STR1 bindings
+
+[PASS] mock
+REPORT E:\24212020150\intern\achieve_memory\build\recovery-soc-v04-20261023\build\runner-lifecycle-tests\b8680cdaf00748f5b9fd0a81531d6bcc\repo\build\kws-stream-rtl-20261023-180124-6f6fce35\report.json
+test_stream_include_directory_freezes_nested_headers (scripts.test_kws_runner_lifecycle.RunnerLifecycleTests.test_stream_include_directory_freezes_nested_headers) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.681s
+
+OK
+
+
+58933dd0835b0764d9b07c92d8257ba5a463c538
+
+RECOVERY PASS 23 reports
