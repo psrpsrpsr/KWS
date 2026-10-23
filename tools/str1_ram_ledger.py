@@ -1,0 +1,153 @@
+"""Compute declared RAM-array capacity for the CAF1 dual-mode SoC NPU wrapper.
+
+This is an explicit, source-checked logical ledger, not a synthesis area report.
+It excludes ROM, ordinary packet/control registers and the external CIM macro.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime
+import hashlib
+import json
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def make_ledger():
+    sources = {}
+
+    def source(path):
+        if path not in sources:
+            raw = (ROOT / path).read_bytes()
+            sources[path] = {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
+                             "text": raw.decode("utf-8")}
+        return sources[path]["text"]
+
+    def number(path, name):
+        match = re.search(r"\b" + name + r"\s*=\s*(\d+)\s*[;,)]", source(path))
+        if not match:
+            raise ValueError(f"literal parameter not found: {path}:{name}")
+        return int(match[1])
+
+    def check(path, text):
+        if text not in source(path):
+            raise ValueError(f"storage structure changed, re-audit required: {path}: {text}")
+
+    abi = "generated/abi2/kws_npu_abi2_pkg.sv"
+    rom = "generated/stream/kws_stream_caf1_schedule.svh"
+    model = "rtl/v1/abi2/abi2_model_mem.sv"
+    spad = "rtl/v1/abi2/activation_spad_a8.sv"
+    desc = "rtl/v1/abi2/abi2_descriptor_store.sv"
+    state = "rtl/v1/stream/kws_stream_state_store.sv"
+    nfu = "rtl/v1/abi2/abi2_nfu_engine.sv"
+    cim = "rtl/v1/abi2/abi2_cim_dense_engine.sv"
+    pcm = "rtl/v1/frontend/kws_fe_continuous_pcm_ring.sv"
+    scratch = "rtl/v1/frontend/kws_fe_sram_sp.sv"
+    fe = "rtl/v1/frontend/kws_fe_continuous_top.sv"
+    mel = "rtl/v1/frontend/kws_fe_power_mel.sv"
+    fifo = "rtl/v1/soc/kws_i2s_async_fifo.sv"
+    writer = "rtl/v1/soc/kws_stream_result_writer.sv"
+    identity = "rtl/v1/soc/kws_soc_identity_csr.sv"
+    dual = "rtl/v1/soc/abi2_kws_dual_core.sv"
+    runtime = "rtl/v1/abi2/abi2_runtime_pkg.sv"
+    banks = number(abi, "SPAD_BANK_COUNT")
+    params = number(abi, "PARAMETER_RECORD_COUNT")
+    # Check instantiated hierarchy as well as declarations. The model/fabric
+    # are shared; finite SPAD and stream history both remain instantiated.
+    for fragment in ("abi2_model_mem u_model_mem", "activation_spad_a8 u_spad",
+                     "abi2_descriptor_store u_descriptor_store",
+                     "kws_stream_state_store #(.ENTRIES(STREAM_TOTAL_ENTRIES)) u_state"):
+        check(dual, fragment)
+    check(model, "logic [127:0] parameter_mem [0:SPAD_BANK_COUNT-1][0:PARAMETER_ROWS-1]")
+    check(model, "logic [7:0] lut_mem [0:LUT_BACKING_SECTION_BYTES-1]")
+    check(model, "logic [7:0] mem [0:WEIGHT_ROWS-1]")
+    check(state, "logic [7:0] mem [0:ENTRIES-1]")
+    for name in ("act_a_mem", "act_b_mem"):
+        check(spad, f"logic [31:0] {name} [0:SPAD_BANK_COUNT-1][0:ACT_PHYSICAL_ROWS-1]")
+    for name in ("f1_p0_mem", "f1_p1_mem"):
+        check(spad, f"logic [31:0] {name} [0:SPAD_BANK_COUNT-1][0:F1_PHYSICAL_ROWS-1]")
+    for name in ("descriptor_bank0_mem", "descriptor_bank1_mem"):
+        check(desc, f"logic [127:0] {name} [0:DESCRIPTOR_COUNT_MAX-1]")
+    check(nfu, "logic [127:0] dw_weight_rows_q [0:DW_WEIGHT_CACHE_ROWS-1]")
+    check(nfu, "(MAX_DW_WEIGHT_BYTES + 2*WEIGHT_LINE_BYTES - 2) / WEIGHT_LINE_BYTES")
+    check(cim, "logic [7:0] mem [0:CIM_ICP-1]")
+    check(cim, "bank < 2*CIM_M")
+    check(pcm, "logic [15:0] pcm_mem [0:1023]")
+    check(scratch, "logic [DATA_W-1:0] mem [0:DEPTH-1]")
+    check(fe, "kws_fe_sram_sp #(.ADDR_W(12),.DEPTH(512),.TAG_W(40)) scratch")
+    check(mel, "logic [63:0] accum[0:39]")
+    check(fifo, "logic [64:0] mem [0:(1<<ADDR_BITS)-1]")
+    check(writer, "logic [255:0] fifo [0:DEPTH-1]")
+    check(runtime, "(2 * int'(ABI2_KERNEL_CODE_K5)) + 1")
+    check(abi, "ABI2_KERNEL_CODE_K5 = 2'h2")
+    rows = (number(abi, "DESC_CIN_MAX") * 5 ** 2 + 30) // 16
+    entries = number(rom, "STREAM_TOTAL_ENTRIES")
+    items = []
+
+    def add(name, bits, formula, path, category):
+        assert bits % 8 == 0
+        items.append({"name": name, "bits": bits, "bytes": bits//8,
+                      "formula": formula, "source": path, "category": category})
+
+    add("Shared model weights", banks * number(abi,"WEIGHT_BANK_SECTION_BYTES") * 8,
+        "4 banks x 2048 bytes", model, "shared_compute")
+    add("Shared parameter records", params * 128, "2048 records x 128 bits", model, "shared_compute")
+    add("Shared LUT backing", number(abi,"LUT_BACKING_SECTION_BYTES") * 8,
+        "3072 bytes", model, "shared_compute")
+    add("CAF1 streaming history/state", banks * entries * 8,
+        f"{banks} banks x {entries} bytes", state, "stream_compute")
+    add("DW weight cache", rows * 128, f"{rows} physical lines x 128 bits", nfu, "shared_compute")
+    add("CIM programming weight cache", 2*number(cim,"CIM_M")*(number(cim,"CIM_N")//2)*8,
+        "16 banks x 32 bytes", cim, "shared_compute")
+    add("Finite activation A/B", 2*banks*number(abi,"ACTIVATION_ENTRIES_PER_BANK")*8,
+        "2 buffers x 4 banks x 8192 bytes", spad, "finite_only")
+    add("Finite F1 P0/P1", 2*banks*number(abi,"F1_ENTRIES_PER_BANK")*8,
+        "2 buffers x 4 banks x 512 bytes", spad, "finite_only")
+    add("Finite descriptor staging/active banks", 2*number(abi,"DESCRIPTOR_COUNT_MAX")*128,
+        "2 banks x 96 descriptors x 128 bits", desc, "finite_only")
+    add("FE PCM ring", 1024*16, "1024 samples x 16 bits", pcm, "frontend")
+    add("FE shared FFT scratch", 512*number(scratch,"DATA_W"), "512 words x 64 bits", scratch, "frontend")
+    add("FE Mel accumulators", 40*64, "40 accumulators x 64 bits", mel, "frontend")
+    add("I2S asynchronous FIFO", (1<<number(fifo,"ADDR_BITS"))*65,
+        "512 slots x (32 data + 1 channel + 32 seq) bits", fifo, "soc_stream")
+    add("Logit record FIFO", (1<<number(writer,"FIFO_BITS"))*256,
+        "32 records x 256 bits", writer, "soc_stream")
+    seen = 0
+    for name in ("weight_seen", "parameter_seen", "lut_seen"):
+        match = re.search(r"logic\s+\[(\d+):0\]\s+"+name+r"\s*;", source(identity))
+        if not match:
+            raise ValueError(f"bitmap not found: {name}")
+        seen += int(match[1])+1
+    subtotal = {}
+    for item in items:
+        subtotal[item["category"]] = subtotal.get(item["category"],0) + item["bytes"]
+    return {"schema":"kws_str1_ram_ledger_v1", "profile":"CAF1 production dual-mode wrapper",
+            "scope":"Declared logical RAM arrays; no physical memory mapping claimed",
+            "items":items, "bytes_by_category":subtotal, "total_ram_array_bytes":sum(subtotal.values()),
+            "separate_register_state":{"model_coverage_bitmap_bits":seen,
+                "gap_sum_and_work_bits":2*number(abi,"DESC_COUT_MAX")*32},
+            "external_l2_bytes_per_session":"128 descriptor + 64 control + 32 * ring_slots (no PCM L2 staging)",
+            "exclusions":["external CIM Macro array", "SoC L2/CPU/cache/boot memories",
+                          "constant ROMs and schedule logic", "ordinary packet/control/pipeline registers",
+                          "SRAM macro/FPGA BRAM padding, ECC and physical mapping overhead"],
+            "sources":[{"path":path,"sha256":v["sha256"],"bytes":v["bytes"]} for path,v in sources.items()]}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--output", type=Path)
+    args=p.parse_args()
+    report=make_ledger()
+    path=args.output or ROOT/"build"/("str1-ram-ledger-"+datetime.now().strftime("%Y%m%d-%H%M%S-%f")+".json")
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with path.open("x",encoding="utf-8",newline="\n") as f:
+        json.dump(report,f,indent=2); f.write("\n")
+    print(f"RAM arrays: {report['total_ram_array_bytes']} bytes ({report['total_ram_array_bytes']/1024:.6f} KiB)")
+    print(json.dumps(report["bytes_by_category"],indent=2))
+    print(path)
+
+
+if __name__=="__main__":
+    main()

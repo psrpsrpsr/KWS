@@ -79,11 +79,18 @@ def main():
     p.add_argument('--timeout',type=int,default=1800)
     p.add_argument('--seed',type=int,default=1)
     p.add_argument('--plusarg',action='append',default=[])
+    p.add_argument('--scenarios',type=Path,
+                   help='JSON list of {name, plusargs}; compile each top once, then run each reset-isolated scenario')
     p.add_argument('--xsim-bin',default='E:/vivado2021.1/Vivado/2021.1/bin')
     p.add_argument('--compile-only',action='store_true')
     p.add_argument('--include-dir',action='append',default=[],
                    help='Repository-relative include directory; frozen with referenced headers')
     args=p.parse_args()
+    scenarios=json.loads((ROOT/args.scenarios).read_text()) if args.scenarios else [{'name':'default','plusargs':[]}]
+    if not isinstance(scenarios,list) or not scenarios or any(
+            not isinstance(x,dict) or not isinstance(x.get('name'),str) or
+            not isinstance(x.get('plusargs'),list) or any(not isinstance(v,str) for v in x['plusargs']) for x in scenarios):
+        raise ValueError('invalid scenario list')
     fixture=(ROOT/(args.fixture or default_fixture(
         pcm='kws_pcm_stream_tb' in args.top, legacy=args.legacy_profile))).resolve()
     selected=(ROOT/args.schedule_include).resolve() if args.schedule_include else None
@@ -127,6 +134,7 @@ def main():
     freeze_files(ROOT,snap,[
         'scripts/run_kws_stream_rtl.py','scripts/kws_subprocess.py',
         'scripts/run_kws_stream_validation.py',(ROOT/args.filelist).resolve().relative_to(ROOT).as_posix()])
+    if args.scenarios:freeze_files(ROOT,snap,[(ROOT/args.scenarios).resolve().relative_to(ROOT).as_posix()])
     if fixture.is_dir(): shutil.copytree(fixture,out/'fixture')
     if selection != validate_schedule_selection(
             out/'fixture',snap/'generated/stream/kws_stream_selected_schedule.svh' if selected else None,
@@ -152,17 +160,22 @@ def main():
         if args.legacy_profile:
             defines=['-d','KWS_STREAM_PROFILE_LEGACY']
         include_opts=[v for d in include_dirs for v in ('-i',str(snap/d.relative_to(ROOT)))]
-        run('xvlog',['--sv',*defines,'-i',str(snap),*include_opts,*[str(snap/s) for s in sources]],300)
+        # Keep the source list out of Windows' 8191-character .bat command limit.
+        project=out/'sources.prj'
+        project.write_text(''.join(f'sv work "{(snap/s).as_posix()}"\n' for s in sources),encoding='utf-8',newline='\n')
+        run('xvlog',['--sv',*defines,'-i',str(snap),*include_opts,'-prj',str(project)],300)
         for top in args.top:
             run('xelab',[top,'-s',top+'_snapshot','--debug','typical','--timescale','1ns/1ps','--mt','2'],600)
             if args.compile_only:
                 report['runs'].append({'top':top,'compiled':True,'executed':False});continue
-            plusargs=['FIXTURE='+str(out/'fixture').replace('\\','/'),'FIXTURE_DIR='+str(out/'fixture').replace('\\','/'),'SEED='+str(args.seed),*args.plusarg]
-            text=run('xsim',[top+'_snapshot','-runall','--onerror','quit','--onfinish','quit','--nosignalhandlers',*[v for a in plusargs for v in ('-testplusarg','"'+a+'"')]],args.timeout)
-            marker=top+' PASS'
-            if marker not in text or re.search(r'(?im)^\s*(fatal|error):|\$fatal',text):raise RuntimeError(f'{top}: missing PASS or simulator failure\n'+text[-3000:])
-            report['runs'].append({'top':top,'compiled':True,'executed':True,'pass_marker':marker})
-            print('[PASS]',top,flush=True)
+            for scenario in scenarios:
+                plusargs=['FIXTURE='+str(out/'fixture').replace('\\','/'),'FIXTURE_DIR='+str(out/'fixture').replace('\\','/'),'SEED='+str(args.seed),*args.plusarg,*scenario['plusargs']]
+                text=run('xsim',[top+'_snapshot','-runall','--onerror','quit','--onfinish','quit','--nosignalhandlers',*[v for a in plusargs for v in ('-testplusarg','"'+a+'"')]],args.timeout)
+                marker=top+' PASS'
+                if marker not in text or re.search(r'(?im)^\s*(fatal|error):|\$fatal',text):raise RuntimeError(f'{top}/{scenario["name"]}: missing PASS or simulator failure\n'+text[-3000:])
+                report['runs'].append({'top':top,'scenario':scenario['name'],'plusargs':scenario['plusargs'],'compiled':True,'executed':True,'pass_marker':marker})
+                save_report()
+                print('[PASS]',top,scenario['name'],flush=True)
         report['passed']=True
         report['status']='compiled' if args.compile_only else 'passed'
         if args.compile_only: report['passed']=False

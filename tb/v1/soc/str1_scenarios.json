@@ -1,0 +1,57 @@
+[
+  {
+    "name": "abort_restart",
+    "plusargs": [
+      "SAMPLES=1200",
+      "CANCEL=1",
+      "SESSIONS=2"
+    ]
+  },
+  {
+    "name": "cpu_reclaim_restart",
+    "plusargs": [
+      "SAMPLES=1200",
+      "CANCEL=2",
+      "SESSIONS=2"
+    ]
+  },
+  {
+    "name": "early_claim_reclaim_restart",
+    "plusargs": [
+      "SAMPLES=1200",
+      "CANCEL=5",
+      "SESSIONS=2"
+    ]
+  },
+  {
+    "name": "active_compute_reclaim_restart",
+    "plusargs": [
+      "SAMPLES=1200",
+      "CANCEL=6",
+      "SESSIONS=2"
+    ]
+  },
+  {
+    "name": "software_stop_restart",
+    "plusargs": [
+      "SAMPLES=1200",
+      "CANCEL=3",
+      "SESSIONS=2"
+    ]
+  },
+  {
+    "name": "external_quiesce_restart",
+    "plusargs": [
+      "SAMPLES=1200",
+      "CANCEL=4",
+      "SESSIONS=2"
+    ]
+  },
+  {
+    "name": "continuous_ring_and_finite",
+    "plusargs": [
+      "SAMPLES=20640",
+      "MIXED=1"
+    ]
+  }
+]

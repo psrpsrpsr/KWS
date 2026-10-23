@@ -170,6 +170,9 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
   // v2 / 停止与故障：quiesce请求停止并排空，abort中止任务；idle/ack须由真实后端确认。
   // cu_idle_o需覆盖后端工作，不可仅由原busy_o反相产生；cu_soc_fault_i通知SoC任务相关故障。
   input  logic                                      cu_quiesce_req_i,
+  // Manager reclaim already owns the handback transaction. External quiesce
+  // stops the task too, but the NPU must still issue its normal RELEASE.
+  input  logic                                      cu_reclaim_req_i,
   output logic                                      cu_quiesce_ack_o,
   input  logic                                      cu_abort_req_i,
   output logic                                      cu_abort_ack_o,
@@ -816,7 +819,7 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
     end else begin
       if(task_state_q!=T_IDLE&&task_state_q!=T_RESULT&&
          (cu_abort_req_i||cu_quiesce_req_i||cu_soc_fault_i||flush_i))begin
-        task_cancel_q<=1;if(task_error_q==0)task_error_q<=ERR_ABORTED;
+        task_cancel_q<=1;if(task_error_q==0)task_error_q<=cu_soc_fault_i?ERR_RESOURCE:ERR_ABORTED;
       end
       case(task_state_q)
         T_IDLE:if(cu_task_valid_i&&cu_task_ready_o)begin
@@ -853,7 +856,9 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
           if(finite_core_seen_q&&finite_dma_seen_q&&!core_busy&&!dma_busy)task_state_q<=T_RESULT;
         end
         T_SSTART:if(stream_ready)task_state_q<=T_SRUN;
-        T_SRUN:if(stream_done)begin if(stream_error!=0)task_error_q<=stream_error;task_state_q<=T_RESULT;end
+        // The session owns the terminal snapshot, including cancellation that
+        // races final publication. Do not replace its first cause afterwards.
+        T_SRUN:if(stream_done)begin task_error_q<=stream_error;task_state_q<=T_RESULT;end
         T_RESULT:if(cu_result_ready_i)begin task_state_q<=T_IDLE;task_cancel_q<=0;end
         default:task_state_q<=T_IDLE;
       endcase
@@ -1001,8 +1006,10 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
     .generation_i(task_gen_q),
     .model_ready_i(published),
     .model_sha_i(image_sha),
-    .abort_i(cu_abort_req_i||cu_soc_fault_i||flush_i||task_cancel_q),
+    .abort_i(cu_abort_req_i||flush_i||(task_cancel_q&&task_error_q==ERR_ABORTED)),
     .quiesce_i(cu_quiesce_req_i),
+    .reclaim_i(cu_reclaim_req_i),
+    .soc_fault_i(cu_soc_fault_i||(task_cancel_q&&task_error_q==ERR_RESOURCE)),
     .busy_o(stream_busy),
     .done_valid_o(stream_done),
     .done_ready_i(task_state_q==T_SRUN),

@@ -256,6 +256,7 @@ module kws_soc_boundary_tb;
     .soc_i2s_ready_o(i2s_ready_o),
     .i2s_attached_o(i2s_attached_o),
     .quiesce_req_i(cu_quiesce_req_i),
+    .reclaim_req_i(1'b0),
     .quiesce_ack_o(cu_quiesce_ack_o),
     .backend_idle_o(cu_idle_o),
     .soc_evt_valid_i(cu_evt_valid_i),
@@ -477,6 +478,7 @@ module kws_soc_boundary_tb;
         32'h1a107204:cu_rdata_i<=32'h400|(event_mask[event_index-12]?32'h200:0);
         32'h1a102254:cu_rdata_i<={31'b0,i2s_active_i};
         32'h1a102258:cu_rdata_i<=source_count;
+        32'h1a102260:cu_rdata_i<=0;
         32'h1a10225c:cu_rdata_i<=source_seq;
         default:$fatal(1,"unexpected CU read %h",cu_araddr_o);
       endcase
@@ -650,13 +652,13 @@ module kws_soc_boundary_tb;
     load_model();
     mb_write(8'h08,1);
     finite_job(101);finite_job(102);
-    // Current SoC rejects STR1 before dispatch even with the new backend ready.
+    // Malformed STREAM remains rejected; complete STR1 runs in soc_str1_system_tb.
     mb_write(8'h30,TASK_FLAG_STREAM);mb_write(8'h20,0);mb_write(8'h24,0);
-    mb_write(8'h0c,1,1);mb_read(8'h5c,rd32);check(rd32[31:16]==4,"SoC rejects STR1 length");
+    mb_write(8'h0c,1,1);mb_read(8'h5c,rd32);check(rd32[31:16]==6,"STR1 requires audio-mode descriptor");
     mb_write(8'h20,4040);mb_write(8'h24,16);
     mb_write(8'h0c,1,1);mb_read(8'h5c,rd32);check(rd32[31:16]==6,"SoC rejects STREAM flag");
     check(!mb_task_active_o&&!mb_task_valid_o,"rejected stream had no dispatch");
-    check(cu_backend_audio_cap_o==0,"actual adapter masks new STREAM capability");
+    check(cu_backend_audio_cap_o==AUDIO_CAP_STREAM,"actual adapter preserves STREAM capability");
     $display("kws_soc_boundary_tb PASS real_mailbox_tensor_jobs=2 rejected_stream_cases=2 checks=%0d cycles=%0d",checks,cycles);$finish;
 
   end

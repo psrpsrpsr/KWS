@@ -23,7 +23,8 @@ module kws_soc_writer_tb;
   kws_stream_result_writer #(.FIFO_BITS(3),.POLL_CYCLES(40)) u_writer(
     .clk_i(clk),.rst_ni(rst),.begin_valid_i(begin_valid),.begin_ready_o(begin_ready),
     .ring_addr_i(record_base),.control_addr_i(ctrl_base),.ring_slots_i(slots),.generation_i(generation),.task_seq_i(seq),
-    .finish_i(finish),.abort_i(abort_req),.samples_i(32'd18000),.i2s_seq_i(32'd2),
+    .finish_i(finish),.abort_i(abort_req),.terminal_error_i(32'd0),
+    .samples_i(64'd18000),.retired_slots_i(64'd36000),.i2s_seq_i(32'd2),
     .running_o(running),.stop_o(stop_req),.idle_o(idle),.done_valid_o(done),.done_ready_i(done_ready),
     .error_o(error),.producer_o(producer),.logits_valid_i(lv),.logits_ready_o(lr),
     .logits_data_i(ld),.logits_last_i(last),.window_end_i(window_id),.startup_i(startup),

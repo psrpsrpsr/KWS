@@ -9,8 +9,9 @@
 ## 1. 改变的计算语义
 
 2026-10-23 新增 [SoC NPU wrapper](kws_soc_npu_v1.md)：有限窗/流式共享执行层、
-模型发布、I2S CDC、资源生命周期和 L2 ring。当前 [SoC 边界检查](kws_soc_filelist_validation_20261023.md)
-通过两条普通任务；旧 SoC mailbox 尚不接受 STR1，不能将 NPU 顶层测试称为全系统流式 demo。
+模型发布、I2S CDC、资源生命周期和 L2 ring。2026-10-24 进一步升级实际 SoC mailbox、
+adapter、资源控制、I2S 和正式清单，见[STR1 ABI 1.1 架构](kws_soc_str1_v1_1.md)。
+协议子系统联调与完整 CPU 启动分别验收，当前用户要求聚焦前者。
 
 时间轴 W 的卷积改为只读当前帧及历史帧：
 

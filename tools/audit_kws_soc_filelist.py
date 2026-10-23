@@ -21,23 +21,22 @@ def main():
           'defines':sorted({str(d) for g in groups for d in g['defines']}),
           'include_dirs':sorted({d for g in groups for d in g['incdirs']}),
           'manifest_sha256':sha(path),'source_hashes':{f:sha(a.soc/f) for f in files if (a.soc/f).is_file()}}
-        # Preserve all surrounding SoC sources and their order. Emit a candidate
-        # manifest, never overwrite the user's original build files.
+        # Preserve surrounding sources/order and support both the original
+        # legacy input and the now-active canonical CAF1 manifest.
         root_files=Path('rtl/v1/soc/files.f').read_text().splitlines()
-        overlay=[];inserted=False
+        overlay=[];inserted=any(f.endswith('../../rtl/v1/soc/abi2_kws_axi_top.sv') for f in files)
+        report[kind]['canonical_caf1_selected']=inserted
         for f in files:
             old='pulpissimo/working_dir/npu_v1/' in f
             if old and not inserted:
                 overlay+=root_files;inserted=True
             if not old or f.endswith('/abi2_kws_pulp_adapter.sv'):
-                overlay.append((a.soc/f).as_posix())
+                overlay.append((a.soc/f).resolve().relative_to(Path.cwd()).as_posix())
         (a.output/(kind+'_caf1.sources.txt')).write_text('\n'.join(overlay)+'\n',newline='\n')
         report[kind]['replacement_file_count']=len(overlay)
-    report['limitations']=['Candidate source replacement only; original SoC RTL is unchanged.',
-       'Original mailbox rejects STR1 lengths/flags and only exposes finite audio capability bit0.',
-       'Adapter/interconnect capability masks and quiesce DMA gating need the approved SoC upgrade.',
-       'tb_pulp_simple leaves NPU feature parameters at zero and does not bind Macro model pins.',
-       'Full CPU boot requires firmware and simulator/platform configuration; dependency completeness is not execution evidence.']
+    report['limitations']=['This audit checks manifest selection and file identity, not execution.',
+       'A source file can exist while an instantiated child is omitted; elaboration is a separate check.',
+       'CPU boot, board clocks, physical Macro and physical implementation are separate platform gates.']
     (a.output/'audit.json').write_text(json.dumps(report,indent=2)+'\n',newline='\n')
     print(json.dumps({k:{n:v for n,v in r.items() if n!='source_hashes'} for k,r in report.items() if k in ['rtl','sim']},indent=2))
 

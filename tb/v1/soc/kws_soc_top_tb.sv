@@ -283,6 +283,7 @@ module kws_soc_top_tb;
     .cu_evt_id_i(cu_evt_id_i),
     .cu_evt_ready_o(cu_evt_ready_o),
     .cu_quiesce_req_i(cu_quiesce_req_i),
+    .cu_reclaim_req_i(cu_quiesce_req_i),
     .cu_quiesce_ack_o(cu_quiesce_ack_o),
     .cu_abort_req_i(cu_abort_req_i),
     .cu_abort_ack_o(cu_abort_ack_o),
@@ -395,6 +396,7 @@ module kws_soc_top_tb;
         32'h1a107204:cu_rdata_i<=32'h400|(event_mask[event_index-12]?32'h200:0);
         32'h1a102254:cu_rdata_i<={31'b0,i2s_active_i};
         32'h1a102258:cu_rdata_i<=source_count;
+        32'h1a102260:cu_rdata_i<=0;
         32'h1a10225c:cu_rdata_i<=source_seq;
         default:$fatal(1,"unexpected CU read %h",cu_araddr_o);
       endcase
@@ -603,7 +605,7 @@ module kws_soc_top_tb;
     end else check(claim_count==1&&release_count==1&&grant==0&&event_mask==0,"resource lifecycle");
     if(cancel_mode==0)check(memory[19][31:0]==sample_count,"exact accepted PCM limit");
     else check(memory[19][31:0]<sample_count,"cancel stopped PCM consumption");
-    check(memory[18][63:32]==(cancel_mode==0?STATUS_STOPPED:STATUS_ABORTED),"final status");
+    check(memory[18][63:32]==(cancel_mode==0?STATUS_STOPPED:(cancel_mode==3?STATUS_FAILED:STATUS_ABORTED)),"final status");
     decision_count=memory[18][31:0];
     if(sample_count>=16416)check(decision_count>0,"real PCM produced logits");
     for(integer n=0;n<decision_count;n++)begin

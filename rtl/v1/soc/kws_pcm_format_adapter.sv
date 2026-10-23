@@ -8,7 +8,7 @@ module kws_pcm_format_adapter (
   input logic channel_i,high_half_i,
   input logic valid_i,output logic ready_o,input logic [64:0] data_i,
   output logic pcm_valid_o,input logic pcm_ready_i,output logic [15:0] pcm_o,
-  output logic fault_o,output logic [31:0] slots_o,samples_o,
+  output logic fault_o,output logic [63:0] slots_o,samples_o,
   output logic idle_o
 );
   logic pending_q,channel_q,fault_q;
@@ -26,9 +26,9 @@ module kws_pcm_format_adapter (
       // Caller can begin only with idle_o and an empty, drained FIFO.
       pending_q<=0;channel_q<=0;fault_q<=0;slots_o<=0;samples_o<=0;
     end else begin
-      if(pcm_valid_o&&pcm_ready_i) begin pending_q<=0;samples_o<=samples_o+32'd1;end
+      if(pcm_valid_o&&pcm_ready_i) begin pending_q<=0;samples_o<=samples_o+64'd1;end
       if(valid_i&&ready_o) begin
-        slots_o<=slots_o+32'd1;channel_q<=!channel_q;
+        slots_o<=slots_o+64'd1;channel_q<=!channel_q;
         if(bad) fault_q<=1;
         if(!drain_i&&!fault_q&&!bad&&data_i[32]==channel_i) begin
           pending_q<=1;pcm_q<=high_half_i?data_i[31:16]:data_i[15:0];

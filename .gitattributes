@@ -21,6 +21,8 @@ releases/**/verification.log -text whitespace=cr-at-eol
 # Preserve the exact filelist bytes bound to the CAF1 PCM source manifest.
 tb/v1/stream/pcm_files.f -text whitespace=cr-at-eol
 *.zip binary
+# Imported SoC inputs and new acceptance runs use exact source-byte hashes.
+soc/** -text whitespace=cr-at-eol
 *.pth binary
 *.npz binary
 *.npy binary

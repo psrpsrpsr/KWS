@@ -1,11 +1,11 @@
 `timescale 1ns/1ps
-// NPU-side STR1 session. External SoC mailbox/guard upgrades are separate.
+// STR1 session. Resource retirement and final publication precede completion.
 module kws_soc_stream_session #(parameter integer I2S_PER_ID=3) (
   input logic clk_i,rst_ni,
   input logic start_valid_i,output logic start_ready_o,
   input logic [63:0] descriptor_addr_i,input logic [31:0] task_seq_i,generation_i,
   input logic model_ready_i,input logic [255:0] model_sha_i,
-  input logic abort_i,quiesce_i,output logic busy_o,done_valid_o,input logic done_ready_i,
+  input logic abort_i,quiesce_i,reclaim_i,soc_fault_i,output logic busy_o,done_valid_o,input logic done_ready_i,
   output logic [31:0] error_o,samples_o,producer_o,phase_o,
   input logic i2s_clk_i,input logic [31:0] i2s_data_i,i2s_seq_i,
   input logic i2s_channel_i,i2s_valid_i,i2s_active_i,i2s_fault_i,
@@ -50,7 +50,8 @@ module kws_soc_stream_session #(parameter integer I2S_PER_ID=3) (
   logic [63:0] desc_addr_q,ring_addr,control_addr;
   logic [31:0] seq_q,gen_q,decode_error,slots,limit_samples,clkcfg;
   logic high_half,channel,cancel_q,limit_hit;
-  logic [31:0] resource_error,source_seq,source_count;
+  logic [31:0] resource_error,source_seq,terminal_error;
+  logic [63:0] source_count,samples_q;
   logic configured,started,stopped,resource_done,resource_idle;
   logic fe_start_ready,fe_busy,fe_done,fe_pcm_ready;
   logic [5:0] fe_phase;
@@ -59,9 +60,9 @@ module kws_soc_stream_session #(parameter integer I2S_PER_ID=3) (
   logic fifo_valid,fifo_ready,fifo_empty,fmt_ready,fmt_valid,fmt_fault,fmt_idle;
   logic [64:0] fifo_data;
   logic [15:0] pcm;
-  logic [31:0] fmt_slots,fmt_samples;
+  logic [63:0] fmt_slots,fmt_samples;
   logic [3:0] quiet_q;
-  logic writer_begin_ready,writer_running,writer_stop,writer_idle,writer_done;
+  logic writer_begin_ready,writer_running,writer_stop,writer_idle,writer_done,writer_sealed,writer_final_failed;
   logic [31:0] writer_error;
   logic w_req_valid,w_req_ready,w_req_write,w_rsp_ready;
   logic [63:0] w_req_addr;
@@ -73,11 +74,24 @@ module kws_soc_stream_session #(parameter integer I2S_PER_ID=3) (
   assign busy_o=state_q!=IDLE;
   assign done_valid_o=rst_ni&&state_q==DONE;
   assign phase_o={27'b0,state_q};
-  assign cancel_now=cancel_q||abort_i||quiesce_i||
-    (state_q>=RCONFIG&&state_q<DONE&&(i2s_fault_i||fmt_fault||resource_error!=0||fmt_slots>=32'hffff0000))||
-    (state_q>=WINIT&&state_q<DONE&&writer_error!=0);
-  assign limit_hit=limit_samples!=0&&samples_o>=limit_samples;
-  assign source_stop=cancel_now||writer_stop||limit_hit||fmt_slots>=32'hffff0000||state_q>=STOPPING;
+  // Preserve the first terminal cause across shutdown. Passing only cancel to
+  // the writer would mislabel PCM/resource/core faults as a user ABORT.
+  always_comb begin
+    terminal_error=error_o;
+    if(terminal_error==0&&state_q!=IDLE&&state_q!=DONE) begin
+      if(writer_error!=0&&state_q>=WINIT)terminal_error=writer_error;
+      else if(!writer_sealed)begin
+        if(resource_error!=0&&state_q>=RCONFIG)terminal_error=resource_error;
+        else if((fmt_fault||i2s_fault_i)&&state_q>=RCONFIG)terminal_error=ERR_PCM;
+        else if(soc_fault_i)terminal_error=ERR_RESOURCE;
+        else if(abort_i||quiesce_i)terminal_error=ERR_ABORTED;
+      end
+    end
+  end
+  assign samples_o=samples_q[31:0];
+  assign cancel_now=cancel_q||terminal_error!=0;
+  assign limit_hit=limit_samples!=0&&samples_q>={32'b0,limit_samples};
+  assign source_stop=cancel_now||writer_stop||limit_hit||state_q>=STOPPING;
   assign discard_pcm=cancel_now||limit_hit;
   assign feed_slots=started&&state_q>=FMT_BEGIN&&state_q<=DRAIN;
   assign fifo_ready=feed_slots&&fmt_ready;
@@ -100,7 +114,7 @@ module kws_soc_stream_session #(parameter integer I2S_PER_ID=3) (
     .sample_limit_o(limit_samples),.i2s_clkcfg_o(clkcfg),.pcm_high_o(high_half),.channel_o(channel));
   kws_soc_resource_ctrl #(.I2S_PER_ID(I2S_PER_ID)) u_resource(.clk_i,.rst_ni,
     .begin_i(state_q==RBEGIN),.run_i(state_q==ISTART),.stop_i(source_stop&&state_q>=RCONFIG),
-    .release_i(state_q==RELEASE),.quiesce_i,.clkcfg_i(clkcfg),
+    .release_i(state_q==RELEASE),.quiesce_i,.reclaim_i,.clkcfg_i(clkcfg),
     .configured_o(configured),.started_o(started),.stopped_o(stopped),.done_o(resource_done),.idle_o(resource_idle),
     .source_seq_o(source_seq),.source_count_o(source_count),.error_o(resource_error),
     .req_valid_o(ctrl_req_valid_o),.req_ready_i(ctrl_req_ready_i),.req_write_o(ctrl_req_write_o),
@@ -108,9 +122,12 @@ module kws_soc_stream_session #(parameter integer I2S_PER_ID=3) (
     .rsp_ready_o(ctrl_rsp_ready_o),.rsp_data_i(ctrl_rsp_data_i),.rsp_resp_i(ctrl_rsp_resp_i));
   kws_stream_result_writer u_writer(.clk_i,.rst_ni,.begin_valid_i(state_q==WBEGIN),.begin_ready_o(writer_begin_ready),
     .ring_addr_i(ring_addr),.control_addr_i(control_addr),.ring_slots_i(slots),.generation_i(gen_q),.task_seq_i(seq_q),
-    .finish_i(state_q==WFIN||state_q==RELEASE),.abort_i(cancel_now&&state_q>=WINIT),
-    .samples_i(samples_o),.i2s_seq_i(source_seq),.running_o(writer_running),.stop_o(writer_stop),.idle_o(writer_idle),
-    .done_valid_o(writer_done),.done_ready_i(state_q==WINIT||state_q==WFIN),.error_o(writer_error),.producer_o,
+    .finish_i(state_q==WFIN||state_q==RELEASE),.abort_i((abort_i||quiesce_i)&&state_q>=WINIT),
+    .terminal_error_i(terminal_error),.samples_i(samples_q),.retired_slots_i(fmt_slots),.i2s_seq_i(source_seq),
+    .running_o(writer_running),.stop_o(writer_stop),.idle_o(writer_idle),
+    .done_valid_o(writer_done),.terminal_sealed_o(writer_sealed),
+    .final_write_failed_o(writer_final_failed),
+    .done_ready_i(state_q==WINIT||state_q==WFIN),.error_o(writer_error),.producer_o,
     .logits_valid_i,.logits_ready_o,.logits_data_i,.logits_last_i,.window_end_i(logits_window_i),.startup_i(logits_startup_i),
     .req_valid_o(w_req_valid),.req_ready_i(w_req_ready),.req_write_o(w_req_write),.req_addr_o(w_req_addr),
     .req_beats_o(w_req_beats),.req_data_o(w_req_data),.req_strb_o(w_req_strb),
@@ -179,49 +196,47 @@ module kws_soc_stream_session #(parameter integer I2S_PER_ID=3) (
     .trace_feature_to_npu_o()
   );
   always_ff @(posedge clk_i or negedge rst_ni) begin
-    if(!rst_ni)begin state_q<=IDLE;desc_q<=0;desc_addr_q<=0;seq_q<=0;gen_q<=0;error_o<=0;cancel_q<=0;samples_o<=0;fe_started_q<=0;end
+    if(!rst_ni)begin state_q<=IDLE;desc_q<=0;desc_addr_q<=0;seq_q<=0;gen_q<=0;error_o<=0;cancel_q<=0;samples_q<=0;fe_started_q<=0;end
     else begin
       if(state_q!=IDLE&&state_q!=DONE)begin
         if(cancel_now)cancel_q<=1;
-        if(error_o==0)begin
-          if(resource_error!=0&&state_q>=RCONFIG)error_o<=resource_error;
-          else if(writer_error!=0&&state_q>=WINIT)error_o<=writer_error;
-          else if((fmt_fault||i2s_fault_i||fmt_slots>=32'hffff0000)&&state_q>=RCONFIG)error_o<=ERR_PCM;
-          else if(abort_i||quiesce_i)error_o<=ERR_ABORTED;
-        end
-        if(fmt_valid&&fe_pcm_ready&&!discard_pcm)samples_o<=samples_o+32'd1;
+        if(error_o==0&&terminal_error!=0)error_o<=terminal_error;
+        if(fmt_valid&&fe_pcm_ready&&!discard_pcm)samples_q<=samples_q+64'd1;
       end
       case(state_q)
         IDLE:if(start_valid_i&&start_ready_o)begin
           desc_addr_q<=descriptor_addr_i;seq_q<=task_seq_i;gen_q<=generation_i;
-          error_o<=0;cancel_q<=0;samples_o<=0;fe_started_q<=0;state_q<=DREQ;
+          error_o<=0;cancel_q<=0;samples_q<=0;fe_started_q<=0;state_q<=DREQ;
         end
         DREQ:if(req_ready_i)state_q<=DWAIT;
         DWAIT:if(rsp_valid_i)begin
-          if(rsp_resp_i!=0)begin error_o<=ERR_AXI;state_q<=DONE;end
+          if(rsp_resp_i!=0)begin if(terminal_error==0)error_o<=ERR_AXI;state_q<=DONE;end
           else begin desc_q<=rsp_data_i;state_q<=CHECK;end
         end
-        CHECK:if(decode_error!=0||!model_ready_i)begin error_o<=decode_error!=0?decode_error:ERR_IDENTITY;state_q<=DONE;end
+        CHECK:if(decode_error!=0||!model_ready_i)begin
+            if(terminal_error==0)error_o<=decode_error!=0?decode_error:ERR_IDENTITY;state_q<=DONE;
+          end
           else if(cancel_now)state_q<=DONE;else state_q<=WBEGIN;
         WBEGIN:if(writer_begin_ready)state_q<=WINIT;
-        WINIT:if(writer_done)begin error_o<=writer_error;state_q<=DONE;end
+        WINIT:if(writer_done)begin if(terminal_error==0)error_o<=writer_error;state_q<=DONE;end
           else if(writer_running)begin if(cancel_now)state_q<=WFIN;else state_q<=RBEGIN;end
         RBEGIN:state_q<=RCONFIG;
         RCONFIG:if(resource_done)state_q<=WFIN;
           else if(stopped)state_q<=DRAIN;
           else if(configured)state_q<=FSTART;
         FSTART:if(fe_start_ready)begin fe_started_q<=1;state_q<=FREADY;end
-        FREADY:if(fe_done)begin if(error_o==0)error_o<=ERR_CORE;cancel_q<=1;state_q<=STOPPING;end
+        FREADY:if(fe_done)begin if(terminal_error==0)error_o<=ERR_CORE;cancel_q<=1;state_q<=STOPPING;end
           else if(fe_phase==4)state_q<=ISTART;
         ISTART:if(started)state_q<=FMT_BEGIN;else if(stopped)state_q<=DRAIN;
         FMT_BEGIN:state_q<=RUN;
         RUN:if(source_stop)state_q<=STOPPING;
-          else if(fe_done)begin if(error_o==0)error_o<=ERR_CORE;cancel_q<=1;state_q<=STOPPING;end
+          else if(fe_done)begin if(terminal_error==0)error_o<=ERR_CORE;cancel_q<=1;state_q<=STOPPING;end
         STOPPING:if(stopped)state_q<=DRAIN;
         DRAIN:if(quiet_q>=8)state_q<=fe_started_q?FDONE:WFIN;
-        FDONE:if(fe_done)begin if(fe_status!=0&&error_o==0)error_o<=ERR_CORE;state_q<=WFIN;end
+        FDONE:if(fe_done)begin if(fe_status!=0&&terminal_error==0)error_o<=ERR_CORE;state_q<=WFIN;end
         WFIN:if(writer_done)begin
-          if(writer_error!=0&&error_o==0)error_o<=writer_error;
+          if(writer_final_failed)error_o<=ERR_AXI;
+          else if(writer_error!=0&&error_o==0)error_o<=writer_error;
           state_q<=resource_idle?DONE:RELEASE;
         end
         RELEASE:if(resource_done)state_q<=DONE;
