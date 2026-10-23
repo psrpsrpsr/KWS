@@ -1,0 +1,10 @@
+test_caf1_name_does_not_allow_wrong_model_banks (scripts.test_kws_default_profile.DefaultProfileTests.test_caf1_name_does_not_allow_wrong_model_banks) ... ok
+test_characterization_requires_explicit_override (scripts.test_kws_default_profile.DefaultProfileTests.test_characterization_requires_explicit_override) ... ok
+test_conflicting_or_wrong_legacy_selection_rejected (scripts.test_kws_default_profile.DefaultProfileTests.test_conflicting_or_wrong_legacy_selection_rejected) ... ok
+test_default_feature_and_pcm_bind_same_caf1_image (scripts.test_kws_default_profile.DefaultProfileTests.test_default_feature_and_pcm_bind_same_caf1_image) ... ok
+test_legacy_cannot_silently_run_under_default (scripts.test_kws_default_profile.DefaultProfileTests.test_legacy_cannot_silently_run_under_default) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.063s
+
+OK

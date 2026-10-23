@@ -66,6 +66,11 @@ SoC完整系统未编译/仿真，新增接入模块尚未实施。
 资产依赖：CAF1默认fixture来自v0.2/model-assets；测试旧模型需非因果baseline，
 CAU1选择负例需v0.1归档。新版本并不重写这些资产。
 
-恢复命令与独立检查见release README；独立checkout的结果另存
+独立检出`8114089`已恢复四包并通过本版895项资产原字节验证及5项profile测试，
+CAF1 ROM SHA保持一致。恢复命令见release README，结果保存于
 `docs/versioning/evidence/caf1_default_v03/recovery.json`。该检查只证明恢复/软件身份，
 不声称在新checkout重跑过EDA。
+
+代码提交为`5afde53`，随后`8114089`仅补充该认证ROM的`whitespace=cr-at-eol`属性：
+最初暂存区diff检查将原始CRLF当作尾随空白，修正诊断属性后通过，ROM字节未改变。
+最终交接提交只追加恢复证据和方案的回收超时/计数饱和分析，不再修改已验证RTL。

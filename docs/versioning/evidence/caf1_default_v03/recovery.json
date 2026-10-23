@@ -1,0 +1,87 @@
+{
+  "scope": "independent checkout restore and profile software tests; no EDA rerun",
+  "source_commit": "8114089c286948c727a348876294e39ece871961",
+  "status": "PASS",
+  "steps": [
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "releases/kws-noncausal-baseline-20261020"
+      ],
+      "returncode": 0,
+      "log": "kws-noncausal-baseline-20261020.txt",
+      "log_sha256": "244b5f008c1514e71f6d490673ec1164b9bc6469a10e340f93935361bf697025"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "releases/kws-causal-characterization-v0.1-20261020"
+      ],
+      "returncode": 0,
+      "log": "kws-causal-characterization-v0.1-20261020.txt",
+      "log_sha256": "6a2d236af85fc2c2b20c5534a41e30eaf90184affcba5c3d53c06c5bc5a1cd77"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "releases/kws-causal-fixed-fe-v0.2-20261020/model-assets"
+      ],
+      "returncode": 0,
+      "log": "kws-causal-fixed-fe-v0.2-20261020_model-assets.txt",
+      "log_sha256": "66a98a9bd687a4737b1fce38432b55e4687a641fba6f3254ffeb694639ebaf7a"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "restore",
+        "--archive-dir",
+        "releases/kws-caf1-default-v0.3-20261023"
+      ],
+      "returncode": 0,
+      "log": "kws-caf1-default-v0.3-20261023.txt",
+      "log_sha256": "2d7accd4629f1b7eaacf11fcd88472b0b66dd397199495a0791200d9f2c40c02"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "tools/kws_revision_archive.py",
+        "verify",
+        "--archive-dir",
+        "releases/kws-caf1-default-v0.3-20261023",
+        "--check-worktree"
+      ],
+      "returncode": 0,
+      "log": "verify.txt",
+      "log_sha256": "0c328c2de7912e2588cbca46a6d5457713f80d28aaff1ba0a9fc53c911cff3b6"
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "scripts.test_kws_default_profile"
+      ],
+      "returncode": 0,
+      "log": "tests.txt",
+      "log_sha256": "0e2672bc6d69eb918a082aaa38257a8303eb03a86e47d58638d5daa2bf147cfc"
+    }
+  ],
+  "rom_sha256": "caedc0c2cb6ce82d1403b26a0c784dd8a0c27b8d844be961453866121e1b7a46"
+}
