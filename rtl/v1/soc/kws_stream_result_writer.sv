@@ -1,0 +1,167 @@
+`timescale 1ns/1ps
+// STR1 result FIFO and L2 publication protocol. All offsets are schema-derived.
+// The transaction interface connects to one kws_soc_axi_transfer. The caller
+// retains this bus owner until done has been acknowledged and idle_o is true.
+module kws_stream_result_writer #(parameter integer FIFO_BITS=5, POLL_CYCLES=25000) (
+  input logic clk_i,rst_ni,
+  input logic begin_valid_i,output logic begin_ready_o,
+  input logic [63:0] ring_addr_i,control_addr_i,
+  input logic [31:0] ring_slots_i,generation_i,task_seq_i,
+  input logic finish_i,abort_i,input logic [31:0] samples_i,i2s_seq_i,
+  output logic running_o,stop_o,idle_o,done_valid_o,input logic done_ready_i,
+  output logic [31:0] error_o,producer_o,
+  input logic logits_valid_i,output logic logits_ready_o,
+  input logic [63:0] logits_data_i,input logic logits_last_i,
+  input logic [31:0] window_end_i,input logic startup_i,
+  output logic req_valid_o,input logic req_ready_i,output logic req_write_o,
+  output logic [63:0] req_addr_o,output logic [4:0] req_beats_o,
+  output logic [1023:0] req_data_o,output logic [127:0] req_strb_o,
+  input logic rsp_valid_i,output logic rsp_ready_o,
+  input logic [1023:0] rsp_data_i,input logic [1:0] rsp_resp_i
+);
+  import kws_soc_pkg::*;
+  localparam integer DEPTH=1<<FIFO_BITS;
+  typedef enum logic [3:0] {IDLE,INIT_REQ,INIT_WAIT,INIT_PUB,INIT_ACK,RUN,
+    POLL_REQ,POLL_WAIT,DATA_REQ,DATA_WAIT,PUBLISH_REQ,PUBLISH_WAIT,
+    FINAL_REQ,FINAL_WAIT,DONE} state_t;
+  state_t state_q;
+  logic [63:0] ring_q,control_q,low_q;
+  logic [31:0] slots_q,generation_q,seq_q,consumer_q,error_q,poll_q,window_q;
+  logic half_q,startup_q,finish_q,stop_q,full_poll_q;
+  logic [255:0] fifo [0:DEPTH-1];
+  logic [FIFO_BITS-1:0] wr_q,rd_q;
+  logic [FIFO_BITS:0] count_q;
+  logic push,pop,clear_queue,bad_packet;
+  logic [31:0] distance;
+  logic [255:0] record;
+  assign idle_o=state_q==IDLE;
+  assign begin_ready_o=rst_ni&&idle_o;
+  assign done_valid_o=rst_ni&&state_q==DONE;
+  assign running_o=state_q>=RUN&&state_q<FINAL_REQ;
+  assign stop_o=stop_q||error_q!=0;
+  assign error_o=error_q;
+  assign logits_ready_o=rst_ni&&state_q!=IDLE&&state_q!=DONE;
+  assign distance=producer_o-consumer_q;
+  assign bad_packet=(!half_q&&logits_last_i)||(half_q&&
+    (!logits_last_i||window_end_i!=window_q||startup_i!=startup_q||logits_data_i[63:32]!=0));
+  assign push=logits_valid_i&&logits_ready_o&&half_q&&!bad_packet&&
+    error_q==0&&count_q<DEPTH&&!abort_i;
+  assign pop=state_q==PUBLISH_WAIT&&rsp_valid_i&&rsp_resp_i==0;
+  assign clear_queue=state_q==RUN&&error_q!=0;
+  assign record={32'b0,logits_data_i[31:0],low_q,{31'b0,startup_q},window_q,generation_q,seq_q};
+  always_comb begin
+    req_valid_o=0;req_write_o=0;req_addr_o=0;req_beats_o=1;req_data_o=0;req_strb_o=0;
+    rsp_ready_o=0;
+    case(state_q)
+      INIT_REQ: begin req_valid_o=1;req_addr_o=control_q;req_beats_o=2;end
+      INIT_PUB: begin
+        req_valid_o=1;req_write_o=1;req_addr_o=control_q+64'(CTRL_PRODUCER);req_beats_o=2;
+        req_data_o[31:0]=0;req_data_o[63:32]=STATUS_RUNNING;req_data_o[127:96]=i2s_seq_i;
+        req_strb_o[15:0]=16'hffff;
+      end
+      POLL_REQ: begin req_valid_o=1;req_addr_o=control_q+64'(CTRL_CONSUMER);end
+      DATA_REQ: begin
+        req_valid_o=1;req_write_o=1;
+        req_addr_o=ring_q+({32'b0,(producer_o&(slots_q-32'd1))}<<5);
+        req_beats_o=4;req_data_o[255:0]=fifo[rd_q];req_strb_o[31:0]=32'hffffffff;
+      end
+      PUBLISH_REQ: begin
+        req_valid_o=1;req_write_o=1;req_addr_o=control_q+64'(CTRL_PRODUCER);
+        req_data_o[31:0]=producer_o+32'd1;req_data_o[63:32]=STATUS_RUNNING;
+        req_strb_o[7:0]=8'hff;
+      end
+      FINAL_REQ: begin
+        req_valid_o=1;req_write_o=1;req_addr_o=control_q+64'(CTRL_PRODUCER);req_beats_o=2;
+        req_data_o[31:0]=producer_o;
+        req_data_o[63:32]=(error_q==0)?STATUS_STOPPED:((error_q==ERR_ABORTED)?STATUS_ABORTED:STATUS_FAILED);
+        req_data_o[95:64]=samples_i;req_data_o[127:96]=i2s_seq_i;req_strb_o[15:0]=16'hffff;
+      end
+      INIT_WAIT,INIT_ACK,POLL_WAIT,DATA_WAIT,PUBLISH_WAIT,FINAL_WAIT:rsp_ready_o=1;
+      default: begin end
+    endcase
+  end
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if(!rst_ni) begin
+      state_q<=IDLE;ring_q<=0;control_q<=0;slots_q<=0;generation_q<=0;seq_q<=0;
+      consumer_q<=0;producer_o<=0;error_q<=0;poll_q<=0;low_q<=0;window_q<=0;
+      half_q<=0;startup_q<=0;finish_q<=0;stop_q<=0;full_poll_q<=0;
+      count_q<=0;wr_q<=0;rd_q<=0;
+    end else begin
+      if(state_q!=IDLE&&state_q!=DONE) begin
+        if(poll_q<POLL_CYCLES-1) poll_q<=poll_q+32'd1;
+        if(finish_i) finish_q<=1;
+        if(abort_i&&error_q==0) error_q<=ERR_ABORTED;
+        if(logits_valid_i&&logits_ready_o) begin
+          half_q<=!logits_last_i;
+          if(!half_q) begin low_q<=logits_data_i;window_q<=window_end_i;startup_q<=startup_i;end
+          if(bad_packet&&error_q==0) error_q<=ERR_PROTOCOL;
+          else if(count_q==DEPTH&&error_q==0) error_q<=ERR_RING_FULL;
+        end
+      end
+      if(push) begin fifo[wr_q]<=record;wr_q<=wr_q+1'b1;end
+      if(pop) rd_q<=rd_q+1'b1;
+      if(clear_queue) begin count_q<=0;rd_q<=wr_q;end
+      else case({push,pop})
+        2'b10:count_q<=count_q+1'b1;
+        2'b01:count_q<=count_q-1'b1;
+        default:begin end
+      endcase
+      case(state_q)
+        IDLE: if(begin_valid_i) begin
+          ring_q<=ring_addr_i;control_q<=control_addr_i;slots_q<=ring_slots_i;
+          generation_q<=generation_i;seq_q<=task_seq_i;consumer_q<=0;producer_o<=0;error_q<=0;
+          count_q<=0;wr_q<=0;rd_q<=0;half_q<=0;finish_q<=0;stop_q<=0;poll_q<=0;full_poll_q<=0;
+          state_q<=INIT_REQ;
+        end
+        INIT_REQ: if(req_ready_i) state_q<=INIT_WAIT;
+        INIT_WAIT: if(rsp_valid_i) begin
+          if(rsp_resp_i!=0) begin error_q<=ERR_AXI;state_q<=DONE;end
+          else if(rsp_data_i[31:0]!=generation_q||rsp_data_i[63:32]!=seq_q||rsp_data_i[127:64]!=0) begin
+            error_q<=ERR_IDENTITY;state_q<=DONE;
+          end else state_q<=INIT_PUB;
+        end
+        INIT_PUB: if(req_ready_i) state_q<=INIT_ACK;
+        INIT_ACK: if(rsp_valid_i) begin
+          if(rsp_resp_i!=0) begin error_q<=ERR_AXI;state_q<=DONE;end else state_q<=RUN;
+        end
+        RUN: begin
+          if(error_q!=0) begin if(finish_q&&!half_q) state_q<=FINAL_REQ;end
+          else if(poll_q==POLL_CYCLES-1) begin full_poll_q<=0;state_q<=POLL_REQ;poll_q<=0;end
+          else if(count_q!=0) begin
+            if(distance<slots_q) state_q<=DATA_REQ;
+            else begin full_poll_q<=1;state_q<=POLL_REQ;end
+          end else if(finish_q&&!half_q) state_q<=FINAL_REQ;
+        end
+        POLL_REQ: if(req_ready_i) state_q<=POLL_WAIT;
+        POLL_WAIT: if(rsp_valid_i) begin
+          poll_q<=0;
+          if(rsp_resp_i!=0) error_q<=ERR_AXI;
+          else if((producer_o-rsp_data_i[31:0])>slots_q||rsp_data_i[63:32]>1) error_q<=ERR_PROTOCOL;
+          else begin
+            consumer_q<=rsp_data_i[31:0];
+            if(rsp_data_i[63:32]==1) stop_q<=1;
+            if(full_poll_q&&(producer_o-rsp_data_i[31:0])==slots_q) error_q<=ERR_RING_FULL;
+          end
+          state_q<=RUN;
+        end
+        DATA_REQ: if(req_ready_i) state_q<=DATA_WAIT;
+        DATA_WAIT: if(rsp_valid_i) begin
+          if(rsp_resp_i!=0) begin error_q<=ERR_AXI;state_q<=RUN;end
+          else state_q<=PUBLISH_REQ;
+        end
+        PUBLISH_REQ: if(req_ready_i) state_q<=PUBLISH_WAIT;
+        PUBLISH_WAIT: if(rsp_valid_i) begin
+          if(rsp_resp_i!=0) error_q<=ERR_AXI;else producer_o<=producer_o+32'd1;
+          state_q<=RUN;
+        end
+        FINAL_REQ: if(req_ready_i) state_q<=FINAL_WAIT;
+        FINAL_WAIT: if(rsp_valid_i) begin
+          if(rsp_resp_i!=0) error_q<=ERR_AXI;
+          state_q<=DONE;
+        end
+        DONE: if(done_ready_i) state_q<=IDLE;
+        default: state_q<=IDLE;
+      endcase
+    end
+  end
+endmodule

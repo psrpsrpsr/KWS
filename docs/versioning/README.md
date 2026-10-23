@@ -14,7 +14,8 @@
 | 历次变更总账 | [CHANGELOG](CHANGELOG.md) |
 | 当前因果恢复版本 | [kws-causal-fixed-fe-v0.2-20261020](versions/kws-causal-fixed-fe-v0.2-20261020.md) |
 | 当前CAF1默认构建入口 | [kws-caf1-default-v0.3-20261023](versions/kws-caf1-default-v0.3-20261023.md)，模型仍使用v0.2资产 |
-| 待批准SoC接入方案 | [CAF1 SoC integration](../plans/kws_caf1_soc_integration_v1.md) |
+| NPU侧SoC接入实现 | [kws-soc-npu-v0.4-20261023](versions/kws-soc-npu-v0.4-20261023.md) |
+| 已批准SoC接入方案与剩余工作 | [CAF1 SoC integration](../plans/kws_caf1_soc_integration_v1.md) |
 | 历史非因果恢复基线 | [kws-noncausal-baseline-r1-20261020](versions/kws-noncausal-baseline-r1-20261020.md) |
 | 首次代码冻结记录 | [kws-noncausal-baseline-20261020](versions/kws-noncausal-baseline-20261020.md) |
 | 本次文档版本记录 | [kws-causal-plan-v1.0-20261020](versions/kws-causal-plan-v1.0-20261020.md) |

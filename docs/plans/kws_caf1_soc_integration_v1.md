@@ -1,11 +1,17 @@
-# CAF1 因果流式 NPU 接入现有 SoC：待批准实施方案
+# CAF1 因果流式 NPU 接入现有 SoC：实施方案与进度
 
-日期：2026-10-23。状态：**方案待用户认可；本文不代表已实施 SoC wrapper。**
+日期：2026-10-23。状态：**用户已批准；NPU 侧 wrapper 已实现，SoC 边界普通任务通过；完整 SoC STREAM 接入待推进。**
 
-本轮用户授权分为两件事：立即将流式默认构建切为CAF1；先解释SoC接入方案，
-经认可后才实施接口/新模块。默认入口修改单独版本化，不包含下面的SoC代码工作。
-用户随后提供`soc/pulp_npu_v2/rtl/`。本版已核对其中的实际SoC连接、adapter、mailbox、
-resource manager、访问/DMA guard及I2S生命周期；本轮只读这些源码，没有实施SoC改造。
+最新范围：用户先要求优先完成 NPU，随后提供 SoC filelist，授权检查和简单运行。
+根仓库新增 `rtl/v1/soc/`，保留用户 SoC 工程原文件。S1/S2 及 S3/S4 的 NPU 侧
+实现已完成；S4 的 mailbox/adapter/interconnect 改造和 S5 全系统 demo 尚未完成。
+实际源码、ABI、已测功能见[新 NPU 架构](../architecture/kws_soc_npu_v1.md)，
+实际清单/边界结果见[SoC 运行检查](../architecture/kws_soc_filelist_validation_20261023.md)。
+以下原方案描述保留设计依据，以本段和新版实现文档区分当前进度与未来动作。
+
+最初用户要求先切换CAF1默认入口、解释方案后再实施；默认入口已单独保存为v0.3。
+用户随后提供`soc/pulp_npu_v2/rtl/`并批准实施。本轮核对实际SoC连接、adapter、mailbox、
+resource manager、访问/DMA guard及I2S生命周期；已完成根仓库NPU侧实现，用户SoC源码保持原样。
 
 ## 1. 当前事实与目标
 
@@ -53,7 +59,7 @@ CU AXI-Lite master → SoC资源页/I2S寄存器/事件页（不绕过guard）
 不把`kws_pcm_stream_top`与原`abi2_kws_core`原封不动并排实例化作为最终方案：
 两者目前各含execute fabric和model memory，直接并排会复制计算/模型存储，还会争用Macro。
 建议将这些公共模块抽为共享执行层；保留原整窗shell与CAF1流式shell的控制语义。
-这是未来需实施、验证的结构重构，不是声明当前已经有可插拔共享端口。
+该共享结构已在 `abi2_kws_dual_core` 实施；一套模型存储/执行 fabric 服务互斥的有限窗和流式控制。
 
 首版不同时执行整窗推理和持续流任务。所有权从任务开始锁存，直到计算返回、模型访问、
 Macro及相关DMA全部退休才切换；背压时不能只根据本拍valid选源。取消仍路由给原owner。
@@ -208,13 +214,14 @@ S1必须先完成抽离前后等价和旧路径回归，再向SoC接线；S3可�
 验收重点：旧4040/16任务及CPU CSR兼容；默认CAF1身份；并发START互斥；AW/W分离、
 B/R背压；模型发布/写锁；独立时钟与SRC停钟恢复；槽字序号/声道/满FIFO；缺右槽尾部；
 结果半包/队列满/写回错误；task/result恰一次；同时abort/quiesce/fault；owner和事件排空；
-真实PCM逐边界/逐logit对比。默认入口的本轮测试不替代这些尚未实施的接口测试。
+真实PCM逐边界/逐logit对比。当前实际通过项见v0.4记录；该列表中的组合场景并非全部穷尽，
+尤其全系统缓存、中断、真实时钟和SoC升级后的停机闭环仍需独立验收。
 
-已收到并核对SoC RTL，L2段边界也已从源码取值。该提供目录内未找到实际filelist/Tcl/
-Makefile构建入口；实施S0需确定真正编译清单、FPGA/ASIC顶层和板级时钟配置。
+已收到并核对SoC RTL及目录内 JSON/TXT filelist，L2段边界已从源码取值。
+清单依赖完整且顺序一致；实际完整构建命令、固件、FPGA/ASIC及板级时钟仍需系统配置。
 同样需要具体PCM有效位/缩放、精确16 kHz时钟配置、CPU最长服务停顿和软件缓存一致性规则。
 
-待用户认可的推荐范围是：**保留147端口与原有限任务，共享一套计算/模型存储；
+用户已认可的范围是：**保留147端口与原有限任务，共享一套计算/模型存储；
 新增版本化持续任务ABI，逐窗结果写L2 ring；先交付普通张量+持续监听，有限音频自动UART
 流程另列后续。** 若要求完全不改SoC mailbox及能力透传，只能先交付受控direct接口演示，
 不能达到CPU可随时取消并回收的完整目标。

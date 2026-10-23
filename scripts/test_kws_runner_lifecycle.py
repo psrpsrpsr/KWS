@@ -136,6 +136,28 @@ class RunnerLifecycleTests(unittest.TestCase):
         self.assertFalse(report["passed"])
         self.assertIn("scripts/kws_subprocess.py", report["source_hashes"])
 
+    def test_stream_include_directory_freezes_nested_headers(self):
+        root = self.stream_root()
+        (root/"vendor/include").mkdir(parents=True)
+        (root/"tb/mock.sv").write_text('`include "outer.svh"\nmodule mock; endmodule\n')
+        (root/"vendor/include/outer.svh").write_text('`include "inner.svh"\n')
+        (root/"vendor/include/inner.svh").write_text('`define FROZEN 1\n')
+        argv = ["runner", "--filelist", "tb/files.f", "--top", "mock",
+                "--fixture", "fixture", "--xsim-bin", "unused",
+                "--include-dir", "vendor/include"]
+        commands = []
+        def execute(command, cwd, timeout, log):
+            commands.append(command)
+            self.assertEqual((cwd/"source/vendor/include/inner.svh").read_text(), '`define FROZEN 1\n')
+            return subprocess.CompletedProcess(command, 0, "mock PASS\n")
+        with patch.object(stream, "ROOT", root), patch.object(sys, "argv", argv), \
+             patch.object(stream, "run_logged", side_effect=execute):
+            self.assertEqual(stream.main(), 0)
+        report_path = next((root/"build").glob("*/report.json"))
+        report = json.loads(report_path.read_text())
+        self.assertIn("vendor/include/inner.svh", report["source_hashes"])
+        self.assertIn(str(report_path.parent/"source/vendor/include"), commands[0])
+
     def test_stream_cleanup_failure_stops_before_elaboration(self):
         code, report, calls, _ = self.run_stream(ProcessTreeCleanupError("not cleaned"))
         self.assertEqual((code,calls), (1,1))

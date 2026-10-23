@@ -1,0 +1,34 @@
+#ifndef KWS_SOC_DRIVER_H
+#define KWS_SOC_DRIVER_H
+#include "kws_stream_soc_v1.h"
+#include <stddef.h>
+
+/* Callbacks return zero on success and must include platform MMIO ordering.
+ * L2 cache maintenance and barriers are explicit platform responsibilities.
+ * No SoC mailbox register layout is assumed by this NPU-only driver. */
+struct kws_reg_io {
+    void *context;
+    int (*write32)(void *, uint32_t offset, uint32_t value);
+    int (*read32)(void *, uint32_t offset, uint32_t *value);
+};
+struct kws_caf1_image {
+    const uint32_t *weight_bank[4];       /* 512 words in each bank */
+    const uint32_t *parameter_bank[4];    /* 512 records x 4 words */
+    const uint8_t *lut;                  /* 3072 bytes */
+    uint32_t declared_sha[8];            /* least-significant SHA word first */
+};
+struct kws_stream_config {
+    uint32_t generation, ring_address, ring_slots, control_address;
+    uint32_t pcm_format, channel, sample_limit, i2s_clkcfg;
+};
+
+int kws_caf1_load(const struct kws_reg_io *, const struct kws_caf1_image *, uint32_t *generation);
+int kws_stream_descriptor(uint32_t words[32], uint32_t descriptor_address,
+                          const struct kws_stream_config *);
+/* Prepare locally, then publish all 64 bytes with platform cache maintenance.
+ * CPU owns words 0..3; NPU owns words 4..7 after task admission. */
+void kws_stream_control_init(uint32_t words[16], uint32_t generation, uint32_t task_sequence);
+/* Prepare mailbox STREAM fields: flags=KWS_TASK_FLAG_STREAM, resource_mask=16,
+ * audio_valid=1, descriptor bytes=128, input bytes=0, output capacity=0.
+ * Submit only to a mailbox that explicitly supports STR1. */
+#endif

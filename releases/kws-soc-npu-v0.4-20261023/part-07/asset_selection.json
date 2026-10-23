@@ -1,0 +1,16 @@
+[
+  "build/kws_soc_v1/soc_inputs/rtl.json",
+  "build/kws_soc_v1/soc_inputs/rtl.sources.txt",
+  "build/kws_soc_v1/soc_inputs/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_access_guard.v",
+  "build/kws_soc_v1/soc_inputs/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v",
+  "build/kws_soc_v1/soc_inputs/rtl/pulp_soc/rtl/pulp_soc/pulp_soc.sv",
+  "build/kws_soc_v1/soc_inputs/rtl/pulp_soc/rtl/pulp_soc/soc_interconnect_wrap.sv",
+  "build/kws_soc_v1/soc_inputs/rtl/pulpissimo/hw/pulpissimo.sv",
+  "build/kws_soc_v1/soc_inputs/rtl/pulpissimo/hw/soc_domain.sv",
+  "build/kws_soc_v1/soc_inputs/rtl/pulpissimo/target/sim/tb/tb_pulp_simple.sv",
+  "build/kws_soc_v1/soc_inputs/rtl/udma_i2s/rtl/i2s_rx_lifecycle.sv",
+  "build/kws_soc_v1/soc_inputs/rtl/udma_i2s/rtl/udma_i2s_top.sv",
+  "build/kws_soc_v1/soc_inputs/sim.json",
+  "build/kws_soc_v1/soc_inputs/sim.sources.txt",
+  "build/kws_soc_v1/software-checks.log"
+]

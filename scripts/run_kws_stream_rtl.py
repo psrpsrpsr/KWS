@@ -81,6 +81,8 @@ def main():
     p.add_argument('--plusarg',action='append',default=[])
     p.add_argument('--xsim-bin',default='E:/vivado2021.1/Vivado/2021.1/bin')
     p.add_argument('--compile-only',action='store_true')
+    p.add_argument('--include-dir',action='append',default=[],
+                   help='Repository-relative include directory; frozen with referenced headers')
     args=p.parse_args()
     fixture=(ROOT/(args.fixture or default_fixture(
         pcm='kws_pcm_stream_tb' in args.top, legacy=args.legacy_profile))).resolve()
@@ -95,6 +97,11 @@ def main():
         chosen.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(selected,chosen)
     sources=[]
+    include_dirs=[]
+    for rel in args.include_dir:
+        path=(ROOT/rel).resolve();path.relative_to(ROOT)
+        if not path.is_dir():raise ValueError(f'missing include directory: {rel}')
+        include_dirs.append(path)
     def freeze(rel):
         rel=rel.replace('\\','/')
         path=(ROOT/rel).resolve();path.relative_to(ROOT)
@@ -110,6 +117,8 @@ def main():
                 continue
             found=ROOT/inc
             if not found.exists(): found=path.parent/inc
+            if not found.exists():
+                found=next((d/inc for d in include_dirs if (d/inc).is_file()),found)
             freeze(found.relative_to(ROOT).as_posix())
     for line in (ROOT/args.filelist).read_text().splitlines():
         rel=line.strip()
@@ -142,7 +151,8 @@ def main():
         defines=['-d','KWS_STREAM_PROFILE_SELECTED'] if selected is not None else []
         if args.legacy_profile:
             defines=['-d','KWS_STREAM_PROFILE_LEGACY']
-        run('xvlog',['--sv',*defines,'-i',str(snap),*[str(snap/s) for s in sources]],300)
+        include_opts=[v for d in include_dirs for v in ('-i',str(snap/d.relative_to(ROOT)))]
+        run('xvlog',['--sv',*defines,'-i',str(snap),*include_opts,*[str(snap/s) for s in sources]],300)
         for top in args.top:
             run('xelab',[top,'-s',top+'_snapshot','--debug','typical','--timescale','1ns/1ps','--mt','2'],600)
             if args.compile_only:

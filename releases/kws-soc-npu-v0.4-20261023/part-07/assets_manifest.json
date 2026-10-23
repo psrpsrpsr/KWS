@@ -1,0 +1,80 @@
+{
+  "format": "kws_ignored_build_assets",
+  "version": 1,
+  "revision": "kws-soc-npu-v0.4-20261023",
+  "archive": "assets.zip",
+  "archive_sha256": "6b6f28f54857bef7e4fcfeed45dfadb02058d443dfbbc464566b440a8938fd0f",
+  "restore_policy": "create missing files; identical files retained; conflicts rejected before writing",
+  "files": [
+    {
+      "path": "build/kws_soc_v1/soc_inputs/rtl.json",
+      "bytes": 57364,
+      "sha256": "24983c790924fafa67577c08c73dcf230d735c47f28b5919ad595c90f0e44759"
+    },
+    {
+      "path": "build/kws_soc_v1/soc_inputs/rtl.sources.txt",
+      "bytes": 30882,
+      "sha256": "61b48681d88b4d37d7abb796d21625df010ae4ed06e1e5c034fe1092c63963d2"
+    },
+    {
+      "path": "build/kws_soc_v1/soc_inputs/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_access_guard.v",
+      "bytes": 9311,
+      "sha256": "393bcc7df4924a658daa80c8a6eec797ed313fb87f6556dbf84d0bc19fbaa1f1"
+    },
+    {
+      "path": "build/kws_soc_v1/soc_inputs/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v",
+      "bytes": 7416,
+      "sha256": "0357cfe5548b3dcb130d96304a0379d331b7b1d8f5cfe9b1613bf05f27b15c3f"
+    },
+    {
+      "path": "build/kws_soc_v1/soc_inputs/rtl/pulp_soc/rtl/pulp_soc/pulp_soc.sv",
+      "bytes": 62024,
+      "sha256": "7392fc0be84efe58cc155d150142158ed37f3715c860d3237191729f000db472"
+    },
+    {
+      "path": "build/kws_soc_v1/soc_inputs/rtl/pulp_soc/rtl/pulp_soc/soc_interconnect_wrap.sv",
+      "bytes": 47681,
+      "sha256": "02549015f6ad8f9eba79977a5c4dbc3d7bdb2e057dc028a2f9d4dd8ae120fb2e"
+    },
+    {
+      "path": "build/kws_soc_v1/soc_inputs/rtl/pulpissimo/hw/pulpissimo.sv",
+      "bytes": 25516,
+      "sha256": "2c695c51b5f57562d6c8870ba7f29717bbe83b6e3c36c81d5e6bdefa5c16a706"
+    },
+    {
+      "path": "build/kws_soc_v1/soc_inputs/rtl/pulpissimo/hw/soc_domain.sv",
+      "bytes": 16698,
+      "sha256": "7238ee62d8d76c865617d4c019ec51aaef1b936be7390e53b67e491231090789"
+    },
+    {
+      "path": "build/kws_soc_v1/soc_inputs/rtl/pulpissimo/target/sim/tb/tb_pulp_simple.sv",
+      "bytes": 18774,
+      "sha256": "d2e00166ce33250740b00a840a09f9fcc6cc36eeceb35ec87f4d7220b86dd8ed"
+    },
+    {
+      "path": "build/kws_soc_v1/soc_inputs/rtl/udma_i2s/rtl/i2s_rx_lifecycle.sv",
+      "bytes": 3351,
+      "sha256": "8160518c5a1b7de7c0b771737e3db54b3b7ae027ea0568622cd46725d1807c05"
+    },
+    {
+      "path": "build/kws_soc_v1/soc_inputs/rtl/udma_i2s/rtl/udma_i2s_top.sv",
+      "bytes": 38909,
+      "sha256": "ce3164ada132f69abee7374d1852c92e42191255f4223f939154067d1981e8ea"
+    },
+    {
+      "path": "build/kws_soc_v1/soc_inputs/sim.json",
+      "bytes": 83817,
+      "sha256": "135f9f1643e5d63fbd73cb26c173c1cf467eba082a9c18d5a2b984ee74bc35db"
+    },
+    {
+      "path": "build/kws_soc_v1/soc_inputs/sim.sources.txt",
+      "bytes": 34879,
+      "sha256": "848315f91abee565fde00503ae6af7873a66aaa0c287423d45a6f12451d3173c"
+    },
+    {
+      "path": "build/kws_soc_v1/software-checks.log",
+      "bytes": 441,
+      "sha256": "a0bea5eed543c9b14783c27bfce1043dacfcb6eaa664346dde4e00355939e29d"
+    }
+  ]
+}

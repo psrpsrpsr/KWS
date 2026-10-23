@@ -1,7 +1,21 @@
 # KWS 版本变更总账
 
 总账说明每次改动的目的与范围；Git commit/tag提供实际代码差异和恢复锚点。
-最后更新：2026-10-23。流式默认入口改为CAF1；SoC接入方案已结合实际RTL核对，待用户认可。
+最后更新：2026-10-23。CAF1 NPU侧SoC wrapper实现并验收；真实SoC边界普通任务通过，完整STREAM接入仍待推进。
+
+## 2026-10-23 — NPU侧SoC wrapper v0.4与实际SoC边界检查
+
+- 用户批准实施，先完成NPU；随后提供SoC filelist并授权简单运行。
+  新增147端口wrapper，有限窗/流式共用执行fabric、模型存储和Macro接口。
+- 新增STR1 schema及生成绑定、模型发布/generation、CU资源生命周期、异步I2S FIFO、
+  显式PCM格式、L2结果ring、AXI事务仲裁和C侧装载/描述符辅助函数。
+- 顶层混合任务通过真实PCM特征/logits逐字节比较；补充ABORT、quiesce、错误seq检查。
+  修正第二条邮箱有限任务被旧CSR结果保持阻塞，以及完成后残留cancel状态。
+- 真实SoC mailbox/adapter/DMA guard组合通过两条4040/16普通任务；负例证明旧mailbox
+  拒绝STR1、能力位被截断。审计677项RTL/778项SIM清单，无源文件缺失。
+- SoC原文件未修改；默认仍选旧NPU且开关关闭，不宣称完整CPU/I2S系统demo通过。
+  软件/工具26项单元测试通过，详细证据和限制见[本版记录](versions/kws-soc-npu-v0.4-20261023.md)。
+  模型/ROM数值不变；新release保存本轮成功及失败证据。未推送远端。
 
 ## 2026-10-23 — CAF1默认构建 v0.3与SoC接入方案
 
