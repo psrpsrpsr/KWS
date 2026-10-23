@@ -320,6 +320,7 @@ def plan(args, work):
 
     def rtl(stage, name, filelist, tops, fixture="build/kws_stream_v1", *, negative=None, extra=()):
         argv = [RTL_RUNNER, "--filelist", filelist, "--fixture", fixture,
+                "--legacy-profile",
                 "--seed", str(args.seed), "--timeout", str(args.rtl_timeout),
                 "--xsim-bin", args.xsim_bin]
         for top in tops:

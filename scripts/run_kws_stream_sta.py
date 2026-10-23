@@ -214,12 +214,17 @@ def run(args):
     work = work.resolve()
     work.relative_to(ROOT.resolve())
     selected = getattr(args, "schedule_include", None)
+    legacy = getattr(args, 'legacy_profile', False)
+    if selected and legacy:
+        raise ValueError('legacy profile and explicit ROM are mutually exclusive')
     selection = None
     if selected:
         selected = (ROOT/selected).resolve()
         selected.relative_to(ROOT.resolve())
-        from scripts.run_kws_stream_rtl import validate_schedule_selection
-        selection = validate_schedule_selection((ROOT/args.fixture).resolve(), selected)
+    if selected or any(top != 'kws_fe_continuous_top' for top, _ in targets.values()):
+        from scripts.run_kws_stream_rtl import validate_schedule_selection, default_fixture
+        fixture = args.fixture or default_fixture(legacy=legacy)
+        selection = validate_schedule_selection((ROOT/fixture).resolve(), selected, legacy=legacy)
     manifest = snapshot(ROOT, work, targets, selected)
     manifest["schedule_selection"] = selection
     save(work/"manifest.json", manifest)
@@ -251,6 +256,8 @@ def run(args):
                        str(args.period_ns), str(frozen / target["filelist"])]
             if selected:
                 command.append("1")
+            elif legacy:
+                command.append("2")
             item = dict(alias=alias, top=target["top"], command=command, reports=str(reports),
                         command_record=str(reports / "launcher.command.json"),
                         execution_status="dry_run" if args.dry_run else "running")
@@ -331,10 +338,13 @@ def main():
     parser.add_argument("--timeout-seconds", type=positive, default=7200)
     parser.add_argument("--vivado-bin", default="E:/vivado2021.1/Vivado/2021.1/bin/vivado.bat")
     parser.add_argument("--run-dir", type=Path)
-    parser.add_argument("--schedule-include", type=Path,
-                        help="Explicit generated stream ROM; default preserves legacy profile")
-    parser.add_argument("--fixture", type=Path, default=Path("build/kws_stream_v1"),
-                        help="Schedule/model fixture used to authenticate --schedule-include")
+    profile = parser.add_mutually_exclusive_group()
+    profile.add_argument("--schedule-include", type=Path,
+                         help="Override the default CAF1 generated ROM")
+    profile.add_argument("--legacy-profile", action="store_true",
+                         help="Build the historical noncausal regression profile")
+    parser.add_argument("--fixture", type=Path,
+                        help="Schedule/model fixture; default CAF1 stream_r1 (legacy with --legacy-profile)")
     parser.add_argument("--dry-run", action="store_true")
     try:
         return run(parser.parse_args())

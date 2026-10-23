@@ -69,11 +69,15 @@ feature到logits有效为2.03368 ms。模型装载及首PCM前arming不在此延
 
 ## 3. 构建选择和硬件容量
 
-`rtl/v1/stream/kws_stream_profile.svh` 默认包含历史 ROM；定义
-`KWS_STREAM_PROFILE_SELECTED` 时包含构建目录的
-`generated/stream/kws_stream_selected_schedule.svh`。现有 RTL/STA runner 的
-`--schedule-include` 会复制并验证指定 ROM，同时检查其模型、调度和 fixture 身份。
-手工 FPGA/ASIC 工程同样需要提供该 include 和 define，不能只加载新权重而继续用旧 ROM。
+自2026-10-23 v0.3起，`rtl/v1/stream/kws_stream_profile.svh`默认包含已提交的
+`generated/stream/kws_stream_caf1_schedule.svh`，无额外define即可构建CAF1。
+RTL/STA runner默认选择固定FE校准CAF1 fixture并核对模型/调度身份。
+旧非因果回归须显式使用`--legacy-profile`；手工工程定义`KWS_STREAM_PROFILE_LEGACY`。
+`--schedule-include`仍可覆盖为其他认证ROM，对应`KWS_STREAM_PROFILE_SELECTED`和
+构建目录的`generated/stream/kws_stream_selected_schedule.svh`；不能同时选择legacy。
+历史P0–P4 campaign脚本显式使用legacy，保留其历史测试含义。
+默认构建不等于运行时SRAM自动装入权重：仍需装载并发布配套CAF1模型和参数。
+新默认入口验证范围见[v0.3记录](../versioning/versions/kws-caf1-default-v0.3-20261023.md)。
 
 v0.1 characterization的模型ID是`0x43415531`，program ID是`0x43504731`。
 固定FE校准v0.2使用`0x43414631`（CAF1）和`0x43465031`（CFP1）。
@@ -128,7 +132,15 @@ CAF1组合`kws_pcm_stream_top`在相同器件/40ns条件下也已综合完成：
 ## 4. 复现入口
 
 先按v0.2版本记录恢复同版本 release 中的 `build/` 资产，然后执行。
-以下命令显式选择CAF1；不能省略模型/fixture/ROM参数后把旧默认模型的PASS记为本版结果：
+v0.3流式默认入口已是CAF1，最短使用方式如下；资产仍须先恢复：
+
+```powershell
+python scripts/run_kws_stream_rtl.py --filelist tb/v1/stream/pcm_files.f --top kws_pcm_stream_tb --plusarg MODE=3 --timeout 14400
+python scripts/run_kws_stream_sta.py --targets npu --dry-run
+python scripts/run_kws_stream_rtl.py --filelist tb/v1/stream/ctrl_files.f --top kws_stream_ctrl_tb --legacy-profile
+```
+
+以下v0.2显式选择CAF1的命令仍有效，适合固定完整复现参数：
 
 ```powershell
 python tools/validate_kws_causal_finite.py --bundle build/kws_causal_fe_v1/bundle_r1 --image build/kws_causal_fe_v1/program_r1/model_image.bin --manifest build/kws_causal_fe_v1/program_r1/manifest.json --report build/causal-fixed-fe-finite-rerun.json

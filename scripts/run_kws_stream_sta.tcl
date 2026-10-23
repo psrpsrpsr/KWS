@@ -5,7 +5,7 @@ lassign $argv snapshot_root report_dir top part period_ns filelist
 set selected_profile 0
 if {$argc == 7} {
   set selected_profile [lindex $argv 6]
-  if {$selected_profile ni {0 1}} { error "invalid selected_profile" }
+  if {$selected_profile ni {0 1 2}} { error "invalid selected_profile" }
 }
 set snapshot_root [file normalize $snapshot_root]
 set report_dir [file normalize $report_dir]
@@ -49,10 +49,12 @@ proc run_measurement {} {
   close $handle
   if {![llength $sources]} { error "empty RTL filelist" }
   read_verilog -sv $sources
-  if {$selected_profile} {
+  if {$selected_profile == 1} {
     # Vivado 2021.1 read_verilog -define requires compile-unit mode.
     # A fileset define applies consistently to every synthesis source instead.
     set_property verilog_define [list KWS_STREAM_PROFILE_SELECTED] [current_fileset]
+  } elseif {$selected_profile == 2} {
+    set_property verilog_define [list KWS_STREAM_PROFILE_LEGACY] [current_fileset]
   }
   set_property include_dirs [list $snapshot_root] [current_fileset]
   # Real, visible provisional boundary constraints. Include reset recovery and

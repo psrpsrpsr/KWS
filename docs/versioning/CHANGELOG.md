@@ -1,7 +1,21 @@
 # KWS 版本变更总账
 
 总账说明每次改动的目的与范围；Git commit/tag提供实际代码差异和恢复锚点。
-最后更新：2026-10-21。因果RTL及固定FE校准版已完成实时PCM功能验收、版本归档与独立恢复。
+最后更新：2026-10-23。流式默认入口改为CAF1；SoC接入方案已结合实际RTL核对，待用户认可。
+
+## 2026-10-23 — CAF1默认构建 v0.3与SoC接入方案
+
+- 默认流式profile、RTL/STA runner选CAF1/CFP1；提交已认证CAF1 ROM原字节，
+  不改变模型/FE/算术。旧ROM保持原样，用`--legacy-profile`显式回归。
+- 25项单元测试通过；默认及legacy控制器仿真、默认特征短测、默认PCM编译/展开、
+  默认及legacy STA输入冻结共6步通过。未重跑完整PCM或综合，不借用历史报告证明新构建。
+- 初次测试的Windows临时目录ACL失败与修复后的通过日志均保留；新证据另立归档。
+- 核对用户提供的SoC RTL：旧内置NPU为schema 7，扩展CU/I2S输出绑0；
+  mailbox固定4040/16、两层能力屏蔽、活动task写保护和DMA停机协调已纳入方案。
+  DMA guard实际是L2区间保护，无需仅为结果ring扩大地址白名单。
+- SoC RTL本轮保持原样；实施须用户认可。未推送远端。
+- 详见[本版记录](versions/kws-caf1-default-v0.3-20261023.md)及
+  [SoC接入方案](../plans/kws_caf1_soc_integration_v1.md)。
 
 ## 2026-10-20启动，2026-10-21收尾 — 固定FE校准 v0.2
 

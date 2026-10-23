@@ -622,9 +622,13 @@ FE profile/table SHA：
 检查器负例已在独立测试wrapper与fixture中实际补齐，不改变生产DUT和原TB；
 FE负例则通过19份当前源码与历史真实负例逐SHA一致性核对复用，保留历史口径。
 
-旧非因果 generated ROM 和默认构建入口保留。因果构建必须显式选择新 schedule ROM，
-并通过模型/fixture/ROM 身份检查。此选择用于同时保留回归基线和试验模型，
-已测量的CAF1精度、检测指标和物理资格分别记录，不静默改变历史默认模型身份。
+截至v0.2验收时保留旧默认入口，因果构建显式选ROM。2026-10-23按用户要求，
+v0.3将根RTL流式profile与通用RTL/STA runner默认切换为CAF1，旧ROM保持原样、
+通过`--legacy-profile`显式回归；自定义ROM仍支持，模型/fixture/ROM身份检查保留。
+本次不是重训模型或重新取得物理签核，检查范围见
+[默认入口v0.3记录](../versioning/versions/kws-caf1-default-v0.3-20261023.md)。
+已结合用户提供的完整SoC RTL形成[CAF1接入方案](kws_caf1_soc_integration_v1.md)，
+当前待用户认可；SoC wrapper、任务ABI和CDC尚未实施。
 
 当前实际命令：
 

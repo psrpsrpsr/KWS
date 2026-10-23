@@ -9,17 +9,26 @@ try:
 except ModuleNotFoundError:
     from kws_subprocess import run_logged, freeze_files, tree_hashes
 ROOT=Path(__file__).resolve().parents[1]
+CAF1_ROM = 'generated/stream/kws_stream_caf1_schedule.svh'
+
+
+def default_fixture(*, pcm=False, legacy=False):
+    if legacy:
+        return Path('build/kws_stream_v1')
+    return Path('build/kws_causal_fe_v1') / ('stream_pcm_r2' if pcm else 'stream_r1')
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def validate_schedule_selection(fixture, selected_include):
+def validate_schedule_selection(fixture, selected_include, *, legacy=False):
     """Bind the selected ROM to the same schedule/model used by the testbench."""
     import sys
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from tools.compile_kws_stream_schedule import _validate_rtl_schedule, schedule_rom_text
-    from tools.kws_stream_common import read_json, require, PROFILE
+    from tools.kws_stream_common import read_json, require, PROFILE, CAUSAL_PROFILE
+    require(not (legacy and selected_include is not None),
+            'legacy profile and explicit ROM are mutually exclusive')
     schedule_path = fixture/'stream_schedule.json'
     if not schedule_path.exists():
         require(selected_include is None, "selected RTL schedule requires a fixture stream_schedule.json")
@@ -28,10 +37,17 @@ def validate_schedule_selection(fixture, selected_include):
     _validate_rtl_schedule(schedule)
     explicit = selected_include is not None
     if not explicit:
-        require(schedule["profile"] == PROFILE, "causal fixture requires --schedule-include")
-        selected_include = ROOT/'generated/stream/kws_stream_schedule.svh'
+        if legacy:
+            require(schedule['profile'] == PROFILE, 'legacy profile requires noncausal fixture')
+            selected_include = ROOT/'generated/stream/kws_stream_schedule.svh'
+        else:
+            require(schedule['profile'] == CAUSAL_PROFILE and
+                    schedule['source']['model_id'] == 0x43414631 and
+                    schedule['source']['program_id'] == 0x43465031,
+                    'default is CAF1/CFP1; use --legacy-profile for old regression or --schedule-include for another model')
+            selected_include = ROOT/CAF1_ROM
     text = selected_include.read_text(encoding='ascii')
-    if explicit:
+    if explicit or not legacy:
         require(text == schedule_rom_text(schedule), "selected ROM differs from regenerated fixture schedule")
     else:
         require(sha(selected_include) == "f4959a58f4a3ba5fd8eecf714dbdd06c20191834133ec62a99146542414cdcc3",
@@ -53,18 +69,23 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--filelist',default='rtl/v1/stream/files.f')
     p.add_argument('--top',action='append',required=True)
-    p.add_argument('--fixture',default='build/kws_stream_v1')
-    p.add_argument('--schedule-include',type=Path,
-                   help='Select a generated ROM explicitly; legacy ROM is otherwise retained')
+    p.add_argument('--fixture',type=Path,
+                   help='Default: CAF1 stream_r1, or stream_pcm_r2 for the PCM bench')
+    profile=p.add_mutually_exclusive_group()
+    profile.add_argument('--schedule-include',type=Path,
+                         help='Override the default CAF1 generated ROM')
+    profile.add_argument('--legacy-profile',action='store_true',
+                         help='Explicit noncausal regression ROM and default fixture')
     p.add_argument('--timeout',type=int,default=1800)
     p.add_argument('--seed',type=int,default=1)
     p.add_argument('--plusarg',action='append',default=[])
     p.add_argument('--xsim-bin',default='E:/vivado2021.1/Vivado/2021.1/bin')
     p.add_argument('--compile-only',action='store_true')
     args=p.parse_args()
-    fixture=(ROOT/args.fixture).resolve()
+    fixture=(ROOT/(args.fixture or default_fixture(
+        pcm='kws_pcm_stream_tb' in args.top, legacy=args.legacy_profile))).resolve()
     selected=(ROOT/args.schedule_include).resolve() if args.schedule_include else None
-    selection=validate_schedule_selection(fixture,selected)
+    selection=validate_schedule_selection(fixture,selected,legacy=args.legacy_profile)
     out=ROOT/'build'/('kws-stream-rtl-'+time.strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8])
     snap=out/'source';snap.mkdir(parents=True)
     # Isolated engine/store benches may never include the profile selector.
@@ -99,7 +120,8 @@ def main():
         'scripts/run_kws_stream_validation.py',(ROOT/args.filelist).resolve().relative_to(ROOT).as_posix()])
     if fixture.is_dir(): shutil.copytree(fixture,out/'fixture')
     if selection != validate_schedule_selection(
-            out/'fixture',snap/'generated/stream/kws_stream_selected_schedule.svh' if selected else None):
+            out/'fixture',snap/'generated/stream/kws_stream_selected_schedule.svh' if selected else None,
+            legacy=args.legacy_profile):
         raise ValueError('schedule selection changed while freezing inputs')
     commands=[];report={'source_hashes':tree_hashes(snap),
         'fixture_hashes':tree_hashes(out/'fixture'),
@@ -118,6 +140,8 @@ def main():
         return result.stdout
     try:
         defines=['-d','KWS_STREAM_PROFILE_SELECTED'] if selected is not None else []
+        if args.legacy_profile:
+            defines=['-d','KWS_STREAM_PROFILE_LEGACY']
         run('xvlog',['--sv',*defines,'-i',str(snap),*[str(snap/s) for s in sources]],300)
         for top in args.top:
             run('xelab',[top,'-s',top+'_snapshot','--debug','typical','--timescale','1ns/1ps','--mt','2'],600)
