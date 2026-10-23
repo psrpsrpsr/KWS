@@ -140,4 +140,7 @@ schema、正式清单生成检查及67项C主机mock复验通过；没有重跑E
 证据见[recovery.json](../evidence/kws-soc-str1-v0.5-20261024/recovery.json)、
 [recovery.log](../evidence/kws-soc-str1-v0.5-20261024/recovery.log)和
 [恢复环境驱动报告](../evidence/kws-soc-str1-v0.5-20261024/recovery_driver.json)。
-最终标签为 `kws-soc-str1-v0.5-20261024`；仅本地版本保存，未推送远端。
+首次标签 `kws-soc-str1-v0.5-20261024` 已保存全部代码、归档和恢复JSON；
+恢复日志被通用`.gitignore`排除，随后补充保存该原始日志。
+最终证据补齐标签为 `kws-soc-str1-v0.5-r1-20261024`，旧标签不移动，RTL与release资产不变。
+仅本地版本保存，未推送远端。

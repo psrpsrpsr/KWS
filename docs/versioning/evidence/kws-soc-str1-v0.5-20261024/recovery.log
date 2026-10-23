@@ -1,0 +1,24 @@
+RESTORED created=5459 identical=0
+PASS 5459 asset hashes; worktree_checked=True
+RESTORED created=5230 identical=0
+PASS 5230 asset hashes; worktree_checked=True
+RESTORED created=292 identical=0
+PASS 292 asset hashes; worktree_checked=True
+RESTORED created=506 identical=0
+PASS 506 asset hashes; worktree_checked=True
+RESTORED created=416 identical=0
+PASS 416 asset hashes; worktree_checked=True
+RESTORED created=537 identical=0
+PASS 537 asset hashes; worktree_checked=True
+RESTORED created=597 identical=0
+PASS 597 asset hashes; worktree_checked=True
+RESTORED created=1455 identical=0
+PASS 1455 asset hashes; worktree_checked=True
+PASS STR1 bindings
+rtl 705 CAF1 sources
+sim 804 CAF1 sources
+PASS STR1 bindings
+PASS STR1 host driver: 67 checks
+Report: E:\24212020150\intern\achieve_memory\build\recovery-soc-str1-v05-20261024\build\str1-driver-20261024-025311-582980\report.json
+65e3834fb4cbe2de1d47a014794e0379ffdb842a
+RECOVERY PASS 21 reports; 1176 production sources
