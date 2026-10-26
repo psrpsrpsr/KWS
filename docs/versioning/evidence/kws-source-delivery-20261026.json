@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "source_commit": "754c75a512b4016a5b3c1b93cc952b8e981b0d9f",
+  "files": 4530,
+  "payload_bytes": 664633091,
+  "archive_bytes": 552985020,
+  "archive_sha256": "64f5c466723618eceb8c028dc9e2b4a9a1dfd9083ce232d2a6e5e1cb73d506c0",
+  "scope": "ZIP entry set, safe unique paths, CRC while reading, and every payload size/SHA-256; no RTL simulation rerun.",
+  "complete_git_tree": true,
+  "manifest_sources_present": {
+    "rtl": 705,
+    "sim": 804
+  },
+  "readme_links_present": 10,
+  "zip_entries": 4531,
+  "archive_path": "output/delivery/kws_caf1_str1_soc_20261026.zip",
+  "date": "2026-10-26",
+  "check_note": "Initial ad-hoc include-path check treated normalized repository root dot as a literal path prefix; corrected root handling. Archive unchanged; final checks passed."
+}

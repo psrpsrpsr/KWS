@@ -26,3 +26,15 @@ python tools/package_kws_source.py --verify output/delivery/kws_caf1_str1_soc_20
 不覆盖已交付ZIP；重新生成须使用新文件名。打包时自动逐文件核对SHA、大小和ZIP条目集合。
 解压后不需要Git即可运行校验模式。解压后的资产恢复与验证入口见根目录交接说明。
 本次仅本地保存，不推送远端。
+
+## 实际交付检查
+
+ZIP固定提交`754c75a512b4016a5b3c1b93cc952b8e981b0d9f`：4530个受控文件，
+另加根目录清单，共4531个ZIP条目。原始文件664633091 B，ZIP为552985020 B（527.37 MiB）。
+SHA-256：`64f5c466723618eceb8c028dc9e2b4a9a1dfd9083ce232d2a6e5e1cb73d506c0`。
+
+逐文件SHA/大小/CRC、ZIP条目集合、与完整Git树一致性检查通过；
+正式RTL705/SIM804项及include目录均存在于包内，新交接说明10个文档链接均有效。
+首次额外include检查把归一化后的仓库根目录`.`当作字面路径前缀，修正检查器后通过；ZIP无需修改。
+详见[校验回执](../evidence/kws-source-delivery-20261026.json)。
+本段及校验回执在生成ZIP之后追加提交，因此不在该已冻结ZIP内；代码、交接说明和打包工具均已随包交付。
