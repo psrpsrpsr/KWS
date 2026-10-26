@@ -59,3 +59,6 @@ paper/
 
 # Keep checked-in golden data, ignore generated actual results
 vectors/actual/
+
+# Reproducible source-delivery ZIPs and their checksum receipts
+/output/delivery/
