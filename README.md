@@ -1,13 +1,13 @@
 # Single-Macro NPU RTL
 
-> **Current product: KWS V2 (2026-10-27).** CAF1 causal inference, Hamming FE and
-> STR1 ABI 1.1 continuous I2S listening are implemented alongside finite tasks.
-> Read the [V2 release record](docs/versioning/versions/kws-v2-20261027.md),
-> [SoC architecture](docs/architecture/kws_soc_str1_v1_1.md), and
-> [handoff guide](SOC_INTEGRATION_HANDOFF_20261026.md).
-> Subsystem tests passed; full-SoC elaboration is blocked by the existing XSim
-> 2021.1 fpnew issue. [V3 STR1-only](docs/plans/kws_v3_str1_only_plan.md) is a plan,
-> not implemented RTL. The v0.1 description below is historical.
+> **Current product: KWS V3 (2026-10-28).** Default VB31/VP31 BN/ReLU model,
+> N32/M4/R18 Macro interface and STR1-only continuous I2S listening.
+> Read the [V3 release record](docs/versioning/versions/kws-v3-20261028.md),
+> [architecture and lifecycle](docs/architecture/kws_v3_str1_architecture.md), and
+> [asset recovery / V3 build commands](releases/kws-v3-20261028/README.md).
+> 48,000 PCM subsystem validation passed. Full-SoC XSim elaboration remains
+> blocked in the existing fpnew library; physical Macro/power and CPU boot are
+> not signed off. V2 tags retain finite support. The v0.1 description below is historical.
 
 This repository is the v0.1 integration baseline for a single-Macro NPU. The
 target transaction is:

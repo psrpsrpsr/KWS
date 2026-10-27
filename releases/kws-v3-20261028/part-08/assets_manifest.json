@@ -1,0 +1,20 @@
+{
+  "format": "kws_ignored_build_assets",
+  "version": 1,
+  "revision": "kws-v3-20261028",
+  "archive": "assets.zip",
+  "archive_sha256": "a9e9de58cd590e3ea764faa918828152cab458cb6dc141f20965804fb0a9c465",
+  "restore_policy": "create missing files; identical files retained; conflicts rejected before writing",
+  "files": [
+    {
+      "path": "build/kws_v3/acceptance.json",
+      "bytes": 31772,
+      "sha256": "2dd726da853f6ec4b7b70b63e5f83f8108a7391a20a4b1e8cfe90bad04d19259"
+    },
+    {
+      "path": "build/kws_v3/final_tools/summarize_kws_v3.py",
+      "bytes": 3548,
+      "sha256": "bdf6ada2fdd6ca618bb55677715a497d670a6ad9a26a4491b74bbb6787d6e421"
+    }
+  ]
+}

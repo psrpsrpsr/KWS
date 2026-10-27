@@ -1,0 +1,55 @@
+{
+  "format": "kws_v3_release_v1",
+  "rtl_commit": "86e9e93",
+  "parts": [
+    {
+      "part": "part-01",
+      "files": 3080,
+      "bytes": 83559179,
+      "zip_bytes": 17808136,
+      "sha256": "cf65e36206de18d758fe74f21dbc3fc5a1c7e0cc8cb3e6d3d1e5fa70a5a0a5a3"
+    },
+    {
+      "part": "part-02",
+      "files": 949,
+      "bytes": 80688487,
+      "zip_bytes": 17679371,
+      "sha256": "99959fec5d29357b10ab8b68e06b5282e4cadcbe80c9105875b3bb1439e85442"
+    },
+    {
+      "part": "part-03",
+      "files": 717,
+      "bytes": 83156449,
+      "zip_bytes": 18390853,
+      "sha256": "b27cf20099ec12dc889bc635162132c9f96e9c8907639e9d1f07e2eda62d531d"
+    },
+    {
+      "part": "part-04",
+      "files": 696,
+      "bytes": 79447300,
+      "zip_bytes": 17967822,
+      "sha256": "601d468974b7e61d9905ccbe64ff78a6b71510a1622db513cb8d94f7a7a892a2"
+    },
+    {
+      "part": "part-05",
+      "files": 681,
+      "bytes": 81559780,
+      "zip_bytes": 17100274,
+      "sha256": "4665e2f9d0da54bfeb9cd2dbd94c357ac7fa42b9a04b8405e3787c5e394fab29"
+    },
+    {
+      "part": "part-06",
+      "files": 694,
+      "bytes": 83109988,
+      "zip_bytes": 18313787,
+      "sha256": "6a161796480d4d230e7c647f3eddbb1fa9d1ac224670cd7a8f5413b15dc239ca"
+    },
+    {
+      "part": "part-07",
+      "files": 218,
+      "bytes": 52455284,
+      "zip_bytes": 32232218,
+      "sha256": "74316a596df33c902f7c5b5cb05d0cc1702053aa8e5de78769b992ea5492b17e"
+    }
+  ]
+}
