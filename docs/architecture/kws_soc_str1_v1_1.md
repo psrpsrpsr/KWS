@@ -2,6 +2,9 @@
 
 日期：2026-10-24。本文描述本轮实现；最终运行结果由对应版本记录绑定。
 
+2026-10-27 产品标注：本文实现冻结为 [V2](../versioning/versions/kws-v2-20261027.md)。
+[V3 仅 STR1 计划](../plans/kws_v3_str1_only_plan.md)尚未实施，不能将其容量目标视为本文现状。
+
 ## 构建与接口
 
 正式入口为 `soc/pulp_npu_v2/rtl.json` 和 `sim.json`，相邻 `.sources.txt` 顺序一致。

@@ -1,11 +1,13 @@
 # Single-Macro NPU RTL
 
-> **Current KWS entry point (2026-10-20):** this README's v0.1 description below is
-> historical. The repository now includes ABI2/W8A8 and continuous PCM/feature
-> streaming. Read the [current RTL architecture](docs/architecture/kws_current_rtl_baseline_20261020.md),
-> [causal migration plan](docs/plans/kws_causal_rtl_migration_v1.md), and
-> [version/recovery guide](docs/versioning/README.md).
-> The causal migration is planned, not yet implemented.
+> **Current product: KWS V2 (2026-10-27).** CAF1 causal inference, Hamming FE and
+> STR1 ABI 1.1 continuous I2S listening are implemented alongside finite tasks.
+> Read the [V2 release record](docs/versioning/versions/kws-v2-20261027.md),
+> [SoC architecture](docs/architecture/kws_soc_str1_v1_1.md), and
+> [handoff guide](SOC_INTEGRATION_HANDOFF_20261026.md).
+> Subsystem tests passed; full-SoC elaboration is blocked by the existing XSim
+> 2021.1 fpnew issue. [V3 STR1-only](docs/plans/kws_v3_str1_only_plan.md) is a plan,
+> not implemented RTL. The v0.1 description below is historical.
 
 This repository is the v0.1 integration baseline for a single-Macro NPU. The
 target transaction is:
