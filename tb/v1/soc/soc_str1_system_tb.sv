@@ -71,18 +71,18 @@ module soc_str1_system_tb;
   logic [3:0][12:0] trace_addr_o;
   logic [3:0][7:0] trace_data_o;
   logic macro_cim_en_o;
-  logic [4:0] macro_cim_row_addr_o;
-  logic [511:0] macro_xin_o;
+  logic [kws_macro_profile_pkg::COMPUTE_ROW_W-1:0] macro_cim_row_addr_o;
+  logic [kws_macro_profile_pkg::XIN_WIDTH-1:0] macro_xin_o;
   logic macro_wsignd_cfg_o;
   logic [7:0] macro_reuse_count_cfg_o;
   logic macro_compute_ready_i;
-  logic [191:0] macro_acc_out_i;
+  logic [kws_macro_profile_pkg::ACC_OUT_WIDTH-1:0] macro_acc_out_i;
   logic macro_acc_valid_i;
   logic macro_global_rw_en_o;
   logic macro_global_rw_mode_o;
-  logic [9:0] macro_global_row_addr_o;
-  logic [127:0] macro_global_wdata_o;
-  logic [15:0] macro_global_bwen_o;
+  logic [kws_macro_profile_pkg::GLOBAL_ADDR_W-1:0] macro_global_row_addr_o;
+  logic [kws_macro_profile_pkg::GLOBAL_DATA_W-1:0] macro_global_wdata_o;
+  logic [kws_macro_profile_pkg::GLOBAL_BWEN_W-1:0] macro_global_bwen_o;
   logic macro_global_ready_i;
   logic macro_global_done_i;
   logic macro_err_valid_i;
@@ -409,7 +409,7 @@ module soc_str1_system_tb;
   integer consumed_records=0,expected_frames=0;
   logic[31:0] expected_seq;
   logic cancellation_sent=0;
-  wire active_arithmetic = u_dut.i_npu.u_core.fabric_busy ||
+  wire active_arithmetic = u_dut.i_npu.u_core.execute_busy ||
       u_dut.i_npu.u_session.u_frontend.u_fe.wbusy ||
       u_dut.i_npu.u_session.u_frontend.u_fe.fbusy ||
       u_dut.i_npu.u_session.u_frontend.u_fe.pbusy ||
@@ -500,45 +500,25 @@ module soc_str1_system_tb;
     mempath=$sformatf("%s/model/lut.mem",fixture);$readmemh(mempath,lut);
     write32(12'h800,1);write32(CSR_MODEL_CONTROL,CSR_MODEL_BEGIN);
     write32(CSR_MODEL_CONTROL,CSR_MODEL_PUBLISH,2);
-    write32(12'h808,MODEL_ID);write32(12'h80c,kws_npu_abi2_pkg::NUMERIC_PROFILE_W8A8_SYM_RNE);write32(12'h810,1700);write32(12'h814,3072);write32(12'h828,15);
+    write32(12'h808,MODEL_ID);write32(12'h80c,kws_npu_abi2_pkg::NUMERIC_PROFILE_W8A8_SYM_RNE);write32(12'h810,MODEL_PARAMETER_RECORDS);write32(12'h814,MODEL_LUT_BYTES);write32(12'h828,15);
     for(integer row=0;row<512;row++)for(integer bank=0;bank<4;bank++)begin
       case(bank)0:begin w=weight0[row];p=param0[row];end 1:begin w=weight1[row];p=param1[row];end
         2:begin w=weight2[row];p=param2[row];end 3:begin w=weight3[row];p=param3[row];end endcase
       write32(12'h820,row*4+bank);write32(12'h824,w);write32(12'h82c,1);
-      if(row*4+bank<1700)begin
+      if(row*4+bank<MODEL_PARAMETER_RECORDS)begin
         write32(12'h830,row*4+bank);
         for(integer j=0;j<4;j++)write32(12'h834+j*4,p[j*32+:32]);
         write32(12'h844,1);
       end
     end
-    for(integer i=0;i<3072;i++)begin write32(12'h848,i);write32(12'h84c,{24'b0,lut[i]});write32(12'h850,1);end
+    for(integer i=0;i<MODEL_LUT_BYTES;i++)begin write32(12'h848,i);write32(12'h84c,{24'b0,lut[i]});write32(12'h850,1);end
     write32(12'h800,2);
-    for(integer i=0;i<8;i++)write32(CSR_IMAGE_SHA_BASE+i*4,CAF1_IMAGE_SHA256[i*32+:32]);
+    for(integer i=0;i<8;i++)write32(CSR_IMAGE_SHA_BASE+i*4,MODEL_IMAGE_SHA256[i*32+:32]);
     write32(CSR_MODEL_CONTROL,CSR_MODEL_PUBLISH);
     read32(CSR_MODEL_STATUS,rd32);check(rd32[0]&&rd32[2],"full loader coverage and publication");
     check(cu_model_generation_o==1,"generation publish");
     $display("MODEL_PORTAL PASS cycles=%0d",cycles);
   endtask
-  task automatic finite_job(input integer seq);
-    mb_write(MB_AUDIO_MODE,0);mb_write(MB_AUDIO_DESC_LO,0);mb_write(MB_AUDIO_DESC_HI,0);mb_write(MB_AUDIO_DESC_BYTES,0);
-    if(seq==101)begin
-      mempath=$sformatf("%s/finite/descriptors.mem",fixture);$readmemh(mempath,finite_descriptors);
-      mempath=$sformatf("%s/finite/input_whc.mem",fixture);$readmemh(mempath,finite_input);
-      mempath=$sformatf("%s/finite/logits.mem",fixture);$readmemh(mempath,finite_logits);
-      write32(12'h700,1);
-      for(integer i=0;i<69;i++)for(integer w=0;w<4;w++)write32(12'h100+i*16+w*4,finite_descriptors[i][w*32+:32]);
-      write32(12'h704,69);write32(12'h708,PROGRAM_ID);write32(12'h70c,MODEL_ID);
-      write32(12'h710,kws_npu_abi2_pkg::NUMERIC_PROFILE_W8A8_SYM_RNE);write32(12'h700,2);
-    end
-    for(integer i=0;i<4040;i++)memory[2048+i/8][(i%8)*8+:8]=finite_input[i];
-    cu_task_seq_i=seq;cu_task_id_i=seq+10;cu_task_generation_i=1;cu_task_flags_i=0;
-    cu_task_audio_valid_i=0;cu_task_resource_mask_i=0;cu_task_input_bytes_i=4040;cu_task_output_capacity_i=16;
-    cu_task_input_addr_i=64'h1c014000;cu_task_output_addr_i=64'h1c015000;
-    submit();consume(0);
-    for(integer i=0;i<12;i++)check(memory[2560+i/8][(i%8)*8+:8]===finite_logits[i],"finite logits");
-    $display("MIXED_FINITE PASS seq=%0d cycles=%0d",seq,cycles);
-  endtask
-
   task automatic cpu_access(input logic wr,input logic [31:0] addr,input logic [31:0] value,
       output logic [31:0] result,input logic expected_error=0);
     @(negedge clk_i);cpu_valid=1;cpu_write=wr;cpu_addr=addr;cpu_wdata=value;
@@ -645,7 +625,12 @@ module soc_str1_system_tb;
     read32(CSR_VERSION,rd32);check(rd32==ABI_VERSION,"STR1 ABI");
     load_model();
     mb_write(MB_MODE,1);
-    check(!cu_backend_ready_o&&cu_backend_audio_ready_o,"STR1 starts before finite program is loaded");
+    check(!cu_backend_ready_o&&cu_backend_audio_ready_o&&!cu_backend_cap_o[0],"STR1-only capability");
+    read32(CSR_HW_PROFILE,rd32);check(rd32==kws_macro_profile_pkg::PROFILE_ID,"Macro profile identity");
+    read32(CSR_PRODUCT_VERSION,rd32);check(rd32==32'h30000,"V3 product identity");
+    write32(12'h004,1,2);write32(12'h100,0,2);write32(12'h700,1,2);
+    mb_write(MB_FLAGS,0);mb_write(MB_RESOURCE_MASK,0);mb_write(MB_COMMAND,MB_CMD_START,1);
+    mb_read(MB_STATUS,rd32);check(!rd32[0],"finite START rejected without dispatch");
     mb_read(MB_AUDIO_CAP,rd32);check((rd32&AUDIO_CAP_STREAM)!=0,"all capability layers expose STR1");
     for(integer session=0;session<session_count;session++)begin
       active_cancel_mode=(cancel_mode==5&&session!=0)?0:cancel_mode;
@@ -698,7 +683,7 @@ module soc_str1_system_tb;
               u_dut.i_npu.u_session.u_frontend.u_fe.state_q,u_dut.i_npu.u_session.u_frontend.u_fe.opcode_q,
               u_dut.i_npu.u_session.u_frontend.u_fe.wbusy,u_dut.i_npu.u_session.u_frontend.u_fe.fbusy,
               u_dut.i_npu.u_session.u_frontend.u_fe.pbusy,u_dut.i_npu.u_session.u_frontend.u_fe.lbusy,
-              u_dut.i_npu.backend_phase_i,u_dut.i_npu.u_core.fabric_busy);
+              u_dut.i_npu.backend_phase_i,u_dut.i_npu.u_core.execute_busy);
           end
           case(active_cancel_mode)
             1: mb_write(MB_COMMAND,MB_CMD_ABORT);
@@ -736,7 +721,7 @@ module soc_str1_system_tb;
       mb_write(MB_ACK_SEQUENCE,expected_seq);mb_write(MB_COMMAND,MB_CMD_ACK);
       $display("SESSION PASS index=%0d cancel=%0d samples=%0d slots=%0d features=%0d records=%0d first_pcm_cycle=%0d first_logit_cycle=%0d stop_to_completion=%0d",session,active_cancel_mode,memory[19][31:0],source_count,feature_bytes,decision_count,first_pcm_cycle,first_logit_cycle,cancellation_sent?cycles-stop_cycle:0);
     end
-    if(mixed!=0)begin finite_job(101);finite_job(102);end
+    if(mixed!=0)$fatal(1,"V3 rejects finite MIXED regression; restore V2 tag for it");
     $display("soc_str1_system_tb PASS sessions=%0d samples=%0d cancel=%0d feature_bytes=%0d decisions=%0d checks=%0d cycles=%0d",session_count,sample_count,cancel_mode,feature_bytes,decision_count,checks,cycles);$finish;
 
   end

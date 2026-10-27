@@ -85,18 +85,18 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
                                                      trace_data_o,
 
   output logic                                      macro_cim_en_o,
-  output logic [4:0]                                macro_cim_row_addr_o,
-  output logic [511:0]                              macro_xin_o,
+  output logic [kws_macro_profile_pkg::COMPUTE_ROW_W-1:0]                                macro_cim_row_addr_o,
+  output logic [kws_macro_profile_pkg::XIN_WIDTH-1:0]                              macro_xin_o,
   output logic                                      macro_wsignd_cfg_o,
   output logic [7:0]                                macro_reuse_count_cfg_o,
   input  logic                                      macro_compute_ready_i,
-  input  logic [191:0]                              macro_acc_out_i,
+  input  logic [kws_macro_profile_pkg::ACC_OUT_WIDTH-1:0]                              macro_acc_out_i,
   input  logic                                      macro_acc_valid_i,
   output logic                                      macro_global_rw_en_o,
   output logic                                      macro_global_rw_mode_o,
-  output logic [9:0]                                macro_global_row_addr_o,
-  output logic [127:0]                              macro_global_wdata_o,
-  output logic [15:0]                               macro_global_bwen_o,
+  output logic [kws_macro_profile_pkg::GLOBAL_ADDR_W-1:0]                                macro_global_row_addr_o,
+  output logic [kws_macro_profile_pkg::GLOBAL_DATA_W-1:0]                              macro_global_wdata_o,
+  output logic [kws_macro_profile_pkg::GLOBAL_BWEN_W-1:0]                               macro_global_bwen_o,
   input  logic                                      macro_global_ready_i,
   input  logic                                      macro_global_done_i,
 
@@ -196,14 +196,12 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
   import abi2_runtime_pkg::*;
 
   import kws_soc_pkg::*;
-  typedef enum logic [2:0] {T_IDLE,T_FSTART,T_FRUN,T_SSTART,T_SRUN,T_RESULT} task_state_t;
+  typedef enum logic [2:0] {T_IDLE=0,T_SSTART=3,T_SRUN=4,T_RESULT=5} task_state_t;
   task_state_t task_state_q;
   logic [63:0] task_input_q,task_output_q,task_descriptor_q;
   logic [31:0] task_seq_q,task_id_q,task_gen_q,task_error_q;
-  logic task_stream_q,finite_core_seen_q,finite_dma_seen_q,task_cancel_q;
-  logic finite_start,finite_abort,safe_flush,stream_owner;
-  logic [63:0] finite_input_addr,finite_output_addr;
-  abi2_job_id_t finite_job_id;
+  logic task_stream_q,task_cancel_q;
+  logic safe_flush,stream_owner;
   logic published,stream_busy,stream_ready,stream_done,ctrl_idle,xfer_idle,program_published_q,backend_available;
   logic [31:0] generation,stream_error,stream_samples,stream_producer,stream_phase;
   logic [255:0] image_sha;
@@ -245,43 +243,43 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
   logic [63:0] backend_input_data_o;
   logic backend_input_last_o;
   logic [31:0] backend_input_frame_o;
-  logic [0:0] finite_m_axi_arid, stream_m_axi_arid;
-  logic [63:0] finite_m_axi_araddr, stream_m_axi_araddr;
-  logic [7:0] finite_m_axi_arlen, stream_m_axi_arlen;
-  logic [2:0] finite_m_axi_arsize, stream_m_axi_arsize;
-  logic [1:0] finite_m_axi_arburst, stream_m_axi_arburst;
-  logic finite_m_axi_arlock, stream_m_axi_arlock;
-  logic [3:0] finite_m_axi_arcache, stream_m_axi_arcache;
-  logic [2:0] finite_m_axi_arprot, stream_m_axi_arprot;
-  logic [3:0] finite_m_axi_arqos, stream_m_axi_arqos;
-  logic finite_m_axi_arvalid, stream_m_axi_arvalid;
-  logic finite_m_axi_arready, stream_m_axi_arready;
-  logic [0:0] finite_m_axi_rid, stream_m_axi_rid;
-  logic [63:0] finite_m_axi_rdata, stream_m_axi_rdata;
-  logic [1:0] finite_m_axi_rresp, stream_m_axi_rresp;
-  logic finite_m_axi_rlast, stream_m_axi_rlast;
-  logic finite_m_axi_rvalid, stream_m_axi_rvalid;
-  logic finite_m_axi_rready, stream_m_axi_rready;
-  logic [0:0] finite_m_axi_awid, stream_m_axi_awid;
-  logic [63:0] finite_m_axi_awaddr, stream_m_axi_awaddr;
-  logic [7:0] finite_m_axi_awlen, stream_m_axi_awlen;
-  logic [2:0] finite_m_axi_awsize, stream_m_axi_awsize;
-  logic [1:0] finite_m_axi_awburst, stream_m_axi_awburst;
-  logic finite_m_axi_awlock, stream_m_axi_awlock;
-  logic [3:0] finite_m_axi_awcache, stream_m_axi_awcache;
-  logic [2:0] finite_m_axi_awprot, stream_m_axi_awprot;
-  logic [3:0] finite_m_axi_awqos, stream_m_axi_awqos;
-  logic finite_m_axi_awvalid, stream_m_axi_awvalid;
-  logic finite_m_axi_awready, stream_m_axi_awready;
-  logic [63:0] finite_m_axi_wdata, stream_m_axi_wdata;
-  logic [7:0] finite_m_axi_wstrb, stream_m_axi_wstrb;
-  logic finite_m_axi_wlast, stream_m_axi_wlast;
-  logic finite_m_axi_wvalid, stream_m_axi_wvalid;
-  logic finite_m_axi_wready, stream_m_axi_wready;
-  logic [0:0] finite_m_axi_bid, stream_m_axi_bid;
-  logic [1:0] finite_m_axi_bresp, stream_m_axi_bresp;
-  logic finite_m_axi_bvalid, stream_m_axi_bvalid;
-  logic finite_m_axi_bready, stream_m_axi_bready;
+  logic [0:0] stream_m_axi_arid;
+  logic [63:0] stream_m_axi_araddr;
+  logic [7:0] stream_m_axi_arlen;
+  logic [2:0] stream_m_axi_arsize;
+  logic [1:0] stream_m_axi_arburst;
+  logic stream_m_axi_arlock;
+  logic [3:0] stream_m_axi_arcache;
+  logic [2:0] stream_m_axi_arprot;
+  logic [3:0] stream_m_axi_arqos;
+  logic stream_m_axi_arvalid;
+  logic stream_m_axi_arready;
+  logic [0:0] stream_m_axi_rid;
+  logic [63:0] stream_m_axi_rdata;
+  logic [1:0] stream_m_axi_rresp;
+  logic stream_m_axi_rlast;
+  logic stream_m_axi_rvalid;
+  logic stream_m_axi_rready;
+  logic [0:0] stream_m_axi_awid;
+  logic [63:0] stream_m_axi_awaddr;
+  logic [7:0] stream_m_axi_awlen;
+  logic [2:0] stream_m_axi_awsize;
+  logic [1:0] stream_m_axi_awburst;
+  logic stream_m_axi_awlock;
+  logic [3:0] stream_m_axi_awcache;
+  logic [2:0] stream_m_axi_awprot;
+  logic [3:0] stream_m_axi_awqos;
+  logic stream_m_axi_awvalid;
+  logic stream_m_axi_awready;
+  logic [63:0] stream_m_axi_wdata;
+  logic [7:0] stream_m_axi_wstrb;
+  logic stream_m_axi_wlast;
+  logic stream_m_axi_wvalid;
+  logic stream_m_axi_wready;
+  logic [0:0] stream_m_axi_bid;
+  logic [1:0] stream_m_axi_bresp;
+  logic stream_m_axi_bvalid;
+  logic stream_m_axi_bready;
 
 
 
@@ -435,7 +433,8 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
     .cfg_rsp_error_i(cfg_rsp_error)
   );
 
-  abi2_kws_csr u_csr (
+  abi2_kws_csr #(.REQUIRED_PARAMETER_RECORDS(MODEL_PARAMETER_RECORDS),
+                  .REQUIRED_LUT_BYTES(MODEL_LUT_BYTES)) u_csr (
     .clk_i,
     .rst_ni,
     .flush_i(safe_flush),
@@ -529,105 +528,11 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
     .debug_trace_enable_o(debug_trace_enable)
   );
 
-  abi2_axi_dma u_dma (
-    .clk_i,
-    .rst_ni,
+  // V3 has one streaming core: no finite activation SPAD, descriptor RAM or finite DMA.
+  kws_npu_stream_top u_core (
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
     .flush_i(safe_flush),
-    .job_valid_i(finite_start),
-    .job_ready_o(dma_job_ready),
-    .job_input_addr_i(finite_input_addr),
-    .job_output_addr_i(finite_output_addr),
-    .abort_i(finite_abort),
-    .core_completion_valid_i(core_completion_valid),
-    .core_completion_success_i(core_completion_success),
-    .input_valid_o(dma_input_valid),
-    .input_ready_i(core_input_ready),
-    .input_data_o(dma_input_data),
-    .input_keep_o(dma_input_keep),
-    .input_last_o(dma_input_last),
-    .output_valid_i(core_output_valid),
-    .output_ready_o(dma_output_ready),
-    .output_data_i(core_output_data),
-    .output_keep_i(core_output_keep),
-    .output_last_i(core_output_last),
-    .result_valid_o(dma_result_valid),
-    .result_ready_i(dma_result_ready),
-    .result_error_o(dma_result_error),
-    .result_error_address_o(dma_result_error_address),
-    .transport_abort_o(dma_transport_abort),
-    .busy_o(dma_busy),
-    .axi_outstanding_o(dma_axi_outstanding),
-    .m_axi_arid(finite_m_axi_arid),
-    .m_axi_araddr(finite_m_axi_araddr),
-    .m_axi_arlen(finite_m_axi_arlen),
-    .m_axi_arsize(finite_m_axi_arsize),
-    .m_axi_arburst(finite_m_axi_arburst),
-    .m_axi_arlock(finite_m_axi_arlock),
-    .m_axi_arcache(finite_m_axi_arcache),
-    .m_axi_arprot(finite_m_axi_arprot),
-    .m_axi_arqos(finite_m_axi_arqos),
-    .m_axi_arvalid(finite_m_axi_arvalid),
-    .m_axi_arready(finite_m_axi_arready),
-    .m_axi_rid(finite_m_axi_rid),
-    .m_axi_rdata(finite_m_axi_rdata),
-    .m_axi_rresp(finite_m_axi_rresp),
-    .m_axi_rlast(finite_m_axi_rlast),
-    .m_axi_rvalid(finite_m_axi_rvalid),
-    .m_axi_rready(finite_m_axi_rready),
-    .m_axi_awid(finite_m_axi_awid),
-    .m_axi_awaddr(finite_m_axi_awaddr),
-    .m_axi_awlen(finite_m_axi_awlen),
-    .m_axi_awsize(finite_m_axi_awsize),
-    .m_axi_awburst(finite_m_axi_awburst),
-    .m_axi_awlock(finite_m_axi_awlock),
-    .m_axi_awcache(finite_m_axi_awcache),
-    .m_axi_awprot(finite_m_axi_awprot),
-    .m_axi_awqos(finite_m_axi_awqos),
-    .m_axi_awvalid(finite_m_axi_awvalid),
-    .m_axi_awready(finite_m_axi_awready),
-    .m_axi_wdata(finite_m_axi_wdata),
-    .m_axi_wstrb(finite_m_axi_wstrb),
-    .m_axi_wlast(finite_m_axi_wlast),
-    .m_axi_wvalid(finite_m_axi_wvalid),
-    .m_axi_wready(finite_m_axi_wready),
-    .m_axi_bid(finite_m_axi_bid),
-    .m_axi_bresp(finite_m_axi_bresp),
-    .m_axi_bvalid(finite_m_axi_bvalid),
-    .m_axi_bready(finite_m_axi_bready)
-  );
-
-  abi2_kws_dual_core u_core (
-    .clk_i,
-    .rst_ni,
-    .flush_i(safe_flush),
-    .desc_cfg_req_valid_i(desc_cfg_req_valid),
-    .desc_cfg_req_ready_o(desc_cfg_req_ready),
-    .desc_cfg_req_write_i(desc_cfg_req_write),
-    .desc_cfg_index_i(desc_cfg_index),
-    .desc_cfg_word_index_i(desc_cfg_word_index),
-    .desc_cfg_wdata_i(desc_cfg_wdata),
-    .desc_cfg_wstrb_i(desc_cfg_wstrb),
-    .desc_cfg_rsp_valid_o(desc_cfg_rsp_valid),
-    .desc_cfg_rsp_ready_i(desc_cfg_rsp_ready),
-    .desc_cfg_rsp_rdata_o(desc_cfg_rsp_rdata),
-    .desc_cfg_rsp_error_o(desc_cfg_rsp_error),
-    .desc_staging_clear_valid_i(desc_staging_clear_valid),
-    .desc_staging_clear_ready_o(desc_staging_clear_ready),
-    .desc_commit_valid_i(desc_commit_valid),
-    .desc_commit_ready_o(desc_commit_ready),
-    .desc_commit_count_i(desc_commit_count),
-    .desc_commit_program_id_i(desc_commit_program_id),
-    .desc_commit_model_id_i(desc_commit_model_id),
-    .desc_commit_profile_i(desc_commit_profile),
-    .desc_commit_rsp_valid_o(desc_commit_rsp_valid),
-    .desc_commit_rsp_ready_i(desc_commit_rsp_ready),
-    .desc_commit_rsp_error_o(desc_commit_rsp_error),
-    .desc_commit_rsp_detail_o(desc_commit_rsp_detail),
-    .model_image_valid_i(model_image_valid),
-    .model_id_i(model_id),
-    .model_numeric_profile_i(model_numeric_profile),
-    .model_parameter_used_records_i(model_parameter_used_records),
-    .model_lut_used_bytes_i(model_lut_used_bytes),
     .weight_load_valid_i(weight_load_valid),
     .weight_load_ready_o(weight_load_ready),
     .weight_load_bank_i(weight_load_bank),
@@ -647,114 +552,114 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
     .lut_load_data_i(lut_load_data),
     .lut_load_commit_o(lut_load_commit),
     .lut_load_bounds_error_o(lut_load_bounds_error),
-    .start_valid_i(finite_start),
-    .start_ready_o(core_start_ready),
-    .start_job_id_i(finite_job_id),
-    .soft_abort_i(finite_abort || dma_transport_abort),
-    .busy_o(core_busy),
-    .phase_o(core_phase),
-    .input_valid_i(dma_input_valid),
-    .input_ready_o(core_input_ready),
-    .input_data_i(dma_input_data),
-    .input_keep_i(dma_input_keep),
-    .input_last_i(dma_input_last),
-    .output_valid_o(core_output_valid),
-    .output_ready_i(dma_output_ready),
-    .output_data_o(core_output_data),
-    .output_keep_o(core_output_keep),
-    .output_last_o(core_output_last),
-    .completion_valid_o(core_completion_valid),
-    .completion_ready_i(core_completion_ready),
-    .completion_success_o(core_completion_success),
-    .completion_job_id_o(core_completion_job_id),
-    .completion_error_o(core_completion_error),
-    .completion_final_src_role_is_b_o(core_completion_final_role),
-    .completion_retired_descriptors_o(core_completion_retired),
-    .completion_cim_descriptors_o(core_completion_cim),
-    .completion_nfu_descriptors_o(core_completion_nfu),
-    .completion_barriers_o(core_completion_barriers),
-    .completion_swaps_o(core_completion_swaps),
-    .irq_o(core_irq),
-    .trace_exec_write_valid_o(core_trace_exec_write_valid),
-    .trace_descriptor_index_o,
-    .trace_buffer_o,
-    .trace_lane_valid_o,
-    .trace_addr_o,
-    .trace_data_o,
-    .macro_cim_en_o,
-    .macro_cim_row_addr_o,
-    .macro_xin_o,
-    .macro_wsignd_cfg_o,
-    .macro_reuse_count_cfg_o,
-    .macro_compute_ready_i,
-    .macro_acc_out_i,
-    .macro_acc_valid_i,
-    .macro_global_rw_en_o,
-    .macro_global_rw_mode_o,
-    .macro_global_row_addr_o,
-    .macro_global_wdata_o,
-    .macro_global_bwen_o,
-    .macro_global_ready_i,
-    .macro_global_done_i,
-    .macro_err_valid_i,
-    .macro_err_code_i,
-    .stream_start_valid_i(backend_start_valid_o),
-    .stream_start_ready_o(backend_start_ready_i),
-    .stream_session_id_i(backend_session_id_o),
-    .stream_model_ready_i(backend_model_ready_o),
-    .stream_model_image_sha256_i(backend_model_sha_o),
-    .stream_stop_i(backend_stop_o),
-    .stream_abort_i(backend_abort_o),
-    .stream_busy_o(backend_busy_i),
-    .stream_phase_o(backend_phase_i),
-    .stream_done_valid_o(backend_done_valid_i),
-    .stream_done_ready_i(backend_done_ready_o),
-    .stream_status_o(backend_status_i),
-    .stream_session_id_o(backend_session_id_i),
-    .stream_frames_committed_o(backend_frames_i),
-    .stream_decisions_o(backend_decisions_i),
-    .stream_max_frame_cycles_o(backend_max_cycles_i),
-    .stream_input_valid_i(backend_input_valid_o),
-    .stream_input_ready_o(backend_input_ready_i),
-    .stream_input_data_i(backend_input_data_o),
-    .stream_input_last_i(backend_input_last_o),
-    .stream_input_frame_i(backend_input_frame_o),
-    .stream_output_valid_o(logits_valid),
-    .stream_output_ready_i(logits_ready),
-    .stream_output_data_o(logits_data),
-    .stream_output_last_o(logits_last),
-    .stream_output_window_end_o(logits_window),
-    .stream_output_startup_context_o(logits_startup),
-    .stream_trace_write_o(),
-    .stream_trace_frame_o(),
-    .stream_trace_node_o(),
-    .stream_trace_lanes_o(),
-    .stream_trace_addr_o(),
-    .stream_trace_data_o(),
-    .stream_trace_frame_commit_o(),
-    .stream_saturation_count_o(),
-    .stream_macro_program_count_o(),
-    .stream_macro_compute_count_o()
+    .macro_cim_en_o(macro_cim_en_o),
+    .macro_cim_row_addr_o(macro_cim_row_addr_o),
+    .macro_xin_o(macro_xin_o),
+    .macro_wsignd_cfg_o(macro_wsignd_cfg_o),
+    .macro_reuse_count_cfg_o(macro_reuse_count_cfg_o),
+    .macro_compute_ready_i(macro_compute_ready_i),
+    .macro_acc_out_i(macro_acc_out_i),
+    .macro_acc_valid_i(macro_acc_valid_i),
+    .macro_global_rw_en_o(macro_global_rw_en_o),
+    .macro_global_rw_mode_o(macro_global_rw_mode_o),
+    .macro_global_row_addr_o(macro_global_row_addr_o),
+    .macro_global_wdata_o(macro_global_wdata_o),
+    .macro_global_bwen_o(macro_global_bwen_o),
+    .macro_global_ready_i(macro_global_ready_i),
+    .macro_global_done_i(macro_global_done_i),
+    .macro_err_valid_i(macro_err_valid_i),
+    .macro_err_code_i(macro_err_code_i),
+    .start_valid_i(backend_start_valid_o),
+    .start_ready_o(backend_start_ready_i),
+    .session_id_i(backend_session_id_o),
+    .model_ready_i(backend_model_ready_o),
+    .model_image_sha256_i(backend_model_sha_o),
+    .stop_i(backend_stop_o),
+    .abort_i(backend_abort_o),
+    .busy_o(backend_busy_i),
+    .phase_o(backend_phase_i),
+    .done_valid_o(backend_done_valid_i),
+    .done_ready_i(backend_done_ready_o),
+    .status_o(backend_status_i),
+    .session_id_o(backend_session_id_i),
+    .frames_committed_o(backend_frames_i),
+    .decisions_o(backend_decisions_i),
+    .max_frame_cycles_o(backend_max_cycles_i),
+    .input_valid_i(backend_input_valid_o),
+    .input_ready_o(backend_input_ready_i),
+    .input_data_i(backend_input_data_o),
+    .input_last_i(backend_input_last_o),
+    .input_frame_i(backend_input_frame_o),
+    .output_valid_o(logits_valid),
+    .output_ready_i(logits_ready),
+    .output_data_o(logits_data),
+    .output_last_o(logits_last),
+    .output_window_end_o(logits_window),
+    .output_startup_context_o(logits_startup),
+    .trace_write_o(core_trace_exec_write_valid),
+    .trace_frame_o(),
+    .trace_node_o(trace_descriptor_index_o),
+    .trace_lanes_o(trace_lane_valid_o),
+    .trace_addr_o(trace_addr_o),
+    .trace_data_o(trace_data_o),
+    .trace_frame_commit_o(),
+    .saturation_count_o(),
+    .macro_program_count_o(),
+    .macro_compute_count_o()
   );
+  // Legacy configuration result inputs are inert; unsupported accesses return SLVERR below.
+  assign core_start_ready = '0;
+  assign core_busy = '0;
+  assign core_input_ready = '0;
+  assign core_output_valid = '0;
+  assign core_output_data = '0;
+  assign core_output_keep = '0;
+  assign core_output_last = '0;
+  assign core_completion_valid = '0;
+  assign core_completion_success = '0;
+  assign core_completion_job_id = '0;
+  assign core_completion_error = '0;
+  assign core_completion_final_role = '0;
+  assign core_completion_retired = '0;
+  assign core_completion_cim = '0;
+  assign core_completion_nfu = '0;
+  assign core_completion_barriers = '0;
+  assign core_completion_swaps = '0;
+  assign core_irq = '0;
+  assign dma_job_ready = '0;
+  assign dma_input_valid = '0;
+  assign dma_input_data = '0;
+  assign dma_input_keep = '0;
+  assign dma_input_last = '0;
+  assign dma_output_ready = '0;
+  assign dma_result_valid = '0;
+  assign dma_result_error = '0;
+  assign dma_result_error_address = '0;
+  assign dma_transport_abort = '0;
+  assign dma_busy = '0;
+  assign dma_axi_outstanding = '0;
+  assign desc_cfg_req_ready = '0;
+  assign desc_cfg_rsp_valid = '0;
+  assign desc_cfg_rsp_rdata = '0;
+  assign desc_staging_clear_ready = '0;
+  assign desc_commit_ready = '0;
+  assign desc_commit_rsp_valid = '0;
+  assign desc_commit_rsp_detail = '0;
+  assign desc_cfg_rsp_error=1'b1;
+  assign desc_commit_rsp_error=1'b1;
+  assign trace_buffer_o=kws_npu_abi2_pkg::ABI2_BUFFER_ACT_SRC;
+  assign core_phase=backend_phase_i[3:0];
 
   assign stream_owner=task_stream_q&&task_state_q!=T_IDLE;
-  // Mailbox and CPU-CSR jobs have independent completion consumers. The CSR
-  // holds its sticky result until a CPU clear/start; it must not block a later
-  // mailbox task. Both finite results retire together only after final DMA B.
-  assign core_completion_ready=task_state_q==T_FRUN?dma_result_valid:csr_core_completion_ready;
-  assign dma_result_ready=task_state_q==T_FRUN?core_completion_valid:csr_dma_result_ready;
-  assign finite_start=csr_job_start_valid ||
-    (task_state_q==T_FSTART&&core_start_ready&&dma_job_ready);
-  assign finite_abort=csr_soft_abort||flush_i||cu_abort_req_i||cu_quiesce_req_i||cu_soc_fault_i||task_cancel_q;
-  assign finite_input_addr=task_state_q==T_FSTART?task_input_q:csr_input_addr;
-  assign finite_output_addr=task_state_q==T_FSTART?task_output_q:csr_output_addr;
-  assign finite_job_id=task_state_q==T_FSTART?task_id_q[15:0]:csr_job_id;
+  // The model CSR retains inert legacy completion ports; no finite backend exists.
+  assign core_completion_ready=csr_core_completion_ready;
+  assign dma_result_ready=csr_dma_result_ready;
   // Flush is a cooperative abort while live. Never cancel an accepted AXI transfer.
   assign safe_flush=flush_i&&cu_idle_o;
-  assign cu_backend_cap_o=3'b101;
+  assign cu_backend_cap_o=3'b100;
   assign cu_backend_audio_cap_o=AUDIO_CAP_STREAM;
   assign backend_available=published&&task_state_q==T_IDLE&&!busy_o&&!cfg_inflight&&!cfg_req_valid&&!cu_quiesce_req_i;
-  assign cu_backend_ready_o=backend_available&&program_published_q;
+  assign cu_backend_ready_o=1'b0; // finite capability removed
   assign cu_backend_audio_ready_o=backend_available&&i2s_attached_o&&stream_ready;
   assign cu_model_generation_o=generation;
   assign cu_task_ready_o=rst_ni&&task_state_q==T_IDLE&&!core_busy&&!dma_busy&&
@@ -763,7 +668,7 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
   assign cu_result_valid_o=rst_ni&&task_state_q==T_RESULT;
   assign cu_result_seq_o=task_seq_q;assign cu_result_id_o=task_id_q;
   assign cu_result_error_o=task_error_q;
-  assign cu_result_bytes_o=task_error_q==0&&!task_stream_q?32'd16:32'd0;
+  assign cu_result_bytes_o=32'd0; // STR1 records are published through the L2 ring
   assign cu_idle_o=(task_state_q==T_IDLE||task_state_q==T_RESULT)&&!core_busy&&!dma_busy&&
     !core_completion_valid&&!dma_result_valid&&!stream_busy&&xfer_idle&&ctrl_idle&&stream_ready;
   assign cu_quiesce_ack_o=cu_quiesce_req_i&&cu_idle_o;
@@ -771,7 +676,9 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
   assign cu_evt_ready_o=rst_ni&&cu_evt_id_i>=I2S_PER_ID*4&&cu_evt_id_i<I2S_PER_ID*4+4;
 
   assign cfg_extended=cfg_req_addr>=12'h900;
-  assign cfg_blocked=cfg_req_write&&(task_state_q!=T_IDLE||cu_task_valid_i||cu_quiesce_req_i);
+  assign cfg_blocked=(cfg_req_write&&(task_state_q!=T_IDLE||cu_task_valid_i||cu_quiesce_req_i)) ||
+    (cfg_req_addr>=12'h100&&cfg_req_addr<12'h800) ||
+    (cfg_req_write&&(cfg_req_addr==12'h004||(cfg_req_addr>=12'h018&&cfg_req_addr<=12'h028)));
   assign legacy_cfg_req_valid=cfg_req_valid&&!cfg_inflight&&!cfg_extended&&!cfg_blocked;
   assign cfg_req_ready=!cfg_inflight&&(cfg_blocked?1'b1:(cfg_extended?ext_req_ready:legacy_cfg_req_ready));
   assign cfg_accept=cfg_req_valid&&cfg_req_ready;
@@ -798,6 +705,7 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
     .req_write_i(cfg_req_write),.req_addr_i(cfg_req_addr),.req_data_i(cfg_req_wdata),.req_strb_i(cfg_req_wstrb),
     .rsp_valid_o(ext_rsp_valid),.rsp_ready_i(cfg_rsp_ready&&cfg_inflight&&ext_selected_q&&!blocked_q),
     .rsp_data_o(ext_rsp_data),.rsp_error_o(ext_rsp_error),.model_valid_i(model_image_valid),.model_id_i(model_id),
+    .model_parameter_used_i(model_parameter_used_records),.model_lut_used_i(model_lut_used_bytes),
     .weight_commit_i(weight_load_commit),.weight_bank_i(weight_load_bank),.weight_row_i(weight_load_row),.weight_strb_i(weight_load_strb),
     .parameter_commit_i(parameter_load_commit),.parameter_bank_i(parameter_load_bank),.parameter_row_i(parameter_load_row),
     .lut_commit_i(lut_load_commit),.lut_addr_i(lut_load_addr),.session_status_i(stream_phase),.session_error_i(stream_error),
@@ -815,7 +723,7 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
     if(!rst_ni)begin
       task_state_q<=T_IDLE;task_input_q<=0;task_output_q<=0;task_descriptor_q<=0;
       task_seq_q<=0;task_id_q<=0;task_gen_q<=0;task_error_q<=0;task_stream_q<=0;
-      finite_core_seen_q<=0;finite_dma_seen_q<=0;task_cancel_q<=0;cu_result_fault_addr_o<=0;
+      task_cancel_q<=0;cu_result_fault_addr_o<=0;
     end else begin
       if(task_state_q!=T_IDLE&&task_state_q!=T_RESULT&&
          (cu_abort_req_i||cu_quiesce_req_i||cu_soc_fault_i||flush_i))begin
@@ -827,7 +735,7 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
           task_input_q<=cu_task_input_addr_i;task_output_q<=cu_task_output_addr_i;
           task_descriptor_q<=cu_task_audio_desc_addr_i;task_stream_q<=cu_task_flags_i==TASK_FLAG_STREAM;
           task_error_q<=0;task_cancel_q<=0;cu_result_fault_addr_o<=0;
-          finite_core_seen_q<=0;finite_dma_seen_q<=0;
+
           if(!published||cu_task_generation_i!=generation)begin task_error_q<=ERR_IDENTITY;task_state_q<=T_RESULT;end
           else if(cu_task_flags_i==TASK_FLAG_STREAM)begin
             if(!cu_task_audio_valid_i||cu_task_audio_desc_bytes_i!=DESC_BYTES||
@@ -838,22 +746,7 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
               begin task_error_q<=ERR_ADDRESS;cu_result_fault_addr_o<=cu_task_audio_desc_addr_i;task_state_q<=T_RESULT;end
             else if(!stream_ready)begin task_error_q<=ERR_RESOURCE;task_state_q<=T_RESULT;end
             else task_state_q<=T_SSTART;
-          end else if(cu_task_flags_i!=0||cu_task_audio_valid_i||cu_task_resource_mask_i!=0||
-                      cu_task_input_bytes_i!=4040||cu_task_output_capacity_i<16||!program_published_q)
-            begin task_error_q<=ERR_DESCRIPTOR;task_state_q<=T_RESULT;end
-          else if(!l2_range(cu_task_input_addr_i,4040)||!l2_range(cu_task_output_addr_i,16))
-            begin task_error_q<=ERR_ADDRESS;task_state_q<=T_RESULT;end
-          else task_state_q<=T_FSTART;
-        end
-        T_FSTART:if(finite_start)task_state_q<=T_FRUN;
-        T_FRUN:begin
-          if(core_completion_valid&&core_completion_ready)begin
-            finite_core_seen_q<=1;if(!core_completion_success)task_error_q<=ERR_CORE;
-          end
-          if(dma_result_valid&&dma_result_ready)begin
-            finite_dma_seen_q<=1;if(dma_result_error!=0)begin task_error_q<=ERR_AXI;cu_result_fault_addr_o<=dma_result_error_address;end
-          end
-          if(finite_core_seen_q&&finite_dma_seen_q&&!core_busy&&!dma_busy)task_state_q<=T_RESULT;
+          end else begin task_error_q<=ERR_DESCRIPTOR;task_state_q<=T_RESULT;end
         end
         T_SSTART:if(stream_ready)task_state_q<=T_SRUN;
         // The session owns the terminal snapshot, including cancellation that
@@ -864,54 +757,43 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
       endcase
     end
   end
-  assign m_axi_arid=stream_owner?stream_m_axi_arid:finite_m_axi_arid;
-  assign m_axi_araddr=stream_owner?stream_m_axi_araddr:finite_m_axi_araddr;
-  assign m_axi_arlen=stream_owner?stream_m_axi_arlen:finite_m_axi_arlen;
-  assign m_axi_arsize=stream_owner?stream_m_axi_arsize:finite_m_axi_arsize;
-  assign m_axi_arburst=stream_owner?stream_m_axi_arburst:finite_m_axi_arburst;
-  assign m_axi_arlock=stream_owner?stream_m_axi_arlock:finite_m_axi_arlock;
-  assign m_axi_arcache=stream_owner?stream_m_axi_arcache:finite_m_axi_arcache;
-  assign m_axi_arprot=stream_owner?stream_m_axi_arprot:finite_m_axi_arprot;
-  assign m_axi_arqos=stream_owner?stream_m_axi_arqos:finite_m_axi_arqos;
-  assign m_axi_arvalid=stream_owner?stream_m_axi_arvalid:finite_m_axi_arvalid;
-  assign finite_m_axi_arready=!stream_owner&&m_axi_arready;
-  assign stream_m_axi_arready=stream_owner&&m_axi_arready;
-  assign finite_m_axi_rid=m_axi_rid;
+  assign m_axi_arid=stream_m_axi_arid;
+  assign m_axi_araddr=stream_m_axi_araddr;
+  assign m_axi_arlen=stream_m_axi_arlen;
+  assign m_axi_arsize=stream_m_axi_arsize;
+  assign m_axi_arburst=stream_m_axi_arburst;
+  assign m_axi_arlock=stream_m_axi_arlock;
+  assign m_axi_arcache=stream_m_axi_arcache;
+  assign m_axi_arprot=stream_m_axi_arprot;
+  assign m_axi_arqos=stream_m_axi_arqos;
+  assign m_axi_arvalid=stream_m_axi_arvalid;
+  assign stream_m_axi_arready=m_axi_arready;
   assign stream_m_axi_rid=m_axi_rid;
-  assign finite_m_axi_rdata=m_axi_rdata;
   assign stream_m_axi_rdata=m_axi_rdata;
-  assign finite_m_axi_rresp=m_axi_rresp;
   assign stream_m_axi_rresp=m_axi_rresp;
-  assign finite_m_axi_rlast=m_axi_rlast;
   assign stream_m_axi_rlast=m_axi_rlast;
-  assign finite_m_axi_rvalid=!stream_owner&&m_axi_rvalid;
-  assign stream_m_axi_rvalid=stream_owner&&m_axi_rvalid;
-  assign m_axi_rready=stream_owner?stream_m_axi_rready:finite_m_axi_rready;
-  assign m_axi_awid=stream_owner?stream_m_axi_awid:finite_m_axi_awid;
-  assign m_axi_awaddr=stream_owner?stream_m_axi_awaddr:finite_m_axi_awaddr;
-  assign m_axi_awlen=stream_owner?stream_m_axi_awlen:finite_m_axi_awlen;
-  assign m_axi_awsize=stream_owner?stream_m_axi_awsize:finite_m_axi_awsize;
-  assign m_axi_awburst=stream_owner?stream_m_axi_awburst:finite_m_axi_awburst;
-  assign m_axi_awlock=stream_owner?stream_m_axi_awlock:finite_m_axi_awlock;
-  assign m_axi_awcache=stream_owner?stream_m_axi_awcache:finite_m_axi_awcache;
-  assign m_axi_awprot=stream_owner?stream_m_axi_awprot:finite_m_axi_awprot;
-  assign m_axi_awqos=stream_owner?stream_m_axi_awqos:finite_m_axi_awqos;
-  assign m_axi_awvalid=stream_owner?stream_m_axi_awvalid:finite_m_axi_awvalid;
-  assign finite_m_axi_awready=!stream_owner&&m_axi_awready;
-  assign stream_m_axi_awready=stream_owner&&m_axi_awready;
-  assign m_axi_wdata=stream_owner?stream_m_axi_wdata:finite_m_axi_wdata;
-  assign m_axi_wstrb=stream_owner?stream_m_axi_wstrb:finite_m_axi_wstrb;
-  assign m_axi_wlast=stream_owner?stream_m_axi_wlast:finite_m_axi_wlast;
-  assign m_axi_wvalid=stream_owner?stream_m_axi_wvalid:finite_m_axi_wvalid;
-  assign finite_m_axi_wready=!stream_owner&&m_axi_wready;
-  assign stream_m_axi_wready=stream_owner&&m_axi_wready;
-  assign finite_m_axi_bid=m_axi_bid;
+  assign stream_m_axi_rvalid=m_axi_rvalid;
+  assign m_axi_rready=stream_m_axi_rready;
+  assign m_axi_awid=stream_m_axi_awid;
+  assign m_axi_awaddr=stream_m_axi_awaddr;
+  assign m_axi_awlen=stream_m_axi_awlen;
+  assign m_axi_awsize=stream_m_axi_awsize;
+  assign m_axi_awburst=stream_m_axi_awburst;
+  assign m_axi_awlock=stream_m_axi_awlock;
+  assign m_axi_awcache=stream_m_axi_awcache;
+  assign m_axi_awprot=stream_m_axi_awprot;
+  assign m_axi_awqos=stream_m_axi_awqos;
+  assign m_axi_awvalid=stream_m_axi_awvalid;
+  assign stream_m_axi_awready=m_axi_awready;
+  assign m_axi_wdata=stream_m_axi_wdata;
+  assign m_axi_wstrb=stream_m_axi_wstrb;
+  assign m_axi_wlast=stream_m_axi_wlast;
+  assign m_axi_wvalid=stream_m_axi_wvalid;
+  assign stream_m_axi_wready=m_axi_wready;
   assign stream_m_axi_bid=m_axi_bid;
-  assign finite_m_axi_bresp=m_axi_bresp;
   assign stream_m_axi_bresp=m_axi_bresp;
-  assign finite_m_axi_bvalid=!stream_owner&&m_axi_bvalid;
-  assign stream_m_axi_bvalid=stream_owner&&m_axi_bvalid;
-  assign m_axi_bready=stream_owner?stream_m_axi_bready:finite_m_axi_bready;
+  assign stream_m_axi_bvalid=m_axi_bvalid;
+  assign m_axi_bready=stream_m_axi_bready;
   assign stream_m_axi_arid=1'b0;
   assign stream_m_axi_awid=1'b0;
   assign stream_m_axi_arsize=3'd3;

@@ -22,6 +22,8 @@ module abi2_desc_to_runtime #(
   import abi2_runtime_pkg::*;
 
   localparam logic [7:0] DETAIL_ENGINE_POLICY = 8'h0c;
+  localparam logic [7:0] DETAIL_MACRO_K_LIMIT = 8'h0d;
+  logic macro_k_valid;
 
   logic structural_valid;
   logic [7:0] structural_detail;
@@ -150,11 +152,15 @@ module abi2_desc_to_runtime #(
     descriptor_o.expected_output_count = expected_output_count;
 
     policy_valid = engine == abi2_engine_policy(opcode);
-    descriptor_valid_o = structural_valid && policy_valid;
+    macro_k_valid = !abi2_dense_opcode(opcode) ||
+        (int'(kernel_h)*int'(kernel_w)*int'(cin) <= kws_macro_profile_pkg::CIM_N);
+    descriptor_valid_o = structural_valid && policy_valid && macro_k_valid;
     if (!structural_valid) begin
       error_detail_o = structural_detail;
     end else if (!policy_valid) begin
       error_detail_o = DETAIL_ENGINE_POLICY;
+    end else if (!macro_k_valid) begin
+      error_detail_o = DETAIL_MACRO_K_LIMIT;
     end else begin
       error_detail_o = 8'h00;
     end

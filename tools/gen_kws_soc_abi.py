@@ -23,6 +23,20 @@ def outputs(root=ROOT):
         assert len(value)==64 and int(value,16)>=0
         sv.append(f"  localparam logic [255:0] {name} = 256'h{value};")
         c.append(f'#define KWS_{name} "{value}"')
+    if 'model_profiles' in spec:
+        sv.append('`ifdef KWS_STREAM_PROFILE_CAF1')
+        c.append('#ifdef KWS_MODEL_CAF1')
+        for index,key in enumerate(('caf1','vb31')):
+            if index:sv.append('`else');c.append('#else')
+            for name,value in spec['model_profiles'][key].items():
+                if isinstance(value,int):
+                    sv.append(f"  localparam logic [31:0] {name} = 32'h{value:08x};")
+                    c.append(f'#define KWS_{name} UINT32_C(0x{value:08x})')
+                else:
+                    assert len(value)==64 and int(value,16)>=0
+                    sv.append(f"  localparam logic [255:0] {name} = 256'h{value};")
+                    c.append(f'#define KWS_{name} "{value}"')
+        sv.append('`endif');c.append('#endif')
     sv+=['endpackage','']
     c+=['#endif','']
     return {'generated/soc/kws_soc_pkg.sv':'\n'.join(sv),

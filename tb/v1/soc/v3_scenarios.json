@@ -1,0 +1,10 @@
+[
+  {"name":"restart", "plusargs":["SAMPLES=1200","SESSIONS=2"]},
+  {"name":"abort", "plusargs":["SAMPLES=1200","CANCEL=1"]},
+  {"name":"cpu_reclaim", "plusargs":["SAMPLES=1200","CANCEL=2"]},
+  {"name":"stop", "plusargs":["SAMPLES=1200","CANCEL=3"]},
+  {"name":"quiesce", "plusargs":["SAMPLES=1200","CANCEL=4"]},
+  {"name":"early_reclaim_restart", "plusargs":["SAMPLES=1200","CANCEL=5","SESSIONS=2"]},
+  {"name":"active_reclaim", "plusargs":["SAMPLES=1200","CANCEL=6"]},
+  {"name":"continuous_full_context", "plusargs":["SAMPLES=48000","SESSIONS=1"]}
+]

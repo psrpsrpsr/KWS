@@ -4,6 +4,7 @@
 module abi2_cim_dense_engine_tb;
   import kws_npu_abi2_pkg::*;
   import abi2_runtime_pkg::*;
+  import kws_macro_profile_pkg::*;
 
   logic clk_i = 1'b0;
   logic rst_ni = 1'b0;
@@ -45,17 +46,17 @@ module abi2_cim_dense_engine_tb;
 
   logic macro_cim_en;
   logic [4:0] macro_row;
-  logic [511:0] macro_xin;
+  logic [XIN_WIDTH-1:0] macro_xin;
   logic macro_signed;
   logic [7:0] macro_reuse;
   logic macro_compute_ready;
-  logic [191:0] macro_acc;
+  logic [ACC_OUT_WIDTH-1:0] macro_acc;
   logic macro_acc_valid;
   logic macro_global_en;
   logic macro_global_mode;
-  logic [9:0] macro_global_addr;
-  logic [127:0] macro_global_data;
-  logic [15:0] macro_global_bwen;
+  logic [GLOBAL_ADDR_W-1:0] macro_global_addr;
+  logic [GLOBAL_DATA_W-1:0] macro_global_data;
+  logic [GLOBAL_BWEN_W-1:0] macro_global_bwen;
   logic macro_global_ready;
   logic macro_global_done;
   logic macro_err_valid;
@@ -317,7 +318,7 @@ module abi2_cim_dense_engine_tb;
               end
             end
       expected_spad_reads = valid_taps *
-          ((int'(command.descriptor.cout) + 7) / 8);
+          ((int'(command.descriptor.cout) + CIM_M-1) / CIM_M);
     end
   endfunction
 
@@ -396,17 +397,17 @@ module abi2_cim_dense_engine_tb;
       k_total = int'(active_cmd.descriptor.kernel_h) *
                 int'(active_cmd.descriptor.kernel_w) *
                 int'(active_cmd.descriptor.cin);
-      group8 = observed_programs / 32;
-      icp = observed_programs % 32;
+      group8 = observed_programs / ICP_COUNT;
+      icp = observed_programs % ICP_COUNT;
       k0 = 2*icp;
       k1 = k0 + 1;
       check(macro_global_mode, "Macro global operation is a write");
-      check(macro_global_bwen == 16'h0000,
+      check(macro_global_bwen == '0,
             "Macro programs/clears every M8 byte");
       check(int'(macro_global_addr) == icp*18,
             "N64/M8/R18 global row mapping");
-      for (lane = 0; lane < 8; lane = lane + 1) begin
-        oc = group8*8 + lane;
+      for (lane = 0; lane < CIM_M; lane = lane + 1) begin
+        oc = group8*CIM_M + lane;
         expected_byte = 0;
         if ((oc < int'(active_cmd.descriptor.cout)) && (k0 < k_total))
           expected_byte = logical_weight[
@@ -431,7 +432,7 @@ module abi2_cim_dense_engine_tb;
       check(macro_row == 0, "dense engine uses Macro row zero");
       check(macro_signed && (macro_reuse == 0),
             "signed single-result Macro mode");
-      for (k0 = 0; k0 < 64; k0 = k0 + 1) begin
+      for (k0 = 0; k0 < CIM_N; k0 = k0 + 1) begin
         expected = expected_xin(position, k0);
         check($signed(macro_xin[k0*8 +: 8]) == expected,
               $sformatf("case%0d position%0d xin K%0d",
@@ -445,9 +446,9 @@ module abi2_cim_dense_engine_tb;
       packet_location_found = 1'b0;
       position = 0;
       expected_oc_base = 0;
-      for (group8 = 0; group8 < 4; group8 = group8 + 1) begin
-        group_outputs = int'(active_cmd.descriptor.cout) - group8*8;
-        if (group_outputs > 8) group_outputs = 8;
+      for (group8 = 0; group8 < (32/CIM_M); group8 = group8 + 1) begin
+        group_outputs = int'(active_cmd.descriptor.cout) - group8*CIM_M;
+        if (group_outputs > CIM_M) group_outputs = CIM_M;
         if (group_outputs < 0) group_outputs = 0;
         packets_per_position = (group_outputs + 3) / 4;
         packets_in_group = packets_per_position *
@@ -455,7 +456,7 @@ module abi2_cim_dense_engine_tb;
                            int'(active_cmd.descriptor.hout);
         if (!packet_location_found && (packet_remainder < packets_in_group)) begin
           position = packet_remainder / packets_per_position;
-          expected_oc_base = group8*8 +
+          expected_oc_base = group8*CIM_M +
               (packet_remainder % packets_per_position)*4;
           packet_location_found = 1'b1;
         end else if (!packet_location_found) begin
@@ -562,11 +563,12 @@ module abi2_cim_dense_engine_tb;
 
   task automatic launch_and_wait(
     input abi2_op_command_t command,
-    input integer expected_values,
-    input integer expected_programs,
-    input integer expected_computes
+    input integer expected_values
   );
+    integer expected_programs,expected_computes;
     begin
+      expected_programs=((int'(command.descriptor.cout)+CIM_M-1)/CIM_M)*ICP_COUNT;
+      expected_computes=((int'(command.descriptor.cout)+CIM_M-1)/CIM_M)*int'(command.descriptor.width)*int'(command.descriptor.hout);
       active_cmd = command;
       accepted_values = 0;
       accepted_packets = 0;
@@ -639,7 +641,7 @@ module abi2_cim_dense_engine_tb;
               !weight_req_valid && !spad_req_valid,
               "hard cancel no orphan drain or ghost output");
       end
-      launch_and_wait(command, 60, 64, 12);
+      launch_and_wait(command, 60);
     end
   endtask
 
@@ -827,7 +829,7 @@ module abi2_cim_dense_engine_tb;
       hard_cancel_boundary(cmd, boundary);
     $display("ABI2_CIM_HARD_CANCEL_PASS cases=4 recovery=4");
     abort_on_weight_response(cmd);
-    launch_and_wait(cmd, 60, 64, 12);
+    launch_and_wait(cmd, 60);
 
     // Header-like K5x5 SAME/stride-H2 validates padding suppression/gather.
     active_case = 2;
@@ -862,12 +864,13 @@ module abi2_cim_dense_engine_tb;
     for (oc = 0; oc < 3; oc = oc + 1)
       for (k = 0; k < 25; k = k + 1)
         logical_weight[64+oc*25+k] = ((oc*11+k*5) % 9)-4;
+    abort_during_weight_scatter(cmd);
     abort_on_spad_response(cmd);
     abort_on_macro_result(cmd);
-    launch_and_wait(cmd, 36, 32, 12);
+    launch_and_wait(cmd, 36);
     active_case = 20;
     cmd.descriptor.causal_w = 1'b1;
-    launch_and_wait(cmd, 36, 32, 12);
+    launch_and_wait(cmd, 36);
     $display("ABI2_CAUSAL_CIM_HEAD_PASS outputs=36 same_h_stride2=1");
 
     // Temporal K3 at every production dilation, with asymmetric tap weights,
@@ -890,7 +893,7 @@ module abi2_cim_dense_engine_tb;
     for (integer dlog = 0; dlog <= 3; dlog = dlog + 1) begin
       active_case = 30 + dlog;
       cmd.descriptor.dilation_log2 = dlog;
-      launch_and_wait(cmd, 105, 32, 35);
+      launch_and_wait(cmd, 105);
     end
     $display("ABI2_CAUSAL_CIM_TEMPORAL_PASS cases=4 outputs=420");
 
@@ -916,8 +919,10 @@ module abi2_cim_dense_engine_tb;
       spad_mem[c%4][1200+(w*3+h)*2+c/4] = (w*23+h*11+c*7)-51;
     for(oc=0;oc<9;oc=oc+1)for(k=0;k<63;k=k+1)
       logical_weight[4095+oc*63+k] = ((oc*17+k*7)%31)-15;
+    if(CIM_N==64)begin
     abort_during_weight_scatter(cmd);
-    launch_and_wait(cmd,81,64,18);
+    launch_and_wait(cmd, 81);
+    end else launch_expect_k_error(cmd);
     $display("ABI2_CIM_BANKED_WEIGHT_PASS K=63 base=4095 outputs=9 abort_recovery=1");
 
     // The current direct-A8 architecture has one K64 tile.  A valid-looking

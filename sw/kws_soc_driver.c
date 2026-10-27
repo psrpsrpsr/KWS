@@ -39,23 +39,25 @@ void kws_stream_control_init(uint32_t words[16], uint32_t generation, uint32_t s
     for(i=0;i<16;i++)words[i]=0;
     words[KWS_CTRL_GENERATION/4]=generation; words[KWS_CTRL_TASK_SEQ/4]=sequence;
 }
-int kws_caf1_load(const struct kws_reg_io *io, const struct kws_caf1_image *m, uint32_t *generation) {
+int kws_model_load(const struct kws_reg_io *io, const struct kws_model_image *m, uint32_t *generation) {
     unsigned b,r,w;
     uint32_t status;
-    if(!io || !m || !generation || !io->write32 || !io->read32 || !m->lut)return -1;
+    if(!io || !m || !generation || !io->write32 || !io->read32 || (KWS_MODEL_LUT_BYTES && !m->lut))return -1;
     for(b=0;b<4;b++)if(!m->weight_bank[b] || !m->parameter_bank[b])return -1;
 #define WRITE(a,v) do { if(io->write32(io->context,(a),(v)))return -2; } while(0)
     WRITE(0x800,1); WRITE(KWS_CSR_MODEL_CONTROL,KWS_CSR_MODEL_BEGIN);
-    WRITE(0x808,KWS_MODEL_ID); WRITE(0x80c,2); WRITE(0x810,1700); WRITE(0x814,3072); WRITE(0x828,15);
+    WRITE(0x808,KWS_MODEL_ID); WRITE(0x80c,2); WRITE(0x810,KWS_MODEL_PARAMETER_RECORDS); WRITE(0x814,KWS_MODEL_LUT_BYTES); WRITE(0x828,15);
     for(r=0;r<512;r++)for(b=0;b<4;b++) {
         WRITE(0x820,4*r+b); WRITE(0x824,m->weight_bank[b][r]); WRITE(0x82c,1);
-        if(4*r+b<1700) {
+        if(4*r+b<KWS_MODEL_PARAMETER_RECORDS) {
             WRITE(0x830,4*r+b);
             for(w=0;w<4;w++)WRITE(0x834+4*w,m->parameter_bank[b][4*r+w]);
             WRITE(0x844,1);
         }
     }
-    for(r=0;r<3072;r++){WRITE(0x848,r);WRITE(0x84c,m->lut[r]);WRITE(0x850,1);}
+#if KWS_MODEL_LUT_BYTES > 0
+    for(r=0;r<KWS_MODEL_LUT_BYTES;r++){WRITE(0x848,r);WRITE(0x84c,m->lut[r]);WRITE(0x850,1);}
+#endif
     WRITE(0x800,2);
     for(w=0;w<8;w++)WRITE(KWS_CSR_IMAGE_SHA_BASE+4*w,m->declared_sha[w]);
     WRITE(KWS_CSR_MODEL_CONTROL,KWS_CSR_MODEL_PUBLISH);

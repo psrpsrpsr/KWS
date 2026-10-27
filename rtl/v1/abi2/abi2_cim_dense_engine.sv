@@ -1,8 +1,8 @@
 `timescale 1ns/1ps
 
-// Direct-W8A8 dense engine for the N64/M8 Macro-CIM boundary.
+// Direct-W8A8 dense engine for the generated N32/M4 or N64/M8 boundary.
 //
-// This first production-correct slice deliberately supports one K64 tile.
+// This production slice supports one K tile up to the selected profile's N.
 // Every dense layer in the frozen 69-op KWS program has K<=32 (the header is
 // K=25), so no activation precision conversion or partial-sum truncation is
 // present.  A later throughput revision may use more Macro rows and position
@@ -42,7 +42,7 @@ module abi2_cim_dense_engine #(
   input  logic                                      weight_rsp_error_i,
 
   // Packed-A8 SPAD read service.  This engine issues one active lane while
-  // gathering a K64 vector; padding taps issue no memory transaction.
+  // gathering a K vector; padding taps issue no memory transaction.
   output logic                                      spad_rd_req_valid_o,
   input  logic                                      spad_rd_req_ready_i,
   output kws_npu_abi2_pkg::abi2_buffer_e            spad_rd_buffer_o,
@@ -58,22 +58,22 @@ module abi2_cim_dense_engine #(
                                                      spad_rd_rsp_data_i,
   input  logic                                      spad_rd_rsp_bounds_error_i,
 
-  // Published N64/M8/R18/ACC24 Macro-CIM functional pins.  The top level may
+  // Profile-selected N/M/R18/ACC24 Macro-CIM functional pins. The top level may
   // bind these to a verification model, delivered physical wrapper or macro
   // black box; the dense engine itself never substitutes a digital DOT path.
   output logic                                      macro_cim_en_o,
-  output logic [4:0]                                macro_cim_row_addr_o,
-  output logic [511:0]                              macro_xin_o,
+  output logic [kws_macro_profile_pkg::COMPUTE_ROW_W-1:0]                                macro_cim_row_addr_o,
+  output logic [kws_macro_profile_pkg::XIN_WIDTH-1:0]                              macro_xin_o,
   output logic                                      macro_wsignd_cfg_o,
   output logic [7:0]                                macro_reuse_count_cfg_o,
   input  logic                                      macro_compute_ready_i,
-  input  logic [191:0]                              macro_acc_out_i,
+  input  logic [kws_macro_profile_pkg::ACC_OUT_WIDTH-1:0]                              macro_acc_out_i,
   input  logic                                      macro_acc_valid_i,
   output logic                                      macro_global_rw_en_o,
   output logic                                      macro_global_rw_mode_o,
-  output logic [9:0]                                macro_global_row_addr_o,
-  output logic [127:0]                              macro_global_wdata_o,
-  output logic [15:0]                               macro_global_bwen_o,
+  output logic [kws_macro_profile_pkg::GLOBAL_ADDR_W-1:0]                                macro_global_row_addr_o,
+  output logic [kws_macro_profile_pkg::GLOBAL_DATA_W-1:0]                              macro_global_wdata_o,
+  output logic [kws_macro_profile_pkg::GLOBAL_BWEN_W-1:0]                               macro_global_bwen_o,
   input  logic                                      macro_global_ready_i,
   input  logic                                      macro_global_done_i,
   input  logic                                      macro_err_valid_i,
@@ -84,12 +84,13 @@ module abi2_cim_dense_engine #(
   assign cancel_c = flush_i || hard_flush_i;
   import abi2_runtime_pkg::*;
 
-  localparam int unsigned CIM_N = 64;
-  localparam int unsigned CIM_M = 8;
-  localparam int unsigned CIM_R = 18;
+  import kws_macro_profile_pkg::*;
+  initial begin
+    if(!PROFILE_SELECTION_VALID)$fatal(1,"Conflicting Macro build profiles");
+  end
   localparam int unsigned CIM_ICP = CIM_N / 2;
   localparam logic [7:0] DETAIL_BAD_COMMAND = 8'h01;
-  localparam logic [7:0] DETAIL_K_GT_64 = 8'h02;
+  localparam logic [7:0] DETAIL_K_GT_PROFILE = 8'h02;
   localparam logic [7:0] DETAIL_WEIGHT = 8'h03;
   localparam logic [7:0] DETAIL_SPAD = 8'h04;
   localparam logic [7:0] DETAIL_MACRO = 8'h05;
@@ -133,7 +134,7 @@ module abi2_cim_dense_engine #(
   assign stream_c = STREAM_SUPPORT && stream_context_q.enable;
   abi2_engine_completion_t completion_q;
 
-  logic [6:0]  k_total_q;
+  logic [K_COUNT_W-1:0]  k_total_q;
   logic [5:0]  kernel_area_q;
   logic [4:0]  input_groups_q,output_groups_q;
   logic [6:0]  pad_h_q,pad_w_q;
@@ -147,18 +148,18 @@ module abi2_cim_dense_engine #(
   logic [127:0] weight_shift_q;
   logic [3:0]  weight_byte_q,weight_skip_q;
   logic [9:0]  weight_remaining_q;
-  logic [2:0]  weight_oc_q;
-  logic [5:0]  weight_k_q;
-  logic [5:0]  program_icp_q;
-  logic [9:0]  program_row_q;
-  logic [127:0] program_data_q;
+  logic [OC_INDEX_W-1:0]  weight_oc_q;
+  logic [K_INDEX_W-1:0]  weight_k_q;
+  logic [ICP_INDEX_W:0]  program_icp_q;
+  logic [GLOBAL_ADDR_W-1:0]  program_row_q;
+  logic [GLOBAL_DATA_W-1:0] program_data_q;
 
-  logic [6:0]  gather_k_q;
+  logic [K_COUNT_W-1:0]  gather_k_q;
   logic [5:0]  gather_ic_q;
   logic [2:0]  gather_tap_h_q;
   logic [2:0]  gather_tap_w_q;
-  logic [511:0] xin_q;
-  logic [191:0] macro_acc_q;
+  logic [XIN_WIDTH-1:0] xin_q;
+  logic [ACC_OUT_WIDTH-1:0] macro_acc_q;
   logic [31:0] produced_count_q;
   logic [31:0] macro_program_count_q;
   logic [31:0] macro_compute_count_q;
@@ -219,12 +220,12 @@ module abi2_cim_dense_engine #(
     always_ff @(posedge clk_i) begin
       if (rst_ni && !cancel_c && !macro_err_valid_i &&
           state_q == ST_WEIGHT_SCATTER && weight_skip_q == 0 &&
-          weight_remaining_q != 0 && {weight_oc_q,weight_k_q[0]} == 4'(bank))
-        mem[weight_k_q[5:1]] <= weight_shift_q[7:0];
+          weight_remaining_q != 0 && {weight_oc_q,weight_k_q[0]} == (OC_INDEX_W+1)'(bank))
+        mem[weight_k_q[K_INDEX_W-1:1]] <= weight_shift_q[7:0];
       if (rst_ni && !cancel_c && state_q == ST_PROG_FETCH) begin
         if (6'(bank/2) < valid_outputs_q &&
-            ({program_icp_q[4:0],1'b0} + 7'(bank%2)) < k_total_q)
-          program_data_q[bank*8+:8] <= mem[program_icp_q[4:0]];
+            ((int'(program_icp_q)*2) + (bank%2)) < int'(k_total_q))
+          program_data_q[bank*8+:8] <= mem[program_icp_q[ICP_INDEX_W-1:0]];
         else program_data_q[bank*8+:8] <= 8'd0;
       end
     end
@@ -240,24 +241,23 @@ module abi2_cim_dense_engine #(
     packet_o.op_tag = cmd_q.op_tag;
     packet_o.descriptor_index = cmd_q.descriptor_index;
     packet_o.h = position_h_q;
-    upper_half = (state_q == ST_EMIT_HI);
+    upper_half = (CIM_M == 8) && (state_q == ST_EMIT_HI);
     dst_row = int'(dst_position_base_q) + int'(oc_base_q[5:2]) +
               (upper_half ? 1 : 0);
     for (lane = 0; lane < SPAD_BANK_COUNT; lane = lane + 1) begin
       oc = int'(oc_base_q) + (upper_half ? 4 : 0) + lane;
-      if (oc < int'(cmd_q.descriptor.cout)) begin
+      if (((upper_half ? 4 : 0) + lane) < int'(valid_outputs_q)) begin
         packet_o.lane_valid[lane] = 1'b1;
         packet_o.lane_data[lane] =
-            {{8{macro_acc_q[((upper_half ? 4 : 0) + lane)*24 + 23]}},
-              macro_acc_q[((upper_half ? 4 : 0) + lane)*24 +: 24]};
+            {{8{macro_acc_q[(((upper_half ? 4 : 0) + lane)%CIM_M)*24 + 23]}},
+              macro_acc_q[(((upper_half ? 4 : 0) + lane)%CIM_M)*24 +: 24]};
         packet_o.dst_addr[lane] = dst_row[ABI2_SPAD_ADDR_WIDTH-1:0];
         packet_o.param_index[lane] =
             cmd_q.descriptor.param_base + 1'b1 + oc;
         packet_o.oc[lane] = oc[ABI2_CHANNEL_WIDTH-1:0];
       end
     end
-    emit_has_hi_c = (int'(oc_base_q) + 4) <
-                    int'(cmd_q.descriptor.cout);
+    emit_has_hi_c = (CIM_M == 8) && (valid_outputs_q > 4);
     emit_final_packet_c =
         (position_index_q + 1'b1 == position_count_q) &&
         (int'(oc_base_q) + CIM_M >= int'(cmd_q.descriptor.cout)) &&
@@ -321,7 +321,7 @@ module abi2_cim_dense_engine #(
   assign macro_global_row_addr_o = program_row_q;
   // Macro byte write enables are active-low.  Programming all bytes also
   // clears K/output tails, preventing residue from the prior output group.
-  assign macro_global_bwen_o = 16'h0000;
+  assign macro_global_bwen_o = '0;
 
   always_ff @(posedge clk_i or negedge rst_ni) begin : p_engine
     integer k_calc;
@@ -472,9 +472,9 @@ module abi2_cim_dense_engine #(
                  int'(cmd_q.descriptor.expected_output_count))) begin
               fail_command(DETAIL_BAD_COMMAND);
             end else if ((k_calc == 0) || (k_calc > CIM_N)) begin
-              fail_command(DETAIL_K_GT_64);
+              fail_command(DETAIL_K_GT_PROFILE);
             end else begin
-              k_total_q        <= k_calc[6:0];
+              k_total_q        <= K_COUNT_W'(k_calc);
               position_index_q <= '0;
               position_w_q     <= '0;
               position_h_q     <= '0;
@@ -567,7 +567,7 @@ module abi2_cim_dense_engine #(
                 state_q          <= ST_X_CLEAR;
               end else begin
                 program_icp_q <= program_icp_q + 1'b1;
-                program_row_q <= program_row_q + 10'(CIM_R);
+                program_row_q <= program_row_q + GLOBAL_ADDR_W'(CIM_R);
                 state_q       <= ST_PROG_FETCH;
               end
             end

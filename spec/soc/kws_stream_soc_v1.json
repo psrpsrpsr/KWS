@@ -1,7 +1,7 @@
 {
   "schema": "kws_stream_soc",
-  "revision": 2,
-  "description": "STR1 ABI 1.1 contract shared by the SoC mailbox, managed I2S, CAF1 NPU and CPU driver.",
+  "revision": 3,
+  "description": "STR1 ABI 1.1; V3 VB31 default, explicit CAF1 numerical reference; finite tasks unsupported.",
   "constants": {
     "ABI_VERSION": 65537,
     "TASK_FLAG_STREAM": 1,
@@ -10,8 +10,6 @@
     "DESC_BYTES": 128,
     "RECORD_BYTES": 32,
     "CONTROL_BYTES": 64,
-    "MODEL_ID": 1128351281,
-    "PROGRAM_ID": 1128681521,
     "SAMPLE_RATE": 16000,
     "I2S_RESOURCE_MASK": 16,
     "PCM_S16_LOW": 0,
@@ -135,7 +133,10 @@
     "RM_NPU_OWNED": 136,
     "RM_FAULT_MASK": 776,
     "RM_RESOURCE_BASE": 256,
-    "RM_RESOURCE_STRIDE": 16
+    "RM_RESOURCE_STRIDE": 16,
+    "CSR_HW_PROFILE": 2416,
+    "CSR_PRODUCT_VERSION": 2420,
+    "PRODUCT_VERSION": 196608
   },
   "rules": [
     "The 128-byte descriptor is 16-byte aligned and must not cross a 4 KiB boundary.",
@@ -159,10 +160,29 @@
     "sample_limit=0 means software-controlled stop; nonzero stops after that many selected-channel PCM samples.",
     "I2S clock configuration is explicitly supplied by the host; sample_rate is a declaration, not measured clock proof.",
     "Final mailbox result_bytes for STREAM is 0; detailed counters reside in control/status, ordinary task success remains 16.",
-    "CAF1 publication: legacy MODEL_CLEAR, extended MODEL_BEGIN, all 8192 weight bytes / first 1700 parameter records / 3072 LUT bytes via existing portals, legacy MODEL_PUBLISH, eight declared SHA words (least-significant word first), extended MODEL_PUBLISH. Generation increments on successful extended publish. No SRAM digest computation is claimed."
+    "CAF1 publication: legacy MODEL_CLEAR, extended MODEL_BEGIN, all 8192 weight bytes / first 1700 parameter records / 3072 LUT bytes via existing portals, legacy MODEL_PUBLISH, eight declared SHA words (least-significant word first), extended MODEL_PUBLISH. Generation increments on successful extended publish. No SRAM digest computation is claimed.",
+    "V3 supports only STR1. Model loader covers 8192 weight bytes, MODEL_PARAMETER_RECORDS, and MODEL_LUT_BYTES; zero LUT requires no writes. Finite tasks and descriptor CSR accesses are rejected."
   ],
   "hashes": {
     "CAF1_IMAGE_SHA256": "471da8c85136cfe378605ca193ec355638417b87976414cd76b085f0c76af41f",
     "CAF1_SCHEDULE_SHA256": "500423b0d59b9b02c6f51ecd397f355fbf75f3b6149d0c26a22d2eb67a612be0"
+  },
+  "model_profiles": {
+    "caf1": {
+      "MODEL_ID": 1128351281,
+      "PROGRAM_ID": 1128681521,
+      "MODEL_PARAMETER_RECORDS": 1700,
+      "MODEL_LUT_BYTES": 3072,
+      "MODEL_IMAGE_SHA256": "471da8c85136cfe378605ca193ec355638417b87976414cd76b085f0c76af41f",
+      "MODEL_SCHEDULE_SHA256": "500423b0d59b9b02c6f51ecd397f355fbf75f3b6149d0c26a22d2eb67a612be0"
+    },
+    "vb31": {
+      "MODEL_ID": 1447179057,
+      "PROGRAM_ID": 1448096561,
+      "MODEL_PARAMETER_RECORDS": 880,
+      "MODEL_LUT_BYTES": 0,
+      "MODEL_IMAGE_SHA256": "855328fb6ecd5e43c7ed2d75d1f4e83b9f477aa84a031dbe6796af72f3b08f22",
+      "MODEL_SCHEDULE_SHA256": "f19e76d99006fb55c6ea7f820137c20303fd01d2df047d7362b5567b679a3689"
+    }
   }
 }

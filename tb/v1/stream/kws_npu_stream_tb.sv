@@ -47,17 +47,17 @@ module kws_npu_stream_tb;
   logic [7:0] lut_load_data_i;
   logic lut_load_commit_o,lut_load_bounds_error_o;
   logic macro_cim_en_o;
-  logic [4:0] macro_cim_row_addr_o;
-  logic [511:0] macro_xin_o;
+  logic [kws_macro_profile_pkg::COMPUTE_ROW_W-1:0] macro_cim_row_addr_o;
+  logic [kws_macro_profile_pkg::XIN_WIDTH-1:0] macro_xin_o;
   logic macro_wsignd_cfg_o;
   logic [7:0] macro_reuse_count_cfg_o;
   logic macro_compute_ready_i;
-  logic [191:0] macro_acc_out_i;
+  logic [kws_macro_profile_pkg::ACC_OUT_WIDTH-1:0] macro_acc_out_i;
   logic macro_acc_valid_i;
   logic macro_global_rw_en_o,macro_global_rw_mode_o;
-  logic [9:0] macro_global_row_addr_o;
-  logic [127:0] macro_global_wdata_o;
-  logic [15:0] macro_global_bwen_o;
+  logic [kws_macro_profile_pkg::GLOBAL_ADDR_W-1:0] macro_global_row_addr_o;
+  logic [kws_macro_profile_pkg::GLOBAL_DATA_W-1:0] macro_global_wdata_o;
+  logic [kws_macro_profile_pkg::GLOBAL_BWEN_W-1:0] macro_global_bwen_o;
   logic macro_global_ready_i,macro_global_done_i;
   logic macro_err_valid_i;
   logic [3:0] macro_err_code_i;
@@ -88,6 +88,7 @@ module kws_npu_stream_tb;
   bit held_output,macro_seen[69];
   logic [97:0] held_payload;
   integer session_macro_compute,session_macro_program,bad_expect;
+  integer parameter_reads,weight_reads,lut_reads,state_read_bytes,state_write_bytes,execute_cycles;
   string fixture,mempath;
   task automatic check_file(input string path);
     integer fd;
@@ -111,6 +112,20 @@ module kws_npu_stream_tb;
     logic [7:0] expected_byte;
     if(rst_ni) begin
       cycles=cycles+1;
+      if(!busy_o&&!start_valid_i&&!flush_i&&
+         (macro_cim_en_o||macro_global_rw_en_o||u_dut.wreq||u_dut.m_preq||u_dut.lreq))
+        $fatal(1,"compute/model request while session idle");
+      if(score_enable)begin
+        if(u_dut.m_preq&&u_dut.m_prdy)parameter_reads++;
+        if(u_dut.wreq&&u_dut.wrdy)weight_reads++;
+        if(u_dut.lreq&&u_dut.lrdy)begin
+          lut_reads++;
+          if(STREAM_LUT_BYTES==0)$fatal(1,"LUT request in zero-LUT profile");
+        end
+        if(u_dut.execute_busy)execute_cycles++;
+        if(u_dut.s_rd_valid&&u_dut.s_rd_ready)state_read_bytes+=$countones(u_dut.s_rd_lanes);
+        if(u_dut.s_wr_valid&&u_dut.s_wr_ready)state_write_bytes+=$countones(u_dut.s_wr_lanes);
+      end
       if(held_output&&!flush_i && (!output_valid_o||{output_data_o,output_last_o,output_window_end_o,output_startup_context_o}!==held_payload))
         $fatal(1,"held result payload changed");
       held_output=output_valid_o&&!output_ready_i&&!flush_i;
@@ -249,14 +264,16 @@ module kws_npu_stream_tb;
         $fclose(fd);pre_lut_enabled=1;pre_lut_counts[0]='x;pre_lut_counts[1]='x;
         $readmemh(mempath,pre_lut_counts);
         if((^{pre_lut_counts[0],pre_lut_counts[1]})===1'bx||
-           pre_lut_counts[0]==0||pre_lut_counts[0]>5000||pre_lut_counts[1]==0||pre_lut_counts[1]>200000)
+           (STREAM_LUT_BYTES!=0&&(pre_lut_counts[0]==0||pre_lut_counts[1]==0))||
+           (STREAM_LUT_BYTES==0&&(pre_lut_counts[0]!=0||pre_lut_counts[1]!=0||bad_pre_lut))||
+           pre_lut_counts[0]>5000||pre_lut_counts[1]>200000)
           $fatal(1,"invalid PRE_LUT fixture counts");
         for(integer i=0;i<int'(pre_lut_counts[0]);i++)pre_lut_meta[i]='x;
         for(integer i=0;i<int'(pre_lut_counts[1]);i++)begin pre_lut_data[i]='x;pre_lut_seen[i]=0;end
         mempath=$sformatf("%s/pre_lut_meta.mem",prefix);check_file(mempath);
-        $readmemh(mempath,pre_lut_meta,0,pre_lut_counts[0]-1);
+        if(pre_lut_counts[0]!=0)$readmemh(mempath,pre_lut_meta,0,pre_lut_counts[0]-1);
         mempath=$sformatf("%s/pre_lut_data.mem",prefix);check_file(mempath);
-        $readmemh(mempath,pre_lut_data,0,pre_lut_counts[1]-1);
+        if(pre_lut_counts[1]!=0)$readmemh(mempath,pre_lut_data,0,pre_lut_counts[1]-1);
         for(f=0;f<360;f++)for(d=0;d<69;d++)pre_lut_index[f][d]=-1;
         cursor=0;previous_frame=-1;previous_step=-1;
         for(integer i=0;i<int'(pre_lut_counts[0]);i++)begin
@@ -383,6 +400,7 @@ module kws_npu_stream_tb;
       for(integer i=0;i<int'(counts[1]);i=i+1) seen[i]=0;
       for(integer i=0;i<$size(gap_seen);i=i+1)gap_seen[i]=0;
       checked_bytes=0;checked_gap=0;checked_pre_lut=0;output_beats=0;session_macro_compute=0;session_macro_program=0;
+      parameter_reads=0;weight_reads=0;lut_reads=0;state_read_bytes=0;state_write_bytes=0;execute_cycles=0;
       for(integer d=0;d<69;d=d+1)macro_seen[d]=0;
       score_enable=1;start_session();
       for(integer f=0;f<n;f=f+1) begin
@@ -402,6 +420,7 @@ module kws_npu_stream_tb;
       if(checked_gap!=((n>STREAM_LAG)?(n-STREAM_LAG)*32:0))$fatal(1,"missing GAP comparisons");
       if(checked_pre_lut!=expected_pre_bytes)$fatal(1,"missing PRE_LUT comparisons got=%0d exp=%0d",checked_pre_lut,expected_pre_bytes);
       $display("STREAM_SESSION session=%0d frames=%0d decisions=%0d checked=%0d max_frame_cycles=%0d macro_program=%0d macro_compute=%0d",session_number,n,decisions_o,checked_bytes,max_frame_cycles_o,session_macro_program,session_macro_compute);
+      $display("STREAM_ACTIVITY session=%0d frames=%0d parameter_reads=%0d weight_line_reads=%0d lut_reads=%0d state_read_bytes=%0d state_write_bytes=%0d execute_cycles=%0d",session_number,n,parameter_reads,weight_reads,lut_reads,state_read_bytes,state_write_bytes,execute_cycles);
       total_checked=total_checked+checked_bytes;total_gap=total_gap+checked_gap;total_decisions=total_decisions+output_beats/2;
       total_pre_lut+=checked_pre_lut;total_expected_decisions+=expected_decisions;score_enable=0;
     end
@@ -430,7 +449,8 @@ module kws_npu_stream_tb;
     start_session();wait(input_ready_o);@(negedge clk_i);abort_i=1;@(negedge clk_i);abort_i=0;consume_done(2);
     run_session(1,8);
     if(total_checked==0||total_decisions!=total_expected_decisions||
-       (mode==0&&(total_decisions==0||output_stalls==0))||(STREAM_LAG==0&&total_pre_lut==0))$fatal(1,"coverage gate");
+       (mode==0&&(total_decisions==0||output_stalls==0))||(STREAM_LUT_BYTES!=0&&STREAM_LAG==0&&total_pre_lut==0)||
+       (STREAM_LUT_BYTES==0&&total_pre_lut!=0))$fatal(1,"coverage gate");
     $display("kws_npu_stream_tb PASS mode=%0d checked=%0d pre_lut_values=%0d gap_int32=%0d decisions=%0d output_stalls=%0d cycles=%0d",mode,total_checked,total_pre_lut,total_gap,total_decisions,output_stalls,cycles);$finish;
   end
   initial begin #2000000000;$fatal(1,"watchdog phase=%0d frame=%0d node=%0d",phase_o,trace_frame_o,trace_node_o);end

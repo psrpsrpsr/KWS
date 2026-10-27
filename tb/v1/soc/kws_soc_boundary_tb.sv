@@ -71,18 +71,18 @@ module kws_soc_boundary_tb;
   logic [3:0][12:0] trace_addr_o;
   logic [3:0][7:0] trace_data_o;
   logic macro_cim_en_o;
-  logic [4:0] macro_cim_row_addr_o;
-  logic [511:0] macro_xin_o;
+  logic [kws_macro_profile_pkg::COMPUTE_ROW_W-1:0] macro_cim_row_addr_o;
+  logic [kws_macro_profile_pkg::XIN_WIDTH-1:0] macro_xin_o;
   logic macro_wsignd_cfg_o;
   logic [7:0] macro_reuse_count_cfg_o;
   logic macro_compute_ready_i;
-  logic [191:0] macro_acc_out_i;
+  logic [kws_macro_profile_pkg::ACC_OUT_WIDTH-1:0] macro_acc_out_i;
   logic macro_acc_valid_i;
   logic macro_global_rw_en_o;
   logic macro_global_rw_mode_o;
-  logic [9:0] macro_global_row_addr_o;
-  logic [127:0] macro_global_wdata_o;
-  logic [15:0] macro_global_bwen_o;
+  logic [kws_macro_profile_pkg::GLOBAL_ADDR_W-1:0] macro_global_row_addr_o;
+  logic [kws_macro_profile_pkg::GLOBAL_DATA_W-1:0] macro_global_wdata_o;
+  logic [kws_macro_profile_pkg::GLOBAL_BWEN_W-1:0] macro_global_bwen_o;
   logic macro_global_ready_i;
   logic macro_global_done_i;
   logic macro_err_valid_i;
@@ -519,47 +519,28 @@ module kws_soc_boundary_tb;
     mempath=$sformatf("%s/model/weight_bank2.mem",fixture);$readmemh(mempath,weight2);mempath=$sformatf("%s/model/weight_bank3.mem",fixture);$readmemh(mempath,weight3);
     mempath=$sformatf("%s/model/param_bank0.mem",fixture);$readmemh(mempath,param0);mempath=$sformatf("%s/model/param_bank1.mem",fixture);$readmemh(mempath,param1);
     mempath=$sformatf("%s/model/param_bank2.mem",fixture);$readmemh(mempath,param2);mempath=$sformatf("%s/model/param_bank3.mem",fixture);$readmemh(mempath,param3);
-    mempath=$sformatf("%s/model/lut.mem",fixture);$readmemh(mempath,lut);
+    if(MODEL_LUT_BYTES!=0)begin mempath=$sformatf("%s/model/lut.mem",fixture);$readmemh(mempath,lut);end
     write32(12'h800,1);write32(CSR_MODEL_CONTROL,CSR_MODEL_BEGIN);
     write32(CSR_MODEL_CONTROL,CSR_MODEL_PUBLISH,2);
-    write32(12'h808,MODEL_ID);write32(12'h80c,kws_npu_abi2_pkg::NUMERIC_PROFILE_W8A8_SYM_RNE);write32(12'h810,1700);write32(12'h814,3072);write32(12'h828,15);
+    write32(12'h808,MODEL_ID);write32(12'h80c,kws_npu_abi2_pkg::NUMERIC_PROFILE_W8A8_SYM_RNE);write32(12'h810,MODEL_PARAMETER_RECORDS);write32(12'h814,MODEL_LUT_BYTES);write32(12'h828,15);
     for(integer row=0;row<512;row++)for(integer bank=0;bank<4;bank++)begin
       case(bank)0:begin w=weight0[row];p=param0[row];end 1:begin w=weight1[row];p=param1[row];end
         2:begin w=weight2[row];p=param2[row];end 3:begin w=weight3[row];p=param3[row];end endcase
       write32(12'h820,row*4+bank);write32(12'h824,w);write32(12'h82c,1);
-      if(row*4+bank<1700)begin
+      if(row*4+bank<MODEL_PARAMETER_RECORDS)begin
         write32(12'h830,row*4+bank);
         for(integer j=0;j<4;j++)write32(12'h834+j*4,p[j*32+:32]);
         write32(12'h844,1);
       end
     end
-    for(integer i=0;i<3072;i++)begin write32(12'h848,i);write32(12'h84c,{24'b0,lut[i]});write32(12'h850,1);end
+    for(integer i=0;i<MODEL_LUT_BYTES;i++)begin write32(12'h848,i);write32(12'h84c,{24'b0,lut[i]});write32(12'h850,1);end
     write32(12'h800,2);
-    for(integer i=0;i<8;i++)write32(CSR_IMAGE_SHA_BASE+i*4,CAF1_IMAGE_SHA256[i*32+:32]);
+    for(integer i=0;i<8;i++)write32(CSR_IMAGE_SHA_BASE+i*4,MODEL_IMAGE_SHA256[i*32+:32]);
     write32(CSR_MODEL_CONTROL,CSR_MODEL_PUBLISH);
     read32(CSR_MODEL_STATUS,rd32);check(rd32[0]&&rd32[2],"full loader coverage and publication");
     check(cu_model_generation_o==1,"generation publish");
     $display("MODEL_PORTAL PASS cycles=%0d",cycles);
   endtask
-  task automatic finite_job(input integer seq);
-    if(seq==101)begin
-      mempath=$sformatf("%s/finite/descriptors.mem",fixture);$readmemh(mempath,finite_descriptors);
-      mempath=$sformatf("%s/finite/input_whc.mem",fixture);$readmemh(mempath,finite_input);
-      mempath=$sformatf("%s/finite/logits.mem",fixture);$readmemh(mempath,finite_logits);
-      write32(12'h700,1);
-      for(integer i=0;i<69;i++)for(integer w=0;w<4;w++)write32(12'h100+i*16+w*4,finite_descriptors[i][w*32+:32]);
-      write32(12'h704,69);write32(12'h708,PROGRAM_ID);write32(12'h70c,MODEL_ID);
-      write32(12'h710,kws_npu_abi2_pkg::NUMERIC_PROFILE_W8A8_SYM_RNE);write32(12'h700,2);
-    end
-    for(integer i=0;i<4040;i++)memory[2048+i/8][(i%8)*8+:8]=finite_input[i];
-    cu_task_seq_i=seq;cu_task_id_i=seq+10;cu_task_generation_i=1;cu_task_flags_i=0;
-    cu_task_audio_valid_i=0;cu_task_resource_mask_i=0;cu_task_input_bytes_i=4040;cu_task_output_capacity_i=16;
-    cu_task_input_addr_i=64'h1c014000;cu_task_output_addr_i=64'h1c015000;
-    submit();consume(0);
-    for(integer i=0;i<12;i++)check(memory[2560+i/8][(i%8)*8+:8]===finite_logits[i],"finite logits");
-    $display("MIXED_FINITE PASS seq=%0d cycles=%0d",seq,cycles);
-  endtask
-
   task automatic mb_write(input logic [7:0] address,input logic [31:0] value,input logic expected_error=0);
     @(negedge clk_i);mb_cfg_valid=1;mb_cfg_write=1;mb_cfg_addr=address;mb_cfg_data=value;
     @(posedge clk_i);if(mb_cfg_error!==expected_error)$fatal(1,"mailbox write %h expected error=%d got=%b",address,expected_error,mb_cfg_error);
@@ -651,15 +632,16 @@ module kws_soc_boundary_tb;
     read32(CSR_VERSION,rd32);check(rd32==ABI_VERSION,"STR1 ABI");
     load_model();
     mb_write(8'h08,1);
-    finite_job(101);finite_job(102);
+    mb_write(8'h30,0);mb_write(8'h0c,1,1);
+    check(!mb_task_active_o&&!mb_task_valid_o,"finite task rejected without dispatch");
     // Malformed STREAM remains rejected; complete STR1 runs in soc_str1_system_tb.
     mb_write(8'h30,TASK_FLAG_STREAM);mb_write(8'h20,0);mb_write(8'h24,0);
     mb_write(8'h0c,1,1);mb_read(8'h5c,rd32);check(rd32[31:16]==6,"STR1 requires audio-mode descriptor");
     mb_write(8'h20,4040);mb_write(8'h24,16);
-    mb_write(8'h0c,1,1);mb_read(8'h5c,rd32);check(rd32[31:16]==6,"SoC rejects STREAM flag");
+    mb_write(8'h0c,1,1);mb_read(8'h5c,rd32);check(rd32[31:16]==6,"SoC rejects malformed STR1");
     check(!mb_task_active_o&&!mb_task_valid_o,"rejected stream had no dispatch");
     check(cu_backend_audio_cap_o==AUDIO_CAP_STREAM,"actual adapter preserves STREAM capability");
-    $display("kws_soc_boundary_tb PASS real_mailbox_tensor_jobs=2 rejected_stream_cases=2 checks=%0d cycles=%0d",checks,cycles);$finish;
+    $display("kws_soc_boundary_tb PASS finite_rejected=1 rejected_stream_cases=2 checks=%0d cycles=%0d",checks,cycles);$finish;
 
   end
   initial begin #300000000;$fatal(1,"watchdog task=%d session=%d resource=%d fe=%d core=%d slots=%d count=%d sample=%d err=%h",u_dut.i_npu.task_state_q,u_dut.i_npu.u_session.state_q,u_dut.i_npu.u_session.u_resource.step_q,u_dut.i_npu.u_session.fe_phase,u_dut.i_npu.backend_phase_i,u_dut.i_npu.u_session.fmt_slots,source_count,u_dut.i_npu.stream_samples,u_dut.i_npu.stream_error);end

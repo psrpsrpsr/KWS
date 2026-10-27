@@ -71,18 +71,18 @@ module kws_soc_top_tb;
   logic [3:0][12:0] trace_addr_o;
   logic [3:0][7:0] trace_data_o;
   logic macro_cim_en_o;
-  logic [4:0] macro_cim_row_addr_o;
-  logic [511:0] macro_xin_o;
+  logic [kws_macro_profile_pkg::COMPUTE_ROW_W-1:0] macro_cim_row_addr_o;
+  logic [kws_macro_profile_pkg::XIN_WIDTH-1:0] macro_xin_o;
   logic macro_wsignd_cfg_o;
   logic [7:0] macro_reuse_count_cfg_o;
   logic macro_compute_ready_i;
-  logic [191:0] macro_acc_out_i;
+  logic [kws_macro_profile_pkg::ACC_OUT_WIDTH-1:0] macro_acc_out_i;
   logic macro_acc_valid_i;
   logic macro_global_rw_en_o;
   logic macro_global_rw_mode_o;
-  logic [9:0] macro_global_row_addr_o;
-  logic [127:0] macro_global_wdata_o;
-  logic [15:0] macro_global_bwen_o;
+  logic [kws_macro_profile_pkg::GLOBAL_ADDR_W-1:0] macro_global_row_addr_o;
+  logic [kws_macro_profile_pkg::GLOBAL_DATA_W-1:0] macro_global_wdata_o;
+  logic [kws_macro_profile_pkg::GLOBAL_BWEN_W-1:0] macro_global_bwen_o;
   logic macro_global_ready_i;
   logic macro_global_done_i;
   logic macro_err_valid_i;
@@ -440,49 +440,24 @@ module kws_soc_top_tb;
     mempath=$sformatf("%s/model/lut.mem",fixture);$readmemh(mempath,lut);
     write32(12'h800,1);write32(CSR_MODEL_CONTROL,CSR_MODEL_BEGIN);
     write32(CSR_MODEL_CONTROL,CSR_MODEL_PUBLISH,2);
-    write32(12'h808,MODEL_ID);write32(12'h80c,kws_npu_abi2_pkg::NUMERIC_PROFILE_W8A8_SYM_RNE);write32(12'h810,1700);write32(12'h814,3072);write32(12'h828,15);
+    write32(12'h808,MODEL_ID);write32(12'h80c,kws_npu_abi2_pkg::NUMERIC_PROFILE_W8A8_SYM_RNE);write32(12'h810,MODEL_PARAMETER_RECORDS);write32(12'h814,MODEL_LUT_BYTES);write32(12'h828,15);
     for(integer row=0;row<512;row++)for(integer bank=0;bank<4;bank++)begin
       case(bank)0:begin w=weight0[row];p=param0[row];end 1:begin w=weight1[row];p=param1[row];end
         2:begin w=weight2[row];p=param2[row];end 3:begin w=weight3[row];p=param3[row];end endcase
       write32(12'h820,row*4+bank);write32(12'h824,w);write32(12'h82c,1);
-      if(row*4+bank<1700)begin
+      if(row*4+bank<MODEL_PARAMETER_RECORDS)begin
         write32(12'h830,row*4+bank);
         for(integer j=0;j<4;j++)write32(12'h834+j*4,p[j*32+:32]);
         write32(12'h844,1);
       end
     end
-    for(integer i=0;i<3072;i++)begin write32(12'h848,i);write32(12'h84c,{24'b0,lut[i]});write32(12'h850,1);end
+    for(integer i=0;i<MODEL_LUT_BYTES;i++)begin write32(12'h848,i);write32(12'h84c,{24'b0,lut[i]});write32(12'h850,1);end
     write32(12'h800,2);
-    for(integer i=0;i<8;i++)write32(CSR_IMAGE_SHA_BASE+i*4,CAF1_IMAGE_SHA256[i*32+:32]);
+    for(integer i=0;i<8;i++)write32(CSR_IMAGE_SHA_BASE+i*4,MODEL_IMAGE_SHA256[i*32+:32]);
     write32(CSR_MODEL_CONTROL,CSR_MODEL_PUBLISH);
     read32(CSR_MODEL_STATUS,rd32);check(rd32[0]&&rd32[2],"full loader coverage and publication");
     check(cu_model_generation_o==1,"generation publish");
     $display("MODEL_PORTAL PASS cycles=%0d",cycles);
-  endtask
-  task automatic finite_job(input integer seq);
-    if(seq==101)begin
-      mempath=$sformatf("%s/finite/descriptors.mem",fixture);$readmemh(mempath,finite_descriptors);
-      mempath=$sformatf("%s/finite/input_whc.mem",fixture);$readmemh(mempath,finite_input);
-      mempath=$sformatf("%s/finite/logits.mem",fixture);$readmemh(mempath,finite_logits);
-      write32(12'h700,1);
-      for(integer i=0;i<69;i++)for(integer w=0;w<4;w++)write32(12'h100+i*16+w*4,finite_descriptors[i][w*32+:32]);
-      write32(12'h704,69);write32(12'h708,PROGRAM_ID);write32(12'h70c,MODEL_ID);
-      write32(12'h710,kws_npu_abi2_pkg::NUMERIC_PROFILE_W8A8_SYM_RNE);write32(12'h700,2);
-    end
-    for(integer i=0;i<4040;i++)memory[2048+i/8][(i%8)*8+:8]=finite_input[i];
-    cu_task_seq_i=seq;cu_task_id_i=seq+10;cu_task_generation_i=1;cu_task_flags_i=0;
-    cu_task_audio_valid_i=0;cu_task_resource_mask_i=0;cu_task_input_bytes_i=4040;cu_task_output_capacity_i=16;
-    cu_task_input_addr_i=64'h1c014000;cu_task_output_addr_i=64'h1c015000;
-    if(cancel_mode==1)begin
-      // CPU direct START after an aborted mailbox session must not inherit abort.
-      write32(12'h018,32'h1c014000);write32(12'h01c,0);
-      write32(12'h020,32'h1c015000);write32(12'h024,0);write32(12'h028,seq);
-      write32(12'h004,1);
-      do begin repeat(1000)@(negedge clk_i);read32(12'h008,rd32);end while(!rd32[1]&&!rd32[2]);
-      check(rd32[1]&&!rd32[2],"CPU finite restart after mailbox abort");
-    end else begin submit();consume(0);end
-    for(integer i=0;i<12;i++)check(memory[2560+i/8][(i%8)*8+:8]===finite_logits[i],"finite logits");
-    $display("MIXED_FINITE PASS seq=%0d cycles=%0d",seq,cycles);
   endtask
   task automatic submit;
     @(negedge clk_i);cu_task_valid_i=1;cu_task_active_i=1;
@@ -564,7 +539,8 @@ module kws_soc_top_tb;
     // An invalid generation is rejected before DMA or resource claim.
     cu_task_seq_i=11;cu_task_id_i=31;cu_task_generation_i=0;
     submit();consume(ERR_IDENTITY);check(claim_count==0,"reject before claim");
-    if(mixed!=0)finite_job(101);
+    if(mixed!=0)$fatal(1,"V3 has no finite MIXED mode; use V2 tag");
+    cu_task_generation_i=1;cu_task_flags_i=0;submit();consume(ERR_DESCRIPTOR);
     memory[0]={ABI_VERSION,DESC_MAGIC};memory[1]={32'd0,DESC_BYTES};memory[2]={PROGRAM_ID,MODEL_ID};
     memory[3]={SAMPLE_RATE,32'd1};memory[4]=0;
     memory[5]=64'h1c011000;memory[6]={32'h1c010080,32'd16};memory[7]={32'(sample_count),32'd0};
@@ -613,8 +589,8 @@ module kws_soc_top_tb;
       for(integer b=0;b<12;b++)check(memory[514+4*n+b/8][(b%8)*8+:8]===gold_logits[n*12+b],"golden logits");
     end
     if(cancel_mode==0)check(feature_bytes>0,"real FE numerical checks");
-    if(mixed!=0)finite_job(102);
-    if(cancel_mode==1&&mixed==0)finite_job(101);
+
+
     $display("kws_soc_top_tb PASS samples=%0d cancel=%0d feature_bytes=%0d decisions=%0d checks=%0d cycles=%0d",sample_count,cancel_mode,feature_bytes,decision_count,checks,cycles);$finish;
   end
   initial begin #300000000;$fatal(1,"watchdog task=%d session=%d resource=%d fe=%d core=%d slots=%d count=%d sample=%d err=%h",u_dut.task_state_q,u_dut.u_session.state_q,u_dut.u_session.u_resource.step_q,u_dut.u_session.fe_phase,u_dut.backend_phase_i,u_dut.u_session.fmt_slots,source_count,u_dut.stream_samples,u_dut.stream_error);end

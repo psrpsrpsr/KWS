@@ -10,12 +10,13 @@ except ModuleNotFoundError:
     from kws_subprocess import run_logged, freeze_files, tree_hashes
 ROOT=Path(__file__).resolve().parents[1]
 CAF1_ROM = 'generated/stream/kws_stream_caf1_schedule.svh'
+VB31_ROM = 'generated/stream/kws_stream_vb31_schedule.svh'
 
 
 def default_fixture(*, pcm=False, legacy=False):
     if legacy:
         return Path('build/kws_stream_v1')
-    return Path('build/kws_causal_fe_v1') / ('stream_pcm_r2' if pcm else 'stream_r1')
+    return Path('build/kws_v3/stream_pcm_r2' if pcm else 'build/kws_v3/stream_r1')
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -42,10 +43,10 @@ def validate_schedule_selection(fixture, selected_include, *, legacy=False):
             selected_include = ROOT/'generated/stream/kws_stream_schedule.svh'
         else:
             require(schedule['profile'] == CAUSAL_PROFILE and
-                    schedule['source']['model_id'] == 0x43414631 and
-                    schedule['source']['program_id'] == 0x43465031,
-                    'default is CAF1/CFP1; use --legacy-profile for old regression or --schedule-include for another model')
-            selected_include = ROOT/CAF1_ROM
+                    schedule['source']['model_id'] == 0x56423331 and
+                    schedule['source']['program_id'] == 0x56503331,
+                    'default is VB31/VP31; use --schedule-include for explicit CAF1 numerical reference')
+            selected_include = ROOT/VB31_ROM
     text = selected_include.read_text(encoding='ascii')
     if explicit or not legacy:
         require(text == schedule_rom_text(schedule), "selected ROM differs from regenerated fixture schedule")
@@ -70,14 +71,15 @@ def main():
     p.add_argument('--filelist',default='rtl/v1/stream/files.f')
     p.add_argument('--top',action='append',required=True)
     p.add_argument('--fixture',type=Path,
-                   help='Default: CAF1 stream_r1, or stream_pcm_r2 for the PCM bench')
+                   help='Default: V3 stream_r1')
     profile=p.add_mutually_exclusive_group()
     profile.add_argument('--schedule-include',type=Path,
-                         help='Override the default CAF1 generated ROM')
+                         help='Override the default VB31 generated ROM')
     profile.add_argument('--legacy-profile',action='store_true',
                          help='Explicit noncausal regression ROM and default fixture')
     p.add_argument('--timeout',type=int,default=1800)
     p.add_argument('--seed',type=int,default=1)
+    p.add_argument('--macro-profile',choices=('n64_m8','n32_m4'),default='n32_m4')
     p.add_argument('--plusarg',action='append',default=[])
     p.add_argument('--scenarios',type=Path,
                    help='JSON list of {name, plusargs}; compile each top once, then run each reset-isolated scenario')
@@ -85,6 +87,7 @@ def main():
     p.add_argument('--compile-only',action='store_true')
     p.add_argument('--include-dir',action='append',default=[],
                    help='Repository-relative include directory; frozen with referenced headers')
+    p.add_argument('--define',action='append',default=[],help='Explicit simulator define, recorded in commands')
     args=p.parse_args()
     scenarios=json.loads((ROOT/args.scenarios).read_text()) if args.scenarios else [{'name':'default','plusargs':[]}]
     if not isinstance(scenarios,list) or not scenarios or any(
@@ -95,6 +98,17 @@ def main():
         pcm='kws_pcm_stream_tb' in args.top, legacy=args.legacy_profile))).resolve()
     selected=(ROOT/args.schedule_include).resolve() if args.schedule_include else None
     selection=validate_schedule_selection(fixture,selected,legacy=args.legacy_profile)
+    hardware_schema=ROOT/'spec/hw/kws_macro_profiles.json'
+    hardware=None
+    if hardware_schema.is_file():
+        hardware=json.loads(hardware_schema.read_text())['profiles'][args.macro_profile]
+        if selection:
+            from tools.kws_abi2_reference import abi
+            schedule=json.loads((fixture/'stream_schedule.json').read_text())
+            for step in schedule['steps']:
+                d=step['descriptor']
+                if step['engine']=='CIM' and d['cin']*abi.KERNEL_SIZE_BY_CODE[d['kernel_h_code']]*abi.KERNEL_SIZE_BY_CODE[d['kernel_w_code']]>hardware['n']:
+                    raise ValueError('Schedule K exceeds selected Macro at descriptor '+str(step['descriptor_id']))
     out=ROOT/'build'/('kws-stream-rtl-'+time.strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8])
     snap=out/'source';snap.mkdir(parents=True)
     # Isolated engine/store benches may never include the profile selector.
@@ -142,7 +156,8 @@ def main():
         raise ValueError('schedule selection changed while freezing inputs')
     commands=[];report={'source_hashes':tree_hashes(snap),
         'fixture_hashes':tree_hashes(out/'fixture'),
-        'schedule_selection':selection,'seed':args.seed,'runs':[],'passed':False,
+        'schedule_selection':selection,'macro_profile':args.macro_profile,'macro_configuration':hardware,
+        'macro_schema_sha256':sha(hardware_schema) if hardware else None,'seed':args.seed,'runs':[],'passed':False,
         'status':'running'}
     report_path=out/'report.json'
     def save_report():
@@ -159,6 +174,10 @@ def main():
         defines=['-d','KWS_STREAM_PROFILE_SELECTED'] if selected is not None else []
         if args.legacy_profile:
             defines=['-d','KWS_STREAM_PROFILE_LEGACY']
+        if selection and selection['image_sha256']=='471da8c85136cfe378605ca193ec355638417b87976414cd76b085f0c76af41f':
+            defines+=['-d','KWS_STREAM_PROFILE_CAF1']
+        defines += ['-d','KWS_MACRO_PROFILE_'+args.macro_profile.upper()]
+        defines += [v for name in args.define for v in ('-d',name)]
         include_opts=[v for d in include_dirs for v in ('-i',str(snap/d.relative_to(ROOT)))]
         # Keep the source list out of Windows' 8191-character .bat command limit.
         project=out/'sources.prj'

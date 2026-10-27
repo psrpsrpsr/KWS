@@ -1,4 +1,4 @@
-"""Select canonical CAF1 RTL in the supplied grouped SoC manifests.
+"""Select canonical V3 STR1 RTL in the supplied grouped SoC manifests.
 
 Paths in rtl.json/sim.json stay relative to soc/pulp_npu_v2. Group defines and
 include directories are retained; only the obsolete embedded NPU is replaced.
@@ -80,22 +80,22 @@ def main():
             path = SOC/name
             if args.check:
                 if path.read_text() != content:
-                    raise ValueError('Stale CAF1 manifest: '+name)
+                    raise ValueError('Stale V3 manifest: '+name)
             else:
                 path.write_text(content, encoding='utf-8', newline='\n')
-        print(kind, sum(len(g['files']) for g in groups), 'CAF1 sources')
+        print(kind, sum(len(g['files']) for g in groups), 'V3 sources')
     # Keep the user-supplied filelists.zip immutable as an input snapshot.
     # A distinctly named archive carries the upgraded active manifests.
-    archive = SOC/'filelists_caf1_str1.zip'
+    archive = SOC/'filelists_v3_str1.zip'
     names = ['rtl.json', 'rtl.sources.txt', 'sim.json', 'sim.sources.txt']
     if args.check:
         with zipfile.ZipFile(archive) as bundle:
             if bundle.namelist() != names or any(bundle.read(n) != (SOC/n).read_bytes() for n in names):
-                raise ValueError('Stale CAF1 filelist archive')
+                raise ValueError('Stale V3 filelist archive')
     else:
         with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as bundle:
             for name in names:
-                info = zipfile.ZipInfo(name, date_time=(2026, 10, 24, 0, 0, 0))
+                info = zipfile.ZipInfo(name, date_time=(2026, 10, 28, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
                 bundle.writestr(info, (SOC/name).read_bytes())
 

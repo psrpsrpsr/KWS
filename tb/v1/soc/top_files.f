@@ -1,5 +1,6 @@
 generated/abi2/kws_npu_abi2_pkg.sv
 generated/soc/kws_soc_pkg.sv
+generated/hw/kws_macro_profile_pkg.sv
 rtl/v1/abi2/abi2_runtime_pkg.sv
 rtl/v1/abi2/abi2_desc_decode.sv
 rtl/v1/abi2/abi2_desc_to_runtime.sv
@@ -24,6 +25,7 @@ rtl/v1/abi2/abi2_execute_fabric.sv
 rtl/v1/abi2/abi2_kws_job_controller.sv
 rtl/v1/stream/kws_stream_state_store.sv
 rtl/v1/stream/kws_stream_ctrl.sv
+rtl/v1/stream/kws_npu_stream_top.sv
 rtl/v1/frontend/kws_fe_mul32.sv
 rtl/v1/frontend/kws_fe_shared_mul.sv
 rtl/v1/frontend/kws_fe_rne_sat.sv

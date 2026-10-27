@@ -10,10 +10,10 @@ struct kws_reg_io {
     int (*write32)(void *, uint32_t offset, uint32_t value);
     int (*read32)(void *, uint32_t offset, uint32_t *value);
 };
-struct kws_caf1_image {
+struct kws_model_image {
     const uint32_t *weight_bank[4];       /* 512 words in each bank */
     const uint32_t *parameter_bank[4];    /* 512 records x 4 words */
-    const uint8_t *lut;                  /* 3072 bytes */
+    const uint8_t *lut;                  /* KWS_MODEL_LUT_BYTES; NULL for VB31 */
     uint32_t declared_sha[8];            /* least-significant SHA word first */
 };
 struct kws_stream_config {
@@ -21,7 +21,10 @@ struct kws_stream_config {
     uint32_t pcm_format, channel, sample_limit, i2s_clkcfg;
 };
 
-int kws_caf1_load(const struct kws_reg_io *, const struct kws_caf1_image *, uint32_t *generation);
+int kws_model_load(const struct kws_reg_io *, const struct kws_model_image *, uint32_t *generation);
+/* Source compatibility only; selected model comes from generated schema. */
+#define kws_caf1_image kws_model_image
+#define kws_caf1_load kws_model_load
 int kws_stream_descriptor(uint32_t words[32], uint32_t descriptor_address,
                           const struct kws_stream_config *);
 /* Prepare locally, then publish all 64 bytes into uncached/coherent shared L2

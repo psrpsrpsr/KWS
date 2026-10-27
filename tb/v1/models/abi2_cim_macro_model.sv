@@ -8,29 +8,29 @@ module abi2_cim_macro_model (
   input  logic         rst_ni,
   input  logic         cim_en_i,
   input  logic [4:0]   cim_row_addr_i,
-  input  logic [511:0] xin_i,
+  input  logic [kws_macro_profile_pkg::XIN_WIDTH-1:0] xin_i,
   input  logic         wsignd_cfg_i,
   input  logic [7:0]   reuse_count_cfg_i,
   output logic         compute_ready_o,
-  output logic [191:0] acc_out_o,
+  output logic [kws_macro_profile_pkg::ACC_OUT_WIDTH-1:0] acc_out_o,
   output logic         acc_valid_o,
   input  logic         global_rw_en_i,
   input  logic         global_rw_mode_i,
-  input  logic [9:0]   global_row_addr_i,
-  input  logic [127:0] global_wdata_i,
-  input  logic [15:0]  global_bwen_i,
+  input  logic [kws_macro_profile_pkg::GLOBAL_ADDR_W-1:0] global_row_addr_i,
+  input  logic [kws_macro_profile_pkg::GLOBAL_DATA_W-1:0] global_wdata_i,
+  input  logic [kws_macro_profile_pkg::GLOBAL_BWEN_W-1:0] global_bwen_i,
   output logic         global_ready_o,
   output logic         global_done_o,
   output logic         err_valid_o,
   output logic [3:0]   err_code_o
 );
-  localparam int unsigned N = 64;
-  localparam int unsigned M = 8;
-  localparam int unsigned R = 18;
+  localparam int unsigned N = kws_macro_profile_pkg::CIM_N;
+  localparam int unsigned M = kws_macro_profile_pkg::CIM_M;
+  localparam int unsigned R = kws_macro_profile_pkg::CIM_R;
 
   logic signed [7:0] weight_q [0:M-1][0:N-1];
   logic [2:0] valid_pipe_q;
-  logic [191:0] data_pipe_q [0:2];
+  logic [M*24-1:0] data_pipe_q [0:2];
   logic [3:0] ready_cycle_q;
 
   // Exercise the contract that cim_en may only pulse in a ready cycle.  The

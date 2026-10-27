@@ -6,7 +6,10 @@
 // 0x800-0x850 is an explicitly provisional indirect model-loader portal.  It
 // maps software writes onto the existing synthesizable Weight/Parameter/LUT
 // loader ports without inventing initialized memories inside production RTL.
-module abi2_kws_csr (
+module abi2_kws_csr #(
+  parameter integer REQUIRED_PARAMETER_RECORDS=1700,
+  parameter integer REQUIRED_LUT_BYTES=3072
+) (
   input  logic                                      clk_i,
   input  logic                                      rst_ni,
   input  logic                                      flush_i,
@@ -457,8 +460,8 @@ module abi2_kws_csr (
   assign start_eligible_c = load_eligible_c && core_start_ready_i &&
       dma_job_ready_i && program_compatible_c &&
       (active_count_q == PRODUCTION_DESCRIPTOR_COUNT) &&
-      (model_stage_parameter_used_q == 12'd1700) &&
-      (model_stage_lut_used_q == LUT_BACKING_SECTION_BYTES) &&
+      (model_stage_parameter_used_q == REQUIRED_PARAMETER_RECORDS) &&
+      (model_stage_lut_used_q == REQUIRED_LUT_BYTES) &&
       (input_addr_q != 0) && (output_addr_q != 0) &&
       (input_addr_q[2:0] == 3'b000) &&
       (output_addr_q[2:0] == 3'b000) &&
@@ -466,8 +469,8 @@ module abi2_kws_csr (
   assign model_publish_eligible_c = load_eligible_c &&
       (model_stage_id_q != 0) &&
       (model_stage_profile_q == NUMERIC_PROFILE_W8A8_SYM_RNE) &&
-      (model_stage_parameter_used_q == 12'd1700) &&
-      (model_stage_lut_used_q == LUT_BACKING_SECTION_BYTES);
+      (model_stage_parameter_used_q == REQUIRED_PARAMETER_RECORDS) &&
+      (model_stage_lut_used_q == REQUIRED_LUT_BYTES);
 
   always_comb begin
     if (!load_eligible_c || !model_valid_q ||

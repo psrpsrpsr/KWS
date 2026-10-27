@@ -50,7 +50,7 @@ module abi2_kws_axi_top_smoke_tb;
   logic        m_axi_bready;
 
   logic         macro_compute_ready_i;
-  logic [191:0] macro_acc_out_i;
+  logic [kws_macro_profile_pkg::ACC_OUT_WIDTH-1:0] macro_acc_out_i;
   logic         macro_acc_valid_i;
   logic         macro_global_ready_i;
   logic         macro_global_done_i;

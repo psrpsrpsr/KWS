@@ -41,13 +41,13 @@ module abi2_stream_engine_tb #(parameter bit USE_CIM = 1'b0);
   logic [3:0][12:0] pending_addr;
   logic macro_en, macro_signed, macro_ready, macro_acc_valid;
   logic [4:0] macro_row;
-  logic [511:0] macro_x;
+  logic [kws_macro_profile_pkg::XIN_WIDTH-1:0] macro_x;
   logic [7:0] macro_reuse;
-  logic [191:0] macro_acc;
+  logic [kws_macro_profile_pkg::ACC_OUT_WIDTH-1:0] macro_acc;
   logic global_en, global_mode, global_ready, global_done, macro_error;
-  logic [9:0] global_addr;
-  logic [127:0] global_data;
-  logic [15:0] global_bwen;
+  logic [kws_macro_profile_pkg::GLOBAL_ADDR_W-1:0] global_addr;
+  logic [kws_macro_profile_pkg::GLOBAL_DATA_W-1:0] global_data;
+  logic [kws_macro_profile_pkg::GLOBAL_BWEN_W-1:0] global_bwen;
   logic [3:0] macro_error_code;
   logic [31:0] program_count, compute_count;
 
@@ -310,7 +310,34 @@ module abi2_stream_engine_tb #(parameter bit USE_CIM = 1'b0);
       cmd.descriptor.dilation_log2 = 3;cmd.descriptor.stride_h_2 = 1;
       cmd.descriptor.weight_base = 15;cmd.descriptor.weight_end = 582;
       ctx.time_zero = 5'b00001;
+      if(kws_macro_profile_pkg::CIM_N==64)begin conv_oracle();run_case();end
+      else begin launch();finish_case(1);check(program_count==0&&compute_count==0,"K63 rejected before Macro");end
+      // K32 includes ICP15's final pair; output tails cross multiple M4 groups.
+      for(integer kk=1;kk<=31;kk+=30)begin
+        base_command(ABI2_OPCODE_PWCONV,kk,1,1);
+        cmd.descriptor.cout=12;cmd.descriptor.expected_output_count=12;
+        cmd.descriptor.weight_base=7;cmd.descriptor.weight_end=7+kk*12;
+        conv_oracle();run_case();
+      end
+      for(integer oc=4;oc<=20;oc+=4)begin
+        base_command(ABI2_OPCODE_PWCONV,32,3,3);
+        cmd.descriptor.cout=oc;cmd.descriptor.expected_output_count=3*oc;
+        cmd.descriptor.weight_base=15;cmd.descriptor.weight_end=15+32*oc;
+        conv_oracle();run_case();
+        check(compute_count==3*((oc+kws_macro_profile_pkg::CIM_M-1)/kws_macro_profile_pkg::CIM_M),"Macro group count");
+        check(program_count==(kws_macro_profile_pkg::CIM_N/2)*((oc+kws_macro_profile_pkg::CIM_M-1)/kws_macro_profile_pkg::CIM_M),"Macro ICP count");
+      end
+      // K25 unaligned weights, odd Cout and negative/extreme inputs use the same oracle.
+      base_command(ABI2_OPCODE_CONV2D,1,9,5);
+      cmd.descriptor.kernel_h=5;cmd.descriptor.kernel_w=5;
+      cmd.descriptor.cout=7;cmd.descriptor.expected_output_count=35;
+      cmd.descriptor.weight_base=3;cmd.descriptor.weight_end=178;
       conv_oracle();run_case();
+      if(kws_macro_profile_pkg::CIM_N==32)begin
+        base_command(ABI2_OPCODE_PWCONV,33,1,1);
+        cmd.descriptor.cout=4;cmd.descriptor.expected_output_count=4;cmd.descriptor.weight_end=132;
+        launch();finish_case(1);check(program_count==0&&compute_count==0,"K33 rejected before Macro");
+      end
     end else begin
       base_command(ABI2_OPCODE_AVGPOOL_H, 5, 7, 1);
       for (integer c = 0; c < 5; c = c + 1)

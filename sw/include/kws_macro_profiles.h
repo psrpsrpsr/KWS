@@ -1,0 +1,15 @@
+/* Generated; do not edit. */
+#ifndef KWS_MACRO_PROFILES_H
+#define KWS_MACRO_PROFILES_H
+#define KWS_MACRO_SCHEMA_SHA256 "0aad70372451e8d82cc96bb0962ba27861187c55ef380be7427df7304ddca760"
+#define KWS_MACRO_N64_M8_ID 1u
+#define KWS_MACRO_N64_M8_N 64u
+#define KWS_MACRO_N64_M8_M 8u
+#define KWS_MACRO_N64_M8_R 18u
+#define KWS_MACRO_N64_M8_ACC_W 24u
+#define KWS_MACRO_N32_M4_ID 2u
+#define KWS_MACRO_N32_M4_N 32u
+#define KWS_MACRO_N32_M4_M 4u
+#define KWS_MACRO_N32_M4_R 18u
+#define KWS_MACRO_N32_M4_ACC_W 24u
+#endif

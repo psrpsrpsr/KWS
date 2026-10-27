@@ -22,6 +22,18 @@ KWS_DATASET_SEED ?= 0
 
 .DEFAULT_GOAL := help
 
+# Current product entry points. Historical compile/unit targets below retain
+# their original generation-specific meaning; they are not V3 acceptance.
+V3_GCC ?= gcc
+V3_CHECK_OUT ?= build/kws_v3/manual_checks
+.PHONY: v3-check v3-feature v3-soc
+v3-check:
+	$(PYTHON) -B scripts/check_kws_v3.py --out "$(V3_CHECK_OUT)" --gcc "$(V3_GCC)"
+v3-feature:
+	$(PYTHON) -B scripts/run_kws_stream_rtl.py --filelist tb/v1/stream/full_files.f --top kws_npu_stream_tb --seed 1028 $(XSIM_OPTION)
+v3-soc:
+	$(PYTHON) -B scripts/run_kws_stream_rtl.py --filelist tb/v1/soc/soc_str1_system_files.f --fixture build/kws_v3/stream_pcm_r2 --top soc_str1_system_tb --scenarios tb/v1/soc/v3_scenarios.json --seed 1028 --timeout 5400 --define XSIM --include-dir soc/pulp_npu_v2/rtl/axi/include --include-dir soc/pulp_npu_v2/rtl/common_cells/include --include-dir soc/pulp_npu_v2/rtl/uvm_1_2 $(XSIM_OPTION)
+
 .PHONY: help structure vectors compare lint compile unit smoke regress check v1-image v1-image-check v1-compile v1-unit abi2-check abi2-rtl-policy abi2-rtl-compile abi2-rtl-unit abi2-rtl-full69 abi2-rtl-logits-fixture abi2-rtl-logits-100 abi2-all v1-profile-check v1-synth-check v1-fpga-synth-check v1-asic-synth-check v1-spad-synth-check clean
 
 help:

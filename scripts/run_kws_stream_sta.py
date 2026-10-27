@@ -340,11 +340,11 @@ def main():
     parser.add_argument("--run-dir", type=Path)
     profile = parser.add_mutually_exclusive_group()
     profile.add_argument("--schedule-include", type=Path,
-                         help="Override the default CAF1 generated ROM")
+                         help="Override the default VB31 generated ROM")
     profile.add_argument("--legacy-profile", action="store_true",
                          help="Build the historical noncausal regression profile")
     parser.add_argument("--fixture", type=Path,
-                        help="Schedule/model fixture; default CAF1 stream_r1 (legacy with --legacy-profile)")
+                        help="Schedule/model fixture; default V3 stream_r1 (legacy with --legacy-profile)")
     parser.add_argument("--dry-run", action="store_true")
     try:
         return run(parser.parse_args())

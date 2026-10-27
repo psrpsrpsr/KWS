@@ -1,0 +1,13 @@
+{
+  "format": "kws_macro_profiles_v1",
+  "default": "n32_m4",
+  "profiles": {
+    "n64_m8": {"id": 1, "n": 64, "m": 8, "r": 18, "acc_w": 24},
+    "n32_m4": {"id": 2, "n": 32, "m": 4, "r": 18, "acc_w": 24}
+  },
+  "activation_bits": 8,
+  "weight_bits": 8,
+  "signed": true,
+  "k_tiles": 1,
+  "compute_row": 0
+}
