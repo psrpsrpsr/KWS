@@ -1,0 +1,540 @@
+{
+  "scope": "Static graph audit; one steady-state feature column and one pooled FC per frame; not compiled ABI2, RTL cycles or power",
+  "package_files_verified": 37,
+  "package_hashes": {
+    "evaluation_status.json": "31d4a3c577e4b5c0ac3b2022d4777256088ff234d7a538c943ba18a6dc346852",
+    "evidence/ptq/calibration.json": "86caef0f80a349b85f7c08bc32ec072f46cf41d28f85a8ef226d5e01d0b3b480",
+    "evidence/ptq/fp32_reload_test.json": "7a40ffea91ce168fc719ba17952e2dd592fedf96fd9f2f7bbc423f0ca518f683",
+    "evidence/ptq/report.json": "3514ff5dae0c13ffc5b438600110c5187d122a056f9d3cf52d884b0a3ffe4736",
+    "evidence/qat/best.pth": "8c7f4a5a7f47d2dd33bad4328209b4bdec7cdc9c83a526dc633c89b53af09613",
+    "evidence/qat/checkpoint_verification.json": "8ad61e2fe039437559ff1fea0207b13e18bc03ce5e5120ef03a3dd28d22bba42",
+    "evidence/qat/config.json": "e75a7f1c41b2f570937049c533981f66dc2ea5d669d8b4b1f80bf698f9e2b3ff",
+    "evidence/qat/final_test.json": "c3383375f6f329ced87ad260c2853e899c07c01720821f037edf5513f60fecd2",
+    "evidence/qat/initial_verification.json": "4b9067433cafe9f5ad691c36a7a6736b4bb38ac49768940cc6c3b002f19834a5",
+    "evidence/qat/metrics.jsonl": "836be9ee131a1f57f429bd433df762a197a30bf5df3c38ccdf46882bddef3ca6",
+    "evidence/qat/quantization_scales.json": "5b41be7830463e27bec35f629c68092b84e522ce72d5088b9d6e16e9b899e41b",
+    "golden_io.npz": "e33bcbf3bce407fcd4514db9f58eea8c9728a64fb6e997110f1caf10c075094a",
+    "integer_reference.py": "d5aea2132d2eb5b9296f4df2c24bd7f2c2f497de757c041e9e5c96476e3ff615",
+    "integer_test_report.json": "8204f666651203fd576cb7172f67c4f7228aeb3ea0f905a7c571c04edc6fca37",
+    "integer_verification.json": "270d341626f70b080aabde161b0eee27d49a062e4eaf338893ed70027927a488",
+    "LICENSE": "03e50df8fb0aea35fd3b473cc272d74a0d6033b3aa3aa6f8217bab44731e80f2",
+    "load_model.py": "d9fe53477d98cc76468ad0ddf4a84c577a12e0106b047fc0601a934345455171",
+    "model_source/bcresnet.py": "c12e1135c2672421db47d8b4b43220c740515638fa1922418c6bab9c41865b21",
+    "model_source/causal_bcresnet.py": "c75a1277de21a72e1f64f24bd97782ad63a6feefcc871cf93815e2b767a7eaeb",
+    "model_source/combined_causal_model.py": "92106310a5d73a1ae07a3d5dcddda90142364f3e65cf69fccc3df1d09749d1ca",
+    "model_source/frontend_hamming.py": "e16b13ac500b8bfcf34d4d2f7d059a2a3fda3c99abf97e420b7421561afaa345",
+    "model_source/hardware_candidate_model.py": "6c007b2015f4ad1674925d9bee2abd3f3e2831a4304226a3005dfbb2162d4cb4",
+    "model_source/LICENSE": "03e50df8fb0aea35fd3b473cc272d74a0d6033b3aa3aa6f8217bab44731e80f2",
+    "model_source/performance_preprocess.py": "7f9c66b8c5f492774126eb3f7c04a0a9c79f78f10c261a6544412e0be38f42e6",
+    "model_source/subspectralnorm.py": "183ae7653216fdf0a180f5470379569cb5fea3e1cdc863a4cf5dce4b9ec54446",
+    "model_source/train_hamming_qat.py": "ac69799013b2abea963b6288305305d2a5721301531ffaab02626762460dfa36",
+    "model_source/train_slim_channels.py": "aa1d055dc8690becbe784d6d263930fb3347d7d7cf591b04f6235f5654a0ac53",
+    "model_source/train_w1_channel_candidate.py": "fd0ff54c7e9c508dbbcbb5d0b237f63707e6d20dfe22f8cc739a62ffc8cb4bcd",
+    "model_source/utils.py": "b6edb3f22659b79dd42a32f74e1756f229663196c5ea02f2116a2c6919c6175d",
+    "network.json": "80ca5622f9f7cc316fd8da0172b6885bc956886e11860eb4604e3a3ec4f8dda2",
+    "PROVENANCE.json": "a05ceb9bcd83e095345cb00341acab5b826ce743ce2c53a62b1166f7fabdfad7",
+    "README.md": "c7ecc33717db01abb4d13eb6bb9aa7c2a0bb3e3235a683e5ea3d43a4a56f0c31",
+    "RESULTS.md": "0bbd5841ca9cf6dc3ffc799f1c6aabe647c46b6daa1b1a6f574db6267f0fc91e",
+    "run_integer.py": "7e097aa4f08895f73ea4e9a4a1fad29503cc0fffc48f1b4545a1ea135fe456f0",
+    "tensors.npz": "f3c3aa4dea19fb2fa42bb00c0bbda58d75fbd59a3c2130a179686086e9607cc9",
+    "test_predictions.json": "7c590660d3779e009f7f2805fc5510868fca065ee869a5bf3acf88476d2a65f0",
+    "verify_package.py": "05066424f0bbcbb6a47be29ac50d4824c368c8e380057a00a43f064617ed09aa"
+  },
+  "manifest_sha256": "80ca5622f9f7cc316fd8da0172b6885bc956886e11860eb4604e3a3ec4f8dda2",
+  "operator_types": {
+    "conv": 44,
+    "bn": 30,
+    "relu": 18,
+    "identity": 12
+  },
+  "conv_count": 44,
+  "dense_count": 19,
+  "max_dense_k": 32,
+  "weight_elements": 5536,
+  "convolution_macs_per_frame": 21840,
+  "dense_macs_per_frame": 17600,
+  "convolution_history_int8_bytes": 2112,
+  "feature_lookback_frames": 116,
+  "first_full_window_frame_0based": 216,
+  "pool_channels": 32,
+  "unused_silu_array_bytes": 524296,
+  "profiles": {
+    "N64_M8": {
+      "compatible": true,
+      "oc_groups_per_frame": 34,
+      "global_writes_per_frame": 1088,
+      "global_write_payload_bytes_per_frame": 17408,
+      "compute_requests_per_frame": 136
+    },
+    "N32_M4": {
+      "compatible": true,
+      "oc_groups_per_frame": 67,
+      "global_writes_per_frame": 1072,
+      "global_write_payload_bytes_per_frame": 8576,
+      "compute_requests_per_frame": 271
+    }
+  },
+  "convolutions": [
+    {
+      "name": "cnn_head.0",
+      "engine": "CIM",
+      "cin": 1,
+      "cout": 16,
+      "hout": 20,
+      "k": 25,
+      "weight_bytes": 400,
+      "mac_per_frame": 8000
+    },
+    {
+      "name": "BCBlocks.0.0.f2.0.block.0",
+      "engine": "CIM",
+      "cin": 16,
+      "cout": 8,
+      "hout": 20,
+      "k": 16,
+      "weight_bytes": 128,
+      "mac_per_frame": 2560
+    },
+    {
+      "name": "BCBlocks.0.0.f2.1.block.0",
+      "engine": "NFU_DW",
+      "cin": 8,
+      "cout": 8,
+      "hout": 20,
+      "k": 3,
+      "weight_bytes": 24,
+      "mac_per_frame": 480
+    },
+    {
+      "name": "BCBlocks.0.0.f1.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 8,
+      "cout": 8,
+      "hout": 1,
+      "k": 3,
+      "weight_bytes": 24,
+      "mac_per_frame": 24
+    },
+    {
+      "name": "BCBlocks.0.0.f1.1",
+      "engine": "CIM",
+      "cin": 8,
+      "cout": 8,
+      "hout": 1,
+      "k": 8,
+      "weight_bytes": 64,
+      "mac_per_frame": 64
+    },
+    {
+      "name": "BCBlocks.0.1.f2.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 8,
+      "cout": 8,
+      "hout": 20,
+      "k": 3,
+      "weight_bytes": 24,
+      "mac_per_frame": 480
+    },
+    {
+      "name": "BCBlocks.0.1.f1.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 8,
+      "cout": 8,
+      "hout": 1,
+      "k": 3,
+      "weight_bytes": 24,
+      "mac_per_frame": 24
+    },
+    {
+      "name": "BCBlocks.0.1.f1.1",
+      "engine": "CIM",
+      "cin": 8,
+      "cout": 8,
+      "hout": 1,
+      "k": 8,
+      "weight_bytes": 64,
+      "mac_per_frame": 64
+    },
+    {
+      "name": "BCBlocks.1.0.f2.0.block.0",
+      "engine": "CIM",
+      "cin": 8,
+      "cout": 8,
+      "hout": 20,
+      "k": 8,
+      "weight_bytes": 64,
+      "mac_per_frame": 1280
+    },
+    {
+      "name": "BCBlocks.1.0.f2.1.block.0",
+      "engine": "NFU_DW",
+      "cin": 8,
+      "cout": 8,
+      "hout": 10,
+      "k": 3,
+      "weight_bytes": 24,
+      "mac_per_frame": 240
+    },
+    {
+      "name": "BCBlocks.1.0.f1.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 8,
+      "cout": 8,
+      "hout": 1,
+      "k": 3,
+      "weight_bytes": 24,
+      "mac_per_frame": 24
+    },
+    {
+      "name": "BCBlocks.1.0.f1.1",
+      "engine": "CIM",
+      "cin": 8,
+      "cout": 8,
+      "hout": 1,
+      "k": 8,
+      "weight_bytes": 64,
+      "mac_per_frame": 64
+    },
+    {
+      "name": "BCBlocks.1.1.f2.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 8,
+      "cout": 8,
+      "hout": 10,
+      "k": 3,
+      "weight_bytes": 24,
+      "mac_per_frame": 240
+    },
+    {
+      "name": "BCBlocks.1.1.f1.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 8,
+      "cout": 8,
+      "hout": 1,
+      "k": 3,
+      "weight_bytes": 24,
+      "mac_per_frame": 24
+    },
+    {
+      "name": "BCBlocks.1.1.f1.1",
+      "engine": "CIM",
+      "cin": 8,
+      "cout": 8,
+      "hout": 1,
+      "k": 8,
+      "weight_bytes": 64,
+      "mac_per_frame": 64
+    },
+    {
+      "name": "BCBlocks.2.0.f2.0.block.0",
+      "engine": "CIM",
+      "cin": 8,
+      "cout": 16,
+      "hout": 10,
+      "k": 8,
+      "weight_bytes": 128,
+      "mac_per_frame": 1280
+    },
+    {
+      "name": "BCBlocks.2.0.f2.1.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 5,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 240
+    },
+    {
+      "name": "BCBlocks.2.0.f1.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 48
+    },
+    {
+      "name": "BCBlocks.2.0.f1.1",
+      "engine": "CIM",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 16,
+      "weight_bytes": 256,
+      "mac_per_frame": 256
+    },
+    {
+      "name": "BCBlocks.2.1.f2.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 5,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 240
+    },
+    {
+      "name": "BCBlocks.2.1.f1.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 48
+    },
+    {
+      "name": "BCBlocks.2.1.f1.1",
+      "engine": "CIM",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 16,
+      "weight_bytes": 256,
+      "mac_per_frame": 256
+    },
+    {
+      "name": "BCBlocks.2.2.f2.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 5,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 240
+    },
+    {
+      "name": "BCBlocks.2.2.f1.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 48
+    },
+    {
+      "name": "BCBlocks.2.2.f1.1",
+      "engine": "CIM",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 16,
+      "weight_bytes": 256,
+      "mac_per_frame": 256
+    },
+    {
+      "name": "BCBlocks.2.3.f2.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 5,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 240
+    },
+    {
+      "name": "BCBlocks.2.3.f1.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 48
+    },
+    {
+      "name": "BCBlocks.2.3.f1.1",
+      "engine": "CIM",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 16,
+      "weight_bytes": 256,
+      "mac_per_frame": 256
+    },
+    {
+      "name": "BCBlocks.3.0.f2.0.block.0",
+      "engine": "CIM",
+      "cin": 16,
+      "cout": 16,
+      "hout": 5,
+      "k": 16,
+      "weight_bytes": 256,
+      "mac_per_frame": 1280
+    },
+    {
+      "name": "BCBlocks.3.0.f2.1.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 5,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 240
+    },
+    {
+      "name": "BCBlocks.3.0.f1.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 48
+    },
+    {
+      "name": "BCBlocks.3.0.f1.1",
+      "engine": "CIM",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 16,
+      "weight_bytes": 256,
+      "mac_per_frame": 256
+    },
+    {
+      "name": "BCBlocks.3.1.f2.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 5,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 240
+    },
+    {
+      "name": "BCBlocks.3.1.f1.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 48
+    },
+    {
+      "name": "BCBlocks.3.1.f1.1",
+      "engine": "CIM",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 16,
+      "weight_bytes": 256,
+      "mac_per_frame": 256
+    },
+    {
+      "name": "BCBlocks.3.2.f2.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 5,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 240
+    },
+    {
+      "name": "BCBlocks.3.2.f1.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 48
+    },
+    {
+      "name": "BCBlocks.3.2.f1.1",
+      "engine": "CIM",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 16,
+      "weight_bytes": 256,
+      "mac_per_frame": 256
+    },
+    {
+      "name": "BCBlocks.3.3.f2.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 5,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 240
+    },
+    {
+      "name": "BCBlocks.3.3.f1.0.block.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 3,
+      "weight_bytes": 48,
+      "mac_per_frame": 48
+    },
+    {
+      "name": "BCBlocks.3.3.f1.1",
+      "engine": "CIM",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 16,
+      "weight_bytes": 256,
+      "mac_per_frame": 256
+    },
+    {
+      "name": "classifier.0",
+      "engine": "NFU_DW",
+      "cin": 16,
+      "cout": 16,
+      "hout": 1,
+      "k": 25,
+      "weight_bytes": 400,
+      "mac_per_frame": 400
+    },
+    {
+      "name": "classifier.1",
+      "engine": "CIM",
+      "cin": 16,
+      "cout": 32,
+      "hout": 1,
+      "k": 16,
+      "weight_bytes": 512,
+      "mac_per_frame": 512
+    },
+    {
+      "name": "classifier.5",
+      "engine": "CIM",
+      "cin": 32,
+      "cout": 12,
+      "hout": 1,
+      "k": 32,
+      "weight_bytes": 384,
+      "mac_per_frame": 384
+    }
+  ],
+  "caf1_baseline": {
+    "rom_sha256": "caedc0c2cb6ce82d1403b26a0c784dd8a0c27b8d844be961453866121e1b7a46",
+    "conv_count": 44,
+    "dense_count": 19,
+    "weight_elements": 6804,
+    "convolution_macs_per_frame": 24956,
+    "profiles": {
+      "N64_M8": {
+        "oc_groups_per_frame": 42,
+        "global_writes_per_frame": 1344,
+        "global_write_payload_bytes_per_frame": 21504,
+        "compute_requests_per_frame": 167
+      },
+      "N32_M4": {
+        "oc_groups_per_frame": 75,
+        "global_writes_per_frame": 1200,
+        "global_write_payload_bytes_per_frame": 9600,
+        "compute_requests_per_frame": 302
+      }
+    }
+  }
+}

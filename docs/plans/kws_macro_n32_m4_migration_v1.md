@@ -2,6 +2,10 @@
 
 日期：2026-10-28。状态：**方案已形成，RTL 尚未实施，N32/M4 功能与性能尚未验收。**
 
+同日范围更新：用户要求与 STR1-only 和新 BN/ReLU 模型合并，见
+[V3 统一迁移计划](kws_v3_integrated_migration_v1.md)。本文继续作为 Macro 改配技术细则；
+“保留 finite/CAF1”用于分阶段对照，不代表最终 V3 产品仍需 finite。
+
 目标：将当前 V2 的 N64/M8/R18/ACC24 Macro 边界改为 N32/M4/R18/ACC24，在保留 CAF1 模型数值和 finite/STR1 行为的前提下减少 Macro 面积与局部缓存。文档编写不代表已切换硬件配置。
 
 ## 1. 基线、依据与选型结论

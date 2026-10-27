@@ -1,0 +1,42 @@
+{
+  "date": "2026-10-28",
+  "scope": "Plan/source audit only; no RTL or ABI2 deployment validation",
+  "document_links_checked": 5,
+  "fences": "PASS",
+  "python_syntax": "PASS",
+  "git_diff_check": "PASS",
+  "package_verify": {
+    "command": "E:/miniconda/python.exe -X utf8 -B model/hamming_qat_integer_with_source_1021/verify_package.py",
+    "exit_code": 0,
+    "files": 37,
+    "samples": 8,
+    "golden_bit_exact": true,
+    "integer_calls": 5319
+  },
+  "qat_load": {
+    "command": "E:/miniconda/python.exe -X utf8 -B model/hamming_qat_integer_with_source_1021/load_model.py",
+    "exit_code": 0,
+    "parameters": 6380,
+    "causal_convolutions": 14,
+    "activation": "ReLU",
+    "spatial_norm": "BN",
+    "logits_shape": [
+      8,
+      12
+    ]
+  },
+  "audit_script_sha256": "cf23ccef73ab81ea63fc223a94d9b7908c0dba0658dd1ec2639c7b35042706ea",
+  "calculations": {
+    "v3_ram_conservative_bytes": 67164,
+    "mac_reduction_percent": 12.485975316557141,
+    "parameter_count_reduction_percent": 30.89254766031196,
+    "raw_weight_reduction_percent": 18.636096413874192
+  },
+  "not_executed": [
+    "new ABI2 export",
+    "new RTL simulation",
+    "full 4890 sample accuracy",
+    "synthesis/STA",
+    "physical power"
+  ]
+}

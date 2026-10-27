@@ -8,6 +8,7 @@
 
 | 内容 | 入口 |
 |---|---|
+| V3 最新总计划（尚未实施） | [STR1-only + N32/M4 + BN/ReLU 新模型](../plans/kws_v3_integrated_migration_v1.md) |
 | 当前产品 V2 / GitHub 发布 | [V2 版本记录](versions/kws-v2-20261027.md)，源 tag 与远端布局 tag 分开 |
 | 下一产品 V3（尚未实施） | [仅 STR1 持续监听计划](../plans/kws_v3_str1_only_plan.md) |
 | Macro N32/M4/R18 改配（尚未实施） | [完整实施方案 v1](../plans/kws_macro_n32_m4_migration_v1.md) |

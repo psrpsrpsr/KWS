@@ -5,6 +5,9 @@
 2026-10-27 产品标注：本文实现冻结为 [V2](../versioning/versions/kws-v2-20261027.md)。
 [V3 仅 STR1 计划](../plans/kws_v3_str1_only_plan.md)尚未实施，不能将其容量目标视为本文现状。
 
+2026-10-28：后续统一入口为 [V3 综合迁移计划](../plans/kws_v3_integrated_migration_v1.md)，
+增加 N32/M4 与新 BN/ReLU 模型适配；当前生产实现仍为本文 V2，未切换模型或 Macro。
+
 ## 构建与接口
 
 正式入口为 `soc/pulp_npu_v2/rtl.json` 和 `sim.json`，相邻 `.sources.txt` 顺序一致。
