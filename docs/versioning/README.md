@@ -10,6 +10,7 @@
 |---|---|
 | 当前产品 V2 / GitHub 发布 | [V2 版本记录](versions/kws-v2-20261027.md)，源 tag 与远端布局 tag 分开 |
 | 下一产品 V3（尚未实施） | [仅 STR1 持续监听计划](../plans/kws_v3_str1_only_plan.md) |
+| Macro N32/M4/R18 改配（尚未实施） | [完整实施方案 v1](../plans/kws_macro_n32_m4_migration_v1.md) |
 | 当前因果 RTL 架构与功能 | [因果实现](../architecture/kws_causal_rtl_v1.md) |
 | 迁移前非因果基线 | [历史基线记录](../architecture/kws_current_rtl_baseline_20261020.md) |
 | 全因果迁移门禁与进展 | [迁移计划 v1](../plans/kws_causal_rtl_migration_v1.md) |

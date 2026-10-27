@@ -6,6 +6,9 @@
 两套资产与各自验收状态见[v0.1记录](../versioning/versions/kws-causal-characterization-v0.1-20261020.md)
 和[固定FE v0.2记录](../versioning/versions/kws-causal-fixed-fe-v0.2-20261020.md)。
 
+2026-10-28 补充 [N32/M4/R18 Macro 改配方案](../plans/kws_macro_n32_m4_migration_v1.md)。
+状态仅为规划：当前生产 RTL 仍为 N64/M8/R18，本文已有资源/时延不能作为改配后的证据。
+
 ## 1. 改变的计算语义
 
 2026-10-23 新增 [SoC NPU wrapper](kws_soc_npu_v1.md)：有限窗/流式共享执行层、
