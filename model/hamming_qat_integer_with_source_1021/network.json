@@ -1,0 +1,1397 @@
+{
+  "format": "NebulaCore-independent integer reference v1",
+  "variant": "full_causal_hamming_bn_relu_881616_qat",
+  "frontend_metadata": {
+    "window": "hamming",
+    "periodic": true,
+    "alpha": 0.54,
+    "beta": 0.46,
+    "sample_rate": 16000,
+    "win_length": 480,
+    "hop_length": 160,
+    "n_fft": 512,
+    "n_mels": 40,
+    "center": true,
+    "pad_mode": "reflect",
+    "power": 2.0,
+    "normalized": false,
+    "mel_scale": "htk",
+    "mel_norm": null,
+    "log": "natural log(mel_power + 1e-6)",
+    "window_float32_sha256": "84c5c9ed91821ddc57a5b9ddfe76aa3a52b910bd3078d44dd8a9561ec56cb7c6",
+    "training_validation_test_calibration": "same Hamming frontend required",
+    "hardware_alignment": "window family selected; periodic/symmetric, coefficients and framing not yet hardware-verified"
+  },
+  "data_index_sha256": {
+    "train": "36934315881c3bca827f965a1cd767ee9efe6dd4a8cf717784fdd72f4e65b1ad",
+    "valid": "fc0a49e9a15449a60a003d0e4970448342abf681d080a3f9861906240159ff4b",
+    "official_test": "223ee12fe6d6d947e198b7165a31f559f5db83e4652a4ae2b5501ffc80896993"
+  },
+  "head": [
+    "cnn_head.0",
+    "cnn_head.1",
+    "cnn_head.2"
+  ],
+  "blocks": [
+    {
+      "name": "BCBlocks.0.0",
+      "transition": true,
+      "frequency": [
+        "BCBlocks.0.0.f2.0.block.0",
+        "BCBlocks.0.0.f2.0.block.1",
+        "BCBlocks.0.0.f2.0.block.2",
+        "BCBlocks.0.0.f2.1.block.0",
+        "BCBlocks.0.0.f2.1.block.1"
+      ],
+      "temporal": [
+        "BCBlocks.0.0.f1.0.block.0",
+        "BCBlocks.0.0.f1.0.block.1",
+        "BCBlocks.0.0.f1.0.block.2",
+        "BCBlocks.0.0.f1.1",
+        "BCBlocks.0.0.f1.2"
+      ]
+    },
+    {
+      "name": "BCBlocks.0.1",
+      "transition": false,
+      "frequency": [
+        "BCBlocks.0.1.f2.0.block.0",
+        "BCBlocks.0.1.f2.0.block.1"
+      ],
+      "temporal": [
+        "BCBlocks.0.1.f1.0.block.0",
+        "BCBlocks.0.1.f1.0.block.1",
+        "BCBlocks.0.1.f1.0.block.2",
+        "BCBlocks.0.1.f1.1",
+        "BCBlocks.0.1.f1.2"
+      ]
+    },
+    {
+      "name": "BCBlocks.1.0",
+      "transition": true,
+      "frequency": [
+        "BCBlocks.1.0.f2.0.block.0",
+        "BCBlocks.1.0.f2.0.block.1",
+        "BCBlocks.1.0.f2.0.block.2",
+        "BCBlocks.1.0.f2.1.block.0",
+        "BCBlocks.1.0.f2.1.block.1"
+      ],
+      "temporal": [
+        "BCBlocks.1.0.f1.0.block.0",
+        "BCBlocks.1.0.f1.0.block.1",
+        "BCBlocks.1.0.f1.0.block.2",
+        "BCBlocks.1.0.f1.1",
+        "BCBlocks.1.0.f1.2"
+      ]
+    },
+    {
+      "name": "BCBlocks.1.1",
+      "transition": false,
+      "frequency": [
+        "BCBlocks.1.1.f2.0.block.0",
+        "BCBlocks.1.1.f2.0.block.1"
+      ],
+      "temporal": [
+        "BCBlocks.1.1.f1.0.block.0",
+        "BCBlocks.1.1.f1.0.block.1",
+        "BCBlocks.1.1.f1.0.block.2",
+        "BCBlocks.1.1.f1.1",
+        "BCBlocks.1.1.f1.2"
+      ]
+    },
+    {
+      "name": "BCBlocks.2.0",
+      "transition": true,
+      "frequency": [
+        "BCBlocks.2.0.f2.0.block.0",
+        "BCBlocks.2.0.f2.0.block.1",
+        "BCBlocks.2.0.f2.0.block.2",
+        "BCBlocks.2.0.f2.1.block.0",
+        "BCBlocks.2.0.f2.1.block.1"
+      ],
+      "temporal": [
+        "BCBlocks.2.0.f1.0.block.0",
+        "BCBlocks.2.0.f1.0.block.1",
+        "BCBlocks.2.0.f1.0.block.2",
+        "BCBlocks.2.0.f1.1",
+        "BCBlocks.2.0.f1.2"
+      ]
+    },
+    {
+      "name": "BCBlocks.2.1",
+      "transition": false,
+      "frequency": [
+        "BCBlocks.2.1.f2.0.block.0",
+        "BCBlocks.2.1.f2.0.block.1"
+      ],
+      "temporal": [
+        "BCBlocks.2.1.f1.0.block.0",
+        "BCBlocks.2.1.f1.0.block.1",
+        "BCBlocks.2.1.f1.0.block.2",
+        "BCBlocks.2.1.f1.1",
+        "BCBlocks.2.1.f1.2"
+      ]
+    },
+    {
+      "name": "BCBlocks.2.2",
+      "transition": false,
+      "frequency": [
+        "BCBlocks.2.2.f2.0.block.0",
+        "BCBlocks.2.2.f2.0.block.1"
+      ],
+      "temporal": [
+        "BCBlocks.2.2.f1.0.block.0",
+        "BCBlocks.2.2.f1.0.block.1",
+        "BCBlocks.2.2.f1.0.block.2",
+        "BCBlocks.2.2.f1.1",
+        "BCBlocks.2.2.f1.2"
+      ]
+    },
+    {
+      "name": "BCBlocks.2.3",
+      "transition": false,
+      "frequency": [
+        "BCBlocks.2.3.f2.0.block.0",
+        "BCBlocks.2.3.f2.0.block.1"
+      ],
+      "temporal": [
+        "BCBlocks.2.3.f1.0.block.0",
+        "BCBlocks.2.3.f1.0.block.1",
+        "BCBlocks.2.3.f1.0.block.2",
+        "BCBlocks.2.3.f1.1",
+        "BCBlocks.2.3.f1.2"
+      ]
+    },
+    {
+      "name": "BCBlocks.3.0",
+      "transition": true,
+      "frequency": [
+        "BCBlocks.3.0.f2.0.block.0",
+        "BCBlocks.3.0.f2.0.block.1",
+        "BCBlocks.3.0.f2.0.block.2",
+        "BCBlocks.3.0.f2.1.block.0",
+        "BCBlocks.3.0.f2.1.block.1"
+      ],
+      "temporal": [
+        "BCBlocks.3.0.f1.0.block.0",
+        "BCBlocks.3.0.f1.0.block.1",
+        "BCBlocks.3.0.f1.0.block.2",
+        "BCBlocks.3.0.f1.1",
+        "BCBlocks.3.0.f1.2"
+      ]
+    },
+    {
+      "name": "BCBlocks.3.1",
+      "transition": false,
+      "frequency": [
+        "BCBlocks.3.1.f2.0.block.0",
+        "BCBlocks.3.1.f2.0.block.1"
+      ],
+      "temporal": [
+        "BCBlocks.3.1.f1.0.block.0",
+        "BCBlocks.3.1.f1.0.block.1",
+        "BCBlocks.3.1.f1.0.block.2",
+        "BCBlocks.3.1.f1.1",
+        "BCBlocks.3.1.f1.2"
+      ]
+    },
+    {
+      "name": "BCBlocks.3.2",
+      "transition": false,
+      "frequency": [
+        "BCBlocks.3.2.f2.0.block.0",
+        "BCBlocks.3.2.f2.0.block.1"
+      ],
+      "temporal": [
+        "BCBlocks.3.2.f1.0.block.0",
+        "BCBlocks.3.2.f1.0.block.1",
+        "BCBlocks.3.2.f1.0.block.2",
+        "BCBlocks.3.2.f1.1",
+        "BCBlocks.3.2.f1.2"
+      ]
+    },
+    {
+      "name": "BCBlocks.3.3",
+      "transition": false,
+      "frequency": [
+        "BCBlocks.3.3.f2.0.block.0",
+        "BCBlocks.3.3.f2.0.block.1"
+      ],
+      "temporal": [
+        "BCBlocks.3.3.f1.0.block.0",
+        "BCBlocks.3.3.f1.0.block.1",
+        "BCBlocks.3.3.f1.0.block.2",
+        "BCBlocks.3.3.f1.1",
+        "BCBlocks.3.3.f1.2"
+      ]
+    }
+  ],
+  "classifier": [
+    "classifier.0",
+    "classifier.1",
+    "classifier.2",
+    "classifier.3"
+  ],
+  "ops": {
+    "cnn_head.0": {
+      "type": "conv",
+      "kernel": [
+        5,
+        5
+      ],
+      "stride": [
+        2,
+        1
+      ],
+      "padding": [
+        2,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": true,
+      "accumulator_abs_bound": 403225
+    },
+    "cnn_head.1": {
+      "type": "bn"
+    },
+    "cnn_head.2": {
+      "type": "relu"
+    },
+    "BCBlocks.0.0.f2.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 258064
+    },
+    "BCBlocks.0.0.f2.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.0.0.f2.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.0.0.f2.1.block.0": {
+      "type": "conv",
+      "kernel": [
+        3,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        1,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 8,
+      "causal": false,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.0.0.f2.1.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.0.0.f1.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        3
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 8,
+      "causal": true,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.0.0.f1.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.0.0.f1.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.0.0.f1.1": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 129032
+    },
+    "BCBlocks.0.0.f1.2": {
+      "type": "identity"
+    },
+    "BCBlocks.0.1.f2.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        3,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        1,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 8,
+      "causal": false,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.0.1.f2.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.0.1.f1.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        3
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 8,
+      "causal": true,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.0.1.f1.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.0.1.f1.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.0.1.f1.1": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 129032
+    },
+    "BCBlocks.0.1.f1.2": {
+      "type": "identity"
+    },
+    "BCBlocks.1.0.f2.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 129032
+    },
+    "BCBlocks.1.0.f2.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.1.0.f2.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.1.0.f2.1.block.0": {
+      "type": "conv",
+      "kernel": [
+        3,
+        1
+      ],
+      "stride": [
+        2,
+        1
+      ],
+      "padding": [
+        1,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 8,
+      "causal": false,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.1.0.f2.1.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.1.0.f1.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        3
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        2
+      ],
+      "groups": 8,
+      "causal": true,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.1.0.f1.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.1.0.f1.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.1.0.f1.1": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 129032
+    },
+    "BCBlocks.1.0.f1.2": {
+      "type": "identity"
+    },
+    "BCBlocks.1.1.f2.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        3,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        1,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 8,
+      "causal": false,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.1.1.f2.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.1.1.f1.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        3
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        2
+      ],
+      "groups": 8,
+      "causal": true,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.1.1.f1.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.1.1.f1.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.1.1.f1.1": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 129032
+    },
+    "BCBlocks.1.1.f1.2": {
+      "type": "identity"
+    },
+    "BCBlocks.2.0.f2.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 129032
+    },
+    "BCBlocks.2.0.f2.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.2.0.f2.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.2.0.f2.1.block.0": {
+      "type": "conv",
+      "kernel": [
+        3,
+        1
+      ],
+      "stride": [
+        2,
+        1
+      ],
+      "padding": [
+        1,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 16,
+      "causal": false,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.2.0.f2.1.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.2.0.f1.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        3
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        4
+      ],
+      "groups": 16,
+      "causal": true,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.2.0.f1.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.2.0.f1.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.2.0.f1.1": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 258064
+    },
+    "BCBlocks.2.0.f1.2": {
+      "type": "identity"
+    },
+    "BCBlocks.2.1.f2.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        3,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        1,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 16,
+      "causal": false,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.2.1.f2.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.2.1.f1.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        3
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        4
+      ],
+      "groups": 16,
+      "causal": true,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.2.1.f1.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.2.1.f1.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.2.1.f1.1": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 258064
+    },
+    "BCBlocks.2.1.f1.2": {
+      "type": "identity"
+    },
+    "BCBlocks.2.2.f2.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        3,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        1,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 16,
+      "causal": false,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.2.2.f2.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.2.2.f1.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        3
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        4
+      ],
+      "groups": 16,
+      "causal": true,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.2.2.f1.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.2.2.f1.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.2.2.f1.1": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 258064
+    },
+    "BCBlocks.2.2.f1.2": {
+      "type": "identity"
+    },
+    "BCBlocks.2.3.f2.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        3,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        1,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 16,
+      "causal": false,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.2.3.f2.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.2.3.f1.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        3
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        4
+      ],
+      "groups": 16,
+      "causal": true,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.2.3.f1.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.2.3.f1.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.2.3.f1.1": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 258064
+    },
+    "BCBlocks.2.3.f1.2": {
+      "type": "identity"
+    },
+    "BCBlocks.3.0.f2.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 258064
+    },
+    "BCBlocks.3.0.f2.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.3.0.f2.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.3.0.f2.1.block.0": {
+      "type": "conv",
+      "kernel": [
+        3,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        1,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 16,
+      "causal": false,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.3.0.f2.1.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.3.0.f1.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        3
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        8
+      ],
+      "groups": 16,
+      "causal": true,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.3.0.f1.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.3.0.f1.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.3.0.f1.1": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 258064
+    },
+    "BCBlocks.3.0.f1.2": {
+      "type": "identity"
+    },
+    "BCBlocks.3.1.f2.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        3,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        1,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 16,
+      "causal": false,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.3.1.f2.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.3.1.f1.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        3
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        8
+      ],
+      "groups": 16,
+      "causal": true,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.3.1.f1.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.3.1.f1.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.3.1.f1.1": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 258064
+    },
+    "BCBlocks.3.1.f1.2": {
+      "type": "identity"
+    },
+    "BCBlocks.3.2.f2.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        3,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        1,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 16,
+      "causal": false,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.3.2.f2.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.3.2.f1.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        3
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        8
+      ],
+      "groups": 16,
+      "causal": true,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.3.2.f1.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.3.2.f1.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.3.2.f1.1": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 258064
+    },
+    "BCBlocks.3.2.f1.2": {
+      "type": "identity"
+    },
+    "BCBlocks.3.3.f2.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        3,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        1,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 16,
+      "causal": false,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.3.3.f2.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.3.3.f1.0.block.0": {
+      "type": "conv",
+      "kernel": [
+        1,
+        3
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        8
+      ],
+      "groups": 16,
+      "causal": true,
+      "accumulator_abs_bound": 48387
+    },
+    "BCBlocks.3.3.f1.0.block.1": {
+      "type": "bn"
+    },
+    "BCBlocks.3.3.f1.0.block.2": {
+      "type": "relu"
+    },
+    "BCBlocks.3.3.f1.1": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 258064
+    },
+    "BCBlocks.3.3.f1.2": {
+      "type": "identity"
+    },
+    "classifier.0": {
+      "type": "conv",
+      "kernel": [
+        5,
+        5
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 16,
+      "causal": true,
+      "accumulator_abs_bound": 403225
+    },
+    "classifier.1": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 258064
+    },
+    "classifier.2": {
+      "type": "bn"
+    },
+    "classifier.3": {
+      "type": "relu"
+    },
+    "classifier.5": {
+      "type": "conv",
+      "kernel": [
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        0,
+        0
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "causal": false,
+      "accumulator_abs_bound": 516128
+    }
+  },
+  "input_dtype": "int8",
+  "input_feature_scale": 0.10878354921115665,
+  "input_zero_point": 0,
+  "logit_dtype": "int32",
+  "logit_scale_power_of_two": -20,
+  "arithmetic": "signed RNE ties-even, symmetric clamp [-127,127], INT32 conv accum, checked INT64 fixed-point products",
+  "silu": "integer LUT [-32,32], step 1/1024, Q20 values; outside use zero/identity",
+  "tensor_sha256": "f3c3aa4dea19fb2fa42bb00c0bbda58d75fbd59a3c2130a179686086e9607cc9",
+  "source_checkpoint_sha256": "8c7f4a5a7f47d2dd33bad4328209b4bdec7cdc9c83a526dc633c89b53af09613",
+  "source_quantized_artifact_sha256": "ec1d86e4093680193cb3e84272d8b7cc6dd23a8cd2f260624ea030729af387aa",
+  "frontend": "external float Hamming LogMel 40x101 then round/clip using input_feature_scale; integer core starts at INT8 features",
+  "limitation": "software integer reference; not ABI2 deployment image; temporary fixed-point tensors are not the earlier INT8 streaming-cache implementation"
+}

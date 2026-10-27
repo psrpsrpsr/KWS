@@ -153,7 +153,8 @@ def boundary_modules(model):
 
 
 class HistogramObserver:
-    def __init__(self, bins=4096):
+    def __init__(self, bins=4096, expected_boundaries=81):
+        self.expected_boundaries = expected_boundaries
         self.bins = bins
         self.mode = "range"
         self.stats = {}
@@ -207,8 +208,8 @@ class HistogramObserver:
                          selected_fraction=float(candidates[selected] / full_scale),
                          histogram_mse=float(mse[selected]), histogram_bins=self.bins,
                          histogram_min=low, histogram_max=high)
-        if len(self.scales) != 81:
-            raise ValueError("All 81 output scales must be calibrated")
+        if len(self.scales) != self.expected_boundaries:
+            raise ValueError(f"All {self.expected_boundaries} output scales must be calibrated")
 
 
 def observe_pass(model, x, input_scale, modules, observer, batch_size):

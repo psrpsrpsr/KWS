@@ -978,7 +978,7 @@ def compile_program(
         _require(components, f"descriptor[{index}] has no operator component")
         primary = components[0]
         role = descriptor.get("role")
-        is_ssn = role == "spatial_ssn"
+        is_ssn = primary.get("graph_op") == "ssn_conv2d"
         is_silu = descriptor.get("fusion", {}).get("kind") == "TEMPORAL_SILU_LUT"
         is_weighted = opcode in _WEIGHTED_OPS
 
@@ -1190,11 +1190,12 @@ def compile_program(
             }
         )
 
-    _require(raw_weight_bytes == PRODUCTION_RAW_WEIGHT_BYTES, f"raw W8 bytes {raw_weight_bytes} != 6804")
-    _require(len(logical_weights) == PRODUCTION_WEIGHT_IMAGE_BYTES, f"logical W8 image bytes {len(logical_weights)} != 6864")
-    _require(len(parameter_records) == PRODUCTION_PARAMETER_RECORDS, f"parameter records {len(parameter_records)} != 1700")
-    _require(len(lut_backing) == PRODUCTION_LUT_BYTES and len(lut_allocations) == 12, "LUT allocation is not 12x256 bytes")
-    _require(total_parameter_padding == 150, f"parameter padding records {total_parameter_padding} != 150")
+    v3 = lowering_mod.is_v3_bundle(canonical_bundle)
+    _require(raw_weight_bytes == (5536 if v3 else PRODUCTION_RAW_WEIGHT_BYTES), "raw W8 size differs from profile")
+    _require(len(logical_weights) == (5536 if v3 else PRODUCTION_WEIGHT_IMAGE_BYTES), "aligned W8 size differs from profile")
+    _require(len(parameter_records) == (880 if v3 else PRODUCTION_PARAMETER_RECORDS), "parameter count differs from profile")
+    _require(len(lut_backing) == (0 if v3 else PRODUCTION_LUT_BYTES) and len(lut_allocations) == (0 if v3 else 12), "LUT allocation differs from profile")
+    _require(total_parameter_padding == (162 if v3 else 150), "parameter padding differs from profile")
     decoded_descriptors = [abi.unpack_descriptor(raw) for raw in descriptor_payloads]
     cim_count = sum(item["engine"] == abi.ENGINES["CIM"] for item in decoded_descriptors)
     nfu_count = sum(item["engine"] == abi.ENGINES["NFU"] for item in decoded_descriptors)
@@ -1215,8 +1216,9 @@ def compile_program(
         "only descriptor 68 may be last",
     )
     _require(
-        sum(bool(abi.unpack_descriptor(raw)["fuse_silu"]) for raw in descriptor_payloads) == 12,
-        "SiLU fusion count is not 12",
+        sum(bool(abi.unpack_descriptor(raw)["fuse_silu"]) for raw in descriptor_payloads)
+        == (0 if lowering_mod.is_v3_bundle(canonical_bundle) else 12),
+        "SiLU fusion count differs from supported deployment profile",
     )
 
     for index, raw in enumerate(descriptor_payloads):

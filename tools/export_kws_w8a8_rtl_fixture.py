@@ -175,11 +175,14 @@ def _golden_metadata(golden: bundle_reader.LoadedBundle) -> Mapping[str, Any]:
         "golden metadata format is not bcresnet_integer_golden_v1",
     )
     captures = metadata.get("node_captures")
+    profile = metadata.get('deployment_profile')
+    _require(profile in (None, 'causal_bn_relu_881616_v1'), 'Unknown deployment profile')
+    node_count = 69 if profile else GRAPH_NODE_COUNT
     _require(
-        metadata.get("node_capture_count") == GRAPH_NODE_COUNT
+        metadata.get("node_capture_count") == node_count
         and isinstance(captures, list)
-        and len(captures) == GRAPH_NODE_COUNT,
-        "golden bundle must contain exactly 81 ordered node captures",
+        and len(captures) == node_count,
+        "golden node count differs from deployment profile",
     )
     _require(
         type(metadata.get("num_samples")) is int and metadata["num_samples"] > 0,
@@ -253,6 +256,11 @@ def build_fixture(
 
     golden = bundle_reader.load_bundle(golden_bundle)
     golden_meta = _golden_metadata(golden)
+    v3 = golden_meta.get('deployment_profile') == 'causal_bn_relu_881616_v1'
+    node_count = 69 if v3 else GRAPH_NODE_COUNT
+    pre_lut_count = 0 if v3 else PRE_LUT_COUNT
+    _require(not v3 or (validated['header']['model_id'], validated['header']['program_id']) ==
+             (0x56423331, 0x56503331), 'V3 fixture image identity mismatch')
     _require(
         type(sample_index) is int and 0 <= sample_index < golden_meta["num_samples"],
         "sample index is outside the golden bundle",
@@ -318,12 +326,12 @@ def build_fixture(
         node_map.append(node_tuple)
         flattened_nodes.extend(node_tuple)
     _require(
-        flattened_nodes == list(range(GRAPH_NODE_COUNT)),
-        "descriptor graph-node map must cover ordered nodes 0..80 exactly once",
+        flattened_nodes == list(range(node_count)),
+        "descriptor graph-node map must cover ordered profile nodes exactly once",
     )
     _require(
-        sum(len(nodes) == 2 for nodes in node_map) == PRE_LUT_COUNT,
-        "packed program must contain exactly 12 pre-LUT boundaries",
+        sum(len(nodes) == 2 for nodes in node_map) == pre_lut_count,
+        "packed program pre-LUT count differs from deployment profile",
     )
 
     captures = golden_meta["node_captures"]
@@ -648,7 +656,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     action = "checked" if args.check else "exported"
     print(
         f"PASS: {action} sample={args.sample_index} descriptors={DESCRIPTOR_COUNT} "
-        f"post={DESCRIPTOR_COUNT} pre_lut={PRE_LUT_COUNT} "
+        f"post={DESCRIPTOR_COUNT} "
         f"fixture_sha256={fixture.manifest_sha256} output={output}"
     )
     return 0

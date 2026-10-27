@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "no_floating_tensor_ops_executed": true,
+  "integer_tensor_dispatch_calls": 5319,
+  "golden_reload_bit_exact": true,
+  "qat_prediction_agreement": 4882,
+  "samples": 4890,
+  "max_logit_abs_error": 0.5668134689331055
+}

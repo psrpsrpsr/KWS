@@ -242,10 +242,13 @@ def _validate_rtl_schedule(schedule: dict) -> None:
             len(schedule["tensors"]) == 70,
             "unsupported fixed production RTL topology")
     causal = schedule["profile"] == CAUSAL_PROFILE
+    v3 = (schedule['source']['model_id'], schedule['source']['program_id']) == (0x56423331, 0x56503331)
+    require(not v3 or causal, 'VB31 requires full causal semantics')
     fixed_model = dict(decision_lag=0 if causal else 58, output_tensor_id=69,
         first_decision_input_frame=100 if causal else 158,
         first_full_context_input_frame=216, gap_sum_bits=32, gap_min_signed_bits=15,
-        input_hop_samples=160, input_sample_rate_hz=16000, parameter_records=1700, lut_bytes=3072,
+        input_hop_samples=160, input_sample_rate_hz=16000,
+        parameter_records=880 if v3 else 1700, lut_bytes=0 if v3 else 3072,
         gap_ring_policy="DEPTH_W_PLUS_ONE_WRITE_NEW_BEFORE_READ_OLD")
     require(all(model[k] == v for k, v in fixed_model.items()), "unsupported fixed RTL model metadata")
     source = schedule["source"]

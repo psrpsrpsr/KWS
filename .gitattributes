@@ -27,3 +27,5 @@ soc/** -text whitespace=cr-at-eol
 *.npz binary
 *.npy binary
 *.bin binary
+# V3 source package checksums cover exact original bytes.
+model/hamming_qat_integer_with_source_1021/** -text whitespace=cr-at-eol

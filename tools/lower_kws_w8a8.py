@@ -529,6 +529,31 @@ def _expected_graph_layout() -> list[dict[str, Any]]:
 
 EXPECTED_GRAPH_LAYOUT = tuple(_expected_graph_layout())
 
+V3_PROFILE = "causal_bn_relu_881616_v1"
+
+
+def is_v3_bundle(bundle):
+    profile = bundle.manifest.get("metadata", {}).get("deployment_profile")
+    _require(profile in (None, V3_PROFILE), "unsupported deployment profile")
+    return profile == V3_PROFILE
+
+
+def graph_layout(bundle):
+    if not is_v3_bundle(bundle):
+        return EXPECTED_GRAPH_LAYOUT
+    result = []
+    for entry in EXPECTED_GRAPH_LAYOUT:
+        if entry["role"] == "silu":
+            continue
+        item = copy.deepcopy(entry)
+        item["inputs"] = [n[:-5]+".temporal" if n.endswith(".silu") else n for n in item["inputs"]]
+        if item["role"] == "spatial_ssn":
+            item["op"] = "conv2d"
+        if item["role"] == "temporal":
+            item["role"] = "temporal_silu"  # Existing control-route name; no LUT fusion.
+        result.append(item)
+    return tuple(result)
+
 
 def _validate_bundle_contract(bundle: bundle_reader.LoadedBundle) -> list[Mapping[str, Any]]:
     manifest = _mapping(bundle.manifest, "manifest")
@@ -543,7 +568,10 @@ def _validate_bundle_contract(bundle: bundle_reader.LoadedBundle) -> list[Mappin
     _require(graph.get("input_names") == ["input"], "graph input_names must be ['input']")
     _require(graph.get("output_names") == ["logits"], "graph output_names must be ['logits']")
     nodes = _sequence(graph.get("nodes"), "manifest.graph.nodes")
-    _require(len(nodes) == GRAPH_NODE_COUNT, "canonical KWS graph must contain exactly 81 nodes")
+    layout = graph_layout(bundle)
+    v3 = is_v3_bundle(bundle)
+    fusion_pairs = () if v3 else TEMPORAL_SILU_FUSION_PAIRS
+    _require(len(nodes) == len(layout), "canonical KWS node count differs from supported profile")
 
     metadata = _mapping(manifest.get("metadata"), "manifest.metadata")
     numeric = _mapping(metadata.get("numeric_contract"), "manifest.metadata.numeric_contract")
@@ -593,7 +621,7 @@ def _validate_bundle_contract(bundle: bundle_reader.LoadedBundle) -> list[Mappin
 
     operation_counts: Counter[str] = Counter()
     seen_names = {"input"}
-    for index, (node_value, expected) in enumerate(zip(nodes, EXPECTED_GRAPH_LAYOUT)):
+    for index, (node_value, expected) in enumerate(zip(nodes, layout)):
         where = f"manifest.graph.nodes[{index}]"
         node = _mapping(node_value, where)
         _require(node.get("type") == "IntegerNode", f"{where}.type must be 'IntegerNode'")
@@ -610,15 +638,16 @@ def _validate_bundle_contract(bundle: bundle_reader.LoadedBundle) -> list[Mappin
 
     _require(
         operation_counts
-        == Counter({"conv2d": 32, "ssn_conv2d": 12, "avg_pool2d": 13, "lut": 12, "add": 12}),
+        == (Counter({"conv2d": 44, "avg_pool2d": 13, "add": 12}) if v3 else
+            Counter({"conv2d": 32, "ssn_conv2d": 12, "avg_pool2d": 13, "lut": 12, "add": 12})),
         f"canonical operation counts changed: {dict(operation_counts)}",
     )
     actual_luts = tuple(index for index, node in enumerate(nodes) if node.get("op") == "lut")
     _require(
-        actual_luts == tuple(pair[1] for pair in TEMPORAL_SILU_FUSION_PAIRS),
+        actual_luts == tuple(pair[1] for pair in fusion_pairs),
         "LUT node indices no longer match the twelve frozen temporal->SiLU pairs",
     )
-    for temporal_index, silu_index in TEMPORAL_SILU_FUSION_PAIRS:
+    for temporal_index, silu_index in fusion_pairs:
         temporal = nodes[temporal_index]
         silu = nodes[silu_index]
         _require(silu_index == temporal_index + 1, "fusion pair must be adjacent")
@@ -1352,8 +1381,10 @@ def lower_bundle(bundle: bundle_reader.LoadedBundle) -> dict[str, Any]:
     )
     _require(shapes["logits"] == (12, 1, 1), "inferred graph output is not [N,12,1,1]")
 
-    fusion_by_temporal = dict(TEMPORAL_SILU_FUSION_PAIRS)
-    fused_lut_indices = {silu for _, silu in TEMPORAL_SILU_FUSION_PAIRS}
+    fusion_pairs = () if is_v3_bundle(bundle) else TEMPORAL_SILU_FUSION_PAIRS
+    layout = graph_layout(bundle)
+    fusion_by_temporal = dict(fusion_pairs)
+    fused_lut_indices = {silu for _, silu in fusion_pairs}
     descriptors: list[dict[str, Any]] = []
     node_to_descriptor: list[dict[str, Any]] = []
     micro_checkpoints: list[dict[str, Any]] = []
@@ -1362,7 +1393,7 @@ def lower_bundle(bundle: bundle_reader.LoadedBundle) -> dict[str, Any]:
     while node_index < len(nodes):
         if node_index in fused_lut_indices:
             raise LoweringError(f"internal fusion walk reached standalone LUT node {node_index}")
-        expected = EXPECTED_GRAPH_LAYOUT[node_index]
+        expected = layout[node_index]
         role = expected["role"]
         component_indices = [node_index]
         descriptor_role = role
@@ -1471,12 +1502,12 @@ def lower_bundle(bundle: bundle_reader.LoadedBundle) -> dict[str, Any]:
         node_index = component_indices[-1] + 1
 
     _require(len(descriptors) == DESCRIPTOR_COUNT, "lowering did not produce exactly 69 descriptors")
-    _require(len(node_to_descriptor) == GRAPH_NODE_COUNT, "not every graph node has descriptor provenance")
+    _require(len(node_to_descriptor) == len(nodes), "not every graph node has descriptor provenance")
     _require(
-        [entry["graph_node_index"] for entry in node_to_descriptor] == list(range(GRAPH_NODE_COUNT)),
+        [entry["graph_node_index"] for entry in node_to_descriptor] == list(range(len(nodes))),
         "node-to-descriptor provenance is not complete and ordered",
     )
-    _require(len(micro_checkpoints) == 12, "lowering did not preserve twelve pre-LUT checkpoints")
+    _require(len(micro_checkpoints) == len(fusion_pairs), "lowering pre-LUT checkpoints mismatch")
     barrier_count = sum(item["schedule"]["phase_barrier"] for item in descriptors)
     swap_count = sum(item["schedule"]["swap_on_done"] for item in descriptors)
     logical_weight_bytes = sum(item["logical_byte_count"] for item in descriptors)
@@ -1485,7 +1516,7 @@ def lower_bundle(bundle: bundle_reader.LoadedBundle) -> dict[str, Any]:
     _require(barrier_count == EXPECTED_BARRIER_COUNT, "lowered barrier count is not 44")
     _require(swap_count == EXPECTED_SWAP_COUNT, "lowered swap count is not 20")
     _require(last_indices == [68], "only descriptor d68 may set last")
-    _require(logical_weight_bytes == 6804, "logical W8 weight payload must contain 6804 bytes")
+    _require(logical_weight_bytes == (5536 if is_v3_bundle(bundle) else 6804), "logical W8 weight payload differs from supported profile")
     _require(weighted_descriptor_count == 44, "exactly 44 descriptors must consume weights")
     _require(
         all(
@@ -1503,7 +1534,7 @@ def lower_bundle(bundle: bundle_reader.LoadedBundle) -> dict[str, Any]:
             "bundle_version": bundle.manifest["version"],
             "bundle_sha256": bundle.manifest["bundle_sha256"],
             "graph_type": bundle.manifest["graph"]["type"],
-            "graph_node_count": GRAPH_NODE_COUNT,
+            "graph_node_count": len(nodes),
             "input_names": ["input"],
             "output_names": ["logits"],
             "activation_shape_source": "metadata input plus integer Conv/Pool/NCHW-broadcast formulas",
@@ -1513,7 +1544,7 @@ def lower_bundle(bundle: bundle_reader.LoadedBundle) -> dict[str, Any]:
             "fusion_policy": "only_frozen_temporal_to_silu_lut_pairs",
             "parameter_binding_policy": "explicit_ordered_source_to_target_bindings_per_component",
             "weight_layout_policy": "raw_OIHW_concatenation_forbidden_use_descriptor_weight_layout",
-            "temporal_silu_fusion_pairs": [list(pair) for pair in TEMPORAL_SILU_FUSION_PAIRS],
+            "temporal_silu_fusion_pairs": [list(pair) for pair in fusion_pairs],
             "phase_barrier_count": barrier_count,
             "swap_on_done_count": swap_count,
             "weighted_descriptor_count": weighted_descriptor_count,
@@ -1660,7 +1691,8 @@ def audit_golden_shapes(
     _require(metadata.get("format") == "bcresnet_integer_golden_v1", "golden bundle format mismatch")
     samples = _plain_int(metadata.get("num_samples"), "golden.metadata.num_samples", minimum=1)
     captures = _sequence(metadata.get("node_captures"), "golden.metadata.node_captures")
-    _require(len(captures) == GRAPH_NODE_COUNT, "golden bundle must contain 81 node captures")
+    node_count = lowering["source"]["graph_node_count"]
+    _require(node_count in (69, 81) and len(captures) == node_count, "golden node count differs from lowering")
     provenance = _sequence(lowering.get("node_to_descriptor"), "lowering.node_to_descriptor")
     descriptors = _sequence(lowering.get("descriptors"), "lowering.descriptors")
     shape_by_node: dict[int, list[int | None]] = {}
@@ -1680,8 +1712,8 @@ def audit_golden_shapes(
     for item in descriptors:
         if len(item["graph_node_indices"]) == 1:
             shape_by_node[item["graph_node_indices"][0]] = item["output_tensor"]["shape_nchw"]
-    _require(len(provenance) == GRAPH_NODE_COUNT, "lowering provenance must contain 81 entries")
-    _require(len(shape_by_node) == GRAPH_NODE_COUNT, "lowering does not expose all 81 inferred shapes")
+    _require(len(provenance) == node_count, "lowering provenance count mismatch")
+    _require(len(shape_by_node) == node_count, "lowering inferred shape count mismatch")
     for index, capture_value in enumerate(captures):
         capture = _mapping(capture_value, f"golden.metadata.node_captures[{index}]")
         expected_shape = shape_by_node[index]
