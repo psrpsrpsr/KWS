@@ -24,7 +24,12 @@ def main():
             text = text.replace(old, new)
         return text
     errors, verified, hashes = [], [], {}
-    paths = git('ls-tree', '-r', '--name-only', base, 'rtl', 'generated', 'spec').decode().splitlines()
+    # The baseline has the standalone root layout even when this tool runs
+    # below targets/nc_a0_single_macro in NebulaCore. Never apply cwd prefixes.
+    paths = git('ls-tree', '--full-tree', '-r', '--name-only', base,
+                'rtl', 'generated', 'spec').decode().splitlines()
+    if not paths:
+        raise RuntimeError('empty baseline inventory; cannot establish relocation equivalence')
     for old in paths:
         new = moves.get(old, old)
         path = ROOT/new

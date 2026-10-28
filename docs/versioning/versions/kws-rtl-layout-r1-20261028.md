@@ -4,7 +4,7 @@
 
 从 `e015b2b61b24ced23ebad9bc30a8c82ef4522837` 整理生产 RTL 至 `rtl/kws/`。
 产品仍为 V3：VB31/VP31、N32/M4/R18、STR1-only；没有改变模型、硬件功能、RAM 容量或延迟契约。
-源码分支 `codex/kws-rtl-layout-r1`；新标签 `kws-rtl-layout-r1-source-20261028`（独立布局）和
+源码分支 `codex/kws-rtl-layout-r1`；新标签 `kws-rtl-layout-r1-source-final-20261028`（独立布局）和
 `kws-rtl-layout-r1-20261028`（NebulaCore 布局），不移动既有 V2/V3 标签。
 
 55 个文件迁移到 compute / stream / frontend / control / soc；旧 finite/A24 源码及测试名保留。
@@ -29,6 +29,8 @@ filelist、include、运行/综合脚本、FE 表生成路径、SoC JSON/TXT、�
 SoC 当前 699 RTL / 798 SIM 条目，路径存在、TXT 与 JSON 同序；SIM 沿用原一项重复条目。
 
 ## 发现的问题及处理
+
+- NebulaCore 子目录复核发现 Git 相对路径导致基线清单为空；检查器改用 `--full-tree`，空基线直接失败，发布布局复验必须实际比较全部 159 项。
 
 - FE 审计的硬编码路径、同目录 Hamming include 模拟夹具及跨报告源码比较遗漏新 control 路径：已修复，57 项回归通过；历史路径仍可审计。
 - 开发过程中错误的 unittest 启动方式及两次历史测试加载方式导致失败，已使用正确入口复验；初次失败日志一并保留。
