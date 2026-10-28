@@ -1,0 +1,24 @@
+PASS E:\miniconda\python.exe ['-X', 'utf8', '-B']
+PASS E:\miniconda\python.exe ['-X', 'utf8', '-B']
+PASS E:\miniconda\python.exe ['-X', 'utf8', '-B']
+PASS E:\miniconda\python.exe ['-X', 'utf8', '-B']
+PASS E:\miniconda\python.exe ['-X', 'utf8', '-B']
+PASS E:/wenxian/mingw64/bin/gcc.exe ['-std=c11', '-Wall', '-Wextra']
+PASS E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\v3_recovery_checks_r2\model_loader.exe []
+PASS E:/wenxian/mingw64/bin/gcc.exe ['-std=c11', '-Wall', '-Wextra']
+PASS E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\v3_recovery_checks_r2\host.exe []
+PASS 17 hash-bound RTL reports build\v3_recovery_acceptance.json
+PACKED PASS 1 12
+PACKED PASS 2 12
+PACKED PASS 3 12
+PACKED PASS 4 12
+PACKED PASS 5 12
+PACKED PASS 6 12
+PACKED PASS 7 12
+PACKED PASS 8 12
+PACKED PASS 9 12
+PACKED PASS 10 12
+PACKED PASS 11 12
+PACKED PASS 12 12
+[PASS] v3_identity_tb default
+REPORT E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\kws-stream-rtl-20261028-024500-e8e74aaa\report.json

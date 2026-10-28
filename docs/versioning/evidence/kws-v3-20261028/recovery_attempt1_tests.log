@@ -1,0 +1,168 @@
+........................................................EEEEEECAMPAIGN=E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\c003b97e5ec6461f9536cb41291a2d3b\fc7b43bf5f914b108f42e1de4eb059e0\campaign.json
+INTERRUPTED E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\c003b97e5ec6461f9536cb41291a2d3b\fc7b43bf5f914b108f42e1de4eb059e0\campaign.json
+CAMPAIGN=E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\c003b97e5ec6461f9536cb41291a2d3b\97713e45b0f04b4a89e46735ffd6cd52\campaign.json
+FAILED E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\c003b97e5ec6461f9536cb41291a2d3b\97713e45b0f04b4a89e46735ffd6cd52\campaign.json
+CAMPAIGN=E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\c003b97e5ec6461f9536cb41291a2d3b\9b54005088924e47a779998a9cb7cf52\campaign.json
+FAILED E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\c003b97e5ec6461f9536cb41291a2d3b\9b54005088924e47a779998a9cb7cf52\campaign.json
+.CAMPAIGN=E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\1d91d3a4c47649f1be4ab14124aeaf06\campaign\campaign.json
+FAILED E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\1d91d3a4c47649f1be4ab14124aeaf06\campaign\campaign.json
+.EOUTPUT=E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\0972b338f8fc4f1e8fce868061007b7a\sta
+npu: frozen, no Vivado launched
+frontend: frozen, no Vivado launched
+SUMMARY=E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\0972b338f8fc4f1e8fce868061007b7a\sta\summary.json
+.OUTPUT=E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\d3df39cd87d6432e906f8cf0268b7b46\072560577ce949d9a7b7fffdfd39edb6
+SUMMARY=E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\d3df39cd87d6432e906f8cf0268b7b46\072560577ce949d9a7b7fffdfd39edb6\summary.json
+OUTPUT=E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\d3df39cd87d6432e906f8cf0268b7b46\05571ad8ec8646f4878444e76f2588d0
+SUMMARY=E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\d3df39cd87d6432e906f8cf0268b7b46\05571ad8ec8646f4878444e76f2588d0\summary.json
+OUTPUT=E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\d3df39cd87d6432e906f8cf0268b7b46\d04d291f4b214d3ca089737d7513390c
+SUMMARY=E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\d3df39cd87d6432e906f8cf0268b7b46\d04d291f4b214d3ca089737d7513390c\summary.json
+.[FAIL] not cleaned
+REPORT E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\1ea34dc0fa0d463eaaa45dc804c06f44\repo\build\kws-stream-rtl-20261028-024239-453b0d71\report.json
+.REPORT E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\a174b5a3c501497d9f4e42d43a6f06dd\repo\build\kws-stream-rtl-20261028-024239-5855fe22\report.json
+.[PASS] mock default
+REPORT E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\c64c166f08b543f6b4d4c7ebe75713dd\repo\build\kws-stream-rtl-20261028-024239-78c2a3bc\report.json
+.[PASS] mock default
+REPORT E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\dffa197f8fed4c329026f90e79cb13fb\repo\build\kws-stream-rtl-20261028-024239-a41a5b6e\report.json
+.REPORT E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\b85a1815e14c42bcbbe7988b40bc29c1\repo\build\kws-stream-rtl-20261028-024239-9eedcf28\report.json
+.[PASS] mock default
+REPORT E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\build\runner-lifecycle-tests\6f0cfaf1943e40a0be660830c1ae2d4f\repo\build\kws-stream-rtl-20261028-024239-030e1732\report.json
+.
+======================================================================
+ERROR: test_causal_first_window_and_clean_window_are_distinct (tools.test_kws_stream_causal.CausalStreamContractTests.test_causal_first_window_and_clean_window_are_distinct)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\test_kws_stream_causal.py", line 93, in test_causal_first_window_and_clean_window_are_distinct
+    schedule, _ = synthetic_causal_schedule()
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\test_kws_stream_causal.py", line 25, in synthetic_causal_schedule
+    value = read_json(DEFAULT_OUT/"stream_schedule.json")
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\kws_stream_common.py", line 55, in read_json
+    value = json.loads(Path(path).read_bytes(), object_pairs_hook=_object,
+                       ~~~~~~~~~~~~~~~~~~~~~^^
+  File "E:\miniconda\Lib\pathlib\_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "E:\miniconda\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\24212020150\\intern\\achieve_memory\\build\\recovery-kws-v3-20261028\\build\\kws_stream_v1\\stream_schedule.json'
+
+======================================================================
+ERROR: test_export_preserves_legacy_rom_and_emits_explicit_context (tools.test_kws_stream_causal.CausalStreamContractTests.test_export_preserves_legacy_rom_and_emits_explicit_context)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\test_kws_stream_causal.py", line 125, in test_export_preserves_legacy_rom_and_emits_explicit_context
+    schedule, _ = synthetic_causal_schedule()
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\test_kws_stream_causal.py", line 25, in synthetic_causal_schedule
+    value = read_json(DEFAULT_OUT/"stream_schedule.json")
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\kws_stream_common.py", line 55, in read_json
+    value = json.loads(Path(path).read_bytes(), object_pairs_hook=_object,
+                       ~~~~~~~~~~~~~~~~~~~~~^^
+  File "E:\miniconda\Lib\pathlib\_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "E:\miniconda\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\24212020150\\intern\\achieve_memory\\build\\recovery-kws-v3-20261028\\build\\kws_stream_v1\\stream_schedule.json'
+
+======================================================================
+ERROR: test_independent_dependency_propagation_and_ring_ledger (tools.test_kws_stream_causal.CausalStreamContractTests.test_independent_dependency_propagation_and_ring_ledger)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\test_kws_stream_causal.py", line 77, in test_independent_dependency_propagation_and_ring_ledger
+    schedule, dependencies = synthetic_causal_schedule()
+                             ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\test_kws_stream_causal.py", line 25, in synthetic_causal_schedule
+    value = read_json(DEFAULT_OUT/"stream_schedule.json")
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\kws_stream_common.py", line 55, in read_json
+    value = json.loads(Path(path).read_bytes(), object_pairs_hook=_object,
+                       ~~~~~~~~~~~~~~~~~~~~~^^
+  File "E:\miniconda\Lib\pathlib\_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "E:\miniconda\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\24212020150\\intern\\achieve_memory\\build\\recovery-kws-v3-20261028\\build\\kws_stream_v1\\stream_schedule.json'
+
+======================================================================
+ERROR: test_model_fixture_mismatch_is_rejected_before_simulation (tools.test_kws_stream_causal.CausalStreamContractTests.test_model_fixture_mismatch_is_rejected_before_simulation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\test_kws_stream_causal.py", line 149, in test_model_fixture_mismatch_is_rejected_before_simulation
+    schedule, _ = synthetic_causal_schedule()
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\test_kws_stream_causal.py", line 25, in synthetic_causal_schedule
+    value = read_json(DEFAULT_OUT/"stream_schedule.json")
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\kws_stream_common.py", line 55, in read_json
+    value = json.loads(Path(path).read_bytes(), object_pairs_hook=_object,
+                       ~~~~~~~~~~~~~~~~~~~~~^^
+  File "E:\miniconda\Lib\pathlib\_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "E:\miniconda\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\24212020150\\intern\\achieve_memory\\build\\recovery-kws-v3-20261028\\build\\kws_stream_v1\\stream_schedule.json'
+
+======================================================================
+ERROR: test_reject_profile_tap_age_history_and_depth_mismatches (tools.test_kws_stream_causal.CausalStreamContractTests.test_reject_profile_tap_age_history_and_depth_mismatches)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\test_kws_stream_causal.py", line 108, in test_reject_profile_tap_age_history_and_depth_mismatches
+    schedule, _ = synthetic_causal_schedule()
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\test_kws_stream_causal.py", line 25, in synthetic_causal_schedule
+    value = read_json(DEFAULT_OUT/"stream_schedule.json")
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\kws_stream_common.py", line 55, in read_json
+    value = json.loads(Path(path).read_bytes(), object_pairs_hook=_object,
+                       ~~~~~~~~~~~~~~~~~~~~~^^
+  File "E:\miniconda\Lib\pathlib\_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "E:\miniconda\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\24212020150\\intern\\achieve_memory\\build\\recovery-kws-v3-20261028\\build\\kws_stream_v1\\stream_schedule.json'
+
+======================================================================
+ERROR: test_sta_freezes_selected_rom_without_changing_source_profile (tools.test_kws_stream_causal.CausalStreamContractTests.test_sta_freezes_selected_rom_without_changing_source_profile)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\test_kws_stream_causal.py", line 161, in test_sta_freezes_selected_rom_without_changing_source_profile
+    schedule, _ = synthetic_causal_schedule()
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\test_kws_stream_causal.py", line 25, in synthetic_causal_schedule
+    value = read_json(DEFAULT_OUT/"stream_schedule.json")
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\tools\kws_stream_common.py", line 55, in read_json
+    value = json.loads(Path(path).read_bytes(), object_pairs_hook=_object,
+                       ~~~~~~~~~~~~~~~~~~~~~^^
+  File "E:\miniconda\Lib\pathlib\_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "E:\miniconda\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\24212020150\\intern\\achieve_memory\\build\\recovery-kws-v3-20261028\\build\\kws_stream_v1\\stream_schedule.json'
+
+======================================================================
+ERROR: test_explicit_rom_is_frozen_even_when_bench_has_no_profile_include (scripts.test_kws_runner_lifecycle.RunnerLifecycleTests.test_explicit_rom_is_frozen_even_when_bench_has_no_profile_include)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\24212020150\intern\achieve_memory\build\recovery-kws-v3-20261028\scripts\test_kws_runner_lifecycle.py", line 196, in test_explicit_rom_is_frozen_even_when_bench_has_no_profile_include
+    (root/"fixture"/name).write_bytes((source/name).read_bytes())
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "E:\miniconda\Lib\pathlib\_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "E:\miniconda\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\24212020150\\intern\\achieve_memory\\build\\recovery-kws-v3-20261028\\build\\kws_causal_v1\\stream\\stream_schedule.json'
+
+----------------------------------------------------------------------
+Ran 73 tests in 15.718s
+
+FAILED (errors=7)

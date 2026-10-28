@@ -1,0 +1,14 @@
+
+****** xsim v2021.1 (64-bit)
+  **** SW Build 3247384 on Thu Jun 10 19:36:33 MDT 2021
+  **** IP Build 3246043 on Fri Jun 11 00:30:35 MDT 2021
+    ** Copyright 1986-2021 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v3_identity_tb_snapshot/xsim_script.tcl
+# xsim {v3_identity_tb_snapshot} -testplusarg "FIXTURE=E:/24212020150/intern/achieve_memory/build/recovery-kws-v3-20261028/build/kws-stream-rtl-20261028-024500-e8e74aaa/fixture" -testplusarg "FIXTURE_DIR=E:/24212020150/intern/achieve_memory/build/recovery-kws-v3-20261028/build/kws-stream-rtl-20261028-024500-e8e74aaa/fixture" -testplusarg "SEED=1" -autoloadwcfg -runall -onfinish quit -onerror quit -nosignalhandlers
+Time resolution is 1 ps
+run -all
+v3_identity_tb PASS checks=20 zero_lut=1
+$finish called at time : 29970 ns : File "E:/24212020150/intern/achieve_memory/build/recovery-kws-v3-20261028/build/kws-stream-rtl-20261028-024500-e8e74aaa/source/tb/v1/soc/v3_identity_tb.sv" Line 68
+exit 0
+INFO: [Common 17-206] Exiting xsim at Wed Oct 28 02:45:11 2026...

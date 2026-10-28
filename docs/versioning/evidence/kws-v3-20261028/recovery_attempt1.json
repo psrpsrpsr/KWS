@@ -1,0 +1,74 @@
+{
+  "source_commit": "43e2c298188850b02611d2343683a6b40e9109f4",
+  "source_files": 4622,
+  "independent_root": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-kws-v3-20261028",
+  "archives": [
+    {
+      "archive": "releases/kws-v3-model-g1-20261028",
+      "created": 570,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-01",
+      "created": 3080,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-02",
+      "created": 949,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-03",
+      "created": 717,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-04",
+      "created": 696,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-05",
+      "created": 681,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-06",
+      "created": 694,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-07",
+      "created": 218,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-08",
+      "created": 2,
+      "identical": 0
+    }
+  ],
+  "checks": [
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-X",
+        "utf8",
+        "-B",
+        "scripts/check_kws_v3.py",
+        "--out",
+        "build/v3_recovery_checks",
+        "--gcc",
+        "E:/wenxian/mingw64/bin/gcc.exe"
+      ],
+      "returncode": 1,
+      "seconds": 22.968141299905255
+    }
+  ],
+  "passed": false,
+  "limitations": [
+    "Same installed toolchain; legacy Python regression still uses its original locally available model package.",
+    "Long RTL runs are hash-verified from frozen evidence; only identity RTL is newly simulated in this independent tree."
+  ]
+}

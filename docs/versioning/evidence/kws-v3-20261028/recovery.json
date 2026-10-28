@@ -1,0 +1,132 @@
+{
+  "source_commit": "43e2c298188850b02611d2343683a6b40e9109f4",
+  "source_files": 4622,
+  "independent_root": "E:\\24212020150\\intern\\achieve_memory\\build\\recovery-kws-v3-20261028",
+  "archives": [
+    {
+      "archive": "releases/kws-v3-model-g1-20261028",
+      "created": 570,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-01",
+      "created": 3080,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-02",
+      "created": 949,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-03",
+      "created": 717,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-04",
+      "created": 696,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-05",
+      "created": 681,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-06",
+      "created": 694,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-07",
+      "created": 218,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-20261028/part-08",
+      "created": 2,
+      "identical": 0
+    },
+    {
+      "archive": "releases/kws-v3-recovery-support-20261028",
+      "created": 3,
+      "identical": 0
+    }
+  ],
+  "checks": [
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-X",
+        "utf8",
+        "-B",
+        "scripts/check_kws_v3.py",
+        "--out",
+        "build/v3_recovery_checks_r2",
+        "--gcc",
+        "E:/wenxian/mingw64/bin/gcc.exe"
+      ],
+      "returncode": 0,
+      "seconds": 12.387270600069314
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-X",
+        "utf8",
+        "-B",
+        "tools/summarize_kws_v3.py",
+        "--selection",
+        "build/kws_v3/acceptance_selection.json",
+        "--out",
+        "build/v3_recovery_acceptance.json"
+      ],
+      "returncode": 0,
+      "seconds": 31.833215999999084
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-X",
+        "utf8",
+        "-B",
+        "tools/verify_kws_v3_program.py",
+        "--image",
+        "build/kws_v3/compile_r2/image/model_image.bin",
+        "--manifest",
+        "build/kws_v3/compile_r2/image/manifest.json",
+        "--golden",
+        "build/kws_v3/model_r1/canonical/golden",
+        "--report",
+        "build/v3_recovery_packed.json"
+      ],
+      "returncode": 0,
+      "seconds": 2.396677999990061
+    },
+    {
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-X",
+        "utf8",
+        "-B",
+        "scripts/run_kws_stream_rtl.py",
+        "--filelist",
+        "tb/v1/soc/v3_identity_files.f",
+        "--top",
+        "v3_identity_tb",
+        "--timeout",
+        "180"
+      ],
+      "returncode": 0,
+      "seconds": 11.821137699997053
+    }
+  ],
+  "passed": true,
+  "limitations": [
+    "Same installed toolchain; legacy Python regression still uses its original locally available model package.",
+    "Long RTL runs are hash-verified from frozen evidence; only identity RTL is newly simulated in this independent tree."
+  ],
+  "first_attempt": "recovery_attempt1.json: seven legacy fixture errors, repaired by three immutable support assets",
+  "support_archive_sha256": "2bfc5410e707263deb872d4904357fe8bb25a4c99e7773ea521d7d5987b8516c"
+}

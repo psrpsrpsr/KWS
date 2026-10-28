@@ -1,0 +1,25 @@
+{
+  "format": "kws_ignored_build_assets",
+  "version": 1,
+  "revision": "kws-v3-recovery-support-20261028",
+  "archive": "assets.zip",
+  "archive_sha256": "2bfc5410e707263deb872d4904357fe8bb25a4c99e7773ea521d7d5987b8516c",
+  "restore_policy": "create missing files; identical files retained; conflicts rejected before writing",
+  "files": [
+    {
+      "path": "build/kws_causal_v1/stream/kws_stream_schedule_rom.svh",
+      "bytes": 142968,
+      "sha256": "dba2187e48829556a5816b7b2c5272b913f2565fdc661b0ddbc0bcb1ed95a605"
+    },
+    {
+      "path": "build/kws_causal_v1/stream/stream_schedule.json",
+      "bytes": 123238,
+      "sha256": "eb7289bf859876122c6604c6d9280445a749cd3261c2b219b8283ec0e3976dc3"
+    },
+    {
+      "path": "build/kws_stream_v1/stream_schedule.json",
+      "bytes": 117950,
+      "sha256": "9dc6fa50b4f32e32c38ad9b0c055679a299f168257bf287da375e46c7cb5690b"
+    }
+  ]
+}

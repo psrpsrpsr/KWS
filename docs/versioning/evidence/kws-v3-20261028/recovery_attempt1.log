@@ -1,0 +1,4 @@
+PASS E:\miniconda\python.exe ['-X', 'utf8', '-B']
+PASS E:\miniconda\python.exe ['-X', 'utf8', '-B']
+PASS E:\miniconda\python.exe ['-X', 'utf8', '-B']
+FAIL E:\miniconda\python.exe ['-X', 'utf8', '-B']

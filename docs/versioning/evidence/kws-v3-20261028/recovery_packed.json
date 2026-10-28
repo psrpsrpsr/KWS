@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "samples": 12,
+  "nodes": 69,
+  "comparisons": 828,
+  "compared_values": 4421904,
+  "differences": 0,
+  "artifacts": {
+    "build\\kws_v3\\compile_r2\\image\\model_image.bin": "855328fb6ecd5e43c7ed2d75d1f4e83b9f477aa84a031dbe6796af72f3b08f22",
+    "build\\kws_v3\\compile_r2\\image\\manifest.json": "8443e88836f2eea25d0003564b46cb770bfd6daaea3b8dd58adfecb32e94ea9d",
+    "build\\kws_v3\\model_r1\\canonical\\golden\\manifest.json": "73977aba7bbc09d7a42cddc9b9432682e5acc882996c44ee566215936a772a5c"
+  },
+  "source_sha256": {
+    "tools\\verify_kws_v3_program.py": "a55afa51363efdcce64ed317d2ee199db4d5529d9a899751e780e6696b8e7329",
+    "tools\\kws_abi2_reference.py": "8030388860c993caf9b8c71bb63eae638793aea6ec968dece88e99b2f8e0214e",
+    "tools\\gen_npu_image_v2.py": "ebbd74a74b114fb9e2a2387d3f330b022ada59a0d1515e048feaaf2fb78003ab"
+  }
+}
