@@ -11,6 +11,8 @@
 - 17份RTL报告认证；保留失败、综合与完整SoC fpnew展开失败记录。8个新分卷及G1模型归档支持恢复。
 - 独立导出43e2c29并恢复7610项资产；软件、packed和identity RTL复验通过。3项旧回归输入单独补包，首次失败保留。
 - 逻辑RAM66300B；示例FPGA综合完成但临时IO hold仍为负，未做物理签核。见 [V3 交付记录](versions/kws-v3-20261028.md)。
+- 已发布并经ls-remote核对：feature分支与`kws-v3-20261028`为`deadf01`，源码标签为`d702076`；
+  保留31项远端适配，无target外改动。见[本地发布回执](evidence/kws-v3-remote-receipt-20261028.json)，冻结标签不移动。
 
 ## 2026-10-28 — V3 G2—G4 数字 RTL 与 STR1-only 接入
 
