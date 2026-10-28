@@ -31,7 +31,7 @@ def main():
     socrel = manifest.parent.relative_to(ROOT)
     ignore_cache = shutil.ignore_patterns('__pycache__', '*.pyc')
     shutil.copytree(manifest.parent, snap/socrel, ignore=ignore_cache)
-    for rel in ['rtl/v1', 'generated/abi2', 'generated/stream', 'generated/soc', 'generated/hw']:
+    for rel in ['rtl/v1', 'rtl/kws', 'generated/abi2', 'generated/stream', 'generated/soc', 'generated/hw']:
         shutil.copytree(ROOT/rel, snap/rel, ignore=ignore_cache)
     for rel in ['scripts/run_kws_soc_compile.py', 'scripts/kws_subprocess.py']:
         dst = snap/rel

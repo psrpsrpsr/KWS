@@ -3,7 +3,7 @@
 module kws_dual_stream_tb;
   import kws_npu_abi2_pkg::*;
   import abi2_runtime_pkg::*;
-  `include "rtl/v1/stream/kws_stream_profile.svh"
+  `include "rtl/kws/stream/kws_stream_profile.svh"
   logic clk_i,rst_ni,flush_i;
   logic start_valid_i;
   logic start_ready_o;

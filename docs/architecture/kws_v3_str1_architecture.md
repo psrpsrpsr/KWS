@@ -1,5 +1,7 @@
 # KWS V3：STR1 持续监听架构与集成契约
 
+2026-10-28 目录整理 R1：生产源码统一在 `rtl/kws/`，功能与本页数值不变。参见 [目录/构建指南](kws_rtl_layout_r1.md)。
+
 日期：2026-10-28。V3 默认配置为 VB31/VP31、N32/M4/R18/ACC24、STR1 ABI 1.1。
 实际验收和未完成项以 [V3 版本记录](../versioning/versions/kws-v3-20261028.md) 为准。
 本文替代 V2 文档中关于默认模型、Macro 宽度和 finite 支持的描述；历史文档与标签保留。
@@ -27,7 +29,7 @@ flowchart LR
   CU --> MB
 ```
 
-生产顶层为 `rtl/v1/soc/abi2_kws_axi_top.sv`，内部直接实例化 `kws_npu_stream_top`。
+生产顶层为 `rtl/kws/soc/abi2_kws_axi_top.sv`，内部直接实例化 `kws_npu_stream_top`。
 FE 是同一 NPU wrapper 内部的流式生产者，不是另一台独立 AXI 外设。
 正式 SoC manifest 选择根目录生产 RTL，并经原 `abi2_kws_pulp_adapter` 连入 SoC。
 原 `abi2_kws_dual_core`、finite SPAD、descriptor 双缓冲和 finite AXI DMA 不在此构建层级。

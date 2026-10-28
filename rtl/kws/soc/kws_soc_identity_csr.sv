@@ -14,7 +14,7 @@ module kws_soc_identity_csr (
   output logic published_o,output logic [31:0] generation_o,output logic [255:0] image_sha_o
 );
   import kws_soc_pkg::*;
-  `include "rtl/v1/stream/kws_stream_profile.svh"
+  `include "rtl/kws/stream/kws_stream_profile.svh"
   logic [8191:0] weight_seen;
   logic [STREAM_PARAMETER_RECORDS-1:0] parameter_seen;
   logic [(STREAM_LUT_BYTES>0?STREAM_LUT_BYTES:1)-1:0] lut_seen;

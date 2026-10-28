@@ -73,8 +73,8 @@ def source_closure(root, selected):
     identifier in comment-free source is retained, not just a fragile instance
     regex. Unknown module instances remain Vivado blackbox failures.
     """
-    candidates = sorted((root / "rtl/v1/frontend").glob("*.sv"))
-    candidates.append(root / "rtl/v1/abi2_axi/abi2_axil_adapter.sv")
+    candidates = sorted((p for directory in ('rtl/v1/frontend','rtl/kws/frontend') for p in (root/directory).glob('*.sv')))
+    candidates.append(root / "rtl/kws/control/abi2_axil_adapter.sv")
     modules, bodies = {}, {}
     for path in candidates:
         name = path.relative_to(root).as_posix()

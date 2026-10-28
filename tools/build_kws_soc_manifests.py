@@ -22,7 +22,7 @@ def convert(groups):
     cpu_wrapper = 'rtl/cv32e40p/bhv/cv32e40p_wrapper.sv'
     cpu_wrapper_present = any(cpu_wrapper in g['files'] for g in groups)
     canonical = [os.path.relpath(ROOT / line, SOC).replace('\\', '/')
-                 for line in (ROOT / 'rtl/v1/soc/files.f').read_text().splitlines()
+                 for line in (ROOT / 'rtl/kws/soc/files.f').read_text().splitlines()
                  if line.strip() and not line.startswith(('#', '//'))]
     for group in groups:
         files = group['files']
@@ -86,7 +86,7 @@ def main():
         print(kind, sum(len(g['files']) for g in groups), 'V3 sources')
     # Keep the user-supplied filelists.zip immutable as an input snapshot.
     # A distinctly named archive carries the upgraded active manifests.
-    archive = SOC/'filelists_v3_str1.zip'
+    archive = SOC/'filelists_v3_layout_r1.zip'
     names = ['rtl.json', 'rtl.sources.txt', 'sim.json', 'sim.sources.txt']
     if args.check:
         with zipfile.ZipFile(archive) as bundle:

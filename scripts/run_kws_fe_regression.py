@@ -629,14 +629,14 @@ def main():
     require(len(set(args.suites)) == len(args.suites) and len(set(args.seeds)) == len(args.seeds), 'duplicate suite/seed')
     plan = planned_invocations(args.suites, args.seeds, args.workspace_abort_mode)
     fixture_data = {p: fixture_record(p) for p in {SUITES[s][1] for s in args.suites}}
-    rtl = sorted((ROOT / 'rtl/v1/frontend').glob('*.sv'))
+    rtl = sorted((p for directory in ('rtl/v1/frontend','rtl/kws/frontend') for p in (ROOT/directory).glob('*.sv')))
     tb = [ROOT / 'tb/v1/frontend' / (('kws_fe_axi_tb' if s.startswith('axi_') else SUITES[s][0]) + '.sv') for s in args.suites]
     filelist = ROOT / 'rtl/v1/abi2_axi/files.f'
     if 'chain' in args.suites:
         rtl = [ROOT / line.strip() for line in filelist.read_text().splitlines() if line.strip() and not line.startswith('#')] + rtl
         tb += [ROOT / 'tb/v1/models/abi2_cim_macro_model.sv']
     else:
-        rtl = [ROOT / 'rtl/v1/abi2_axi/abi2_axil_adapter.sv'] + rtl
+        rtl = [ROOT / 'rtl/kws/control/abi2_axil_adapter.sv'] + rtl
     compile_files = list(dict.fromkeys(rtl + tb))
     inventory = source_inventory(compile_files, [ROOT])
     watched = [Path(v['path']) for v in inventory] + [Path(__file__).resolve(), ROOT / 'scripts/run_abi2_uvm.py']

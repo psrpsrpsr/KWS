@@ -28,8 +28,8 @@ def main():
     for n in fr['files']:
         shutil.copyfile(fixture / n, work / n)
     suites = ['transport', 'full'] if args.suite == 'all' else [args.suite]
-    sources = sorted((ROOT / 'rtl/v1/frontend').glob('*.sv')) + [ROOT / 'tb/v1/frontend/kws_fe_axi_tb.sv']
-    watched = sources + list((ROOT / 'rtl/v1/frontend').glob('*.svh')) + [Path(__file__), ROOT / 'scripts/run_abi2_uvm.py', fixture / 'report.json']
+    sources = sorted((p for directory in ('rtl/v1/frontend','rtl/kws/frontend') for p in (ROOT/directory).glob('*.sv'))) + [ROOT / 'tb/v1/frontend/kws_fe_axi_tb.sv']
+    watched = sources + list((p for directory in ('rtl/v1/frontend','rtl/kws/frontend') for p in (ROOT/directory).glob('*.svh'))) + [Path(__file__), ROOT / 'scripts/run_abi2_uvm.py', fixture / 'report.json']
     protected = [p for folder in ('rtl/v1/abi2', 'rtl/v1/abi2_axi', 'tb/v1/abi2_uvm') for p in (ROOT / folder).rglob('*') if p.is_file()]
     report = dict(passed=False, scope='standalone SV FE AXI64, transport mock and real numerical core separately identified; not UVM/classifier/STA',
                   started_utc=datetime.now(timezone.utc).isoformat(), fixture=str(fixture),

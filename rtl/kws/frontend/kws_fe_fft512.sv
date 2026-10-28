@@ -23,7 +23,7 @@ module kws_fe_fft512 #(parameter bit EXTERNAL_MUL=0) (
   input logic mul_rsp_valid_i=1'b0, output logic mul_rsp_ready_o,
   input logic [63:0] mul_product_i=64'd0, input logic [1:0] mul_tag_i=2'd0
 );
-  `include "rtl/v1/frontend/kws_fe_twiddle_table.svh"
+  `include "rtl/kws/frontend/kws_fe_twiddle_table.svh"
   typedef enum logic [3:0] {IDLE, ADDRESS, READ_A, WAIT_A, READ_B, WAIT_B,
     BUTTERFLY, WAIT_BUTTERFLY, WRITE_A, ACK_A, WRITE_B, ACK_B, NEXT, RESULT} state_t;
   state_t state_q;

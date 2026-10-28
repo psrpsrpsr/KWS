@@ -29,8 +29,8 @@ from scripts.kws_subprocess import run_logged, ProcessTreeCleanupError
 RUNNER = "scripts/run_kws_stream_sta.py"
 TCL = "scripts/run_kws_stream_sta.tcl"
 DEFAULTS = {
-    "npu": ("kws_npu_stream_top", "rtl/v1/stream/files.f"),
-    "frontend": ("kws_fe_continuous_top", "rtl/v1/frontend/kws_fe_continuous_files.f"),
+    "npu": ("kws_npu_stream_top", "rtl/kws/stream/files.f"),
+    "frontend": ("kws_fe_continuous_top", "rtl/kws/frontend/files.f"),
 }
 
 

@@ -30,7 +30,7 @@ def main():
         for name,values in [('REAL',wr),('IMAG',wi)]:
             body+=f"localparam logic [15:0] TWIDDLE_{name}_Q15 [0:255] = '{{\n"
             body+=',\n'.join('  '+', '.join("16'h%04x"%(int(v)&65535) for v in values[i:i+8]) for i in range(0,256,8))+'\n};\n'
-        print('*** Begin Patch\n*** Add File: rtl/v1/frontend/kws_fe_twiddle_table.svh\n'+''.join('+'+line+'\n' for line in body.splitlines())+'*** End Patch');return
+        print('*** Begin Patch\n*** Add File: rtl/kws/frontend/kws_fe_twiddle_table.svh\n'+''.join('+'+line+'\n' for line in body.splitlines())+'*** End Patch');return
     if args.base is None: ap.error('--base required')
     base=args.base.resolve();report=json.loads((base/'report.json').read_text())
     if not report['passed'] or any(sha(base/n)!=h for n,h in report['files'].items()): raise ValueError('base fixture drift')

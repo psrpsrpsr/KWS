@@ -155,14 +155,14 @@ class CausalStreamContractTests(unittest.TestCase):
             validate_schedule_selection(out, out/"kws_stream_schedule_rom.svh")
 
     def test_sta_freezes_selected_rom_without_changing_source_profile(self):
-        default = collect(ROOT, "rtl/v1/stream/files.f", "kws_npu_stream_top")
+        default = collect(ROOT, "rtl/kws/stream/files.f", "kws_npu_stream_top")
         self.assertIn("generated/stream/kws_stream_schedule.svh", default["payloads"])
         self.assertNotIn("generated/stream/kws_stream_selected_schedule.svh", default["payloads"])
         schedule, _ = synthetic_causal_schedule()
         out = ROOT/"build/kws_causal_v1/test_runs"/uuid.uuid4().hex
         export_schedule(schedule, out)
         selected = out/"kws_stream_schedule_rom.svh"
-        target = {"npu": ("kws_npu_stream_top", "rtl/v1/stream/files.f")}
+        target = {"npu": ("kws_npu_stream_top", "rtl/kws/stream/files.f")}
         manifest = snapshot(ROOT, out/"sta", target, selected)
         record = next(r for r in manifest["files"]
                       if r["path"] == "generated/stream/kws_stream_selected_schedule.svh")

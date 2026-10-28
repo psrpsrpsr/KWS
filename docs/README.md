@@ -1,7 +1,9 @@
 # Documentation index
 
+- [当前 V3 架构](architecture/kws_v3_str1_architecture.md) / [生产 RTL 目录与构建入口](architecture/kws_rtl_layout_r1.md)。以下带日期的旧基线/计划反映历史状态，不代表当前实现。
+
 - [当前 RTL 架构基线（2026-10-20）](architecture/kws_current_rtl_baseline_20261020.md)：完整记录 ABI2 整窗、持续特征流、连续 PCM、模块/存储/数值/恢复及现有验证边界。
-- [全因果网络 RTL 迁移计划 v1](plans/kws_causal_rtl_migration_v1.md)：供新对话接手的逐文件修改计划、时间/数值契约及 G0–G6 门禁；尚未实施因果 RTL。
+- [全因果网络 RTL 迁移计划 v1](plans/kws_causal_rtl_migration_v1.md)：供新对话接手的逐文件修改计划、时间/数值契约及 G0–G6 门禁；历史计划；因果实现已在后续版本完成，当前状态见 V3 架构。
 - [版本管理与恢复](versioning/README.md) / [变更总账](versioning/CHANGELOG.md)：代码基线 tag、模型资产恢复、历史对比及每轮迭代记录要求。
 
 - [KWS 固定程序执行覆盖](../output/abi2_kws_execution_coverage_20261013.md)：2026-10-13，独立真实 DUT 作业与审计通过，69 条 descriptor 的接受/成功退休共 138/138 bins；19 CIM/50 NFU 与最终数值匹配。新增 1 个 covergroup、2 个 coverpoint、1 个 cross，与 ABI2 的 129 bins 分开统计；17 个网络边界标签不代表中间 tensor 数值覆盖。配套[方法与范围](verification/abi2_kws_execution_coverage.md)。

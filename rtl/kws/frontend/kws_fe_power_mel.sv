@@ -17,7 +17,7 @@ module kws_fe_power_mel #(parameter bit EXTERNAL_MUL=0) (
   input logic mul_rsp_valid_i=1'b0, output logic mul_rsp_ready_o,
   input logic [63:0] mul_product_i=64'd0, input logic mul_tag_i=1'b0
 );
-  `include "rtl/v1/frontend/kws_fe_mel_table.svh"
+  `include "rtl/kws/frontend/kws_fe_mel_table.svh"
   typedef enum logic [3:0] {IDLE,CLEAR,LOOKUP,ACC_READ,READ,WAIT_READ,ISSUE_MAC,WAIT_MAC,
     COMMIT,WRITE,WAIT_WRITE,NEXT,RESULT} state_t;
   state_t state_q;

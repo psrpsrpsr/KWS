@@ -15,7 +15,7 @@ module kws_fe_continuous_pcm_ring (
   output logic [15:0] pcm_o, coeff_o,
   output logic [31:0] tag_o, output logic error_o
 );
-  `include "rtl/v1/frontend/kws_fe_hamming_table.svh"
+  `include "rtl/kws/frontend/kws_fe_hamming_table.svh"
   logic [15:0] pcm_mem [0:1023];
   logic [15:0] pcm_read_q, coeff_read_q;
   logic active_q, valid_q, bad_q;

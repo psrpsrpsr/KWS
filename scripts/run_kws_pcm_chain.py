@@ -37,7 +37,7 @@ def main():
     for name in fr['assets']: shutil.copyfile(fixture / 'assets' / name, work / name)
     filelist = ROOT / 'rtl/v1/abi2_axi/files.f'
     sources = [ROOT / p.strip() for p in filelist.read_text().splitlines() if p.strip() and not p.startswith('#')]
-    sources += sorted((ROOT / 'rtl/v1/frontend').glob('*.sv'))
+    sources += sorted((p for directory in ('rtl/v1/frontend','rtl/kws/frontend') for p in (ROOT/directory).glob('*.sv')))
     sources += [ROOT / 'tb/v1/models/abi2_cim_macro_model.sv', ROOT / 'tb/v1/frontend/kws_pcm_chain_tb.sv']
     inventory = source_inventory(sources, [ROOT])
     watched = [Path(p['path']) for p in inventory] + [Path(__file__), ROOT / 'scripts/run_abi2_uvm.py', filelist, fixture / 'report.json']

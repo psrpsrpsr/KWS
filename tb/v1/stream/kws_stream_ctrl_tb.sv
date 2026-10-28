@@ -5,7 +5,7 @@
 module kws_stream_ctrl_tb;
   import kws_npu_abi2_pkg::*;
   import abi2_runtime_pkg::*;
-  `include "rtl/v1/stream/kws_stream_profile.svh"
+  `include "rtl/kws/stream/kws_stream_profile.svh"
   localparam integer IDLE=0,PF_START=1,PF_WAIT=2,FRAME_WAIT=3,FRAME_RX=4,
     INPUT_WRITE=5,INPUT_ACK=6,NODE_PREP=7,NODE_CMD=8,NODE_WAIT=9,
     RESULT_READ=10,RESULT_WAIT=11,RESULT_LOW=12,RESULT_HIGH=13,

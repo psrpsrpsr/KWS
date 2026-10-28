@@ -24,7 +24,7 @@ def main():
     try:
         manifest=build_manifest()
         map_json,map_mem=publish_manifest(work/"map",manifest)
-        files=[ROOT/"generated/abi2/kws_npu_abi2_pkg.sv",ROOT/"rtl/v1/abi2/abi2_runtime_pkg.sv",
+        files=[ROOT/"generated/abi2/kws_npu_abi2_pkg.sv",ROOT/"rtl/kws/compute/abi2_runtime_pkg.sv",
                TB/"execution/abi2_kws_execution_observer.sv",TB/"execution/abi2_kws_execution_probe.sv"]
         report["sources"]=source_inventory(files+[map_json,map_mem,Path(__file__),
             ROOT/"tools/abi2_kws_execution_coverage.py",*[Path(e["path"]) for e in manifest["sources"]]],[])

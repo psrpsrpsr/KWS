@@ -357,9 +357,9 @@ def plan(args, work):
     rtl("P1", "state_store", "tb/v1/stream/state_store_files.f", ["kws_stream_state_store_tb"])
     rtl("P2", "feature_stream_network", "tb/v1/stream/full_files.f", ["kws_npu_stream_tb"], extra=[mode])
     rtl("P3", "stream_control", "tb/v1/stream/ctrl_files.f", ["kws_stream_ctrl_tb"])
-    rtl("P4", "continuous_pcm_ring", "rtl/v1/frontend/kws_fe_continuous_files.f", ["kws_fe_continuous_pcm_ring_tb"],
+    rtl("P4", "continuous_pcm_ring", "rtl/kws/frontend/files.f", ["kws_fe_continuous_pcm_ring_tb"],
         fixture=str(fe_fixture))
-    rtl("P4", "continuous_frontend", "rtl/v1/frontend/kws_fe_continuous_files.f", ["kws_fe_continuous_tb"],
+    rtl("P4", "continuous_frontend", "rtl/kws/frontend/files.f", ["kws_fe_continuous_tb"],
         fixture=str(fe_fixture), extra=[mode])
     rtl("P4", "pcm_system", "tb/v1/stream/pcm_files.f", ["kws_pcm_stream_tb"], extra=[mode])
     if not args.smoke:
@@ -368,7 +368,7 @@ def plan(args, work):
     if args.negative:
         rtl("P2", "negative_network_checker", "tb/v1/stream/full_files.f", ["kws_npu_stream_tb"],
             negative="COLUMN mismatch", extra=["MODE=1", "BAD_EXPECT=1"])
-        rtl("P4", "negative_frontend_checker", "rtl/v1/frontend/kws_fe_continuous_files.f", ["kws_fe_continuous_tb"],
+        rtl("P4", "negative_frontend_checker", "rtl/kws/frontend/files.f", ["kws_fe_continuous_tb"],
             fixture=str(fe_fixture), negative="CONTINUOUS_FE_CHECKER_FAIL", extra=["MODE=1", "BAD_EXPECT=1"])
     return steps, fe_fixture
 

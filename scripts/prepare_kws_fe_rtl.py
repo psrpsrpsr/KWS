@@ -23,7 +23,7 @@ def main():
         body='// Fixed serialized Hamming Q15 profile; do not regenerate with a floating window.\n'
         body+='localparam logic [15:0] HAMMING_Q15 [0:479] = \'{\n'
         body+=',\n'.join('  '+', '.join("16'h%04x"%v for v in h[i:i+8]) for i in range(0,480,8))+'\n};\n'
-        print('*** Begin Patch\n*** Add File: rtl/v1/frontend/kws_fe_hamming_table.svh\n'+''.join('+'+line+'\n' for line in body.splitlines())+'*** End Patch')
+        print('*** Begin Patch\n*** Add File: rtl/kws/frontend/kws_fe_hamming_table.svh\n'+''.join('+'+line+'\n' for line in body.splitlines())+'*** End Patch')
         return
     import torch
     sys.path.insert(0,str(TRAIN))

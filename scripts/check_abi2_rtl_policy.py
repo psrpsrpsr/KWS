@@ -50,8 +50,10 @@ def main() -> int:
         if not source.is_file():
             errors.append(f"missing source: {entry}")
             continue
-        if index != 0 and ABI2_RTL_ROOT not in source.parents:
-            errors.append(f"source escapes rtl/v1/abi2: {entry}")
+        if (index != 0 and ABI2_RTL_ROOT not in source.parents
+                and (ROOT / "rtl/kws/compute").resolve() not in source.parents
+                and entry != "generated/hw/kws_macro_profile_pkg.sv"):
+            errors.append(f"source escapes ABI2/shared compute roots: {entry}")
             continue
         sanitized = without_comments(source.read_text(encoding="utf-8"))
         for pattern, description in FORBIDDEN:

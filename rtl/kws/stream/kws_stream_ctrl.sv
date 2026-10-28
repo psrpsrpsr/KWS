@@ -37,7 +37,7 @@ module kws_stream_ctrl (
 );
   import kws_npu_abi2_pkg::*;
   import abi2_runtime_pkg::*;
-  `include "rtl/v1/stream/kws_stream_profile.svh"
+  `include "rtl/kws/stream/kws_stream_profile.svh"
   typedef enum logic [5:0] {IDLE,PREFLIGHT_START,PREFLIGHT_WAIT,FRAME_WAIT,FRAME_RX,
     INPUT_WRITE,INPUT_ACK,NODE_PREP,NODE_CMD,NODE_WAIT,RESULT_READ,RESULT_WAIT,
     RESULT_LOW,RESULT_HIGH,FRAME_COMMIT,CANCEL_PULSE,DRAIN,DONE} state_t;

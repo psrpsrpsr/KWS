@@ -38,7 +38,7 @@ module kws_npu_stream_top (
 );
   import kws_npu_abi2_pkg::*;
   import abi2_runtime_pkg::*;
-  `include "rtl/v1/stream/kws_stream_profile.svh"
+  `include "rtl/kws/stream/kws_stream_profile.svh"
   logic pf_valid,pf_ready,pf_result_valid,pf_result_ready,pf_approved,pf_busy,cancel;
   logic pf_dreq,pf_drdy,pf_drsp,pf_drsp_ready;
   abi2_desc_index_t pf_dindex;

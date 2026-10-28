@@ -1,0 +1,15 @@
+rtl/kws/frontend/kws_fe_mul32.sv
+rtl/kws/frontend/kws_fe_shared_mul.sv
+rtl/kws/frontend/kws_fe_rne_sat.sv
+rtl/kws/frontend/kws_fe_sram_sp.sv
+rtl/kws/frontend/kws_fe_fft_butterfly.sv
+rtl/kws/frontend/kws_fe_fft512.sv
+rtl/kws/frontend/kws_fe_energy_mac.sv
+rtl/kws/frontend/kws_fe_power_mel.sv
+rtl/kws/frontend/kws_fe_log_quant.sv
+rtl/kws/frontend/kws_fe_log_frame.sv
+rtl/kws/frontend/kws_fe_continuous_pcm_ring.sv
+rtl/kws/frontend/kws_fe_continuous_frame_win.sv
+rtl/kws/frontend/kws_fe_continuous_top.sv
+tb/v1/stream/kws_fe_continuous_tb.sv
+tb/v1/stream/kws_fe_continuous_pcm_ring_tb.sv

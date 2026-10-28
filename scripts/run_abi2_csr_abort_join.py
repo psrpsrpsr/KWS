@@ -14,9 +14,9 @@ def main():
     root=ROOT/"build"/f"abi2-csr-d07-{datetime.now():%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:8]}"
     root.mkdir(parents=True)
     report={"passed":False,"runs":[]}
-    common=[ROOT/"generated/abi2/kws_npu_abi2_pkg.sv",ROOT/"rtl/v1/abi2/abi2_runtime_pkg.sv"]
+    common=[ROOT/"generated/abi2/kws_npu_abi2_pkg.sv",ROOT/"rtl/kws/compute/abi2_runtime_pkg.sv"]
     tb=ROOT/"tb/v1/abi2_axi/abi2_csr_abort_join_tb.sv"
-    for name,csr in (("before",ROOT/"build/abi2-d07-prefixed-source/abi2_kws_csr.sv"),("fixed",ROOT/"rtl/v1/abi2_axi/abi2_kws_csr.sv")):
+    for name,csr in (("before",ROOT/"build/abi2-d07-prefixed-source/abi2_kws_csr.sv"),("fixed",ROOT/"rtl/kws/control/abi2_kws_csr.sv")):
         work=root/name; work.mkdir()
         files=common+[csr,tb,Path(__file__),ROOT/"scripts/run_abi2_uvm.py"]
         entry={"name":name,"sources":[{"path":str(p),"sha256":sha256_file(p)} for p in files],"stages":[],"passed":False}

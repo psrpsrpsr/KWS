@@ -23,16 +23,16 @@ def main():
           'manifest_sha256':sha(path),'source_hashes':{f:sha(a.soc/f) for f in files if (a.soc/f).is_file()}}
         # Preserve surrounding sources/order and support both the original
         # legacy input and the now-active canonical CAF1 manifest.
-        root_files=Path('rtl/v1/soc/files.f').read_text().splitlines()
-        overlay=[];inserted=any(f.endswith('../../rtl/v1/soc/abi2_kws_axi_top.sv') for f in files)
-        report[kind]['canonical_caf1_selected']=inserted
+        root_files=Path('rtl/kws/soc/files.f').read_text().splitlines()
+        overlay=[];inserted=any(f.endswith('../../rtl/kws/soc/abi2_kws_axi_top.sv') for f in files)
+        report[kind]['canonical_v3_selected']=inserted
         for f in files:
             old='pulpissimo/working_dir/npu_v1/' in f
             if old and not inserted:
                 overlay+=root_files;inserted=True
             if not old or f.endswith('/abi2_kws_pulp_adapter.sv'):
                 overlay.append((a.soc/f).resolve().relative_to(Path.cwd()).as_posix())
-        (a.output/(kind+'_caf1.sources.txt')).write_text('\n'.join(overlay)+'\n',newline='\n')
+        (a.output/(kind+'_v3.sources.txt')).write_text('\n'.join(overlay)+'\n',newline='\n')
         report[kind]['replacement_file_count']=len(overlay)
     report['limitations']=['This audit checks manifest selection and file identity, not execution.',
        'A source file can exist while an instantiated child is omitted; elaboration is a separate check.',

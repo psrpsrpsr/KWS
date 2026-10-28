@@ -386,7 +386,7 @@ class GateTests(unittest.TestCase):
             additions.update({
                 'rtl/v1/frontend/kws_fe_axil_stream_top.sv': 'module kws_fe_axil_stream_top; abi2_axil_adapter adapter(); kws_fe_csr csr(); kws_fe_axi_stream_top core(); endmodule',
                 'rtl/v1/frontend/kws_fe_csr.sv': 'module kws_fe_csr; endmodule',
-                'rtl/v1/abi2_axi/abi2_axil_adapter.sv': 'module abi2_axil_adapter; endmodule',
+                'rtl/kws/control/abi2_axil_adapter.sv': 'module abi2_axil_adapter; endmodule',
             })
         for name, content in additions.items():sources[name] = put(snapshot / name, content)
         runner = 'scripts/run_kws_fe_regression.py'
@@ -905,8 +905,8 @@ class GateTests(unittest.TestCase):
         sources.pop('tb/v1/frontend/kws_fe_pcm_ring_tb.sv')
         additions = {
             'rtl/v1/frontend/kws_fe_local_top.sv': 'module kws_fe_local_top #(parameter bit STREAM_PCM=0); kws_fe_pcm_ring samples(); endmodule',
-            'rtl/v1/frontend/kws_fe_shared_mul.sv': 'module kws_fe_shared_mul; endmodule',
-            'rtl/v1/frontend/kws_fe_sram_sp.sv': 'module kws_fe_sram_sp; endmodule',
+            'rtl/kws/frontend/kws_fe_shared_mul.sv': 'module kws_fe_shared_mul; endmodule',
+            'rtl/kws/frontend/kws_fe_sram_sp.sv': 'module kws_fe_sram_sp; endmodule',
         }
         if suite == 'stream_control':
             additions.update({
@@ -914,7 +914,7 @@ class GateTests(unittest.TestCase):
                 'rtl/v1/frontend/kws_fe_axi_stream_top.sv': "module kws_fe_axi_stream_top; kws_fe_axi_stream_job transport(); kws_fe_local_top #(.STREAM_PCM(1'b1)) core(); endmodule",
                 'rtl/v1/frontend/kws_fe_axi_stream_job.sv': 'module kws_fe_axi_stream_job; endmodule',
                 'rtl/v1/frontend/kws_fe_csr.sv': 'module kws_fe_csr; endmodule',
-                'rtl/v1/abi2_axi/abi2_axil_adapter.sv': 'module abi2_axil_adapter; endmodule',
+                'rtl/kws/control/abi2_axil_adapter.sv': 'module abi2_axil_adapter; endmodule',
             })
         top, profile = SUITES[suite]
         instance = ("kws_fe_local_top #(.STREAM_PCM(1'b1)) dut(); kws_fe_sram_sp mem();"
@@ -1277,7 +1277,7 @@ class GateTests(unittest.TestCase):
         changed('missing required negative', remove_negative)
         changed('seed7 reuses seed1 log', lambda r, f: r['runs'][1].update(log=r['runs'][0]['log']))
         for name in ('kws_fe_local_top.sv', 'kws_fe_pcm_ring.sv', 'kws_fe_hamming_table.svh'):
-            changed('missing ' + name, lambda r, f, name=name: r['source_sha256'].pop('rtl/v1/frontend/' + name))
+            changed('missing ' + name, lambda r, f, name=name: r['source_sha256'].pop(('rtl/kws/frontend/' if name == 'kws_fe_hamming_table.svh' else 'rtl/v1/frontend/') + name))
         changed('missing stream TB manifest', lambda r, f:
                 r['source_sha256'].pop('tb/v1/frontend/kws_fe_local_stream_tb.sv'))
         def renamed_local_source(report, contents):
@@ -1383,8 +1383,8 @@ class GateTests(unittest.TestCase):
                                               for injection, expected in PCM_RING_NEGATIVES.items()]) + '\n')
         sources = {
             'rtl/v1/frontend/kws_fe_pcm_ring.sv': put(snapshot / 'rtl/v1/frontend/kws_fe_pcm_ring.sv',
-                '`include "kws_fe_hamming_table.svh"\nmodule kws_fe_pcm_ring; endmodule'),
-            'rtl/v1/frontend/kws_fe_hamming_table.svh': put(snapshot / 'rtl/v1/frontend/kws_fe_hamming_table.svh',
+                '`include "rtl/kws/frontend/kws_fe_hamming_table.svh"\nmodule kws_fe_pcm_ring; endmodule'),
+            'rtl/kws/frontend/kws_fe_hamming_table.svh': put(snapshot / 'rtl/kws/frontend/kws_fe_hamming_table.svh',
                 '// Frozen Hamming values.'),
             'tb/v1/frontend/kws_fe_pcm_ring_tb.sv': put(snapshot / 'tb/v1/frontend/kws_fe_pcm_ring_tb.sv',
                 'module kws_fe_pcm_ring_tb; endmodule\n// ' + cls.pcm_ring_log()
@@ -1528,7 +1528,7 @@ class GateTests(unittest.TestCase):
         changed('missing second negative', remove_negative)
         changed('seed7 reuses seed1 log', lambda r, f: r['runs'][1].update(log=r['runs'][0]['log']))
         changed('missing ring RTL manifest', lambda r, f: r['source_sha256'].pop('rtl/v1/frontend/kws_fe_pcm_ring.sv'))
-        changed('missing Hamming header manifest', lambda r, f: r['source_sha256'].pop('rtl/v1/frontend/kws_fe_hamming_table.svh'))
+        changed('missing Hamming header manifest', lambda r, f: r['source_sha256'].pop('rtl/kws/frontend/kws_fe_hamming_table.svh'))
         changed('changed frozen fixture', lambda r, f: f.update({path.parent / 'fixtures/base/hamming.mem': b'ffff\n'}))
         changed('changed positive worker fixture', lambda r, f: f.update({path.parent / 'pcm_ring_7/hamming.mem': b'ffff\n'}))
         changed('changed negative worker fixture', lambda r, f: f.update({path.parent / 'negative_pcm_ring_bad_expect/hamming.mem': b'ffff\n'}))
@@ -2048,7 +2048,7 @@ class GateTests(unittest.TestCase):
 
     def test_same_revision_closure(self):
         source = {'rtl/v1/frontend/a.sv': 'a', 'rtl/v1/frontend/t.svh': 'b',
-                  'rtl/v1/abi2_axi/abi2_axil_adapter.sv': 'adapter'}
+                  'rtl/kws/control/abi2_axil_adapter.sv': 'adapter'}
         one = dict(passed=True, source_sha256=source, runs=[('memory', 1), ('memory', 7)], negatives=[])
         two = dict(passed=True, source_sha256=source, runs=[('log', 1), ('log', 7)], negatives=[('log', 'BAD_EXPECT')])
         result = merge_records([one, two], ['memory', 'log'], [1, 7])
@@ -2057,7 +2057,7 @@ class GateTests(unittest.TestCase):
         self.assertEqual(merge_records([one, windows], ['memory', 'log'], [1, 7])['unique_positive_runs'], 4)
         self.assertEqual(merge_records([one, two, one], ['memory', 'log'], [1, 7])['unique_positive_runs'], 4)
         for changed in [dict(two, source_sha256={**source, 'rtl/v1/frontend/a.sv': 'changed'}),
-                        dict(two, source_sha256={**source, 'rtl/v1/abi2_axi/abi2_axil_adapter.sv': 'changed'}),
+                        dict(two, source_sha256={**source, 'rtl/kws/control/abi2_axil_adapter.sv': 'changed'}),
                         dict(two, source_sha256={p: h for p, h in source.items() if 'abi2_axil_adapter' not in p}),
                         dict(two, source_sha256={'rtl/v1/frontend/a.sv': 'a'}),
                         dict(two, runs=[('log', 1)]), dict(two, negatives=[]), dict(two, passed=False)]:
@@ -2080,7 +2080,7 @@ class GateTests(unittest.TestCase):
                        'CAPABILITY_POLICY = {"fft": []}\nCAPABILITY_POLICY = {"fft": []}']:
             with self.subTest(source=broken), self.assertRaises(ValueError):
                 frozen_capability_policy(broken)
-        hdl = {'rtl/v1/frontend/a.sv': 'rtl', 'rtl/v1/abi2_axi/abi2_axil_adapter.sv': 'adapter'}
+        hdl = {'rtl/v1/frontend/a.sv': 'rtl', 'rtl/kws/control/abi2_axil_adapter.sv': 'adapter'}
         def record(suite, runner_bytes, capabilities):
             return dict(passed=True, source_sha256={**hdl, 'scripts/run_kws_fe_regression.py':
                 hashlib.sha256(runner_bytes).hexdigest()}, runs=[(suite, 1), (suite, 7)], negatives=[],

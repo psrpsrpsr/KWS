@@ -16,7 +16,7 @@ def main():
         body='// Serialized fixed-profile Mel nonzero terms: bin9, band6, coeff15.\n'
         body+="localparam logic [29:0] MEL_TERMS [0:492] = '{\n"
         body+=',\n'.join("  30'h%08x"%((k<<21)|(b<<15)|c) for k,b,c in terms)+'\n};\n'
-        print('*** Begin Patch\n*** Add File: rtl/v1/frontend/kws_fe_mel_table.svh\n'+''.join('+'+s+'\n' for s in body.splitlines())+'*** End Patch');return
+        print('*** Begin Patch\n*** Add File: rtl/kws/frontend/kws_fe_mel_table.svh\n'+''.join('+'+s+'\n' for s in body.splitlines())+'*** End Patch');return
     if args.base is None:ap.error('--base required')
     base=args.base.resolve();br=json.loads((base/'report.json').read_text())
     assert br['passed'] and all(sha(base/n)==h for n,h in br['files'].items())

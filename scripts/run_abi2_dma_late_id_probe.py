@@ -11,7 +11,7 @@ from run_abi2_uvm import ROOT, DEFAULT_BIN, run_stage, sha256_file, SIM_ERROR_RE
 def main():
     work = ROOT / 'build' / ('abi2-dma-late-id-' + datetime.now().strftime('%Y%m%d-%H%M%S') + '-' + uuid.uuid4().hex[:8])
     work.mkdir(parents=True)
-    sources = [ROOT / p for p in ('generated/abi2/kws_npu_abi2_pkg.sv', 'rtl/v1/abi2/abi2_runtime_pkg.sv', 'rtl/v1/abi2_axi/abi2_axi_dma.sv', 'tb/v1/abi2_axi/abi2_axi_dma_late_id_probe_tb.sv')]
+    sources = [ROOT / p for p in ('generated/abi2/kws_npu_abi2_pkg.sv', 'rtl/kws/compute/abi2_runtime_pkg.sv', 'rtl/v1/abi2_axi/abi2_axi_dma.sv', 'tb/v1/abi2_axi/abi2_axi_dma_late_id_probe_tb.sv')]
     baseline = ROOT / 'docs/verification/abi2_verification_baseline_d07.json'
     tools = {n: DEFAULT_BIN / (n + '.bat') for n in ('xvlog', 'xelab', 'xsim')}
     inputs = sources + [Path(__file__).resolve(), ROOT/'scripts/run_abi2_uvm.py', baseline] + list(tools.values())

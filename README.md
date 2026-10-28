@@ -1,5 +1,8 @@
 # Single-Macro NPU RTL
 
+Production RTL: **`rtl/kws/`**. See [directory/build guide](docs/architecture/kws_rtl_layout_r1.md).
+`rtl/v1/` retains legacy finite/A24 modules; directory names no longer encode the product release.
+
 > **Current product: KWS V3 (2026-10-28).** Default VB31/VP31 BN/ReLU model,
 > N32/M4/R18 Macro interface and STR1-only continuous I2S listening.
 > Read the [V3 release record](docs/versioning/versions/kws-v3-20261028.md),

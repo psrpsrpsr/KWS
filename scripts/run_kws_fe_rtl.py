@@ -18,11 +18,11 @@ def main():
     for n,h in fr['files'].items():
         shutil.copyfile(fixture/n,work/n)
         if sha256_file(work/n)!=h: raise ValueError('fixture copy mismatch')
-    files=sorted((ROOT/'rtl/v1/frontend').glob('*.sv'))
+    files=sorted((p for directory in ('rtl/v1/frontend','rtl/kws/frontend') for p in (ROOT/directory).glob('*.sv')))
     benches={'arithmetic':'kws_fe_arithmetic_tb','memory':'kws_fe_memory_tb','frame':'kws_fe_frame_win_tb'}
     suites=list(benches) if args.suite=='all' else [args.suite]
     files += [ROOT/'tb/v1/frontend'/(benches[s]+'.sv') for s in suites]
-    watched=files+[ROOT/'rtl/v1/frontend/kws_fe_hamming_table.svh',Path(__file__),ROOT/'scripts/run_abi2_uvm.py',fixture/'report.json']
+    watched=files+[ROOT/'rtl/kws/frontend/kws_fe_hamming_table.svh',Path(__file__),ROOT/'scripts/run_abi2_uvm.py',fixture/'report.json']
     # Protect production paths, including pre-existing user modifications.
     protected=[p for folder in ('rtl/v1/abi2','rtl/v1/abi2_axi','tb/v1/abi2_uvm') for p in (ROOT/folder).rglob('*') if p.is_file()]
     report={'passed':False,'scope':'local synthesizable FE RTL; not UVM, FFT, AXI, full frontend or STA',

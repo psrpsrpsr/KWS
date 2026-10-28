@@ -29,7 +29,7 @@ def main():
         for name,values,bits in [('LOG_MANTISSA_Q20',lut,20),('LOG_EXP_BIAS_Q20',[e*LN2-DEN for e in range(64)],32)]:
             body+=f"localparam logic [{bits-1}:0] {name} [0:{len(values)-1}] = '{{\n"
             body+=',\n'.join('  '+', '.join(f"{bits}'h{v&((1<<bits)-1):0{bits//4}x}" for v in values[i:i+8]) for i in range(0,len(values),8))+'\n};\n'
-        print('*** Begin Patch\n*** Add File: rtl/v1/frontend/kws_fe_log_table.svh\n'+''.join('+'+s+'\n' for s in body.splitlines())+'*** End Patch');return
+        print('*** Begin Patch\n*** Add File: rtl/kws/frontend/kws_fe_log_table.svh\n'+''.join('+'+s+'\n' for s in body.splitlines())+'*** End Patch');return
     if args.base is None:ap.error('--base required')
     base=args.base.resolve();br=json.loads((base/'report.json').read_text())
     assert br['passed'] and all(sha(base/n)==h for n,h in br['files'].items())

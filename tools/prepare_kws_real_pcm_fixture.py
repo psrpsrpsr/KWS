@@ -101,7 +101,7 @@ def main(argv=None):
         "tools/kws_stream_fixture.py", "tools/kws_stream_reference.py", "tools/kws_stream_common.py",
         "tools/kws_causal_graph_reference.py", "tools/kws_abi2_reference.py",
         "tools/w8a8_bundle_reader.py", "tools/gen_npu_image_v2.py", "generated/abi2/kws_npu_abi2.py",
-        "tb/v1/stream/kws_pcm_stream_tb.sv", "rtl/v1/stream/kws_stream_profile.svh",
+        "tb/v1/stream/kws_pcm_stream_tb.sv", "rtl/kws/stream/kws_stream_profile.svh",
     )
     sources = {name: sha((ROOT / name).read_bytes()) for name in source_names}
     command = [sys.executable, str(ROOT / "tools/kws_stream_assets.py"), "pcm", "--samples", str(samples),

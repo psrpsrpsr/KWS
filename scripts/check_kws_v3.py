@@ -27,7 +27,7 @@ def main():
   print('PASS' if r.returncode==0 else 'FAIL',c[0],c[1:4],flush=True)
   if r.returncode:break
  sources={}
- for base in ('rtl/v1','generated','spec','sw','tools','scripts','tests'):
+ for base in ('rtl/v1','rtl/kws','generated','spec','sw','tools','scripts','tests'):
   for f in (ROOT/base).rglob('*'):
    if f.is_file() and f.suffix in ('.sv','.svh','.f','.py','.c','.h','.json'):
     sources[f.relative_to(ROOT).as_posix()]=hashlib.sha256(f.read_bytes()).hexdigest()

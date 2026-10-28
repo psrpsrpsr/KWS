@@ -13,7 +13,7 @@ module kws_fe_log_quant #(parameter integer TAG_W=40,parameter bit EXTERNAL_MUL=
   input logic mul_rsp_valid_i=1'b0, output logic mul_rsp_ready_o,
   input logic [63:0] mul_product_i=64'd0, input logic [TAG_W-1:0] mul_tag_i='0
 );
-  `include "rtl/v1/frontend/kws_fe_log_table.svh"
+  `include "rtl/kws/frontend/kws_fe_log_table.svh"
   // Derive both memories at elaboration from the immutable canonical table.
   // For segment s, base[s]=M[16*s]; delta[i]=M[i]-M[16*(i/16)].
   // All 4096 frozen differences are nonnegative and <=3833, hence 12 bits

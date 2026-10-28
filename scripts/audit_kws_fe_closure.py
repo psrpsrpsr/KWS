@@ -20,8 +20,12 @@ SHARED_PRODUCTION = {'rtl/v1/abi2_axi/abi2_axil_adapter.sv'}
 def production_sources(root):
     root = Path(root).resolve()
     sources = {p.relative_to(root).as_posix(): sha(p)
-               for p in (root / 'rtl/v1/frontend').iterdir() if p.suffix in ('.sv', '.svh')}
-    sources.update({p: sha(root / p) for p in SHARED_PRODUCTION})
+               for folder in ('rtl/v1/frontend', 'rtl/kws/frontend')
+               for p in (root / folder).glob('*') if p.suffix in ('.sv', '.svh')}
+    adapter = ('rtl/kws/control/abi2_axil_adapter.sv'
+               if (root/'rtl/kws/control/abi2_axil_adapter.sv').is_file()
+               else 'rtl/v1/abi2_axi/abi2_axil_adapter.sv')
+    sources[adapter] = sha(root / adapter)
     return sources
 
 
@@ -48,7 +52,7 @@ def merge_records(records, suites, seeds, negative_cases=None, capability_policy
         normalized = {p.replace('\\', '/'): h for p, h in record['source_sha256'].items()}
         require(len(normalized) == len(record['source_sha256']), 'colliding source paths')
         sources = {p: h for p, h in normalized.items()
-                   if (p.startswith('rtl/v1/frontend/') and p.endswith(('.sv', '.svh'))) or p in SHARED_PRODUCTION}
+                   if (p.startswith(('rtl/v1/frontend/', 'rtl/kws/frontend/')) and p.endswith(('.sv', '.svh'))) or p in SHARED_PRODUCTION or p == 'rtl/kws/control/abi2_axil_adapter.sv'}
         require(sources, 'missing FE source identity')
         if reference is None:
             reference = sources

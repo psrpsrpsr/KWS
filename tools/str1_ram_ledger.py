@@ -37,21 +37,21 @@ def make_ledger():
 
     abi = "generated/abi2/kws_npu_abi2_pkg.sv"
     rom = "generated/stream/kws_stream_vb31_schedule.svh"
-    model = "rtl/v1/abi2/abi2_model_mem.sv"
+    model = "rtl/kws/compute/abi2_model_mem.sv"
     spad = "rtl/v1/abi2/activation_spad_a8.sv"
     desc = "rtl/v1/abi2/abi2_descriptor_store.sv"
-    state = "rtl/v1/stream/kws_stream_state_store.sv"
-    nfu = "rtl/v1/abi2/abi2_nfu_engine.sv"
-    cim = "rtl/v1/abi2/abi2_cim_dense_engine.sv"
-    pcm = "rtl/v1/frontend/kws_fe_continuous_pcm_ring.sv"
-    scratch = "rtl/v1/frontend/kws_fe_sram_sp.sv"
-    fe = "rtl/v1/frontend/kws_fe_continuous_top.sv"
-    mel = "rtl/v1/frontend/kws_fe_power_mel.sv"
-    fifo = "rtl/v1/soc/kws_i2s_async_fifo.sv"
-    writer = "rtl/v1/soc/kws_stream_result_writer.sv"
-    identity = "rtl/v1/soc/kws_soc_identity_csr.sv"
-    dual = "rtl/v1/stream/kws_npu_stream_top.sv"
-    runtime = "rtl/v1/abi2/abi2_runtime_pkg.sv"
+    state = "rtl/kws/stream/kws_stream_state_store.sv"
+    nfu = "rtl/kws/compute/abi2_nfu_engine.sv"
+    cim = "rtl/kws/compute/abi2_cim_dense_engine.sv"
+    pcm = "rtl/kws/frontend/kws_fe_continuous_pcm_ring.sv"
+    scratch = "rtl/kws/frontend/kws_fe_sram_sp.sv"
+    fe = "rtl/kws/frontend/kws_fe_continuous_top.sv"
+    mel = "rtl/kws/frontend/kws_fe_power_mel.sv"
+    fifo = "rtl/kws/soc/kws_i2s_async_fifo.sv"
+    writer = "rtl/kws/soc/kws_stream_result_writer.sv"
+    identity = "rtl/kws/soc/kws_soc_identity_csr.sv"
+    dual = "rtl/kws/stream/kws_npu_stream_top.sv"
+    runtime = "rtl/kws/compute/abi2_runtime_pkg.sv"
     banks = number(abi, "SPAD_BANK_COUNT")
     params = number(abi, "PARAMETER_RECORD_COUNT")
     # Check instantiated hierarchy as well as declarations. The model/fabric
@@ -59,7 +59,7 @@ def make_ledger():
     for fragment in ("abi2_model_mem u_model",
                      "kws_stream_state_store #(.ENTRIES(STREAM_TOTAL_ENTRIES)) u_state"):
         check(dual, fragment)
-    top='rtl/v1/soc/abi2_kws_axi_top.sv'
+    top='rtl/kws/soc/abi2_kws_axi_top.sv'
     check(top,'kws_npu_stream_top u_core')
     for name in ('abi2_kws_dual_core','activation_spad_a8','abi2_descriptor_store','abi2_axi_dma'):
         if re.search(r'\b'+name+r'\s+(?:#\s*\(|\w+\s*\()',source(top)+'\n'+source(dual)):

@@ -1,3 +1,19 @@
+# 当前 SoC 入口：KWS V3 / 目录整理 R1
+
+当前默认 VB31/VP31、N32/M4、STR1-only，生产顶层为 `../../rtl/kws/soc/abi2_kws_axi_top.sv`。
+`rtl.json` 为 58 组 / 699 条，`sim.json` 为 80 组 / 798 条（保留原 ibex 重复项，797 个唯一文件）。
+两份 JSON/TXT 清单及 `filelists_v3_layout_r1.zip` 对应本轮目录；保留各组宏定义及 include 选项。
+`filelists_caf1_str1.zip`、`filelists_v3_str1.zip` 和下文均为历史快照，不能作为当前构建入口。
+
+当前目录和命令见 [RTL 目录指南](../../docs/architecture/kws_rtl_layout_r1.md)，
+验收见 [R1 记录](../../docs/versioning/versions/kws-rtl-layout-r1-20261028.md)。
+构建时从整个项目根执行 `python tools/build_kws_soc_manifests.py --check`。
+完整 SoC 源码分组编译通过，XSim 2021.1 的原 fpnew 展开限制仍存在。
+
+---
+
+以下是 CAF1 阶段的历史说明，保留其当时的数量、路径及模型名称。
+
 # CAF1 / STR1 1.1 SoC 构建入口
 
 本目录已接入仓库根目录的 CAF1 因果 NPU。模型、Hamming FE 和整数计算 ABI 沿用已有认证资产；本轮变更的是 STR1 会话协议、SoC 控制与音频连接。

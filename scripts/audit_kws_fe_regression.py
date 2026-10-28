@@ -18,6 +18,18 @@ from run_kws_fe_regression import (check_workspace_scope, invocation_directory, 
                                    CAPABILITY_POLICY)
 from run_kws_fe_regression import COMPILE_SOURCE_FORMAT, parse_compile_response, check_stream_axi_negative, check_new_stream_negative
 
+
+def frozen_role_paths(source_hashes):
+    """Accept both directory layouts for role checks; verify actual bytes separately."""
+    paths = {name.replace('\\', '/') for name in source_hashes}
+    aliases = set()
+    for name in paths:
+        if name.startswith('rtl/kws/frontend/'):
+            aliases.add(name.replace('rtl/kws/frontend/', 'rtl/v1/frontend/', 1))
+        if name == 'rtl/kws/control/abi2_axil_adapter.sv':
+            aliases.add('rtl/v1/abi2_axi/abi2_axil_adapter.sv')
+    return paths | aliases
+
 NEGATIVES = {
     ('stream_transport', 'BAD_EXPECT'): 'FE_AXI_STREAM_CHECKER_FAIL BAD_EXPECT case=1 sub=0 wave=8 byte=0',
     ('stream_tail', 'BAD_EXPECT'): 'FE_STREAM_TAIL_CHECKER_FAIL BAD_EXPECT',
@@ -222,7 +234,7 @@ def audit(path):
     stage_logs = checked_stages(r, root, snapshot)
     # Windows runner manifests use native backslashes. Match role identities
     # in the same normalized form used by the existing frozen-path checks.
-    frozen_paths = {name.replace('\\', '/') for name in r['source_sha256']}
+    frozen_paths = frozen_role_paths(r['source_sha256'])
     csr_abort_required = bool(capability_policy and 'csr_abort_4state_v1' in capability_policy.get('csr', []))
     pm_index_required = bool(capability_policy and 'pm_index_cancel_v2' in capability_policy.get('power_mel', []))
     if 'csr' in r['suites'] and csr_abort_required:
@@ -247,7 +259,7 @@ def audit(path):
     for suite in ('stream_transport', 'stream_tail'):
         if suite not in r['suites']:
             continue
-        frozen_paths = {name.replace('\\', '/') for name in r['source_sha256']}
+        frozen_paths = frozen_role_paths(r['source_sha256'])
         tb_path = 'tb/v1/frontend/' + SUITES[suite][0] + '.sv'
         required = {'rtl/v1/frontend/kws_fe_axi_stream_job.sv', tb_path}
         if suite == 'stream_tail':
@@ -307,7 +319,7 @@ def audit(path):
     for suite in ('stream_axi', 'stream_axi_abort'):
         if suite not in r['suites']:
             continue
-        frozen_paths = {name.replace('\\', '/') for name in r['source_sha256']}
+        frozen_paths = frozen_role_paths(r['source_sha256'])
         required = {'rtl/v1/frontend/kws_fe_axi_stream_top.sv', 'rtl/v1/frontend/kws_fe_axi_stream_job.sv',
                     'rtl/v1/frontend/kws_fe_local_top.sv', 'rtl/v1/frontend/kws_fe_pcm_ring.sv',
                     'rtl/v1/frontend/kws_fe_shared_mul.sv', 'rtl/v1/frontend/kws_fe_sram_sp.sv',
@@ -347,7 +359,7 @@ def audit(path):
     for suite in ('local_stream_fault', 'stream_control'):
         if suite not in r['suites']:
             continue
-        frozen_paths = {name.replace('\\', '/') for name in r['source_sha256']}
+        frozen_paths = frozen_role_paths(r['source_sha256'])
         required = {'rtl/v1/frontend/kws_fe_local_top.sv', 'rtl/v1/frontend/kws_fe_pcm_ring.sv',
                     'rtl/v1/frontend/kws_fe_shared_mul.sv', 'rtl/v1/frontend/kws_fe_sram_sp.sv',
                     'rtl/v1/frontend/kws_fe_hamming_table.svh',
@@ -387,7 +399,7 @@ def audit(path):
                     and re.search(r"\.STREAM_PCM\s*\(\s*1'b1\s*\)", axi_source),
                     'stream control real streaming wrapper role missing')
     if 'local_stream' in r['suites']:
-        frozen_paths = {name.replace('\\', '/') for name in r['source_sha256']}
+        frozen_paths = frozen_role_paths(r['source_sha256'])
         require({'rtl/v1/frontend/kws_fe_local_top.sv', 'rtl/v1/frontend/kws_fe_pcm_ring.sv',
                  'rtl/v1/frontend/kws_fe_hamming_table.svh', 'tb/v1/frontend/kws_fe_local_stream_tb.sv'} <= frozen_paths,
                 'local stream frozen RTL/TB/ROM identity')
@@ -409,7 +421,7 @@ def audit(path):
                 and manifests['job'].get('feature_bytes_per_job') == 4040,
                 'local stream job fixture identity')
     if 'pcm_ring' in r['suites']:
-        frozen_paths = {name.replace('\\', '/') for name in r['source_sha256']}
+        frozen_paths = frozen_role_paths(r['source_sha256'])
         require({'rtl/v1/frontend/kws_fe_pcm_ring.sv', 'rtl/v1/frontend/kws_fe_hamming_table.svh',
                  'tb/v1/frontend/kws_fe_pcm_ring_tb.sv'} <= frozen_paths,
                 'PCM ring frozen RTL/TB/ROM identity')

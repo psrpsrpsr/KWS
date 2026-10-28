@@ -157,7 +157,7 @@ module abi2_kws_dual_core (
   import kws_npu_abi2_pkg::*;
   import abi2_runtime_pkg::*;
 
-  `include "rtl/v1/stream/kws_stream_profile.svh"
+  `include "rtl/kws/stream/kws_stream_profile.svh"
   logic stream_owner, stream_available, sc_start_ready, sc_busy;
   logic finite_descriptor_commit_allow;
   logic sc_pf_valid,sc_pf_ready,sc_pf_result_valid,sc_pf_result_ready,sc_pf_approved,sc_pf_busy,sc_cancel;

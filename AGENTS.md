@@ -3,7 +3,8 @@
 ## Start here
 
 - Read `docs/versioning/CHANGELOG.md` and inspect `git status` before editing.
-- Current RTL baseline: `docs/architecture/kws_current_rtl_baseline_20261020.md`.
+- Current RTL baseline: `docs/architecture/kws_v3_str1_architecture.md`.
+- Production directory map: `docs/architecture/kws_rtl_layout_r1.md`.
 - Causal migration plan: `docs/plans/kws_causal_rtl_migration_v1.md`.
 - Recovery/version workflow: `docs/versioning/README.md`.
 - Remote publication workflow: `docs/versioning/REMOTE_PUBLISH.md`.
@@ -23,7 +24,7 @@ The destination preference does not authorize unsolicited future pushes.
 
 The causal plan is not implemented merely because the document exists. Continue
 from the first incomplete stage within the user's requested scope. Production
-RTL is in the root `rtl/`; copies below `algorithm/**/project/` are research
+RTL is in `rtl/kws/`; `rtl/v1/` contains legacy finite/A24 code only; copies below `algorithm/**/project/` are research
 delivery snapshots, not the current hardware implementation.
 
 ## Preserve iteration history

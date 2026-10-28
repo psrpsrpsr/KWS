@@ -68,7 +68,7 @@ def validate_schedule_selection(fixture, selected_include, *, legacy=False):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--filelist',default='rtl/v1/stream/files.f')
+    p.add_argument('--filelist',default='rtl/kws/stream/files.f')
     p.add_argument('--top',action='append',required=True)
     p.add_argument('--fixture',type=Path,
                    help='Default: V3 stream_r1')
