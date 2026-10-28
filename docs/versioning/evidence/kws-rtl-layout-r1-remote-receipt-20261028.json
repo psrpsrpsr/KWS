@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/CIM-Arch-Lab/NebulaCore.git",
+  "target": "targets/nc_a0_single_macro",
+  "verified_remote_refs": {
+    "refs/heads/feature/nc-a0-abi2-w8a8-e2e": "ce484c24f2d0d650ef49d91327c9b04922260466",
+    "refs/tags/kws-rtl-layout-r1-20261028^{}": "ce484c24f2d0d650ef49d91327c9b04922260466",
+    "refs/tags/kws-rtl-layout-r1-source-final-20261028^{}": "e5696c74fc4e9624ebc592c340458ff6be5db83e",
+    "refs/tags/kws-v3-20261028^{}": "deadf01617883518139b6b51c6fd1994b0d36dc4"
+  },
+  "old_v3_tag_unchanged": true,
+  "publication_checkout_clean": true,
+  "source_target_index_verified_files": 4651,
+  "outside_target_changes": 0,
+  "scope": "Post-publication local receipt; does not move frozen tags."
+}
