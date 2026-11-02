@@ -1,8 +1,17 @@
 # KWS 版本变更总账
 
 总账说明每次改动的目的与范围；Git commit/tag提供实际代码差异和恢复锚点。
-最后更新：2026-10-28。当前数字实现为产品V3，默认VB31/N32M4/STR1-only；48k PCM子系统联调通过。
-全SoC硬件分组编译通过，完整展开受XSim 2021.1原浮点库兼容问题阻断。
+最后更新：2026-11-02。当前数字实现为产品V3，默认VB31/N32M4/STR1-only；48k PCM子系统联调通过。
+Linux Questa 完整 CPU/SoC 的 20k PCM 与主动 STOP 联调通过；XSim 2021.1 的原浮点库问题未声称修复。
+
+## 2026-11-02 — V3 完整 SoC CPU 流式联调 R1
+
+- 修复 CPU 指令 guard 对调试代码区的误拒绝，显式声明 uDMA stream valid；保留 FPU/fpnew。
+- CPU 完成模型装载、I2S 时钟准备、资源申请、STR1 提交、逐 logits 比较、停止、排空和 ACK。
+- LSF/Questa 完整清单编译展开通过；20k PCM/24 records 与 CPU STOP/9 records 均 PASS。
+- 新增 Linux/LSF runner、RV32I 验收固件和串行音频测试台，保存失败及成功证据。
+- 仅为合成 PCM 数字功能验收，实体 Macro、板级时钟/麦克风、FLL、STA/功耗门禁保留。
+- 见 [完整记录](versions/kws-v3-fullsoc-cpu-r1-20261102.md)。本轮未推送远端。
 
 ## 2026-10-28 — V3 生产 RTL 目录整理 R1
 

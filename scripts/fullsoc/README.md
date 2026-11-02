@@ -1,0 +1,72 @@
+# Full SoC CPU streaming validation
+
+This suite runs the actual `pulpissimo` CPU, padframe, interconnect, I2S,
+mailbox/resource manager, V3 NPU and result DMA. The microphone and Macro
+are behavioral models; memories and clock generation use the repository's
+simulation implementations. The upstream JTAG fastboot path preloads firmware and
+read-only data through its debug bus; it does not configure the NPU for the CPU.
+
+`build_firmware.py` generates an auditable RV32I image and instruction listing.
+No cross compiler is required. This is validation firmware, not a claim that
+the portable C host driver or a board BSP has been validated on hardware.
+The CPU writes the complete model through its MMIO portal, publishes it,
+sets the I2S pad mux, enables its clocks and waits for clock ACK/support,
+authorizes/offers I2S, writes a STR1 descriptor/control,
+submits the mailbox, compares every consumed record to frozen integer golden,
+advances the consumer, checks final status/resource release, and acknowledges.
+
+The default 20000-sample test expects 124 feature frames and 24 decisions,
+including physical wrap of a 16-slot ring. `--stop-after 8` instead uses an
+unbounded STR1 descriptor and requests STOP after the CPU consumes 8 records.
+Audio is 16-bit PCM in the low half of a 32-bit left slot; right slots carry a
+sentinel and must not enter the FE. This is an explicit simulation setting.
+External clock bypass supplies nominal 12.288 MHz; clock-generator-0 divider (CLKCFG[7:0]) is 5,
+producing nominal 1.024 MHz BCLK / 16 kHz stereo frames. Time precision is 1 ps.
+This is not physical clock, board microphone, Macro or power signoff.
+
+## Linux / LSF
+
+On the current site, `admin` is a login host with zero LSF compute slots. Use
+`source /apps/lsf/conf/cshrc.lsf` then submit to `normal`; do not launch a large
+EDA run on the login node. The job script initializes the installed Questa and
+sets `MTI_VCO_MODE=64`: `vsim -64` alone does not prevent the launcher from first
+trying a 32-bit binary, unavailable on some compute nodes.
+
+Example (substitute ROOT/OUT/FIXTURE; OUT must not exist):
+
+```text
+bsub -q normal -m asicskl33 -n 1 -R 'rusage[mem=8192]' -W 60 -J kws_fullsoc_pcm \
+  -oo ROOT/build/lsf_run.log /bin/csh ROOT/scripts/fullsoc/run_lsf.csh ROOT \
+  --out OUT --fixture FIXTURE \
+  --uvm-library /apps/EDAs/mentor/questa/questasim2021.4_2p/questasim/uvm-1.2 \
+  --timeout 3300
+```
+
+`submit_lsf.py --name UNIQUE_NAME` supplies this site's paths and the bypassed
+FLL retention option; add `--stop-after 8` for software STOP. Output names must
+be new. The tested host is `asicskl33`. A trial on `asicskl32` could not enter
+the shared HOME/CWD and exited before simulation, so it is not a fallback
+without checking the filesystem mount. A login-node SIGKILL alone does not
+prove which policy or resource limit killed the process.
+
+The runner compiles all groups of `soc/pulp_npu_v2/sim.json`, keeps fpnew/FPU,
+and disables only execution trace logging macros to avoid multi-GB traces.
+It maps the installed UVM1.2 library locally and supplies a timescale only for
+the CPU wrapper compilation group. Build output records commands, source and
+fixture hashes, firmware, generated TB and logs. PASS requires the explicit
+marker with no Fatal/Error; simulator exit code zero alone is insufficient.
+`--reuse-library OLD` is optional: source hashes must agree; lock files are
+excluded. Rebuild if compilation defines/includes/tool change. Preserve all
+failed/cancelled output directories.
+
+`run_guard.py --out OUT` is a small independent regression for the debug-fetch
+fix: five request sources, debug code window boundaries, writes, unaligned
+access, original RAM/ROM access and three cycles of downstream backpressure.
+Run it inside a compute job initialized with the same EDA environment.
+
+Run results are documented in the version record once acceptance completes;
+this README does not itself certify a successful end-to-end run.
+
+The PCM fixture is synthetic and bit-exact; this suite does not measure speech-recognition accuracy.
+With `--quiesce-bypassed-fll`, unused behavioral FLL RET inputs are forced to retention.
+The selected external clock bypass path and all CPU/NPU/SoC digital logic remain active.

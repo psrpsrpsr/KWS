@@ -28,6 +28,20 @@ NPU 的字节 16–47 位于同一缓存行；清理旧的 CPU 缓存行可能�
 
 ## 启动顺序
 
+V3 全 SoC 平台补充（2026-11-02）：当前生产身份为 VB31/VP31，CAF1 是历史
+模型名称。下述通用 C 驱动的 host mock 与 `scripts/fullsoc/` 的实际 CPU 验收固件
+分别验证，不能相互替代。
+
+在调用 `kws_stream_prepare_i2s` **之前**，BSP 必须完成 pad mux 和 I2S 时钟准备。
+本 SoC 复位关闭 uDMA 的 I2S core/peripheral 时钟，I2S 的 idle/support 状态需要
+跨时钟同步；直接 AUTHORIZE 会被拒绝。CPU 在仍持有该资源时，通过管理页
+`+0x400` 的时钟 SET 寄存器置位 I2S PER_ID=3，等待 `+0x40c` ACK 的 bit3，
+再等待 `RM_SUPPORTED` 的 I2S bit4。SET 只置位所写的位，不覆盖其它外设的
+时钟配置；独立验收固件在复位后只启用 I2S。时钟寄存器的 bit3 与资源掩码
+的 bit4 不是同一个编号。
+不要为绕过初始化错误而取消 resource manager 的 supported/idle 检查。
+实际板级时钟、声道和槽内 PCM 位置仍由 BSP 指定。
+
 1. 初始化平台回调、共享 L2 分配和 CPU 命令锁；将 `kws_stream_session` 清零。
 2. 用 `kws_caf1_load` 装载并发布 CAF1，得到非零 generation。流式路径使用 CFP1 ROM，
    不要求有限窗程序已经装载。该模型装载过程也须在没有活动任务时执行。

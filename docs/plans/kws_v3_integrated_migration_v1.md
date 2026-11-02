@@ -4,7 +4,12 @@
 
 完成情况见 [V3 交付记录](../versioning/versions/kws-v3-20261028.md) 与
 [V3 架构及运行流程](../architecture/kws_v3_str1_architecture.md)。实体Macro/功耗、板级时钟、CPU启动
-和原fpnew导致的完整SoC展开问题未完成，不在数字子系统PASS之内。远端发布以回执为准。
+和原fpnew导致的完整SoC展开问题在 2026-10-28 交付时未完成，不在当时数字子系统PASS之内。远端发布以回执为准。
+
+2026-11-02 追加：Linux Questa 保留 fpnew/FPU 的完整 CPU/SoC 编译展开和流式功能
+验收通过：20k PCM/24 records、持续监听由 CPU STOP 后最终9 records，均核对
+golden、排空、资源释放与 ACK。修复及限制见 [CPU 联调 R1](../versioning/versions/kws-v3-fullsoc-cpu-r1-20261102.md)。
+板级/实体 Macro/物理签核，以及完整芯片越过全部历史 warmup 的长流验收仍需后续推进。
 
 实施证据：[G0/G1 模型版本](../versioning/versions/kws-v3-model-g1-20261028.md)。用户选定 v0.01 数据和
 0.5 个百分点门槛；测试集实测下降 0.162285 个百分点。以下原计划中的“尚未/待实现”描述为制定时状态，

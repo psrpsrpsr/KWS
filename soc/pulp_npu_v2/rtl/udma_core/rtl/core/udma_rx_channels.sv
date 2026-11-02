@@ -273,6 +273,7 @@ module udma_rx_channels
 // SOC_CHANGE BEGIN F040_B006 | source lines 258-261 | annotated lines 275-278 | base lines 239-239
 // SOC_CHANGE NOTE F040_B006 | Carry channel/epoch tags through RX pipelines and retire writes using actual L2 responses.
     // Include the arbitration pipeline and both destination queues.
+    wire s_stream_valid;
     assign idle_o = !(|s_req) && !r_anygrant && !s_l2_req && !s_stream_valid;
     assign l2_req_o = s_l2_req && tag_ready;
     assign physical_gnt = l2_req_o && l2_gnt_i;

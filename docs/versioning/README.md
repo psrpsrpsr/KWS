@@ -9,6 +9,7 @@
 | 内容 | 入口 |
 |---|---|
 | 当前产品 V3 / 数字验收 | [V3 版本记录](versions/kws-v3-20261028.md)、[架构与启停](../architecture/kws_v3_str1_architecture.md) |
+| Linux 完整 CPU/SoC 流式联调 | [CPU 联调 R1](versions/kws-v3-fullsoc-cpu-r1-20261102.md)、[LSF 运行入口](../../scripts/fullsoc/README.md) |
 | V3 总计划及门禁 | [STR1-only + N32/M4 + BN/ReLU](../plans/kws_v3_integrated_migration_v1.md) |
 | 历史 V2 / GitHub 发布 | [V2 版本记录](versions/kws-v2-20261027.md)，源 tag 与远端布局 tag 分开 |
 | 历史 V3 单项方案 | [仅 STR1](../plans/kws_v3_str1_only_plan.md)、[N32/M4](../plans/kws_macro_n32_m4_migration_v1.md)；实施状态以总计划为准 |

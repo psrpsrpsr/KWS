@@ -1,5 +1,10 @@
 # KWS V3：STR1 持续监听架构与集成契约
 
+2026-11-02 全 SoC CPU 联调 R1：Linux Questa 保留 fpnew/FPU，完整 CPU 启动、20k PCM
+连续推理和主动 STOP 用例通过。修复调试取指 guard，并明确 CPU 必须先开 I2S 时钟、
+等待 ACK/support 再申请资源。协议、模型、NPU 计算架构不变。见
+[本轮证据及验收边界](../versioning/versions/kws-v3-fullsoc-cpu-r1-20261102.md)。
+
 2026-10-28 目录整理 R1：生产源码统一在 `rtl/kws/`，功能与本页数值不变。参见 [目录/构建指南](kws_rtl_layout_r1.md)。
 
 日期：2026-10-28。V3 默认配置为 VB31/VP31、N32/M4/R18/ACC24、STR1 ABI 1.1。

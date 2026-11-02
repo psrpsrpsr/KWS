@@ -1,0 +1,21 @@
+{
+  "archive_sha256": "87a3276631ef736e2a84b1979d2dd792255dac85d9d196d06ed5e9950ec67c49",
+  "files_verified": 350,
+  "runs": {
+    "fullsoc_pcm_12288": {
+      "passed": true,
+      "sources": 797
+    },
+    "fullsoc_stop_12288": {
+      "passed": true,
+      "sources": 797
+    },
+    "guard_run2": {
+      "passed": true,
+      "sources": 2
+    }
+  },
+  "local_source_mismatch": [
+    "tb/v1/soc/fullsoc/soc_debug_guard_tb.sv"
+  ]
+}

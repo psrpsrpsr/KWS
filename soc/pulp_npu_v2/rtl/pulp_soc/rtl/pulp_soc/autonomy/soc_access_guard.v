@@ -46,7 +46,7 @@ module soc_access_guard #(
   localparam PER_HYPER = 4 + PULP_N_I2C + PULP_N_I2S;
   localparam PER_FILTER = 6 + PULP_N_I2C + PULP_N_I2S;
   reg [1:0] state_current, state_next;
-  reg permission, is_ram, is_rom, is_resource, is_manager, owner_match, stop_operation, status_operation;
+  reg permission, is_ram, is_rom, is_debug_code, is_resource, is_manager, owner_match, stop_operation, status_operation;
   reg autonomy_lock, global_control;
   reg [3:0] resource_id, reason;
   reg [15:0] resource_mask;
@@ -77,6 +77,13 @@ module soc_access_guard #(
   always @(*) begin
     is_ram = s_add_i >= 32'h1c000000 && s_add_i < 32'h1c090000;
     is_rom = s_add_i >= 32'h1a000000 && s_add_i < 32'h1a040000;
+    // CPU debug entry also uses its instruction port (SOURCE_ID=3).
+    // riscv-dbg dm_mem: WhereTo=0x300; abstract commands=0x338..0x35f;
+    // program buffer=0x360..0x37f; debug_rom: 19 x 64-bit words at 0x800.
+    // Data/flags/handshake registers and other peripheral pages stay non-executable.
+    is_debug_code = s_add_i == 32'h1a110300 ||
+      (s_add_i >= 32'h1a110338 && s_add_i < 32'h1a110380) ||
+      (s_add_i >= 32'h1a110800 && s_add_i < 32'h1a110898);
     is_manager = s_add_i >= 32'h1a107000 && s_add_i < 32'h1a108000;
     autonomy_lock = task_active_i || npu_owned_i != 0 || reserved_i != 0 || freeze_i != 0;
     global_control = (s_add_i >= 32'h1a104000 && s_add_i < 32'h1a105000) ||
@@ -113,6 +120,7 @@ module soc_access_guard #(
     if (s_add_i[1:0] != 0) reason = 4'd2;
     else if (is_ram) begin permission = SOURCE_ID != 3 || s_wen_i; reason = permission ? 0 : 4'd3; end
     else if (is_rom && s_wen_i) begin permission = 1'b1; reason = 0; end
+    else if (SOURCE_ID == 3 && is_debug_code && s_wen_i) begin permission = 1'b1; reason = 0; end
     else if (SOURCE_ID == 3 || SOURCE_ID == 4) reason = 4'd3;
     else if (s_add_i >= 32'h10000000 && s_add_i < 32'h10001000) begin
       permission = SOURCE_ID == 1 || s_wen_i || !task_active_i;

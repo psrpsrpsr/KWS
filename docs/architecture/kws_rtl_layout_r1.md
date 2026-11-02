@@ -41,6 +41,11 @@ FE 历史证据审计支持新旧路径角色，但仍按实际文件路径和 S
 
 ## 验收边界
 
+2026-11-02 补充：Linux 完整 CPU/SoC runner 在 `scripts/fullsoc/`，测试源在
+`tb/v1/soc/fullsoc/`。Questa 保留 fpnew/FPU 完成了 CPU 启动、20k PCM 及主动 STOP
+联调，见 [新记录](../versioning/versions/kws-v3-fullsoc-cpu-r1-20261102.md)。
+下述 XSim 限制是原工具的历史结果，不能与 Linux Questa 验收混同。
+
 见 [本轮版本与证据](../versioning/versions/kws-rtl-layout-r1-20261028.md)。
 完整 SoC 的 XSim 展开仍受原 `fpnew_pkg.sv:340` 限制，本轮未宣称 CPU 启动或物理签核。
 旧 `check_abi2_rtl_policy.py` 的全禁 `initial` 规则仍会拒绝 V3 已有的 Macro profile 冲突检查；
