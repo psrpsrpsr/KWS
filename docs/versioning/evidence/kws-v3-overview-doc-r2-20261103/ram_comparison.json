@@ -1,0 +1,440 @@
+{
+  "v2_source": "4385f48e5549031315924ad0154b5dae22fe4e3e",
+  "v2": {
+    "schema": "kws_str1_ram_ledger_v1",
+    "profile": "CAF1 production dual-mode wrapper",
+    "scope": "Declared logical RAM arrays; no physical memory mapping claimed",
+    "items": [
+      {
+        "name": "Shared model weights",
+        "bits": 65536,
+        "bytes": 8192,
+        "formula": "4 banks x 2048 bytes",
+        "source": "rtl/v1/abi2/abi2_model_mem.sv",
+        "category": "shared_compute"
+      },
+      {
+        "name": "Shared parameter records",
+        "bits": 262144,
+        "bytes": 32768,
+        "formula": "2048 records x 128 bits",
+        "source": "rtl/v1/abi2/abi2_model_mem.sv",
+        "category": "shared_compute"
+      },
+      {
+        "name": "Shared LUT backing",
+        "bits": 24576,
+        "bytes": 3072,
+        "formula": "3072 bytes",
+        "source": "rtl/v1/abi2/abi2_model_mem.sv",
+        "category": "shared_compute"
+      },
+      {
+        "name": "CAF1 streaming history/state",
+        "bits": 84320,
+        "bytes": 10540,
+        "formula": "4 banks x 2635 bytes",
+        "source": "rtl/v1/stream/kws_stream_state_store.sv",
+        "category": "stream_compute"
+      },
+      {
+        "name": "DW weight cache",
+        "bits": 6528,
+        "bytes": 816,
+        "formula": "51 physical lines x 128 bits",
+        "source": "rtl/v1/abi2/abi2_nfu_engine.sv",
+        "category": "shared_compute"
+      },
+      {
+        "name": "CIM programming weight cache",
+        "bits": 4096,
+        "bytes": 512,
+        "formula": "16 banks x 32 bytes",
+        "source": "rtl/v1/abi2/abi2_cim_dense_engine.sv",
+        "category": "shared_compute"
+      },
+      {
+        "name": "Finite activation A/B",
+        "bits": 524288,
+        "bytes": 65536,
+        "formula": "2 buffers x 4 banks x 8192 bytes",
+        "source": "rtl/v1/abi2/activation_spad_a8.sv",
+        "category": "finite_only"
+      },
+      {
+        "name": "Finite F1 P0/P1",
+        "bits": 32768,
+        "bytes": 4096,
+        "formula": "2 buffers x 4 banks x 512 bytes",
+        "source": "rtl/v1/abi2/activation_spad_a8.sv",
+        "category": "finite_only"
+      },
+      {
+        "name": "Finite descriptor staging/active banks",
+        "bits": 24576,
+        "bytes": 3072,
+        "formula": "2 banks x 96 descriptors x 128 bits",
+        "source": "rtl/v1/abi2/abi2_descriptor_store.sv",
+        "category": "finite_only"
+      },
+      {
+        "name": "FE PCM ring",
+        "bits": 16384,
+        "bytes": 2048,
+        "formula": "1024 samples x 16 bits",
+        "source": "rtl/v1/frontend/kws_fe_continuous_pcm_ring.sv",
+        "category": "frontend"
+      },
+      {
+        "name": "FE shared FFT scratch",
+        "bits": 32768,
+        "bytes": 4096,
+        "formula": "512 words x 64 bits",
+        "source": "rtl/v1/frontend/kws_fe_sram_sp.sv",
+        "category": "frontend"
+      },
+      {
+        "name": "FE Mel accumulators",
+        "bits": 2560,
+        "bytes": 320,
+        "formula": "40 accumulators x 64 bits",
+        "source": "rtl/v1/frontend/kws_fe_power_mel.sv",
+        "category": "frontend"
+      },
+      {
+        "name": "I2S asynchronous FIFO",
+        "bits": 33280,
+        "bytes": 4160,
+        "formula": "512 slots x (32 data + 1 channel + 32 seq) bits",
+        "source": "rtl/v1/soc/kws_i2s_async_fifo.sv",
+        "category": "soc_stream"
+      },
+      {
+        "name": "Logit record FIFO",
+        "bits": 8192,
+        "bytes": 1024,
+        "formula": "32 records x 256 bits",
+        "source": "rtl/v1/soc/kws_stream_result_writer.sv",
+        "category": "soc_stream"
+      }
+    ],
+    "bytes_by_category": {
+      "shared_compute": 45360,
+      "stream_compute": 10540,
+      "finite_only": 72704,
+      "frontend": 6464,
+      "soc_stream": 5184
+    },
+    "total_ram_array_bytes": 140252,
+    "separate_register_state": {
+      "model_coverage_bitmap_bits": 12964,
+      "gap_sum_and_work_bits": 2048
+    },
+    "external_l2_bytes_per_session": "128 descriptor + 64 control + 32 * ring_slots (no PCM L2 staging)",
+    "exclusions": [
+      "external CIM Macro array",
+      "SoC L2/CPU/cache/boot memories",
+      "constant ROMs and schedule logic",
+      "ordinary packet/control/pipeline registers",
+      "SRAM macro/FPGA BRAM padding, ECC and physical mapping overhead"
+    ],
+    "sources": [
+      {
+        "path": "generated/abi2/kws_npu_abi2_pkg.sv",
+        "sha256": "f41d75b27676ee9696b78ba647895997b592eb5605a0d974b9973eba16b5ac54",
+        "bytes": 21167
+      },
+      {
+        "path": "rtl/v1/soc/abi2_kws_dual_core.sv",
+        "sha256": "84a2241aecb5f347ae563ea35a4f440a6058acad498d9e036c641be374ed2f9d",
+        "bytes": 57001
+      },
+      {
+        "path": "rtl/v1/abi2/abi2_model_mem.sv",
+        "sha256": "b0faf725bed69b8c855e9f45fbd0320c814d80ad31b10659b26a324d61c485a1",
+        "bytes": 10512
+      },
+      {
+        "path": "rtl/v1/stream/kws_stream_state_store.sv",
+        "sha256": "bd2be1d6597580a7488f4e1fa423002c65843423299d99e25925067dc2eb2ee3",
+        "bytes": 2069
+      },
+      {
+        "path": "rtl/v1/abi2/activation_spad_a8.sv",
+        "sha256": "ec81e44f32e22d20abdfa356c6b30d873d90afb99fc1dcbc402b48868d671cc7",
+        "bytes": 13215
+      },
+      {
+        "path": "rtl/v1/abi2/abi2_descriptor_store.sv",
+        "sha256": "9790f2e0c012978038725bd69395f41a4f0c611b949af840a8b3993d7a386f3c",
+        "bytes": 19586
+      },
+      {
+        "path": "rtl/v1/abi2/abi2_nfu_engine.sv",
+        "sha256": "ad9e18289c0a3e9ea18d1584cdbae704b902c8279bfeb480ee6abddaab8a60d3",
+        "bytes": 46869
+      },
+      {
+        "path": "rtl/v1/abi2/abi2_cim_dense_engine.sv",
+        "sha256": "75bebe7cbca45f5c4e867b2e6966cf257bc87e1db9fef6899a809afa71aac2e7",
+        "bytes": 31331
+      },
+      {
+        "path": "rtl/v1/frontend/kws_fe_continuous_pcm_ring.sv",
+        "sha256": "289d44d4d70ed3b7455994309a33a76906f6183a4933bd1d6a4b845f2f367186",
+        "bytes": 3740
+      },
+      {
+        "path": "rtl/v1/frontend/kws_fe_sram_sp.sv",
+        "sha256": "99cd70fcb898248936a8bc2573e37e27a4665266a5fd3bae7d3d8c63ce7cdfc8",
+        "bytes": 1810
+      },
+      {
+        "path": "rtl/v1/frontend/kws_fe_continuous_top.sv",
+        "sha256": "99c982187e61515f0822be27c9ea1d561709e0f62eda0ed834a308ea46053eb0",
+        "bytes": 16486
+      },
+      {
+        "path": "rtl/v1/frontend/kws_fe_power_mel.sv",
+        "sha256": "451c98c9cec81f5796980d3893fa2f57ad0976644f2b371e1679c7ef125c2c19",
+        "bytes": 8329
+      },
+      {
+        "path": "rtl/v1/soc/kws_i2s_async_fifo.sv",
+        "sha256": "73aaf219a6fd2b2c27cbe45f3dbddab9fe9a6e791d8608ad28ae6c3790ffb233",
+        "bytes": 2459
+      },
+      {
+        "path": "rtl/v1/soc/kws_stream_result_writer.sv",
+        "sha256": "3ce6ec396e4303dea99c778ffb9feaf9ac05a14da6575dc9d98047d8654a8550",
+        "bytes": 10362
+      },
+      {
+        "path": "rtl/v1/abi2/abi2_runtime_pkg.sv",
+        "sha256": "3e1c6db17b16e350bf26b26b4306cd866dad2c40e63c50cc25ac257c37aa8ffe",
+        "bytes": 15480
+      },
+      {
+        "path": "generated/stream/kws_stream_caf1_schedule.svh",
+        "sha256": "caedc0c2cb6ce82d1403b26a0c784dd8a0c27b8d844be961453866121e1b7a46",
+        "bytes": 142968
+      },
+      {
+        "path": "rtl/v1/soc/kws_soc_identity_csr.sv",
+        "sha256": "c67e89092d5b3e4a46465cb4931c8842c37d4e79846c65c127b3737467202716",
+        "bytes": 4245
+      }
+    ]
+  },
+  "v3": {
+    "schema": "kws_str1_ram_ledger_v1",
+    "profile": "VB31 STR1-only n32_m4",
+    "scope": "Declared logical RAM arrays; no physical memory mapping claimed",
+    "items": [
+      {
+        "name": "Shared model weights",
+        "bits": 65536,
+        "bytes": 8192,
+        "formula": "4 banks x 2048 bytes",
+        "source": "rtl/kws/compute/abi2_model_mem.sv",
+        "category": "shared_compute"
+      },
+      {
+        "name": "Shared parameter records",
+        "bits": 262144,
+        "bytes": 32768,
+        "formula": "2048 records x 128 bits",
+        "source": "rtl/kws/compute/abi2_model_mem.sv",
+        "category": "shared_compute"
+      },
+      {
+        "name": "Shared LUT backing",
+        "bits": 24576,
+        "bytes": 3072,
+        "formula": "3072 bytes",
+        "source": "rtl/kws/compute/abi2_model_mem.sv",
+        "category": "shared_compute"
+      },
+      {
+        "name": "VB31 streaming history/state",
+        "bits": 77408,
+        "bytes": 9676,
+        "formula": "4 banks x 2419 bytes",
+        "source": "rtl/kws/stream/kws_stream_state_store.sv",
+        "category": "stream_compute"
+      },
+      {
+        "name": "DW weight cache",
+        "bits": 6528,
+        "bytes": 816,
+        "formula": "51 physical lines x 128 bits",
+        "source": "rtl/kws/compute/abi2_nfu_engine.sv",
+        "category": "shared_compute"
+      },
+      {
+        "name": "CIM programming weight cache",
+        "bits": 1024,
+        "bytes": 128,
+        "formula": "8 banks x 16 bytes",
+        "source": "rtl/kws/compute/abi2_cim_dense_engine.sv",
+        "category": "shared_compute"
+      },
+      {
+        "name": "FE PCM ring",
+        "bits": 16384,
+        "bytes": 2048,
+        "formula": "1024 samples x 16 bits",
+        "source": "rtl/kws/frontend/kws_fe_continuous_pcm_ring.sv",
+        "category": "frontend"
+      },
+      {
+        "name": "FE shared FFT scratch",
+        "bits": 32768,
+        "bytes": 4096,
+        "formula": "512 words x 64 bits",
+        "source": "rtl/kws/frontend/kws_fe_sram_sp.sv",
+        "category": "frontend"
+      },
+      {
+        "name": "FE Mel accumulators",
+        "bits": 2560,
+        "bytes": 320,
+        "formula": "40 accumulators x 64 bits",
+        "source": "rtl/kws/frontend/kws_fe_power_mel.sv",
+        "category": "frontend"
+      },
+      {
+        "name": "I2S asynchronous FIFO",
+        "bits": 33280,
+        "bytes": 4160,
+        "formula": "512 slots x (32 data + 1 channel + 32 seq) bits",
+        "source": "rtl/kws/soc/kws_i2s_async_fifo.sv",
+        "category": "soc_stream"
+      },
+      {
+        "name": "Logit record FIFO",
+        "bits": 8192,
+        "bytes": 1024,
+        "formula": "32 records x 256 bits",
+        "source": "rtl/kws/soc/kws_stream_result_writer.sv",
+        "category": "soc_stream"
+      }
+    ],
+    "bytes_by_category": {
+      "shared_compute": 44976,
+      "stream_compute": 9676,
+      "frontend": 6464,
+      "soc_stream": 5184
+    },
+    "total_ram_array_bytes": 66300,
+    "separate_register_state": {
+      "model_coverage_bitmap_bits": 9073,
+      "gap_sum_and_work_bits": 2048
+    },
+    "external_l2_bytes_per_session": "128 descriptor + 64 control + 32 * ring_slots (no PCM L2 staging)",
+    "exclusions": [
+      "external CIM Macro array",
+      "SoC L2/CPU/cache/boot memories",
+      "constant ROMs and schedule logic",
+      "ordinary packet/control/pipeline registers",
+      "SRAM macro/FPGA BRAM padding, ECC and physical mapping overhead"
+    ],
+    "sources": [
+      {
+        "path": "generated/abi2/kws_npu_abi2_pkg.sv",
+        "sha256": "f41d75b27676ee9696b78ba647895997b592eb5605a0d974b9973eba16b5ac54",
+        "bytes": 21167
+      },
+      {
+        "path": "rtl/kws/stream/kws_npu_stream_top.sv",
+        "sha256": "7d05802431eb65b4c5fabe736f06bc15905f36f22e1102175739a102859f93cd",
+        "bytes": 14324
+      },
+      {
+        "path": "rtl/kws/soc/abi2_kws_axi_top.sv",
+        "sha256": "b686971cf77bcc7c8757cd03be9cd394c7f15b1e8126533717a73466fd33b938",
+        "bytes": 43516
+      },
+      {
+        "path": "spec/hw/kws_macro_profiles.json",
+        "sha256": "0aad70372451e8d82cc96bb0962ba27861187c55ef380be7427df7304ddca760",
+        "bytes": 309
+      },
+      {
+        "path": "rtl/kws/compute/abi2_model_mem.sv",
+        "sha256": "b0faf725bed69b8c855e9f45fbd0320c814d80ad31b10659b26a324d61c485a1",
+        "bytes": 10512
+      },
+      {
+        "path": "rtl/kws/stream/kws_stream_state_store.sv",
+        "sha256": "bd2be1d6597580a7488f4e1fa423002c65843423299d99e25925067dc2eb2ee3",
+        "bytes": 2069
+      },
+      {
+        "path": "rtl/v1/abi2/activation_spad_a8.sv",
+        "sha256": "ec81e44f32e22d20abdfa356c6b30d873d90afb99fc1dcbc402b48868d671cc7",
+        "bytes": 13215
+      },
+      {
+        "path": "rtl/v1/abi2/abi2_descriptor_store.sv",
+        "sha256": "9790f2e0c012978038725bd69395f41a4f0c611b949af840a8b3993d7a386f3c",
+        "bytes": 19586
+      },
+      {
+        "path": "rtl/kws/compute/abi2_nfu_engine.sv",
+        "sha256": "ad9e18289c0a3e9ea18d1584cdbae704b902c8279bfeb480ee6abddaab8a60d3",
+        "bytes": 46869
+      },
+      {
+        "path": "rtl/kws/compute/abi2_cim_dense_engine.sv",
+        "sha256": "ee47a2e98fafd2c650f3a15865f3af027cce0481d1adbdc3bb5fdd7cae089fd9",
+        "bytes": 31752
+      },
+      {
+        "path": "rtl/kws/frontend/kws_fe_continuous_pcm_ring.sv",
+        "sha256": "1fbf79403ee98a50f4439a6dc85e152d658d8cec42782c377e819af2e262adbd",
+        "bytes": 3741
+      },
+      {
+        "path": "rtl/kws/frontend/kws_fe_sram_sp.sv",
+        "sha256": "99cd70fcb898248936a8bc2573e37e27a4665266a5fd3bae7d3d8c63ce7cdfc8",
+        "bytes": 1810
+      },
+      {
+        "path": "rtl/kws/frontend/kws_fe_continuous_top.sv",
+        "sha256": "99c982187e61515f0822be27c9ea1d561709e0f62eda0ed834a308ea46053eb0",
+        "bytes": 16486
+      },
+      {
+        "path": "rtl/kws/frontend/kws_fe_power_mel.sv",
+        "sha256": "e80369962a967df26a6fccd8aeb1c0245727ae4eaa73de04ae47bab08fac65cf",
+        "bytes": 8330
+      },
+      {
+        "path": "rtl/kws/soc/kws_i2s_async_fifo.sv",
+        "sha256": "73aaf219a6fd2b2c27cbe45f3dbddab9fe9a6e791d8608ad28ae6c3790ffb233",
+        "bytes": 2459
+      },
+      {
+        "path": "rtl/kws/soc/kws_stream_result_writer.sv",
+        "sha256": "3ce6ec396e4303dea99c778ffb9feaf9ac05a14da6575dc9d98047d8654a8550",
+        "bytes": 10362
+      },
+      {
+        "path": "rtl/kws/compute/abi2_runtime_pkg.sv",
+        "sha256": "3e1c6db17b16e350bf26b26b4306cd866dad2c40e63c50cc25ac257c37aa8ffe",
+        "bytes": 15480
+      },
+      {
+        "path": "generated/stream/kws_stream_vb31_schedule.svh",
+        "sha256": "0f07b7b26f2d324736d1bc0e1776155e55509f5ed4b789f533935b5bfa4d9df5",
+        "bytes": 142930
+      },
+      {
+        "path": "rtl/kws/soc/kws_soc_identity_csr.sv",
+        "sha256": "c8ae29f7fdce8844f9ce1bcf85163741935113bcacde1eb139ba7237ea9a7589",
+        "bytes": 4774
+      }
+    ]
+  }
+}
