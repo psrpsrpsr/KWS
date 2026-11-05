@@ -4,6 +4,12 @@
 最后更新：2026-11-03。当前数字实现为产品V3，默认VB31/N32M4/STR1-only；48k PCM子系统联调通过。
 Linux Questa 完整 CPU/SoC 的 20k PCM 与主动 STOP 联调通过；XSim 2021.1 的原浮点库问题未声称修复。
 
+## 2026-11-05 — V3 stream_r1 fixture 直接检出交付
+
+- 纳入 93 项冻结 fixture（20,316,796 B），全部与既有 release 清单原字节匹配；不修改 RTL/模型/旧发布。
+- 添加 SHA-256 清单和恢复/运行说明；验证文件与模型调度绑定，未重跑 RTL 或门级 SAIF。
+- 见 [本轮记录](versions/kws-v3-stream-fixture-r1-20261105.md)。
+
 ## 2026-11-03 — 架构说明 R2 补充算法收益与唤醒判定
 
 - 保留原 Word，新增 9 页 R2：解释通道/BN/ReLU、STR1-only、Macro 改配各自的收益。

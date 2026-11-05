@@ -24,7 +24,7 @@ SoC 工程名称 `pulp_npu_v2` 不在本轮改名范围，清单已实际选择 
 ## 构建与回归
 
 所有命令从项目根目录执行；NebulaCore 中先进入 `targets/nc_a0_single_macro/`。
-模型/fixture 按 `releases/kws-v3-20261028/README.md` 恢复，历史文档中的旧源码路径用本页映射替换。
+2026-11-05 起，`build/kws_v3/stream_r1/` 随 Git 直接检出，完整特征流 TB 无需另解压此目录；[交付与 SHA 校验](../versioning/versions/kws-v3-stream-fixture-r1-20261105.md)。其他模型/fixture 按 `releases/kws-v3-20261028/README.md` 恢复，历史文档中的旧源码路径用本页映射替换。
 
 ```powershell
 python tools/check_kws_rtl_layout.py --output build/layout-check.json

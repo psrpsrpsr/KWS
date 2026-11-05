@@ -1,0 +1,476 @@
+{
+  "format": "kws_direct_fixture_manifest_v1",
+  "date": "2026-11-05",
+  "source_commit": "2019e5d",
+  "files": [
+    {
+      "path": "build/kws_v3/stream_r1/fixture/fixture_manifest.json",
+      "bytes": 5562,
+      "sha256": "cb0d98acad5b823f544f96c6765b224757889658f6790331056fc2f0341182c2"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0/column_count.mem",
+      "bytes": 222660,
+      "sha256": "4a3f3b3626370e9973554c646b8401021e4322e41ad1d2a19c0806fe940a407f"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0/column_counts.mem",
+      "bytes": 36,
+      "sha256": "0c7cbcf8ca1be67134f75dbd9d603c1bbfe901f2113df88452f981a3cd615ebe"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0/column_data.mem",
+      "bytes": 3983760,
+      "sha256": "e712725a7da2fd62ace0782b7e3b20468e513be1f3ea7dba0492f80efde45839"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0/column_frame.mem",
+      "bytes": 222660,
+      "sha256": "b8ea026311b039f616441ac3d1a9e21c1197ae9b9a3d8ac8d44bd8fc61cfa12a"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0/column_manifest.json",
+      "bytes": 1894,
+      "sha256": "fc89fc17478e36655c34ecc226b72cdd451a004915ec0290c538bf0a58ffcf72"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0/column_meta.mem",
+      "bytes": 816420,
+      "sha256": "d4be804a850e89ae714f2cf50ebd9461c62ff29ea2095a066e5d360ec3844e85"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0/column_offset.mem",
+      "bytes": 222660,
+      "sha256": "0b70eee3a33ff047cd6e5fc951ad1ad60424cc76db0882256b8335c4d5aed9f7"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0/column_step.mem",
+      "bytes": 222660,
+      "sha256": "8db716ee78c86d604155f775b98516a1ece3e88ce786dd3e74123324b243f82e"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0/gap_sums.mem",
+      "bytes": 103680,
+      "sha256": "872170582cca645bcaf6fb717cfde0f33aa0f2b03b334c8a6d3ebd7901150d77"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0/pre_lut_counts.mem",
+      "bytes": 18,
+      "sha256": "b61ac6e217d8576b3e484781cd8a47007258f5981a0bb7ee62f0420319473d94"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0/pre_lut_data.mem",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0/pre_lut_meta.mem",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0_columns.bin",
+      "bytes": 1327920,
+      "sha256": "f9b36eec2a8b2cc180a4ea916e6b79a8f5066cf872d96881b94f1e3c6ed5f6ad"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0_columns.jsonl",
+      "bytes": 2066143,
+      "sha256": "5c820c9f4bdb9cb5140742b41dff42875355b485fe705498912fc6a067525aa0"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0_commits.jsonl",
+      "bytes": 54474,
+      "sha256": "1d75ba3fd9af49af3a9cb424acf48a8e66bdb37a891ca48f04bee1a52ef8a433"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0_gap_sums.bin",
+      "bytes": 46080,
+      "sha256": "778c0d36d3229228ebc20545998973008271086d9bb91e2390bef6f4766631fc"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0_gap_sums.jsonl",
+      "bytes": 24891,
+      "sha256": "04315f5567ce87329f3d0dcf974b631dde4bb8de8b0770d07c019d695e15428b"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0_input.bin",
+      "bytes": 14400,
+      "sha256": "31c4fabef2ca78584f879d914c2652d72c669269205fd04db522ecf65b1bd9f4"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0_input.mem",
+      "bytes": 43200,
+      "sha256": "68ce2734159c58801ec9c8e5b6243bf24f82caec4acc77e3a0cb503bf9247d2f"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0_logits.bin",
+      "bytes": 3120,
+      "sha256": "2a9691697a841755f402facd83eeecd3fe8516ba0085baac838f2917554bc5e6"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0_logits.mem",
+      "bytes": 9360,
+      "sha256": "80afab1011414134b536b0b58173153cf9f7809443ced4d16c22d4e908b97ca3"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0_pre_lut.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session0_pre_lut.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1/column_count.mem",
+      "bytes": 106533,
+      "sha256": "4c1db9c8956e00ca71aa799d0bfb4f722ef4f7aecd9c7fed19ef5e6b211db87c"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1/column_counts.mem",
+      "bytes": 36,
+      "sha256": "14d9f4e1e7427932886a16c91770aae59ae0d6196ea8cc340815dd6e137caf8e"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1/column_data.mem",
+      "bytes": 1912548,
+      "sha256": "8a95e93f87ee1b94d3e1c7ce1f80763e52ad3ad1dd3cc8e1fb7ef5fd83ad7067"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1/column_frame.mem",
+      "bytes": 106533,
+      "sha256": "19dbe40b5b23c2481c2015aedb962360adc9783d95fe58a90d95043d90c532b2"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1/column_manifest.json",
+      "bytes": 1891,
+      "sha256": "b2b39c22f3530f241b1612daaca4d1c8208b00d0964a406cd731ece4f65b82c2"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1/column_meta.mem",
+      "bytes": 390621,
+      "sha256": "da89d678062a2e5920e23e256320d59258db42a2f2fc16efb6852a3e7e1c6136"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1/column_offset.mem",
+      "bytes": 106533,
+      "sha256": "328d5b043d7bc8835a681a19177de092186f63cdbec5ecaf39a39f502cbf25bf"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1/column_step.mem",
+      "bytes": 106533,
+      "sha256": "93f6caa7f90506579aedc707a4e00c0757da2f23712199366488e6ce16c9e123"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1/gap_sums.mem",
+      "bytes": 49824,
+      "sha256": "824d6c691c8b65812ec544678489b9503029fc40e28d7b79b156a8f3cf4f5118"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1/pre_lut_counts.mem",
+      "bytes": 18,
+      "sha256": "b61ac6e217d8576b3e484781cd8a47007258f5981a0bb7ee62f0420319473d94"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1/pre_lut_data.mem",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1/pre_lut_meta.mem",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1_columns.bin",
+      "bytes": 637516,
+      "sha256": "d5c20a0dc103ce78c6307c3fb13f0baeb2bed9d964f52be591a422d44b45e51a"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1_columns.jsonl",
+      "bytes": 980645,
+      "sha256": "43d0a6dd0b6c0de48094166bd83fe195c058f6ff5fab801fe3fa9b4748bc6fbf"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1_commits.jsonl",
+      "bytes": 26120,
+      "sha256": "31a94638d237b12eef14123957bdd507d0f021d4afd76a53e6b2f8db37de314e"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1_gap_sums.bin",
+      "bytes": 22144,
+      "sha256": "d425f0f85914db3899efad247a622b726d8be5a2963d769283a26e63362d8d25"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1_gap_sums.jsonl",
+      "bytes": 11801,
+      "sha256": "918f5c5f60be0f774ac95f2d09bcc42ce95dd0e6fda47ed924d4ab6b74b9da3a"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1_input.bin",
+      "bytes": 6920,
+      "sha256": "921054f20be40fde3a4d22822df8b8b14a51c5accbd6e5c7f22d31709b9944d5"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1_input.mem",
+      "bytes": 20760,
+      "sha256": "3d6e093febb48fb7197ef1d55115aa23d90e0c1f773364172a3ee753fe198f7e"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1_logits.bin",
+      "bytes": 876,
+      "sha256": "07b7b35f9fbe4d4c04727b446d3c6573390d081d1db9624afb8a506dee7c832c"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1_logits.mem",
+      "bytes": 2628,
+      "sha256": "32dfb8e9af61946386e1bb44cddce4f2a3a3ab1b7e86893d1791f41b8a876597"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1_pre_lut.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/fixture/session1_pre_lut.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/kws_stream_schedule_rom.svh",
+      "bytes": 142930,
+      "sha256": "0f07b7b26f2d324736d1bc0e1776155e55509f5ed4b789f533935b5bfa4d9df5"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/model/descriptors.mem",
+      "bytes": 2277,
+      "sha256": "79ad6950c38183dc8aabbf859de6269d234b280afb4e83f049b08bc396c923b4"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/model/lut.mem",
+      "bytes": 9216,
+      "sha256": "8e8ef406c1333d4eb428a8dffb5d8b75f12dc77b650d702aa37ea614243c2231"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/model/model_manifest.json",
+      "bytes": 2817,
+      "sha256": "a0f0a381901238337b0700f41b6552db9169cd3b85a37733b67f352ced069fc4"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/model/param_bank0.mem",
+      "bytes": 16896,
+      "sha256": "a96c24836dc380853c61dd5fb7b382a3aef54142d8275b305082313f35f7f497"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/model/param_bank1.mem",
+      "bytes": 16896,
+      "sha256": "a5ec75aa343e1f6b6a6aa90ef0a759c57b62d4aa8d165b320225ec10320e0ab0"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/model/param_bank2.mem",
+      "bytes": 16896,
+      "sha256": "090f366299a164c774dc95758362116a3235a9366c494d15a0b797386b311c23"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/model/param_bank3.mem",
+      "bytes": 16896,
+      "sha256": "c716ab1a2680cf626b6f499e6467fd6835a6c306104d6743d9916b52b602856d"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/model/weight_bank0.mem",
+      "bytes": 4608,
+      "sha256": "fd1a79241f91d6f4b0e5779c28b72472d46ee9f1d6bb3215723143392c78da80"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/model/weight_bank1.mem",
+      "bytes": 4608,
+      "sha256": "323cf6062765ab9f8929ce4b1f3512bdf8e3ca4406a7314f54e91985977f121b"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/model/weight_bank2.mem",
+      "bytes": 4608,
+      "sha256": "9a45d6f0b54e53b8f81258c9610827addb12daf82c30588f792252e94578059d"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/model/weight_bank3.mem",
+      "bytes": 4608,
+      "sha256": "afa2053be8bc75c097f64da2a7d2c4c769f4592f168d2a47cd963f25250cbf33"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/counts.mem",
+      "bytes": 36,
+      "sha256": "6b20ecfc39d6090c375045259462d274ee51a544d4fe3ac7756367aebb404d2b"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/feature.mem",
+      "bytes": 26880,
+      "sha256": "1fff26ab9add59cb5ff7647c1888f95782286b69277f5895f666744b256466d7"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/feature_beats.mem",
+      "bytes": 19040,
+      "sha256": "072f85640dcd14faaefe98523b019829049beb09fedc5c3555e7d3cb0257bfa1"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/feature_frontier.mem",
+      "bytes": 2016,
+      "sha256": "efbd00603cdd5b14582971f4f2171ff9b984102f60ba09016d40b25967474e86"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/fixture_manifest.json",
+      "bytes": 6766,
+      "sha256": "77b1248081e8e3bd6d2eb515da3e0ad281015ec14850d223629448e9a8c350ac"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/logits.mem",
+      "bytes": 4464,
+      "sha256": "3bcefe15ef63ce4dd4cf17445e1bf026fcdc3b93675dcc9be63487a7c77f065d"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/pcm.mem",
+      "bytes": 180000,
+      "sha256": "721972ec7ff5121a7948eb2290b1dd6e764a13fae01dba4339167845096f5504"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0/column_count.mem",
+      "bytes": 138204,
+      "sha256": "d2ffc314560f4ff4dcc58bd797bf8ac313e52a4dccc98d9597d114921acac90c"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0/column_counts.mem",
+      "bytes": 36,
+      "sha256": "a3ba98667b953a71e116439562facd7ca068b2d87d3cf091233ed2770f5c44eb"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0/column_data.mem",
+      "bytes": 2477424,
+      "sha256": "4bc53a4a821992a4e040ced4b5e6a0d714cb6801e6fe168f80b9fa83e8a57575"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0/column_frame.mem",
+      "bytes": 138204,
+      "sha256": "3b599693a6d17590afdd19ffa6534c89174853c53ef51a5fa6f5cb305165dcf9"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0/column_manifest.json",
+      "bytes": 1891,
+      "sha256": "e28c6eabff0e4d9890fc26057e8096c88e5d634666fcd7ee2381a88212b10e99"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0/column_meta.mem",
+      "bytes": 506748,
+      "sha256": "4d25335c02808b81f1b6e7e582042b589b5e7930daa1ed8697914eafda77621a"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0/column_offset.mem",
+      "bytes": 138204,
+      "sha256": "1470c028a5019c2677c94dbaa7b3c666c58da7f4680aa267f813f40cd2204b5d"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0/column_step.mem",
+      "bytes": 138204,
+      "sha256": "b42227dc772ba6f63d3d1228b1e3f8d821fb53dc28e98d768b82d77dc037f369"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0/gap_sums.mem",
+      "bytes": 64512,
+      "sha256": "b72384966308d98ff6f49822253fe9e135609acc9bbfe967789dfb4b0bad2d76"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0/pre_lut_counts.mem",
+      "bytes": 18,
+      "sha256": "b61ac6e217d8576b3e484781cd8a47007258f5981a0bb7ee62f0420319473d94"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0/pre_lut_data.mem",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0/pre_lut_meta.mem",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0_columns.bin",
+      "bytes": 825808,
+      "sha256": "8d926d58608a5f85cfc8b4ff097f71611b06488b4b01a4f7af40a9e438d4b4ac"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0_columns.jsonl",
+      "bytes": 1275017,
+      "sha256": "c5ba0ec4e1e454f0f1a21eca45769547ecd865c249dfc31cf415bb6abf6c1c78"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0_commits.jsonl",
+      "bytes": 33802,
+      "sha256": "035c812c75269d6c8cfa73235bb67f6611e7f2ff968ac07d494bd70eb1b76617"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0_gap_sums.bin",
+      "bytes": 28672,
+      "sha256": "9d54ad4ed48826b97f2b95dcf12d98e003146ba31bf1a1d42fdbfb61ee1ea152"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0_gap_sums.jsonl",
+      "bytes": 15371,
+      "sha256": "0678688c21adbdaac09304ad5fbaed7c41f69223f490467f52f91c1e3df53fe3"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0_input.bin",
+      "bytes": 8960,
+      "sha256": "63884df4513d430ac23259c8766bffb760a00fbc0324f0ef839477bcbecf1579"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0_input.mem",
+      "bytes": 26880,
+      "sha256": "1fff26ab9add59cb5ff7647c1888f95782286b69277f5895f666744b256466d7"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0_logits.bin",
+      "bytes": 1488,
+      "sha256": "f9f2accba0ac8813208e602014543abc6a0d0bdea58ffd2feb124458810b0791"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0_logits.mem",
+      "bytes": 4464,
+      "sha256": "3bcefe15ef63ce4dd4cf17445e1bf026fcdc3b93675dcc9be63487a7c77f065d"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0_pre_lut.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/pcm_fixture/session0_pre_lut.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/ring_layout.csv",
+      "bytes": 3879,
+      "sha256": "57ae370c0572a94d18b2fe6a99e617801dd7d712da4f9823938bc26402a22290"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/stream_compile_report.json",
+      "bytes": 1721,
+      "sha256": "2c47fd7cc6d9c6c185ca762f20ad9916a37467f7b93f876429f147f7efe48b57"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/stream_schedule.json",
+      "bytes": 122665,
+      "sha256": "682f4c44284eacfff9c21650038efa7b089789b138bf44fa2b28c5d7eb6f683c"
+    },
+    {
+      "path": "build/kws_v3/stream_r1/stream_schedule.sha256",
+      "bytes": 88,
+      "sha256": "4d5be4fbec08d6704169da46b9ac9e05afb9a4338f2f816d52eb5fc6250e312c"
+    }
+  ],
+  "file_count": 93,
+  "total_bytes": 20316796,
+  "archive_cross_check": "All 93 files match immutable kws-v3-model-g1-20261028 and/or kws-v3-20261028/part-07 asset manifests.",
+  "validation": "Original byte hashes and schedule/model binding checked; no new RTL simulation or gate-level SAIF validation."
+}
