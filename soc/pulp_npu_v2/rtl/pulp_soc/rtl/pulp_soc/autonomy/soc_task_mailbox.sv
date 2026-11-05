@@ -206,7 +206,7 @@ module soc_task_mailbox #(
     parameters_c = 1'b0;
     cfg_rdata_o = 0;
     case (cfg_addr_i)
-      8'h00: cfg_rdata_o = kws_soc_pkg::ABI_VERSION;
+      8'h00: cfg_rdata_o = kws_soc_pkg::STR1_SESSION_ABI_VERSION;
       8'h04: cfg_rdata_o = {29'b0, backend_cap_i[2] && (supported_resources_i != 0),
                           1'b0, backend_cap_i[0]};
       8'h08: begin cfg_rdata_o = {31'b0, mode_q}; writable_c = 1'b1; end
@@ -259,7 +259,7 @@ module soc_task_mailbox #(
       end
       8'h7c: begin
         mapped_c = NPU_AUDIO_TASK_ENABLE;
-        cfg_rdata_o = NPU_AUDIO_TASK_ENABLE ? kws_soc_pkg::ABI_VERSION : 32'b0;
+        cfg_rdata_o = NPU_AUDIO_TASK_ENABLE ? kws_soc_pkg::STR1_SESSION_ABI_VERSION : 32'b0;
       end
       default: mapped_c = 1'b0;
     endcase

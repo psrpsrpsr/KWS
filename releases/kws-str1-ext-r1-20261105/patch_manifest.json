@@ -1,0 +1,97 @@
+[
+  {
+    "path": "generated/soc/kws_soc_pkg.sv",
+    "before_lf_sha256": "2f6111713a6db265c5c9bc098891214efe1a37cfdf051046815b5fbe0a541796",
+    "after_sha256": "c6ea797df7686e422778bdcaf424a6fcf453023ec7a89a1be018bc61ed108377"
+  },
+  {
+    "path": "rtl/kws/soc/kws_soc_descriptor_decode.sv",
+    "before_lf_sha256": "d2675456046b27e298a75b324e226a9d2a96bdf14dad34dc0faf3e35f8320415",
+    "after_sha256": "52cebeb87f3e8611a692ef5a1c5c6c45d7392ceda821cc3d238b916aa4b4cb29"
+  },
+  {
+    "path": "rtl/kws/soc/kws_soc_identity_csr.sv",
+    "before_lf_sha256": "c8ae29f7fdce8844f9ce1bcf85163741935113bcacde1eb139ba7237ea9a7589",
+    "after_sha256": "040a9acfcd6c52b591c1638a7f2f19362609a16afc70ce967207e6de472accd1"
+  },
+  {
+    "path": "soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_task_mailbox.sv",
+    "before_lf_sha256": "860b493be4afc4a6ad6da87fc8d133049d9f1d5e2d4a51f4d11ece32820c1f4a",
+    "after_sha256": "522aa333ae2a5fb3ae63d193568bbda3e65ba3267261705963a68a1f6595cac0"
+  },
+  {
+    "path": "soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_clkws_gen.sv",
+    "before_lf_sha256": "3b8f324c5192c3a7fd4ef1caaefdc7478bef3e96504ef97c2e9de033abadd3d0",
+    "after_sha256": "f92639989cf7f7b4ec2fdaf7e00f5fef22b42f6ab9cf74c48ab6bc675388dceb"
+  },
+  {
+    "path": "soc/pulp_npu_v2/rtl/udma_i2s/rtl/udma_i2s_top.sv",
+    "before_lf_sha256": "4625e89ea902c0c793fca7306f4c5486df3d68c3fef543b22df5f729d2968cde",
+    "after_sha256": "21a74c0682c7db934f5c9c8781df118cf1ce8aab10b6244a908f231153994192"
+  },
+  {
+    "path": "spec/soc/kws_stream_soc_v1.json",
+    "before_lf_sha256": "563735ff9ba46b13001df2fd029d2f8955ef4cc1ded0938b36e1a89a62fe3097",
+    "after_sha256": "969b067b3949ac5f63dd4b683b75616333a8698c7067cd10875a4099677ed10d"
+  },
+  {
+    "path": "sw/include/kws_soc_driver.h",
+    "before_lf_sha256": "b553e680fdc4fd82ed4259c53caad302ec23f12132d0cf270e8ebcb6dff7df97",
+    "after_sha256": "fdc0f38b548a6bc1ca1e1277b8774da967d4da4c7c7aa36ed63358c1ceda7dbd"
+  },
+  {
+    "path": "sw/include/kws_stream_soc_v1.h",
+    "before_lf_sha256": "3b3ffd85ce3775a432d32c3b1d57ee2936b0c727a58e7a9301ab0fa7141f0dde",
+    "after_sha256": "0c0b2615bb4c5dfebc6ff30caafb1bee93e696559d3e450fcd48047d02f5f122"
+  },
+  {
+    "path": "sw/kws_soc_driver.c",
+    "before_lf_sha256": "88c5f16fc0c7b0d592a5878cb4757805c67e1319ebbbadbdc1ea82d2cc6fbe6a",
+    "after_sha256": "4511c2309bc4afc86e66feeb55b387136fa6f7ee7df18e78771a8f6893664451"
+  },
+  {
+    "path": "sw/kws_stream_host.c",
+    "before_lf_sha256": "9af9474274a599f2bf99db266ad3811fe3b5d86b96833504243958a08c9c094a",
+    "after_sha256": "fc952b6c7fcbb92b68686577d2981b22e58d3df062509f3202988f9fc462cfe8"
+  },
+  {
+    "path": "tb/v1/soc/kws_soc_io_tb.sv",
+    "before_lf_sha256": "750c22d83323e0e21226cb54249cb7061fc2080e7f34cb6008f82a7b1dda1f6e",
+    "after_sha256": "497de5f66aa6685e914e5eeab3384319b422974128c1891bfcf267dae5e1603a"
+  },
+  {
+    "path": "tb/v1/soc/str1_i2s_device.sv",
+    "before_lf_sha256": "298b3e5e7134843274e3897880f45920a2436ca3ef7fb7e7ea937dc81f3307d1",
+    "after_sha256": "b461d4127566c170d3ed23426eacdb823b07e894bf3009c02bba8df79f05bc6a"
+  },
+  {
+    "path": "tests/v3_model_loader_test.c",
+    "before_lf_sha256": "329fe179507ee2ad13640bd8d201c0cec8956cabed09c9d5a01598102226e574",
+    "after_sha256": "0120fd24796c14d9d734b43837a9c4a03be0b435a2bf49c7a5215bc3524c07b3"
+  },
+  {
+    "path": "tools/gen_kws_soc_abi.py",
+    "before_lf_sha256": "c8a478f16ac06783f925e97d7ddf964e2f68a9e76154d5829a8004608586c593",
+    "after_sha256": "c0f2e42e81e73ac24c14edb88814ac76a8dc5fefd8b0db7e0cffb2b375ddd265"
+  },
+  {
+    "path": "tb/v1/soc/str1_i2s_external_tb.sv",
+    "before_lf_sha256": null,
+    "after_sha256": "391b903beba614f0361be4502c53459a87c6e2c1f89498ec4b447ced887bbbe8"
+  },
+  {
+    "path": "tb/v1/soc/str1_i2s_external_files.f",
+    "before_lf_sha256": null,
+    "after_sha256": "bde3ab080cf5432fad0cf60e2f91190dbbcf5e4990f579b7c9edfc597893a890"
+  },
+  {
+    "path": "scripts/fullsoc/run_interfaces.py",
+    "before_lf_sha256": null,
+    "after_sha256": "f65c4d762cba09610add8738e0ca34868e34e7be607f4bfc497f5538789558cb"
+  },
+  {
+    "path": "docs/architecture/kws_abi2_version_clock_contract.md",
+    "before_lf_sha256": null,
+    "after_sha256": "02f2e60b45fd6c54d7cd46adf8ee34e8d60d2b3dfe782b3be84ffb1700dd250f"
+  }
+]

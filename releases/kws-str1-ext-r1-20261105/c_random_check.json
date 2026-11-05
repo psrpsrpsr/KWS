@@ -1,0 +1,22 @@
+{
+  "command": [
+    "gcc",
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-Isw/include",
+    "tests/v3_model_loader_test.c",
+    "sw/kws_soc_driver.c",
+    "-o",
+    "build/str1_ext_20261105/clock_random.exe"
+  ],
+  "compile_exit": 0,
+  "test_exit": 0,
+  "clock_cases": 100536,
+  "source_sha256": {
+    "tests/v3_model_loader_test.c": "370cbad690b564753716d31ec2376dc8fae14d1caa2f7f212814ed9e1da18030",
+    "sw/kws_soc_driver.c": "4511c2309bc4afc86e66feeb55b387136fa6f7ee7df18e78771a8f6893664451",
+    "sw/include/kws_stream_soc_v1.h": "0c0b2615bb4c5dfebc6ff30caafb1bee93e696559d3e450fcd48047d02f5f122"
+  }
+}

@@ -18,6 +18,8 @@ struct kws_model_image {
 };
 struct kws_stream_config {
     uint32_t generation, ring_address, ring_slots, control_address;
+    /* Default: internal source (high byte zero), platform-selected divider.
+     * External source: KWS_I2S_CLKCFG_SRC_EXTERNAL, only with clock-master device. */
     uint32_t pcm_format, channel, sample_limit, i2s_clkcfg;
 };
 

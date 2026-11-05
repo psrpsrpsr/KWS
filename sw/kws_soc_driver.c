@@ -9,6 +9,12 @@ static int in_l2(uint32_t base, uint64_t end) {
 static int overlap(uint32_t a, uint64_t ae, uint32_t b, uint64_t be) {
     return (uint64_t)a < be && (uint64_t)b < ae;
 }
+static int clkcfg_bad(uint32_t c) {
+    uint32_t source = c & KWS_I2S_CLKCFG_SRC_MASK;
+    return (c & KWS_I2S_CLKCFG_ZERO_MASK) ||
+        (source != KWS_I2S_CLKCFG_SRC_INTERNAL && source != KWS_I2S_CLKCFG_SRC_EXTERNAL) ||
+        (source == KWS_I2S_CLKCFG_SRC_EXTERNAL && (c & KWS_I2S_CLKCFG_DIV_MASK));
+}
 int kws_stream_descriptor(uint32_t words[32], uint32_t address,
                           const struct kws_stream_config *c) {
     uint64_t re, ce, de;
@@ -20,12 +26,12 @@ int kws_stream_descriptor(uint32_t words[32], uint32_t address,
     if (!c->generation || c->ring_slots < 2 || (c->ring_slots & (c->ring_slots - 1)) ||
         (c->ring_address & 31) || (c->control_address & 63) || (address & 15) ||
         (address & 4095) + KWS_DESC_BYTES > 4096 || c->pcm_format > KWS_PCM_S16_HIGH ||
-        c->channel > 1 || (c->i2s_clkcfg & UINT32_C(0xff000000)) ||
+        c->channel > 1 || clkcfg_bad(c->i2s_clkcfg) ||
         !in_l2(c->ring_address,re) || !in_l2(c->control_address,ce) || !in_l2(address,de) ||
         overlap(c->ring_address,re,c->control_address,ce) ||
         overlap(c->ring_address,re,address,de) || overlap(c->control_address,ce,address,de)) return -1;
     for (i=0;i<32;i++) words[i]=0;
-    words[KWS_DESC_W_MAGIC]=KWS_DESC_MAGIC; words[KWS_DESC_W_VERSION]=KWS_ABI_VERSION;
+    words[KWS_DESC_W_MAGIC]=KWS_DESC_MAGIC; words[KWS_DESC_W_VERSION]=KWS_STR1_SESSION_ABI_VERSION;
     words[KWS_DESC_W_BYTES]=KWS_DESC_BYTES; words[KWS_DESC_W_MODEL]=KWS_MODEL_ID;
     words[KWS_DESC_W_PROGRAM]=KWS_PROGRAM_ID; words[KWS_DESC_W_GENERATION]=c->generation;
     words[KWS_DESC_W_SAMPLE_RATE]=KWS_SAMPLE_RATE; words[KWS_DESC_W_PCM_FORMAT]=c->pcm_format;

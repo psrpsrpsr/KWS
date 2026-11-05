@@ -27,10 +27,11 @@ module udma_i2s_top
 #(
     parameter L2_AWIDTH_NOAL = 12,
     parameter TRANS_SIZE     = 16,
+    parameter EXT_BCLK_TIMEOUT_CYCLES = 65536,
     parameter BUFFER_WIDTH   = 4
 )
 (
-// SOC_CHANGE BEGIN F048_B001 | source lines 33-47 | annotated lines 35-49 | base insertion anchor after line 32
+// SOC_CHANGE BEGIN F048_B001 | source lines 33-47 | annotated lines 35-49 | base insertion anchor after line 32 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F048_B001 | Implement finite/direct RX lifecycle, configuration guards and complete-word STOP draining.
     input logic stream_available_i, stream_ready_i,
     output logic [31:0] stream_data_o, stream_seq_o,
@@ -47,7 +48,7 @@ module udma_i2s_top
     output logic                      idle_o,
     output logic                      stop_ack_o,
     output logic                      fault_o,
-// SOC_CHANGE END F048_B001 | annotated lines 35-49
+// SOC_CHANGE END F048_B001 | annotated lines 35-49 | historical snapshot line anchors; not current source coordinates
     input  logic                      sys_clk_i,
     input  logic                      periph_clk_i,
     input  logic                      rstn_i,
@@ -115,14 +116,14 @@ module udma_i2s_top
 );
 
     logic                [1:0] s_slave_mode;
-// SOC_CHANGE BEGIN F048_B002 | source lines 115-119 | annotated lines 120-124 | base insertion anchor after line 99
+// SOC_CHANGE BEGIN F048_B002 | source lines 115-119 | annotated lines 120-124 | base insertion anchor after line 99 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F048_B002 | Implement finite/direct RX lifecycle, configuration guards and complete-word STOP draining.
     logic s_master_clk_en, s_slave_clk_en, s_pdm_clk_en;
     logic s_slave_i2s_en, s_slave_i2s_2ch, s_slave_pdm_en;
     logic s_master_i2s_en, s_master_i2s_2ch;
     logic s_i2s_pdm_clk, s_i2s_master_clk, s_i2s_master_ws;
     logic s_i2s_slave_clk, s_i2s_slave_ws, s_pdm_clk;
-// SOC_CHANGE END F048_B002 | annotated lines 120-124
+// SOC_CHANGE END F048_B002 | annotated lines 120-124 | historical snapshot line anchors; not current source coordinates
 
     logic                [1:0] s_slave_i2s_mode;
     logic                      s_slave_i2s_lsb_first;
@@ -160,11 +161,11 @@ module udma_i2s_top
     logic                      s_master_gen_clk_eno;
     logic               [15:0] s_master_gen_clk_div;
     logic                      s_master_ready_to_send;
-// SOC_CHANGE BEGIN F048_B003 | source lines 157-158 | annotated lines 165-166 | base insertion anchor after line 136
+// SOC_CHANGE BEGIN F048_B003 | source lines 157-158 | annotated lines 165-166 | base insertion anchor after line 136 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F048_B003 | Implement finite/direct RX lifecycle, configuration guards and complete-word STOP draining.
     assign s_master_gen_clk_eni = s_master_gen_clk_eno;
     assign s_slave_gen_clk_eni = s_slave_gen_clk_eno;
-// SOC_CHANGE END F048_B003 | annotated lines 165-166
+// SOC_CHANGE END F048_B003 | annotated lines 165-166 | historical snapshot line anchors; not current source coordinates
 
 
     logic               [31:0] s_fifo_data;
@@ -193,7 +194,7 @@ module udma_i2s_top
     logic                      s_sel_slave_num;
     logic                      s_sel_slave_ext;
 
-// SOC_CHANGE BEGIN F048_B004 | source lines 187-433 | annotated lines 198-444 | base lines 165-166
+// SOC_CHANGE BEGIN F048_B004 | source lines 187-433 | annotated lines 198-444 | base lines 165-166 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F048_B004 | Implement finite/direct RX lifecycle, configuration guards and complete-word STOP draining.
     logic tx_fifo_empty, tx_dc_empty_sys, tx_dc_empty_serial;
     logic rx_dc_empty_sys, rx_dc_empty_serial;
@@ -214,6 +215,8 @@ module udma_i2s_top
     logic                      reset_rx;
 
     logic tx_supported, rx_supported;
+    logic rx_internal_profile, rx_external_profile, managed_external_rx;
+    logic managed_clock_idle;
     logic [31:0] reg_data, rx_accepted, rx_seq, rx_budget;
     logic [2:0] rx_phase;
     logic rx_arm_toggle, rx_serial_ack, rx_serial_stopped, rx_serial_fault;
@@ -265,14 +268,44 @@ module udma_i2s_top
       end
     end
     assign rx_busy = (rx_phase != 0) && (rx_phase != 4);
+    // SYS must sample external BCLK faster than twice its frequency.
+    // Timeout reports a fault; it NEVER fabricates drain, idle or ownership ACK.
+    localparam integer EXT_W = $clog2(EXT_BCLK_TIMEOUT_CYCLES+1);
+    (* ASYNC_REG = "TRUE" *) logic [1:0] ext_bclk_sync;
+    logic ext_bclk_previous;
+    logic [EXT_W-1:0] ext_quiet_cycles;
+    logic ext_bclk_lost;
+    assign ext_bclk_lost = managed_external_rx && rx_busy && rx_phase<3 &&
+                          ext_quiet_cycles == EXT_BCLK_TIMEOUT_CYCLES;
+    always_ff @(posedge sys_clk_i or negedge rstn_i) begin
+      if(!rstn_i) begin
+        ext_bclk_sync<=0; ext_bclk_previous<=0; ext_quiet_cycles<=0;
+      end else begin
+        ext_bclk_sync<={ext_bclk_sync[0],s_i2s_slave_clk};
+        ext_bclk_previous<=ext_bclk_sync[1];
+        if(!managed_external_rx || !rx_busy || rx_phase>=3 ||
+           ext_bclk_sync[1]!=ext_bclk_previous) ext_quiet_cycles<=0;
+        else if(ext_quiet_cycles<EXT_BCLK_TIMEOUT_CYCLES)
+          ext_quiet_cycles<=ext_quiet_cycles+1'b1;
+      end
+    end
+
     assign rx_arm_write = managed_i && cfg_valid_i && !cfg_rwn_i &&
                          cfg_addr_i == 5'h02 && cfg_data_i[4] && !cfg_error_o;
     assign rx_stop_write = managed_i && cfg_valid_i && !cfg_rwn_i &&
                           cfg_addr_i == 5'h12 && !cfg_error_o;
+    // RX_P0 keeps clock zero. EXT_RX_P0 selects slave-pad BCLK and WS together.
+    assign rx_internal_profile = !s_sel_slave_ext && !s_sel_slave_num;
+    assign rx_external_profile = s_sel_slave_ext && s_sel_slave_num &&
+                                 !s_sel_master_ext && !s_sel_master_num;
+    assign managed_external_rx = rx_source_managed && rx_supported && rx_external_profile;
+    // External BCLK need not stop for receiver retirement. The serial drain
+    // handshake still proves that complete pending words have been consumed.
+    assign managed_clock_idle = managed_external_rx || clock_stopped_sys_sync[1];
     assign rx_supported = s_slave_i2s_en && !s_slave_i2s_2ch &&
         !s_slave_i2s_lsb_first && s_slave_i2s_bits_word == 31 && s_slave_i2s_words == 0 &&
         !s_slave_pdm_en && !s_slave_dsp_en && !s_master_dsp_en && !s_master_i2s_en &&
-        !s_sel_slave_ext && !s_sel_slave_num && !s_master_clk_en && !s_pdm_clk_en &&
+        (rx_internal_profile || rx_external_profile) && !s_master_clk_en && !s_pdm_clk_en &&
         !cfg_tx_en_i && !cfg_tx_pending_i && tx_fifo_empty && tx_dc_empty_sys;
     // An idle peripheral can be handed to the NPU for safe configuration,
     // including reset where word-size registers are not initialized yet.
@@ -344,6 +377,7 @@ module udma_i2s_top
         end
         if(rx_phase==1 && (stream_mode || cfg_rx_en_i || rx_stop)) begin rx_arm_toggle<=!rx_arm_toggle; rx_phase<=2; end
         if(rx_busy) begin
+          if(ext_bclk_lost) begin rx_fault<=1; rx_stop<=1; rx_complete<=0; end
           if(rx_fifo_valid && rx_fifo_ready) begin
             if(rx_accepted!=32'hffff_ffff) rx_accepted<=rx_accepted+1;
           end
@@ -361,7 +395,7 @@ module udma_i2s_top
           if(rx_phase==2 && rx_dc_empty_sys && rx_empty_sys_sync[1] && rx_ack_sync[1]==rx_arm_toggle && rx_drained_sync[1] && rx_snapshot_valid && (stream_mode || rx_accepted==rx_produced_sys))
             rx_phase<=3;
           if(rx_phase==3 && rx_terminal && rx_dc_empty_sys && rx_drained_sync[1]) rx_clock_run<=0;
-          if(rx_phase==3 && !rx_clock_run && clock_stopped_sys_sync[1]) rx_phase<=4;
+          if(rx_phase==3 && !rx_clock_run && managed_clock_idle) rx_phase<=4;
         end
       end
     end
@@ -392,7 +426,10 @@ module udma_i2s_top
                              !rx_range_legal;
           5'h04, 5'h05: cfg_error_o=rx_busy;
           5'h06: cfg_error_o = rx_busy || cfg_data_i[6] || (cfg_data_i[2:1] != 2'b10);
-          5'h08: cfg_error_o = rx_busy || !idle_o || cfg_data_i[31:26]!=0 ||
+          5'h08: cfg_error_o = rx_busy || !idle_o ||
+                              (cfg_data_i & 32'hcc00_0000)!=0 ||
+                              (cfg_data_i[29:28]!=2'b00 && cfg_data_i[29:28]!=2'b11) ||
+                              (cfg_data_i[29:28]==2'b11 && cfg_data_i[25]) ||
                               (cfg_data_i[25] && cfg_data_i[24]);
           5'h09: cfg_error_o = rx_busy || !idle_o || (cfg_data_i & 32'h7fff_e0ff)!=0 ||
                               cfg_data_i[17] || cfg_data_i[16] || cfg_data_i[12:8]!=31;
@@ -414,7 +451,7 @@ module udma_i2s_top
     assign stop_serial_request = !cfg_tx_en_i &&
                                 !cfg_tx_pending_i && tx_fifo_empty;
     assign clk_stopped_per = clock_idle_per && (!s_master_clk_en || r_clock_stopped) && !rx_clock_per[1];
-    assign idle_o = !rx_busy && !rx_clock_run && clock_stopped_sys_sync[1] &&
+    assign idle_o = !rx_busy && !rx_clock_run && managed_clock_idle &&
                     rx_dc_empty_sys && rx_empty_sys_sync[1] &&
                     tx_fifo_empty && tx_dc_empty_sys && !cfg_tx_en_i && !cfg_tx_pending_i &&
                     !cfg_rx_en_i && !cfg_rx_pending_i && (!managed_i || rx_path_idle_i);
@@ -452,7 +489,7 @@ module udma_i2s_top
         else if (stop_per_sync[1] && (serial_idle_per_sync[1] || !s_master_clk_en)) r_clock_stopped <= 1'b1;
       end
     end
-// SOC_CHANGE END F048_B004 | annotated lines 198-444
+// SOC_CHANGE END F048_B004 | annotated lines 198-444 | historical snapshot line anchors; not current source coordinates
 
     assign reset_tx = rstn_i==1'b0 ? rstn_i : cfg_tx_clr_o? 1'b0 : rstn_i;
     assign reset_rx = rstn_i==1'b0 ? rstn_i : cfg_rx_clr_o? 1'b0 : rstn_i;
@@ -467,7 +504,7 @@ module udma_i2s_top
 
         .cfg_data_i                ( cfg_data_i             ),
         .cfg_addr_i                ( cfg_addr_i             ),
-// SOC_CHANGE BEGIN F048_B005 | source lines 448-457 | annotated lines 462-471 | base lines 181-190
+// SOC_CHANGE BEGIN F048_B005 | source lines 448-457 | annotated lines 462-471 | base lines 181-190 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F048_B005 | Implement finite/direct RX lifecycle, configuration guards and complete-word STOP draining.
         .cfg_valid_i               ( cfg_valid_i && !cfg_error_o && (!stop_req_i || cfg_rwn_i) ),
         .cfg_rwn_i                 ( cfg_rwn_i              ),
@@ -479,7 +516,7 @@ module udma_i2s_top
         .cfg_rx_datasize_o         ( data_rx_datasize_o     ),
         .cfg_rx_continuous_o       ( cfg_rx_continuous_o    ),
         .cfg_rx_en_o               ( rx_enable ),
-// SOC_CHANGE END F048_B005 | annotated lines 462-471
+// SOC_CHANGE END F048_B005 | annotated lines 462-471 | historical snapshot line anchors; not current source coordinates
         .cfg_rx_clr_o              ( cfg_rx_clr_o           ),
         .cfg_rx_en_i               ( cfg_rx_en_i            ),
         .cfg_rx_pending_i          ( cfg_rx_pending_i       ),
@@ -489,11 +526,11 @@ module udma_i2s_top
         .cfg_tx_startaddr_o        ( cfg_tx_startaddr_o     ),
         .cfg_tx_size_o             ( cfg_tx_size_o          ),
         .cfg_tx_datasize_o         ( data_tx_datasize_o     ),
-// SOC_CHANGE BEGIN F048_B006 | source lines 467-468 | annotated lines 484-485 | base lines 200-201
+// SOC_CHANGE BEGIN F048_B006 | source lines 467-468 | annotated lines 484-485 | base lines 200-201 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F048_B006 | Implement finite/direct RX lifecycle, configuration guards and complete-word STOP draining.
         .cfg_tx_continuous_o       ( tx_continuous ),
         .cfg_tx_en_o               ( tx_enable ),
-// SOC_CHANGE END F048_B006 | annotated lines 484-485
+// SOC_CHANGE END F048_B006 | annotated lines 484-485 | historical snapshot line anchors; not current source coordinates
         .cfg_tx_clr_o              ( cfg_tx_clr_o           ),
         .cfg_tx_en_i               ( cfg_tx_en_i            ),
         .cfg_tx_pending_i          ( cfg_tx_pending_i       ),
@@ -556,10 +593,10 @@ module udma_i2s_top
         .clk_i   ( sys_clk_i       ),
         .rstn_i  ( reset_tx        ),
         .clr_i   ( cfg_tx_clr_o    ),
-// SOC_CHANGE BEGIN F048_B007 | source lines 531-531 | annotated lines 551-551 | base insertion anchor after line 263
+// SOC_CHANGE BEGIN F048_B007 | source lines 531-531 | annotated lines 551-551 | base insertion anchor after line 263 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F048_B007 | Implement finite/direct RX lifecycle, configuration guards and complete-word STOP draining.
         .empty_o ( tx_fifo_empty ),
-// SOC_CHANGE END F048_B007 | annotated lines 551-551
+// SOC_CHANGE END F048_B007 | annotated lines 551-551 | historical snapshot line anchors; not current source coordinates
         .data_o  ( s_data_tx       ),
         .valid_o ( s_data_tx_valid ),
         .ready_i ( s_data_tx_ready ),
@@ -574,11 +611,11 @@ module udma_i2s_top
     (
         .src_clk_i    ( sys_clk_i          ),  
         .src_rstn_i   ( reset_tx             ),  
-// SOC_CHANGE BEGIN F048_B008 | source lines 546-547 | annotated lines 569-570 | base insertion anchor after line 277
+// SOC_CHANGE BEGIN F048_B008 | source lines 546-547 | annotated lines 569-570 | base insertion anchor after line 277 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F048_B008 | Implement finite/direct RX lifecycle, configuration guards and complete-word STOP draining.
         .src_empty_o(tx_dc_empty_sys),
         .dst_empty_o(tx_dc_empty_serial),
-// SOC_CHANGE END F048_B008 | annotated lines 569-570
+// SOC_CHANGE END F048_B008 | annotated lines 569-570 | historical snapshot line anchors; not current source coordinates
         .src_data_i   ( s_data_tx          ),
         .src_valid_i  ( s_data_tx_valid    ),
         .src_ready_o  ( s_data_tx_ready    ),
@@ -594,7 +631,7 @@ module udma_i2s_top
         .src_clk_i    ( s_i2s_slave_clk    ),  
         .src_rstn_i   ( reset_rx             ),  
         .src_data_i   ( s_data_rx_dc       ),
-// SOC_CHANGE BEGIN F048_B009 | source lines 563-575 | annotated lines 589-601 | base lines 293-302
+// SOC_CHANGE BEGIN F048_B009 | source lines 563-575 | annotated lines 589-601 | base lines 293-302 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F048_B009 | Implement finite/direct RX lifecycle, configuration guards and complete-word STOP draining.
         .src_empty_o  ( rx_dc_empty_serial ),
         .dst_empty_o  ( rx_dc_empty_sys    ),
@@ -609,7 +646,7 @@ module udma_i2s_top
  
     i2s_clkws_gen i_clkws_gen (
         .managed_rx_i(rx_source_managed && rx_supported),
-// SOC_CHANGE END F048_B009 | annotated lines 589-601
+// SOC_CHANGE END F048_B009 | annotated lines 589-601 | historical snapshot line anchors; not current source coordinates
 
         .clk_i             ( periph_clk_i         ),
         .rstn_i            ( rstn_i               ),
@@ -617,12 +654,14 @@ module udma_i2s_top
         .dft_test_mode_i   ( dft_test_mode_i      ),
         .dft_cg_enable_i   ( dft_cg_enable_i      ),
 
-// SOC_CHANGE BEGIN F048_B010 | source lines 583-585 | annotated lines 612-614 | base lines 310-311
+// SOC_CHANGE BEGIN F048_B010 | source lines 583-585 | annotated lines 612-614 | base lines 310-311 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F048_B010 | Implement finite/direct RX lifecycle, configuration guards and complete-word STOP draining.
         .clocks_idle_o(clock_idle_per),
         .master_en_i       ( s_master_clk_en && !r_clock_stopped ),
-        .slave_en_i        ( rx_source_managed ? rx_clock_per[1] : s_slave_clk_en ),
-// SOC_CHANGE END F048_B010 | annotated lines 612-614
+        // Keep the external serial domain alive through STOP/drain even if PER
+        // has paused. Configuration itself still requires the PER handshake.
+        .slave_en_i        ( rx_source_managed ? (managed_external_rx || rx_clock_per[1]) : s_slave_clk_en ),
+// SOC_CHANGE END F048_B010 | annotated lines 612-614 | historical snapshot line anchors; not current source coordinates
         .pdm_en_i          ( s_pdm_clk_en         ),
 
         .pdm_clk_i         ( s_pdm_clk            ),
@@ -673,12 +712,12 @@ module udma_i2s_top
     
     i2s_txrx i_i2s_txrx (
 
-// SOC_CHANGE BEGIN F048_B011 | source lines 636-638 | annotated lines 668-670 | base insertion anchor after line 361
+// SOC_CHANGE BEGIN F048_B011 | source lines 636-638 | annotated lines 668-670 | base insertion anchor after line 361 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F048_B011 | Implement finite/direct RX lifecycle, configuration guards and complete-word STOP draining.
         .tx_stop_req_i(stop_serial_sync[1]),
         .tx_idle_o(tx_serial_idle),
         .tx_fault_o(tx_serial_fault),
-// SOC_CHANGE END F048_B011 | annotated lines 668-670
+// SOC_CHANGE END F048_B011 | annotated lines 668-670 | historical snapshot line anchors; not current source coordinates
         .rstn_i                     ( rstn_i                 ),
 
         .dft_test_mode_i            ( dft_test_mode_i        ),
@@ -700,10 +739,10 @@ module udma_i2s_top
         .pad_master_sd0_o           ( pad_master_sd0_o       ),
         .pad_master_sd1_o           ( pad_master_sd1_o       ),
 
-// SOC_CHANGE BEGIN F048_B012 | source lines 660-660 | annotated lines 695-695 | base lines 383-383
+// SOC_CHANGE BEGIN F048_B012 | source lines 660-660 | annotated lines 695-695 | base lines 383-383 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F048_B012 | Implement finite/direct RX lifecycle, configuration guards and complete-word STOP draining.
         .cfg_slave_en_i             ( s_slave_i2s_en && !rx_source_managed ),
-// SOC_CHANGE END F048_B012 | annotated lines 695-695
+// SOC_CHANGE END F048_B012 | annotated lines 695-695 | historical snapshot line anchors; not current source coordinates
         .cfg_master_en_i            ( s_master_i2s_en        ),
         
         //DSP reg
@@ -736,11 +775,11 @@ module udma_i2s_top
         .cfg_master_i2s_bits_word_i ( s_master_i2s_bits_word ),
         .cfg_master_i2s_words_i     ( s_master_i2s_words     ),
 
-// SOC_CHANGE BEGIN F048_B013 | source lines 693-694 | annotated lines 731-732 | base lines 416-417
+// SOC_CHANGE BEGIN F048_B013 | source lines 693-694 | annotated lines 731-732 | base lines 416-417 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F048_B013 | Implement finite/direct RX lifecycle, configuration guards and complete-word STOP draining.
         .fifo_rx_data_o             ( legacy_rx_data         ),         
         .fifo_rx_data_valid_o       ( legacy_rx_valid        ),   
-// SOC_CHANGE END F048_B013 | annotated lines 731-732
+// SOC_CHANGE END F048_B013 | annotated lines 731-732 | historical snapshot line anchors; not current source coordinates
         .fifo_rx_data_ready_i       ( s_data_rx_dc_ready     ),   
 
         .fifo_tx_data_i             ( s_data_tx_dc           ),         
@@ -750,6 +789,6 @@ module udma_i2s_top
     );
 
 endmodule
-// SOC_CHANGE BEGIN F048_B014 | source deletion anchor after line 703 | annotated lines empty before line 745 | base lines 427-427
+// SOC_CHANGE BEGIN F048_B014 | source deletion anchor after line 703 | annotated lines empty before line 745 | base lines 427-427 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F048_B014 | Implement finite/direct RX lifecycle, configuration guards and complete-word STOP draining.
-// SOC_CHANGE END F048_B014 | annotated lines empty before line 745
+// SOC_CHANGE END F048_B014 | annotated lines empty before line 745 | historical snapshot line anchors; not current source coordinates

@@ -32,7 +32,7 @@ csr(K['CSR_MODEL_CONTROL'],K['CSR_MODEL_PUBLISH'])
 # Padframe generated selections: pad2=SCK, pad3=WS, pad4=SD0.
 for off,sel in [(0x18,21),(0x20,24),(0x28,22)]:put(0x1a121000+off,sel)
 load_end=len(writes);d=[0]*32
-for name,v in [('MAGIC',K['DESC_MAGIC']),('VERSION',K['ABI_VERSION']),('BYTES',128),('MODEL',K['MODEL_ID']),('PROGRAM',K['PROGRAM_ID']),('GENERATION',1),('SAMPLE_RATE',16000),('RING_LO',RING),('RING_SLOTS',16),('CONTROL_LO',CTRL),('SAMPLE_LIMIT',0 if a.stop_after else a.samples),('I2S_CLKCFG',5)]:d[K['DESC_W_'+name]]=v
+for name,v in [('MAGIC',K['DESC_MAGIC']),('VERSION',K['STR1_SESSION_ABI_VERSION']),('BYTES',128),('MODEL',K['MODEL_ID']),('PROGRAM',K['PROGRAM_ID']),('GENERATION',1),('SAMPLE_RATE',16000),('RING_LO',RING),('RING_SLOTS',16),('CONTROL_LO',CTRL),('SAMPLE_LIMIT',0 if a.stop_after else a.samples),('I2S_CLKCFG',5)]:d[K['DESC_W_'+name]]=v
 for i,v in enumerate(d):put(DESC+4*i,v)
 for i in range(16):put(CTRL+4*i,1 if i<2 else 0)
 for off,v in [('MODE',1),('INPUT_LO',0),('INPUT_HI',0),('OUTPUT_LO',0),('OUTPUT_HI',0),('INPUT_BYTES',0),('OUTPUT_CAPACITY',0),('TASK_ID',32),('RESOURCE_MASK',16),('FLAGS',1),('AUDIO_MODE',1),('AUDIO_DESC_LO',DESC),('AUDIO_DESC_HI',0),('AUDIO_DESC_BYTES',128)]:put(MB+K['MB_'+off],v)

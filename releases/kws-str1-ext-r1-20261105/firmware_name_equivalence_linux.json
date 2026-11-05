@@ -1,0 +1,12 @@
+[
+  {
+    "mode": "pcm",
+    "identical": true,
+    "sha256": "7cf0abc910d41737bb8e4e1121dd1e5f81587bc07c2b7e0c9ec367cac4b66a79"
+  },
+  {
+    "mode": "stop",
+    "identical": true,
+    "sha256": "ccf838cb1751eada85a2f6448741750977e28ae731677e279a9ec6a59927e57d"
+  }
+]

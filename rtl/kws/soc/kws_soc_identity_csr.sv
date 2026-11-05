@@ -29,7 +29,7 @@ module kws_soc_identity_csr (
   always_comb begin
     read_data=0;write_bad=0;
     case({20'b0,req_addr_i})
-      CSR_VERSION:read_data=ABI_VERSION;
+      CSR_VERSION:read_data=STR1_SESSION_ABI_VERSION;
       CSR_HW_PROFILE:read_data=kws_macro_profile_pkg::PROFILE_ID;
       CSR_PRODUCT_VERSION:read_data=PRODUCT_VERSION;
       CSR_MODEL_CONTROL:begin

@@ -114,7 +114,7 @@ int kws_stream_submit(struct kws_stream_session *s, const struct kws_stream_host
     TRY(rd(&h->mailbox, KWS_MB_STATUS, &v));
     if (v & (KWS_MB_STATUS_ACTIVE | KWS_MB_STATUS_COMPLETION)) { rc = KWS_HOST_BUSY; goto out; }
     TRY(rd(&h->mailbox, KWS_MB_AUDIO_VERSION, &v));
-    if (v != KWS_ABI_VERSION) { rc = KWS_HOST_UNSUPPORTED; goto out; }
+    if (v != KWS_STR1_SESSION_ABI_VERSION) { rc = KWS_HOST_UNSUPPORTED; goto out; }
     TRY(rd(&h->mailbox, KWS_MB_CAP, &v));
     if ((v & 5) != 5) { rc = KWS_HOST_UNSUPPORTED; goto out; }
     TRY(rd(&h->mailbox, KWS_MB_AUDIO_CAP, &v));

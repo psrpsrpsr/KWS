@@ -1,7 +1,7 @@
 {
   "schema": "kws_stream_soc",
-  "revision": 3,
-  "description": "STR1 ABI 1.1; V3 VB31 default, explicit CAF1 numerical reference; finite tasks unsupported.",
+  "revision": 4,
+  "description": "ABI2 NPU integration; STR1 session wire ABI 1.1; internal I2S clocks default, explicit EXT_RX_P0 supported.",
   "constants": {
     "ABI_VERSION": 65537,
     "TASK_FLAG_STREAM": 1,
@@ -136,11 +136,17 @@
     "RM_RESOURCE_STRIDE": 16,
     "CSR_HW_PROFILE": 2416,
     "CSR_PRODUCT_VERSION": 2420,
-    "PRODUCT_VERSION": 196608
+    "PRODUCT_VERSION": 196608,
+    "STR1_SESSION_ABI_VERSION": 65537,
+    "I2S_CLKCFG_ZERO_MASK": 3472883712,
+    "I2S_CLKCFG_SRC_MASK": 805306368,
+    "I2S_CLKCFG_SRC_INTERNAL": 0,
+    "I2S_CLKCFG_SRC_EXTERNAL": 805306368,
+    "I2S_CLKCFG_DIV_MASK": 16777215
   },
   "rules": [
     "The 128-byte descriptor is 16-byte aligned and must not cross a 4 KiB boundary.",
-    "I2S CLKCFG bits 31:24 must be zero; the managed RX lifecycle owns clock enables. Low 24 bits are platform supplied.",
+    "I2S CLKCFG bits 31:30 and 27:24 must be zero. Source bits 29:28: 00 internal (default, platform dividers in low 24 bits), 11 external slave-pad BCLK/WS (low 24 bits zero); 01/10 rejected. Lifecycle owns enables.",
     "ABI version encodes major in bits31:16 and minor in bits15:0; ABI1.1 requires matching host, mailbox and NPU bindings.",
     "I2S source COUNT and NPU retired slots use 64 bits; COUNT_LO/HI must be read from the stopped stable source snapshot. FE frame counters still terminate explicitly before 32-bit wrap, approximately 497 days at 100 frames/s.",
     "All descriptor words are little-endian; flags and reserved words must be zero.",

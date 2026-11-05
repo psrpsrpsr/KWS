@@ -1,0 +1,160 @@
+
+Job <981903>, Job Name <str1_ext_interfaces>, User <xyxue>, Project <default>, 
+                     Status <DONE>, Queue <normal>, Command </bin/csh build/str
+                     1_ext_interfaces.csh>, Share group charged </xyxue>
+Thu Nov  5 22:21:38: Submitted from host <admin>, CWD <$HOME/Members/srpeng/kws
+                     _v3_fullsoc_cpu_20261102>, Output File (overwrite) <build/
+                     str1_ext_interfaces_lsf.log>, Specified Hosts <asicskl33>;
+
+ RUNLIMIT                
+ 10.0 min of asicskl33
+Thu Nov  5 22:21:38: Started 1 Task(s) on Host(s) <asicskl33>, Allocated 1 Slot
+                     (s) on Host(s) <asicskl33>, Execution Home </home/xxypro/x
+                     yxue>, Execution CWD </home/xxypro/xyxue/Members/srpeng/kw
+                     s_v3_fullsoc_cpu_20261102>;
+Thu Nov  5 22:21:55: Done successfully. The CPU time used is 6.7 seconds.
+
+ SCHEDULING PARAMETERS:
+           r15s   r1m  r15m   ut      pg    io   ls    it    tmp    swp    mem
+ loadSched   -     -     -     -       -     -    -     -     -      -      -  
+ loadStop    -     -     -     -       -     -    -     -     -      -      -  
+
+ RESOURCE REQUIREMENT DETAILS:
+ Combined: select[type == any] order[r15s:pg] affinity[core(1)*1]
+ Effective: select[type == any] order[r15s:pg] affinity[core(1)*1] 
+------------------------------------------------------------------------------
+
+Job <981935>, Job Name <str1_ext_reset>, User <xyxue>, Project <default>, Statu
+                     s <DONE>, Queue <normal>, Command </bin/csh build/str1_ext
+                     _interfaces_reset.csh>, Share group charged </xyxue>
+Thu Nov  5 22:25:34: Submitted from host <admin>, CWD <$HOME/Members/srpeng/kws
+                     _v3_fullsoc_cpu_20261102>, Output File (overwrite) <build/
+                     str1_ext_interfaces_reset_lsf.log>, Specified Hosts <asics
+                     kl33>;
+
+ RUNLIMIT                
+ 10.0 min of asicskl33
+Thu Nov  5 22:25:36: Started 1 Task(s) on Host(s) <asicskl33>, Allocated 1 Slot
+                     (s) on Host(s) <asicskl33>, Execution Home </home/xxypro/x
+                     yxue>, Execution CWD </home/xxypro/xyxue/Members/srpeng/kw
+                     s_v3_fullsoc_cpu_20261102>;
+Thu Nov  5 22:25:48: Done successfully. The CPU time used is 6.9 seconds.
+
+ MEMORY USAGE:
+ MAX MEM: 84 Mbytes;  AVG MEM: 84 Mbytes
+
+ SCHEDULING PARAMETERS:
+           r15s   r1m  r15m   ut      pg    io   ls    it    tmp    swp    mem
+ loadSched   -     -     -     -       -     -    -     -     -      -      -  
+ loadStop    -     -     -     -       -     -    -     -     -      -      -  
+
+ RESOURCE REQUIREMENT DETAILS:
+ Combined: select[type == any] order[r15s:pg] affinity[core(1)*1]
+ Effective: select[type == any] order[r15s:pg] affinity[core(1)*1] 
+------------------------------------------------------------------------------
+
+Job <981970>, Job Name <str1_ext_random>, User <xyxue>, Project <default>, Stat
+                     us <DONE>, Queue <normal>, Command </bin/csh build/str1_ex
+                     t_interfaces_random.csh>, Share group charged </xyxue>
+Thu Nov  5 22:29:58: Submitted from host <admin>, CWD <$HOME/Members/srpeng/kws
+                     _v3_fullsoc_cpu_20261102>, Output File (overwrite) <build/
+                     str1_ext_interfaces_random_lsf.log>, Specified Hosts <asic
+                     skl33>;
+
+ RUNLIMIT                
+ 10.0 min of asicskl33
+Thu Nov  5 22:29:58: Started 1 Task(s) on Host(s) <asicskl33>, Allocated 1 Slot
+                     (s) on Host(s) <asicskl33>, Execution Home </home/xxypro/x
+                     yxue>, Execution CWD </home/xxypro/xyxue/Members/srpeng/kw
+                     s_v3_fullsoc_cpu_20261102>;
+Thu Nov  5 22:30:09: Done successfully. The CPU time used is 6.7 seconds.
+
+ SCHEDULING PARAMETERS:
+           r15s   r1m  r15m   ut      pg    io   ls    it    tmp    swp    mem
+ loadSched   -     -     -     -       -     -    -     -     -      -      -  
+ loadStop    -     -     -     -       -     -    -     -     -      -      -  
+
+ RESOURCE REQUIREMENT DETAILS:
+ Combined: select[type == any] order[r15s:pg] affinity[core(1)*1]
+ Effective: select[type == any] order[r15s:pg] affinity[core(1)*1] 
+------------------------------------------------------------------------------
+
+Job <981896>, Job Name <str1_ext_fullsoc_stop_20261105>, User <xyxue>, Project 
+                     <default>, Status <DONE>, Queue <normal>, Command </bin/cs
+                     h /home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_202
+                     61102/scripts/fullsoc/run_lsf.csh /home/xxypro/xyxue/Membe
+                     rs/srpeng/kws_v3_fullsoc_cpu_20261102 --out /home/xxypro/x
+                     yxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/str1
+                     _ext_fullsoc_stop_20261105 --fixture /home/xxypro/xyxue/Me
+                     mbers/srpeng/kws_v3_fullsoc_cpu_20261102/build/kws_v3/stre
+                     am_pcm_r2 --uvm-library /apps/EDAs/mentor/questa/questasim
+                     2021.4_2p/questasim/uvm-1.2 --timeout 3300 --quiesce-bypas
+                     sed-fll --stop-after 8>, Share group charged </xyxue>
+Thu Nov  5 22:21:13: Submitted from host <admin>, CWD <$HOME/Members/srpeng/kws
+                     _v3_fullsoc_cpu_20261102>, Output File (overwrite) </home/
+                     xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/bu
+                     ild/str1_ext_fullsoc_stop_20261105_lsf.log>, Requested Res
+                     ources <rusage[mem=8192]>, Specified Hosts <asicskl33>;
+
+ RUNLIMIT                
+ 60.0 min of asicskl33
+Thu Nov  5 22:21:24: Started 1 Task(s) on Host(s) <asicskl33>, Allocated 1 Slot
+                     (s) on Host(s) <asicskl33>, Execution Home </home/xxypro/x
+                     yxue>, Execution CWD </home/xxypro/xyxue/Members/srpeng/kw
+                     s_v3_fullsoc_cpu_20261102>;
+Thu Nov  5 22:42:24: Done successfully. The CPU time used is 1240.2 seconds.
+
+ MEMORY USAGE:
+ MAX MEM: 102 Mbytes;  AVG MEM: 101 Mbytes
+
+ SCHEDULING PARAMETERS:
+           r15s   r1m  r15m   ut      pg    io   ls    it    tmp    swp    mem
+ loadSched   -     -     -     -       -     -    -     -     -      -      -  
+ loadStop    -     -     -     -       -     -    -     -     -      -      -  
+
+ RESOURCE REQUIREMENT DETAILS:
+ Combined: select[type == any] order[r15s:pg] rusage[mem=8192.00] affinity[core
+                     (1)*1]
+ Effective: select[type == any] order[r15s:pg] rusage[mem=8192.00] affinity[cor
+                     e(1)*1] 
+------------------------------------------------------------------------------
+
+Job <981895>, Job Name <str1_ext_fullsoc_pcm_20261105>, User <xyxue>, Project <
+                     default>, Status <DONE>, Queue <normal>, Command </bin/csh
+                      /home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_2026
+                     1102/scripts/fullsoc/run_lsf.csh /home/xxypro/xyxue/Member
+                     s/srpeng/kws_v3_fullsoc_cpu_20261102 --out /home/xxypro/xy
+                     xue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/str1_
+                     ext_fullsoc_pcm_20261105 --fixture /home/xxypro/xyxue/Memb
+                     ers/srpeng/kws_v3_fullsoc_cpu_20261102/build/kws_v3/stream
+                     _pcm_r2 --uvm-library /apps/EDAs/mentor/questa/questasim20
+                     21.4_2p/questasim/uvm-1.2 --timeout 3300 --quiesce-bypasse
+                     d-fll --stop-after 0>, Share group charged </xyxue>
+Thu Nov  5 22:21:13: Submitted from host <admin>, CWD <$HOME/Members/srpeng/kws
+                     _v3_fullsoc_cpu_20261102>, Output File (overwrite) </home/
+                     xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/bu
+                     ild/str1_ext_fullsoc_pcm_20261105_lsf.log>, Requested Reso
+                     urces <rusage[mem=8192]>, Specified Hosts <asicskl33>;
+
+ RUNLIMIT                
+ 60.0 min of asicskl33
+Thu Nov  5 22:21:14: Started 1 Task(s) on Host(s) <asicskl33>, Allocated 1 Slot
+                     (s) on Host(s) <asicskl33>, Execution Home </home/xxypro/x
+                     yxue>, Execution CWD </home/xxypro/xyxue/Members/srpeng/kw
+                     s_v3_fullsoc_cpu_20261102>;
+Thu Nov  5 22:45:07: Done successfully. The CPU time used is 1404.3 seconds.
+
+ MEMORY USAGE:
+ MAX MEM: 340 Mbytes;  AVG MEM: 101 Mbytes
+
+ SCHEDULING PARAMETERS:
+           r15s   r1m  r15m   ut      pg    io   ls    it    tmp    swp    mem
+ loadSched   -     -     -     -       -     -    -     -     -      -      -  
+ loadStop    -     -     -     -       -     -    -     -     -      -      -  
+
+ RESOURCE REQUIREMENT DETAILS:
+ Combined: select[type == any] order[r15s:pg] rusage[mem=8192.00] affinity[core
+                     (1)*1]
+ Effective: select[type == any] order[r15s:pg] rusage[mem=8192.00] affinity[cor
+                     e(1)*1] 
+

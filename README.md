@@ -1,5 +1,7 @@
 # Single-Macro NPU RTL
 
+当前版本统一称 **ABI2 NPU V3 / STR1 会话协议**；模型镜像 ABI 2.1 与会话线上格式 1.1 分开编号。默认由 SoC 提供 I2S BCLK/WS。参见 [版本与时钟契约](docs/architecture/kws_abi2_version_clock_contract.md)、[Linux 耗时与 FPGA 选型](docs/architecture/kws_linux_runtime_fpga_budget_20261105.md)。
+
 Production RTL: **`rtl/kws/`**. See [directory/build guide](docs/architecture/kws_rtl_layout_r1.md).
 `rtl/v1/` retains legacy finite/A24 modules; directory names no longer encode the product release.
 

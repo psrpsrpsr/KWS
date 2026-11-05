@@ -1,5 +1,7 @@
 # KWS V3：STR1 持续监听架构与集成契约
 
+2026-11-05：版本命名和内部/外部 I2S 配置扩展见 [统一契约](kws_abi2_version_clock_contract.md)。新增修复的验收状态单独记录，旧 PASS 不代表新源码。
+
 2026-11-02 全 SoC CPU 联调 R1：Linux Questa 保留 fpnew/FPU，完整 CPU 启动、20k PCM
 连续推理和主动 STOP 用例通过。修复调试取指 guard，并明确 CPU 必须先开 I2S 时钟、
 等待 ACK/support 再申请资源。协议、模型、NPU 计算架构不变。见

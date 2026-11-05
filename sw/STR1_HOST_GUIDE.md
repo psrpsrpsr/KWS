@@ -1,4 +1,7 @@
-# STR1 1.1 CPU 软件接口
+# ABI2 NPU V3 / STR1 会话 CPU 软件接口
+
+版本与时钟命名见 [统一约定](../docs/architecture/kws_abi2_version_clock_contract.md)。
+默认由 SoC 提供 BCLK/WS，外部模式必须显式选择。
 
 本目录提供平台无关的 C11 驱动，配合新的 SoC mailbox 和 CAF1 NPU 使用。
 `kws_soc_driver.c` 保留模型装载和描述符构造；`kws_stream_host.c` 实现资源准备、

@@ -61,6 +61,30 @@ module kws_soc_io_tb;
     check_error(ERR_NONE);
     desc[DESC_W_I2S_CLKCFG*32+:32]=32'h01000000;check_error(ERR_FORMAT);
     desc[DESC_W_I2S_CLKCFG*32+:32]=0;check_error(ERR_NONE);
+    for(integer hi=0;hi<256;hi++) begin
+      for(integer low=0;low<2;low++) begin
+        desc[DESC_W_I2S_CLKCFG*32+:32]=(32'(hi)<<24)|32'(low);
+        check_error((hi==0 || (hi==48 && low==0)) ? ERR_NONE : ERR_FORMAT);
+      end
+    end
+    desc[DESC_W_I2S_CLKCFG*32+:32]=32'h30000000;
+    for(integer bitnum=0;bitnum<24;bitnum++) begin
+      desc[DESC_W_I2S_CLKCFG*32+:32]=32'h30000000|(32'd1<<bitnum);
+      check_error(ERR_FORMAT);
+    end
+    begin
+      logic [31:0] random_value;
+      random_value=32'h20261105;
+      for(integer n=0;n<100000;n++) begin
+        random_value=random_value*32'd1664525+32'd1013904223;
+        desc[DESC_W_I2S_CLKCFG*32+:32]=random_value;
+        check_error((random_value[31:24]==0 || random_value==32'h30000000) ? ERR_NONE : ERR_FORMAT);
+      end
+    end
+    desc[DESC_W_I2S_CLKCFG*32+:32]=32'h30000000;
+    desc[DESC_W_VERSION*32+:32]=32'h00010000;check_error(ERR_DESCRIPTOR);
+    desc[DESC_W_VERSION*32+:32]=STR1_SESSION_ABI_VERSION;
+    desc[DESC_W_I2S_CLKCFG*32+:32]=0;
     desc[DESC_W_RING_HI*32+:32]=1;check_error(ERR_ADDRESS);desc[DESC_W_RING_HI*32+:32]=0;
     desc[DESC_W_RING_SLOTS*32+:32]=32'h80000000;check_error(ERR_ADDRESS);
     desc[DESC_W_RING_SLOTS*32+:32]=3;check_error(ERR_ADDRESS);desc[DESC_W_RING_SLOTS*32+:32]=32;

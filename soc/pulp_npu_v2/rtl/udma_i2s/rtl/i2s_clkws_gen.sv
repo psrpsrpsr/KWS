@@ -1,11 +1,11 @@
 module i2s_clkws_gen (
                       input logic        clk_i,
-// SOC_CHANGE BEGIN F044_B001 | source lines 3-5 | annotated lines 5-7 | base lines 3-3
+// SOC_CHANGE BEGIN F044_B001 | source lines 3-5 | annotated lines 5-7 | base lines 3-3 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F044_B001 | Expose internal clock drain acknowledgements and choose the managed receiver WS source.
                       input logic        managed_rx_i,
                       input logic        rstn_i,
                       output logic       clocks_idle_o,
-// SOC_CHANGE END F044_B001 | annotated lines 5-7
+// SOC_CHANGE END F044_B001 | annotated lines 5-7 | historical snapshot line anchors; not current source coordinates
 
                       input logic        dft_test_mode_i,
                       input logic        dft_cg_enable_i,
@@ -61,11 +61,11 @@ module i2s_clkws_gen (
 
                       );
 
-// SOC_CHANGE BEGIN F044_B002 | source lines 61-62 | annotated lines 66-67 | base insertion anchor after line 58
+// SOC_CHANGE BEGIN F044_B002 | source lines 61-62 | annotated lines 66-67 | base insertion anchor after line 58 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F044_B002 | Expose internal clock drain acknowledgements and choose the managed receiver WS source.
    logic clock_gen_ack_zero, clock_gen_ack_one;
    assign clocks_idle_o = !clock_gen_ack_zero && !clock_gen_ack_one;
-// SOC_CHANGE END F044_B002 | annotated lines 66-67
+// SOC_CHANGE END F044_B002 | annotated lines 66-67 | historical snapshot line anchors; not current source coordinates
    logic                   s_clk_gen_0;
    logic                   s_clk_gen_1;
 
@@ -107,8 +107,10 @@ module i2s_clkws_gen (
    assign s_sync_ws_mst_en = master_en_i & ~cfg_master_dsp_en_i;
    assign s_sync_ws_dsp_master_en = master_en_i & cfg_master_dsp_en_i & master_ready_to_send;
 
-   assign s_clk_gen_0_en = pdm_en_i | ((master_en_i | slave_en_i) & ((~sel_master_num_i & ~sel_master_ext_i) | (~sel_slave_num_i & ~sel_slave_ext_i)));
-   assign s_clk_gen_1_en =             (master_en_i | slave_en_i) & (( sel_master_num_i & ~sel_master_ext_i) | ( sel_slave_num_i & ~sel_slave_ext_i));
+   assign s_clk_gen_0_en = pdm_en_i | (master_en_i & ~sel_master_num_i & ~sel_master_ext_i) |
+                                      (slave_en_i & ~sel_slave_num_i & ~sel_slave_ext_i);
+   assign s_clk_gen_1_en =             (master_en_i & sel_master_num_i & ~sel_master_ext_i) |
+                                      (slave_en_i & sel_slave_num_i & ~sel_slave_ext_i);
 
    i2s_clk_gen i_clkgen0
      (
@@ -117,10 +119,10 @@ module i2s_clkws_gen (
       .test_mode_i  ( dft_test_mode_i ),
       .sck_o        ( s_clk_gen_0 ),
       .cfg_clk_en_i ( s_clk_gen_0_en ),
-// SOC_CHANGE BEGIN F044_B003 | source lines 114-114 | annotated lines 122-122 | base lines 110-110
+// SOC_CHANGE BEGIN F044_B003 | source lines 114-114 | annotated lines 122-122 | base lines 110-110 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F044_B003 | Expose internal clock drain acknowledgements and choose the managed receiver WS source.
       .cfg_clk_en_o ( clock_gen_ack_zero ),
-// SOC_CHANGE END F044_B003 | annotated lines 122-122
+// SOC_CHANGE END F044_B003 | annotated lines 122-122 | historical snapshot line anchors; not current source coordinates
       .cfg_div_i    ( cfg_div_0_i )
       );
 
@@ -131,10 +133,10 @@ module i2s_clkws_gen (
       .test_mode_i  ( dft_test_mode_i ),
       .sck_o        ( s_clk_gen_1 ),
       .cfg_clk_en_i ( s_clk_gen_1_en ),
-// SOC_CHANGE BEGIN F044_B004 | source lines 125-125 | annotated lines 136-136 | base lines 121-121
+// SOC_CHANGE BEGIN F044_B004 | source lines 125-125 | annotated lines 136-136 | base lines 121-121 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F044_B004 | Expose internal clock drain acknowledgements and choose the managed receiver WS source.
       .cfg_clk_en_o ( clock_gen_ack_one ),
-// SOC_CHANGE END F044_B004 | annotated lines 136-136
+// SOC_CHANGE END F044_B004 | annotated lines 136-136 | historical snapshot line anchors; not current source coordinates
       .cfg_div_i    ( cfg_div_1_i )
       );
 
@@ -317,13 +319,13 @@ module i2s_clkws_gen (
    //assign s_ws_int_slave  = sel_slave_num_i  ? s_ws_int_1 : s_ws_int_0;
    
    //assign s_ws_int_master  = cfg_master_dsp_en_i? s_master_ws_dsp_int :(sel_master_num_i  ? s_ws_int_1 : s_ws_int_0) ;
-// SOC_CHANGE BEGIN F044_B005 | source lines 308-311 | annotated lines 322-325 | base lines 304-307
+// SOC_CHANGE BEGIN F044_B005 | source lines 308-311 | annotated lines 322-325 | base lines 304-307 | historical snapshot line anchors; not current source coordinates
 // SOC_CHANGE NOTE F044_B005 | Expose internal clock drain acknowledgements and choose the managed receiver WS source.
    //assign s_ws_int_slave  = managed_rx_i ? s_ws_int_1 : cfg_slave_dsp_en_i? s_slave_ws_dsp_int :(sel_slave_num_i  ? s_ws_int_1 : s_ws_int_0) ;
 
    assign s_ws_int_master  = cfg_master_dsp_en_i? (sel_master_num_i  ? s_slave_ws_dsp_int : s_master_ws_dsp_int):(sel_master_num_i  ? s_ws_int_1 : s_ws_int_0) ;
    assign s_ws_int_slave  = managed_rx_i ? s_ws_int_1 : cfg_slave_dsp_en_i? (sel_slave_num_i  ? s_slave_ws_dsp_int : s_master_ws_dsp_int) :(sel_slave_num_i  ? s_ws_int_1 : s_ws_int_0) ;
-// SOC_CHANGE END F044_B005 | annotated lines 322-325
+// SOC_CHANGE END F044_B005 | annotated lines 322-325 | historical snapshot line anchors; not current source coordinates
    
    assign s_ws_ext_master = sel_master_num_i ? pad_slave_ws_i : pad_master_ws_i;
    assign s_ws_ext_slave  = sel_slave_num_i  ? pad_slave_ws_i : pad_master_ws_i;

@@ -12,7 +12,7 @@ module kws_soc_descriptor_decode (
   import kws_soc_pkg::*;
   logic [31:0] words [0:31];
   logic [64:0] ring_end, control_end, descriptor_end;
-  logic reserved_bad;
+  logic reserved_bad, clkcfg_bad;
   function automatic logic in_l2(input logic [63:0] base, input logic [64:0] last);
     return !last[64] && base[63:32]==0 && last>{1'b0,base} &&
       ((base>=64'h1c000000 && last<=65'h1c008000) ||
@@ -33,17 +33,22 @@ module kws_soc_descriptor_decode (
   assign ring_end={1'b0,ring_addr_o}+({33'b0,ring_slots_o}<<5);
   assign control_end={1'b0,control_addr_o}+65'd64;
   assign descriptor_end={1'b0,descriptor_addr_i}+65'd128;
+  assign clkcfg_bad = (i2s_clkcfg_o & I2S_CLKCFG_ZERO_MASK)!=0 ||
+    ((i2s_clkcfg_o & I2S_CLKCFG_SRC_MASK)!=I2S_CLKCFG_SRC_INTERNAL &&
+     (i2s_clkcfg_o & I2S_CLKCFG_SRC_MASK)!=I2S_CLKCFG_SRC_EXTERNAL) ||
+    ((i2s_clkcfg_o & I2S_CLKCFG_SRC_MASK)==I2S_CLKCFG_SRC_EXTERNAL &&
+     (i2s_clkcfg_o & I2S_CLKCFG_DIV_MASK)!=0);
   always_comb begin
     reserved_bad=0;
     for(integer i=17;i<32;i++) reserved_bad|=(words[i]!=0);
     error_o=ERR_NONE;
-    if(words[DESC_W_MAGIC]!=DESC_MAGIC || words[DESC_W_VERSION]!=ABI_VERSION ||
+    if(words[DESC_W_MAGIC]!=DESC_MAGIC || words[DESC_W_VERSION]!=STR1_SESSION_ABI_VERSION ||
        words[DESC_W_BYTES]!=DESC_BYTES || words[DESC_W_FLAGS]!=0 || reserved_bad)
       error_o=ERR_DESCRIPTOR;
     else if(words[DESC_W_MODEL]!=MODEL_ID || words[DESC_W_PROGRAM]!=PROGRAM_ID ||
             words[DESC_W_GENERATION]!=generation_i) error_o=ERR_IDENTITY;
     else if(words[DESC_W_SAMPLE_RATE]!=SAMPLE_RATE || words[DESC_W_CHANNEL]>1 ||
-            words[DESC_W_PCM_FORMAT]>PCM_S16_HIGH || i2s_clkcfg_o[31:24]!=0) error_o=ERR_FORMAT;
+            words[DESC_W_PCM_FORMAT]>PCM_S16_HIGH || clkcfg_bad) error_o=ERR_FORMAT;
     else if(ring_slots_o<2 || (ring_slots_o&(ring_slots_o-32'd1))!=0 ||
             ring_addr_o[4:0]!=0 || control_addr_o[5:0]!=0 || descriptor_addr_i[3:0]!=0 ||
             !in_l2(ring_addr_o,ring_end) || !in_l2(control_addr_o,control_end) ||

@@ -1,0 +1,83 @@
+{
+  "zip_sha256": "364ab932b944485dac3e706c0183b79479626d015a35b4583ce2bda58f88d07e",
+  "verified_files": 1389,
+  "crc": "PASS",
+  "source_lf_equivalence": [
+    {
+      "path": "generated/soc/kws_soc_pkg.sv",
+      "lf_sha256": "c6ea797df7686e422778bdcaf424a6fcf453023ec7a89a1be018bc61ed108377"
+    },
+    {
+      "path": "rtl/kws/soc/kws_soc_descriptor_decode.sv",
+      "lf_sha256": "52cebeb87f3e8611a692ef5a1c5c6c45d7392ceda821cc3d238b916aa4b4cb29"
+    },
+    {
+      "path": "rtl/kws/soc/kws_soc_identity_csr.sv",
+      "lf_sha256": "040a9acfcd6c52b591c1638a7f2f19362609a16afc70ce967207e6de472accd1"
+    },
+    {
+      "path": "soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_task_mailbox.sv",
+      "lf_sha256": "522aa333ae2a5fb3ae63d193568bbda3e65ba3267261705963a68a1f6595cac0"
+    },
+    {
+      "path": "soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_clkws_gen.sv",
+      "lf_sha256": "f92639989cf7f7b4ec2fdaf7e00f5fef22b42f6ab9cf74c48ab6bc675388dceb"
+    },
+    {
+      "path": "soc/pulp_npu_v2/rtl/udma_i2s/rtl/udma_i2s_top.sv",
+      "lf_sha256": "21a74c0682c7db934f5c9c8781df118cf1ce8aab10b6244a908f231153994192"
+    },
+    {
+      "path": "spec/soc/kws_stream_soc_v1.json",
+      "lf_sha256": "969b067b3949ac5f63dd4b683b75616333a8698c7067cd10875a4099677ed10d"
+    },
+    {
+      "path": "sw/include/kws_soc_driver.h",
+      "lf_sha256": "fdc0f38b548a6bc1ca1e1277b8774da967d4da4c7c7aa36ed63358c1ceda7dbd"
+    },
+    {
+      "path": "sw/include/kws_stream_soc_v1.h",
+      "lf_sha256": "0c0b2615bb4c5dfebc6ff30caafb1bee93e696559d3e450fcd48047d02f5f122"
+    },
+    {
+      "path": "sw/kws_soc_driver.c",
+      "lf_sha256": "4511c2309bc4afc86e66feeb55b387136fa6f7ee7df18e78771a8f6893664451"
+    },
+    {
+      "path": "sw/kws_stream_host.c",
+      "lf_sha256": "fc952b6c7fcbb92b68686577d2981b22e58d3df062509f3202988f9fc462cfe8"
+    },
+    {
+      "path": "tb/v1/soc/kws_soc_io_tb.sv",
+      "lf_sha256": "a6639ed655de8577081f770794a661123af5243aad6e668efc533a9b92e380f3"
+    },
+    {
+      "path": "tb/v1/soc/str1_i2s_device.sv",
+      "lf_sha256": "b461d4127566c170d3ed23426eacdb823b07e894bf3009c02bba8df79f05bc6a"
+    },
+    {
+      "path": "tests/v3_model_loader_test.c",
+      "lf_sha256": "370cbad690b564753716d31ec2376dc8fae14d1caa2f7f212814ed9e1da18030"
+    },
+    {
+      "path": "tools/gen_kws_soc_abi.py",
+      "lf_sha256": "0691446a4f397dbf72172408341bf94649159a50f37ea491e3112c184618d868"
+    },
+    {
+      "path": "tb/v1/soc/str1_i2s_external_tb.sv",
+      "lf_sha256": "ff523e910de875b5acfd0e37448176f38cb3d05029298948dabde8eda34ff31c"
+    },
+    {
+      "path": "tb/v1/soc/str1_i2s_external_files.f",
+      "lf_sha256": "bde3ab080cf5432fad0cf60e2f91190dbbcf5e4990f579b7c9edfc597893a890"
+    },
+    {
+      "path": "scripts/fullsoc/run_interfaces.py",
+      "lf_sha256": "e283c6062bb1dc8ea1bcf6066596d131f889555b3d542235b9a931c7f72d3313"
+    },
+    {
+      "path": "scripts/fullsoc/build_firmware.py",
+      "lf_sha256": "a59f256b613154757c07fabd825c610e66098c0d370451ba7017fcbd385bee5f"
+    }
+  ]
+}

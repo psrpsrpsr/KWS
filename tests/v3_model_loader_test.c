@@ -35,6 +35,21 @@ int main(void) {
     assert(begin==1&&publish==1&&sha_words==8);
     assert(kws_stream_descriptor(words,0x1c010000,&c)==0);
     assert(words[KWS_DESC_W_MODEL]==KWS_MODEL_ID&&words[KWS_DESC_W_PROGRAM]==KWS_PROGRAM_ID);
+    for(unsigned hi=0;hi<256;hi++) for(unsigned lo=0;lo<2;lo++) {
+        c.i2s_clkcfg=(hi<<24)|lo;
+        assert((kws_stream_descriptor(words,0x1c010000,&c)==0)==(hi==0 || (hi==48 && lo==0)));
+    }
+    for(unsigned bit=0;bit<24;bit++) {
+        c.i2s_clkcfg=UINT32_C(0x30000000)|(UINT32_C(1)<<bit);
+        assert(kws_stream_descriptor(words,0x1c010000,&c)==-1);
+    }
+    uint32_t random=UINT32_C(0x20261105);
+    for(unsigned i=0;i<100000;i++) {
+        random=random*UINT32_C(1664525)+UINT32_C(1013904223);
+        c.i2s_clkcfg=random;
+        assert((kws_stream_descriptor(words,0x1c010000,&c)==0)==
+               ((random>>24)==0 || random==UINT32_C(0x30000000)));
+    }
     image.parameter_bank[0]=0;assert(kws_model_load(&io,&image,&generation)==-1);
     puts("PASS V3 loader: 2048 weight words, 880 parameters, NULL LUT, VB31 identity");
     return 0;
