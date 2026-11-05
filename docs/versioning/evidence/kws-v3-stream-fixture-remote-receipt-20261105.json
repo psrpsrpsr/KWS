@@ -1,0 +1,17 @@
+{
+  "format": "kws_remote_publication_receipt_v1",
+  "date": "2026-11-05",
+  "repository": "https://github.com/CIM-Arch-Lab/NebulaCore.git",
+  "branch": "feature/nc-a0-abi2-w8a8-e2e",
+  "target": "targets/nc_a0_single_macro/",
+  "source_commit": "e0adefe",
+  "previous_remote_commit": "ce484c24f2d0d650ef49d91327c9b04922260466",
+  "published_commit": "551248b3cde04f19a711d9f3cfdde121d274e6d5",
+  "remote_verified": true,
+  "verification": "git ls-remote matched published commit; 93 file SHA-256 and Git blobs matched; fresh Git archive export schedule/model binding passed; git diff --check passed",
+  "fixture_files": 93,
+  "fixture_bytes": 20316796,
+  "outside_target_changes": 0,
+  "rtl_simulation_rerun": false,
+  "receipt_scope": "Local post-publication receipt; no existing tags or releases moved."
+}
