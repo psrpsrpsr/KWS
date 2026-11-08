@@ -2,7 +2,7 @@
 from pathlib import Path
 import re,argparse
 R=Path(__file__).resolve().parents[2]
-p=argparse.ArgumentParser();p.add_argument('--out',required=True);a=p.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
+p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--samples',type=int,default=20000);p.add_argument('--sessions',type=int,default=1);a=p.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
 tb=(R/'soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_pulp_simple.sv').read_text().replace('module tb_pulp_simple;','module tb_kws_fullsoc_stream;')
 tb=tb.replace('`timescale 1ns/100ps','`timescale 1ns/1ps')
 tb=tb.replace('localparam time REF_CLK_PERIOD = 30517ns;','localparam realtime REF_CLK_PERIOD = 81.380208333ns; // simulation 12.288 MHz')
@@ -28,6 +28,14 @@ tb=tb.replace('    $stop;','''    if(exit_code != 0 || cpu_stage != 5 || cpu_rec
 # Explicit queue bound avoids a simulator-dependent out-of-range read.
 tb=tb.replace('stimuli_start_offset > $size(stimuli) || stimuli[stimuli_start_offset] === 96\'bx','stimuli_start_offset >= stimuli.size()')
 extra=(R/'tb/v1/soc/fullsoc/stream_monitors.svh').read_text()
+# Serial input is 16 kHz; retain 1 s startup/drain margin beyond the audio.
+watchdog_ms=(a.samples*a.sessions*1000+15999)//16000+1000
+extra=extra.replace('#2s;', '#%dms;'%watchdog_ms)
+extra=extra.replace('integer cpu_stage=0', 'integer cpu_sessions=0;\n  integer cpu_stage=0')
+extra=extra.replace("32'h1c010100:begin","32'h1c010120:begin cpu_sessions=`SOC.s_lint_fc_data_bus.wdata;$display(\"CPU_SESSION_DONE %0d\",cpu_sessions);end\n        32'h1c010100:begin")
+extra=extra.replace("32'h1c010100:begin","32'h1c010128:$display(\"CPU_DELAY_BACKLOG %0d\",`SOC.s_lint_fc_data_bus.wdata-8);\n        32'h1c010100:begin")
+extra=extra.replace("32'h1c010100:begin","32'h1c010124:$display(\"CPU_EXPECTED_RECOVERY_ERROR %h\",`SOC.s_lint_fc_data_bus.wdata);\n        32'h1c010100:begin")
+tb=tb.replace('cpu_stage != 5 ||', 'cpu_sessions != %d || cpu_stage != 5 ||'%a.sessions)
 decls, body = extra.split('  assign w_pad_io[4]=pad_sd;', 1)
 tb=tb.replace('  // DUT Connection Signals',decls+'\n  // DUT Connection Signals')
 tb=tb.replace('endmodule',model+'  assign w_pad_io[4]=pad_sd;'+body+'\nendmodule')

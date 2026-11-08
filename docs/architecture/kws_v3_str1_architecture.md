@@ -1,5 +1,7 @@
 # KWS V3：STR1 持续监听架构与集成契约
 
+2026-11-09：完整CPU/SoC合成及真实48k PCM（各199条）、多会话慢消费、裸机C、AXI等待和环满错误恢复均通过。本轮生产RTL/模型不变；正常流式服务仍要求CPU及时消费，环满报错后恢复属于新会话。见 [长流与C固件验收](kws_fullsoc_longflow_acceptance_20261108.md)。
+
 2026-11-05：版本命名和内部/外部 I2S 配置扩展见 [统一契约](kws_abi2_version_clock_contract.md)。新增修复的验收状态单独记录，旧 PASS 不代表新源码。
 
 2026-11-02 全 SoC CPU 联调 R1：Linux Questa 保留 fpnew/FPU，完整 CPU 启动、20k PCM
@@ -134,5 +136,5 @@ N64 对照使用 `KWS_MACRO_PROFILE_N64_M8`，不能同时定义两种 Macro pro
 RAM 在有效请求时读写，计算空闲时不发 Macro 请求。N32 比 N64 计算批次更多，
 模型更小不代表最终组合一定更快，更不能直接保证某个 mW 降幅。
 
-后续实体 Macro、平台 I2S 时钟/位格式、CPU启动工具链、布局布线与物理功耗仍需平台信息；
+后续实体 Macro、平台 I2S 时钟/位格式、目标平台BSP/启动、布局布线与物理功耗仍需平台信息；
 完整 SoC 的 `fpnew`/XSim 2021.1 展开问题单独保留。子系统联调通过不代表整芯片启动通过。

@@ -7,13 +7,18 @@ simulation implementations. The upstream JTAG fastboot path preloads firmware an
 read-only data through its debug bus; it does not configure the NPU for the CPU.
 
 `build_firmware.py` generates an auditable RV32I image and instruction listing.
-No cross compiler is required. This is validation firmware, not a claim that
+Without `--gcc`, no cross compiler is required. With `--gcc /path/to/riscv-...-gcc`,
+`build_firmware_c.py` compiles `sw/fullsoc/acceptance.c` for RV32IMC/ILP32,
+using the included minimal startup and linker script. This is validation firmware, not a claim that
 the portable C host driver or a board BSP has been validated on hardware.
 The CPU writes the complete model through its MMIO portal, publishes it,
 sets the I2S pad mux, enables its clocks and waits for clock ACK/support,
 authorizes/offers I2S, writes a STR1 descriptor/control,
 submits the mailbox, compares every consumed record to frozen integer golden,
 advances the consumer, checks final status/resource release, and acknowledges.
+For subsequent sessions, an already offered idle I2S resource is reused;
+an unoffered NONE-owned resource is reclaimed before offering. Repeating OFFER
+without CPU ownership is a protocol error, not a valid restart procedure.
 
 The default 20000-sample test expects 124 feature frames and 24 decisions,
 including physical wrap of a 16-slot ring. `--stop-after 8` instead uses an
@@ -23,6 +28,62 @@ sentinel and must not enter the FE. This is an explicit simulation setting.
 External clock bypass supplies nominal 12.288 MHz; clock-generator-0 divider (CLKCFG[7:0]) is 5,
 producing nominal 1.024 MHz BCLK / 16 kHz stereo frames. Time precision is 1 ps.
 This is not physical clock, board microphone, Macro or power signoff.
+
+## Long streams, restart and C firmware
+
+The 48000-sample case runs 3 s of serial audio: 299 feature frames and 199
+decisions. Records 0..115 have the warmup flag; records 116..198 have full
+history. All 12 signed A8 logits, generation, task sequence, frame index,
+flags and reserved fields are checked by the CPU, including warmup records.
+
+- `--samples 48000`: extend the sample limit and TB watchdog together.
+- `--sessions 2`: load the model once, complete/ACK two tasks, reset the input
+  sequence and control per session, and check both against the same golden.
+  This checks restart isolation, not model replacement or generation rollover.
+- `--consumer-delay 100000`: delay consumption at record index 8, then require
+  at least two pending records. `CPU_DELAY_BACKLOG` reports the measured backlog.
+  Choose a STOP point after index 8 if this delay must execute in a STOP test.
+- `--stop-after 8`: unlimited descriptor; CPU requests STOP after eight results,
+  drains accepted work, checks completion/release and ACKs. Supports C and assembly.
+- `--gcc GCC --reject-first`: submit a malformed descriptor, require descriptor
+  error and clean ownership, ACK it, then run the requested number of valid sessions.
+- `--gcc GCC --overflow-first --samples 48000`: prepend an unlimited session
+  that withholds consumer after eight records until ring-full completion. Require
+  `ERR_RING_FULL`, exactly 24 published records (8 consumed + 16 pending), compare
+  those records, check release/ACK, then start the normal sessions. This tests
+  runtime failure recovery without changing the hardware's ring-full policy.
+- `--bus-waits`: compile a test-only adapter overlay inserting stalls on all five
+  NPU AXI channels. Payload is unchanged; an opened channel stays open until its
+  handshake. PASS also requires a nonzero measured stall count. No library reuse.
+
+`--fixture` selects synthetic or real PCM and its matching model/golden files.
+The real-audio fixture for this iteration contains GSC v1 `down`, `go`, `yes`,
+concatenated without normalization, resampling, padding or crossfade. Its golden
+must be generated with the current VB31 image/schedule, not the historical CAF1
+golden. Fixture selection is functional validation, not an accuracy measurement.
+
+Example site submissions (choose unused names, after restoring the fixtures):
+
+```text
+python3 scripts/fullsoc/submit_lsf.py --name long48k_NEW --samples 48000 --timeout 6900 --wall-minutes 120
+python3 scripts/fullsoc/submit_lsf.py --name multi_NEW --sessions 2 --consumer-delay 100000 --timeout 6900 --wall-minutes 120
+python3 scripts/fullsoc/submit_lsf.py --name c_recovery_NEW --fixture build/fullsoc_real_vb31_20261108 --gcc /path/to/riscv-none-embed-gcc --reject-first --bus-waits --timeout 6900 --wall-minutes 120
+python3 scripts/fullsoc/submit_lsf.py --name c_stop_NEW --fixture build/fullsoc_real_vb31_20261108 --gcc /path/to/riscv-none-embed-gcc --stop-after 8 --sessions 2 --timeout 6900 --wall-minutes 120
+python3 scripts/fullsoc/submit_lsf.py --name c_ring_NEW --fixture build/fullsoc_real_vb31_20261108 --gcc /path/to/riscv-none-embed-gcc --overflow-first --samples 48000 --stop-after 12 --consumer-delay 30000 --timeout 6900 --wall-minutes 120
+```
+
+Loop counts are not a time unit: the C volatile-counter loop is slower than the
+assembly register-counter loop. A C delay of 100000 iterations filled this
+16-slot ring and correctly produced `ERR_RING_FULL`, so it is not a normal-STOP
+test. The ring-full policy terminates after refreshing consumer and confirming
+the ring is still full; the internal result FIFO does not guarantee an extra
+grace period. Ring capacity and software service deadlines must be sized together.
+
+C code begins at `0x1c008000`, stack at `0x1c00fff0`; descriptor/control/progress
+start at `0x1c010000`, `0x1c010080`, `0x1c010100`, ring at `0x1c011000`, fixture
+write table at `0x1c020000`. The linker rejects overlap with the stack and BSS
+requiring initialization. Fastboot loads code and fixture data; CPU MMIO performs
+the actual NPU setup. This does not test board Flash/ROM startup or a vendor BSP.
 
 ## Linux / LSF
 
@@ -67,6 +128,7 @@ Run it inside a compute job initialized with the same EDA environment.
 Run results are documented in the version record once acceptance completes;
 this README does not itself certify a successful end-to-end run.
 
-The PCM fixture is synthetic and bit-exact; this suite does not measure speech-recognition accuracy.
+The default PCM fixture is synthetic and bit-exact; real PCM is an explicit fixture
+choice. Neither case measures speech-recognition accuracy or defines wakeup thresholds.
 With `--quiesce-bypassed-fll`, unused behavioral FLL RET inputs are forced to retention.
 The selected external clock bypass path and all CPU/NPU/SoC digital logic remain active.

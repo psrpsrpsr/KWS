@@ -1,0 +1,402 @@
+{
+  "collected_at": "2026-11-09T00:38:05.879360",
+  "cases": [
+    {
+      "job": 46162,
+      "directory": "fullsoc_long48k_20261108",
+      "disposition": "required",
+      "passed": true,
+      "records_per_session": [
+        199
+      ],
+      "completed_task_sequences": [],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [],
+      "i2s_start_ns": [
+        34540113
+      ],
+      "first_record_cpu_checked_ns": [
+        1059779188
+      ],
+      "last_record_cpu_checked_ns": [
+        3039772817
+      ],
+      "simulation_wall_seconds": 4462.974997997284,
+      "run_command": [
+        "vsim",
+        "-64",
+        "-c",
+        "-t",
+        "1ps",
+        "-onfinish",
+        "exit",
+        "work.tb_kws_fullsoc_stream",
+        "+BOOTMODE=fastboot",
+        "+BINARY_SREC_PATH=/share/home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/fullsoc_long48k_20261108/firmware.srec",
+        "+FIXTURE=/share/home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/kws_v3/stream_pcm_r2",
+        "-do",
+        "onerror {quit -code 1}; onbreak {quit -code 2}; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_soc/RET 1; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_per/RET 1; run -all; quit -code 0"
+      ],
+      "cpu_consume_interval_ns": {
+        "min": 9996800,
+        "median": 10000056.0,
+        "max": 10003148
+      }
+    },
+    {
+      "job": 46214,
+      "directory": "fullsoc_multi2_slow_20261108",
+      "disposition": "cancelled: known repeated OFFER firmware error",
+      "passed": false,
+      "records_per_session": [],
+      "completed_task_sequences": [],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [],
+      "i2s_start_ns": [
+        34542718
+      ],
+      "first_record_cpu_checked_ns": [],
+      "last_record_cpu_checked_ns": [],
+      "simulation_wall_seconds": null,
+      "run_command": null
+    },
+    {
+      "job": 46233,
+      "directory": "fullsoc_real48k_20261108",
+      "disposition": "required",
+      "passed": true,
+      "records_per_session": [
+        199
+      ],
+      "completed_task_sequences": [
+        1
+      ],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [],
+      "i2s_start_ns": [
+        34542799
+      ],
+      "first_record_cpu_checked_ns": [
+        1059781141
+      ],
+      "last_record_cpu_checked_ns": [
+        3039775991
+      ],
+      "simulation_wall_seconds": 3473.5495414733887,
+      "run_command": [
+        "vsim",
+        "-64",
+        "-c",
+        "-t",
+        "1ps",
+        "-onfinish",
+        "exit",
+        "work.tb_kws_fullsoc_stream",
+        "+BOOTMODE=fastboot",
+        "+BINARY_SREC_PATH=/share/home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/fullsoc_real48k_20261108/firmware.srec",
+        "+FIXTURE=/share/home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/fullsoc_real_vb31_20261108",
+        "-do",
+        "onerror {quit -code 1}; onbreak {quit -code 2}; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_soc/RET 1; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_per/RET 1; run -all; quit -code 0"
+      ],
+      "cpu_consume_interval_ns": {
+        "min": 9999160,
+        "median": 9999486.0,
+        "max": 10002985
+      }
+    },
+    {
+      "job": 46301,
+      "directory": "fullsoc_c_real_wait_20261108",
+      "disposition": "failed: overlay declaration placement",
+      "passed": false,
+      "records_per_session": [],
+      "completed_task_sequences": [],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [],
+      "i2s_start_ns": [],
+      "first_record_cpu_checked_ns": [],
+      "last_record_cpu_checked_ns": [],
+      "simulation_wall_seconds": null,
+      "run_command": null
+    },
+    {
+      "job": 46324,
+      "directory": "fullsoc_c_real_wait_r2_20261108",
+      "disposition": "failed: repeated OFFER after rejected task",
+      "passed": false,
+      "records_per_session": [],
+      "completed_task_sequences": [
+        1
+      ],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [
+        45
+      ],
+      "i2s_start_ns": [],
+      "first_record_cpu_checked_ns": [],
+      "last_record_cpu_checked_ns": [],
+      "simulation_wall_seconds": 121.05247187614441,
+      "run_command": [
+        "vsim",
+        "-64",
+        "-c",
+        "-t",
+        "1ps",
+        "-onfinish",
+        "exit",
+        "work.tb_kws_fullsoc_stream",
+        "+BOOTMODE=fastboot",
+        "+BINARY_SREC_PATH=/share/home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/fullsoc_c_real_wait_r2_20261108/firmware.srec",
+        "+FIXTURE=/share/home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/fullsoc_real_vb31_20261108",
+        "-do",
+        "onerror {quit -code 1}; onbreak {quit -code 2}; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_soc/RET 1; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_per/RET 1; run -all; quit -code 0"
+      ]
+    },
+    {
+      "job": 46401,
+      "directory": "fullsoc_c_real_wait_r3_20261108",
+      "disposition": "cancelled: superseded by final C completion/drain revision",
+      "passed": false,
+      "records_per_session": [],
+      "completed_task_sequences": [
+        1
+      ],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [],
+      "i2s_start_ns": [
+        54792503
+      ],
+      "first_record_cpu_checked_ns": [],
+      "last_record_cpu_checked_ns": [],
+      "simulation_wall_seconds": null,
+      "run_command": null
+    },
+    {
+      "job": 46402,
+      "directory": "fullsoc_multi2_slow_r3_20261108",
+      "disposition": "required",
+      "passed": true,
+      "records_per_session": [
+        24,
+        24
+      ],
+      "completed_task_sequences": [
+        1,
+        2
+      ],
+      "measured_backlogs": [
+        10,
+        10
+      ],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [],
+      "i2s_start_ns": [
+        34597730,
+        1290213006
+      ],
+      "first_record_cpu_checked_ns": [
+        1059837212,
+        2315410332
+      ],
+      "last_record_cpu_checked_ns": [
+        1289835484,
+        2545411859
+      ],
+      "simulation_wall_seconds": 3635.0702950954437,
+      "run_command": [
+        "vsim",
+        "-64",
+        "-c",
+        "-t",
+        "1ps",
+        "-onfinish",
+        "exit",
+        "work.tb_kws_fullsoc_stream",
+        "+BOOTMODE=fastboot",
+        "+BINARY_SREC_PATH=/share/home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/fullsoc_multi2_slow_r3_20261108/firmware.srec",
+        "+FIXTURE=/share/home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/kws_v3/stream_pcm_r2",
+        "-do",
+        "onerror {quit -code 1}; onbreak {quit -code 2}; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_soc/RET 1; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_per/RET 1; run -all; quit -code 0"
+      ],
+      "cpu_consume_interval_ns": {
+        "min": 22135,
+        "median": 9997533.0,
+        "max": 107658579
+      }
+    },
+    {
+      "job": 46430,
+      "directory": "fullsoc_c_stop_restart_20261108",
+      "disposition": "cancelled: superseded by final C completion/drain revision",
+      "passed": false,
+      "records_per_session": [],
+      "completed_task_sequences": [],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [],
+      "i2s_start_ns": [
+        54469668
+      ],
+      "first_record_cpu_checked_ns": [],
+      "last_record_cpu_checked_ns": [],
+      "simulation_wall_seconds": null,
+      "run_command": null
+    },
+    {
+      "job": 46484,
+      "directory": "fullsoc_c_real_wait_r5_20261108",
+      "disposition": "required",
+      "passed": true,
+      "records_per_session": [
+        24
+      ],
+      "completed_task_sequences": [
+        1,
+        2
+      ],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [
+        327
+      ],
+      "i2s_start_ns": [
+        54792991
+      ],
+      "first_record_cpu_checked_ns": [
+        1080053957
+      ],
+      "last_record_cpu_checked_ns": [
+        1310054996
+      ],
+      "simulation_wall_seconds": 1714.2185368537903,
+      "run_command": [
+        "vsim",
+        "-64",
+        "-c",
+        "-t",
+        "1ps",
+        "-onfinish",
+        "exit",
+        "work.tb_kws_fullsoc_stream",
+        "+BOOTMODE=fastboot",
+        "+BINARY_SREC_PATH=/share/home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/fullsoc_c_real_wait_r5_20261108/firmware.srec",
+        "+FIXTURE=/share/home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/fullsoc_real_vb31_20261108",
+        "-do",
+        "onerror {quit -code 1}; onbreak {quit -code 2}; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_soc/RET 1; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_per/RET 1; run -all; quit -code 0"
+      ],
+      "cpu_consume_interval_ns": {
+        "min": 9998591,
+        "median": 9998673,
+        "max": 10003799
+      }
+    },
+    {
+      "job": 46485,
+      "directory": "fullsoc_c_stop_restart_r5_20261108",
+      "disposition": "failed: heavy C delay reached documented ERR_RING_FULL instead of normal STOP",
+      "passed": false,
+      "records_per_session": [
+        24
+      ],
+      "completed_task_sequences": [],
+      "measured_backlogs": [
+        16
+      ],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [],
+      "i2s_start_ns": [
+        54469668
+      ],
+      "first_record_cpu_checked_ns": [
+        1079736250
+      ],
+      "last_record_cpu_checked_ns": [
+        1388333279
+      ],
+      "simulation_wall_seconds": 1589.07617521286,
+      "run_command": [
+        "vsim",
+        "-64",
+        "-c",
+        "-t",
+        "1ps",
+        "-onfinish",
+        "exit",
+        "work.tb_kws_fullsoc_stream",
+        "+BOOTMODE=fastboot",
+        "+BINARY_SREC_PATH=/share/home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/fullsoc_c_stop_restart_r5_20261108/firmware.srec",
+        "+FIXTURE=/share/home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/fullsoc_real_vb31_20261108",
+        "-do",
+        "onerror {quit -code 1}; onbreak {quit -code 2}; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_soc/RET 1; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_per/RET 1; run -all; quit -code 0"
+      ],
+      "cpu_consume_interval_ns": {
+        "min": 48828,
+        "median": 48828,
+        "max": 237864951
+      }
+    },
+    {
+      "job": 46915,
+      "directory": "fullsoc_c_ring_recovery_r6_20261108",
+      "disposition": "required",
+      "passed": true,
+      "records_per_session": [
+        24,
+        15
+      ],
+      "completed_task_sequences": [
+        1,
+        2
+      ],
+      "measured_backlogs": [
+        16,
+        5
+      ],
+      "expected_recovery_errors": [
+        "00000104"
+      ],
+      "axi_wait_cycles": [],
+      "i2s_start_ns": [
+        54480492,
+        1321004187
+      ],
+      "first_record_cpu_checked_ns": [
+        1079747399,
+        2346229671
+      ],
+      "last_record_cpu_checked_ns": [
+        1320472694,
+        2486233219
+      ],
+      "simulation_wall_seconds": 2569.957678794861,
+      "run_command": [
+        "vsim",
+        "-64",
+        "-c",
+        "-t",
+        "1ps",
+        "-onfinish",
+        "exit",
+        "work.tb_kws_fullsoc_stream",
+        "+BOOTMODE=fastboot",
+        "+BINARY_SREC_PATH=/share/home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/fullsoc_c_ring_recovery_r6_20261108/firmware.srec",
+        "+FIXTURE=/share/home/xxypro/xyxue/Members/srpeng/kws_v3_fullsoc_cpu_20261102/build/fullsoc_real_vb31_20261108",
+        "-do",
+        "onerror {quit -code 1}; onbreak {quit -code 2}; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_soc/RET 1; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_per/RET 1; run -all; quit -code 0"
+      ],
+      "cpu_consume_interval_ns": {
+        "min": 49479,
+        "median": 52735,
+        "max": 169987764
+      }
+    }
+  ],
+  "production_rtl_changed_in_this_iteration": false,
+  "scope": "Real CPU/FPU/SoC, internal-clock I2S pad input, original simulation SRAM, behavioral Macro; no board startup or wake event policy"
+}
