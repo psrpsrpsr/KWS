@@ -47,3 +47,5 @@ Macro 在 RTL 仿真中由行为模型提供，FPGA 上需要可综合的 DSP/BR
 - [AMD 7 Series DS180](https://docs.amd.com/api/khub/documents/2LByHkO~nSZXcei2D55fTg/content)
 - [Digilent Genesys 2](https://digilent.com/shop/genesys-2-amd-kintex-7-fpga-development-board/)
 - [AMD KCU105 资源表（仅引用 Available 列，不引用其示例设计占用）](https://docs.amd.com/api/khub/documents/o3JEZVP6v4S_hBY6g_uh_Q/content)
+
+2026-11-08 后续实测：已在 Linux 对 KC705 进行完整顶层综合尝试，尚未成功；具体 RAM 映射及工具问题见 [综合试验报告](kws_fullsoc_kc705_synthesis_probe_20261108.md)。原资源建议仍不是整机容量验收结论。
