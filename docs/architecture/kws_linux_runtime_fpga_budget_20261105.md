@@ -49,3 +49,5 @@ Macro 在 RTL 仿真中由行为模型提供，FPGA 上需要可综合的 DSP/BR
 - [AMD KCU105 资源表（仅引用 Available 列，不引用其示例设计占用）](https://docs.amd.com/api/khub/documents/o3JEZVP6v4S_hBY6g_uh_Q/content)
 
 2026-11-08 后续实测：已在 Linux 对 KC705 进行完整顶层综合尝试，尚未成功；具体 RAM 映射及工具问题见 [综合试验报告](kws_fullsoc_kc705_synthesis_probe_20261108.md)。原资源建议仍不是整机容量验收结论。
+
+2026-11-08 第二次试验：独立替换 L2 SRAM 后，整机 OOC 综合通过，详见 [BRAM 替代与整机资源](kws_fullsoc_bram_probe_20261108.md)。这是临时 FPGA 配置的综合证据，正式 RTL 尚未吸收适配，也未完成板级实现。

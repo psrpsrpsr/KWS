@@ -4,6 +4,13 @@
 最后更新：2026-11-03。当前数字实现为产品V3，默认VB31/N32M4/STR1-only；48k PCM子系统联调通过。
 Linux Questa 完整 CPU/SoC 的 20k PCM 与主动 STOP 联调通过；XSim 2021.1 的原浮点库问题未声称修复。
 
+## 2026-11-08 — L2 BRAM 临时替代及完整 SoC 综合通过 R1
+
+- 仅在独立试验 filelist 替换 tc_sram；原/新 SRAM 随机及复位对照通过，正式 RTL 不变。
+- Vivado 2021.1 整机 OOC 综合成功：157081 LUT、103353 寄存器资源、110.5 BRAM36 等效块、107 DSP；无黑盒。
+- L2 实际映射80 RAMB36。仍有47条 pad 三态转换 critical warnings，未做板级时序/布局布线或替代后CPU回归。
+- 见 [记录与证据](versions/kws-fullsoc-bram-probe-r1-20261108.md)。
+
 ## 2026-11-08 — 完整 SoC KC705 综合试验 R1
 
 - 以 Linux 当前源为基线，实际运行 Vivado 2021.1 / 2023.1.2 全顶层综合，保留 CPU/FPU 与 Macro 数字行为模型。
