@@ -1,5 +1,10 @@
 # KWS V3：STR1 持续监听架构与集成契约
 
+2026-11-09：新增 [结果发布中断与 CPU 休眠](kws_stream_result_irq_r1.md)。NPU
+成功发布 producer 后锁存 IRQ bit1，经已有 SoC IRQ16 通知 CPU；裸机 C
+默认采用短 ISR、前台排空和 WFI。ABI2 数值、STR1 1.1、模型及结果环布局不变。
+实施与当前验收状态见 [本轮计划](../plans/kws_stream_result_irq_r1.md)。
+
 2026-11-09：完整CPU/SoC合成及真实48k PCM（各199条）、多会话慢消费、裸机C、AXI等待和环满错误恢复均通过。本轮生产RTL/模型不变；正常流式服务仍要求CPU及时消费，环满报错后恢复属于新会话。见 [长流与C固件验收](kws_fullsoc_longflow_acceptance_20261108.md)。
 
 2026-11-05：版本命名和内部/外部 I2S 配置扩展见 [统一契约](kws_abi2_version_clock_contract.md)。新增修复的验收状态单独记录，旧 PASS 不代表新源码。

@@ -2,6 +2,11 @@
 
 版本 1.6 | 2026-09-20 | 状态：D01-D12 均已获用户确认
 
+2026-11-09 V3 STR1 扩展：本文 finite completion/IRQ bit0 规则作为兼容契约保留。
+当前 V3 wrapper 新增结果发布 IRQ bit1，成功发布一条结果不代表会话完成。
+新增位、运行中确认、共享 SoC IRQ16 和 CPU 等待顺序见
+[STR1 结果中断契约](../../docs/architecture/kws_stream_result_irq_r1.md)。
+
 ## 1. 范围、优先级与复查方法
 
 本规范汇总当前单 Macro、W8A8、AXI/AXI-Lite wrapper 的已确认行为，供 RTL、软件驱动和验证共同复查。D06 保留晚到 ABORT 的拒绝行为；D07 批准修复已接受 ABORT 与同拍完成之间的结果汇合竞态，不扩大接受窗口。D08 保留共同 flush 不回滚已生效配置的行为，明确响应丢失后的软件恢复责任。其余规则沿用此前决定。

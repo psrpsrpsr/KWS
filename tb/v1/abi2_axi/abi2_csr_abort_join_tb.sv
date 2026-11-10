@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module abi2_csr_abort_join_tb;
+module abi2_csr_abort_join_tb #(parameter bit STREAM_IRQ=0);
   import abi2_runtime_pkg::*;
   logic clk_i;
   logic rst_ni;
@@ -71,6 +71,7 @@ module abi2_csr_abort_join_tb;
   logic [3:0] core_phase_i;
   logic core_start_ready_i;
   logic core_irq_i;
+  logic stream_result_published_i=0;
   logic dma_busy_i;
   logic dma_job_ready_i;
   logic dma_axi_outstanding_i;
@@ -92,7 +93,7 @@ module abi2_csr_abort_join_tb;
   logic [63:0] dma_result_error_address_i;
   logic irq_o;
   logic debug_trace_enable_o;
-  abi2_kws_csr dut(.*);
+  abi2_kws_csr #(.STREAM_RESULT_IRQ(STREAM_IRQ)) dut(.*);
   always #5 clk_i=~clk_i;
   bit race_accept;
   int checks, pulses;
@@ -221,6 +222,35 @@ module abi2_csr_abort_join_tb;
       $display("D07_JOIN_CASE case=%0d PASS",k);
     end
     check(pulses==4,"accepted ABORT pulse count");
+    if(STREAM_IRQ)begin
+      // A publication while masked is retained, without manufacturing a
+      // task completion. Enabling IRQ later must expose that notification.
+      access(1,12'h010,0,0,value);
+      @(negedge clk_i);stream_result_published_i=1;
+      @(negedge clk_i);stream_result_published_i=0;
+      access(0,12'h014,0,0,value);check(value==2&&!irq_o,"masked publication retained");
+      access(0,12'h008,0,0,value);check(value[2:1]==0,"publication is not task completion");
+      access(1,12'h010,2,0,value);check(irq_o,"unmask retained publication");
+      access(1,12'h014,1,0,value);check(irq_o,"bit0 ACK cannot clear result IRQ");
+      access(1,12'h004,4,0,value);check(irq_o,"status clear cannot clear result IRQ");
+      access(1,12'h014,2,0,value);check(!irq_o,"result W1C");
+      // Keep the publication input asserted across the W1C acceptance edge.
+      @(negedge clk_i);stream_result_published_i=1;
+      access(1,12'h014,2,0,value);
+      @(negedge clk_i);stream_result_published_i=0;
+      check(irq_o,"publication set wins over W1C");
+      access(1,12'h010,0,0,value);check(!irq_o,"mask gates output only");
+      access(0,12'h014,0,0,value);check(value==2,"mask preserves pending");
+      access(1,12'h010,2,0,value);check(irq_o,"reenable");
+      @(negedge clk_i);flush_i=1;
+      @(negedge clk_i);flush_i=0;
+      access(0,12'h014,0,0,value);check(value==0&&!irq_o,"flush clears stale notification");
+      access(0,12'h010,0,0,value);check(value==2,"flush preserves enable");
+      access(1,12'h010,4,1,value);
+      $display("STREAM_RESULT_IRQ_PASS");
+    end else begin
+      access(1,12'h010,2,1,value); // legacy CSR contract remains bit0-only
+    end
     $display("D07_JOIN_PASS cases=6 checks=%0d",checks);
     $finish;
   end

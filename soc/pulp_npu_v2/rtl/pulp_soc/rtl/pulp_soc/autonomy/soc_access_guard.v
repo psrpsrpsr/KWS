@@ -78,12 +78,17 @@ module soc_access_guard #(
     is_ram = s_add_i >= 32'h1c000000 && s_add_i < 32'h1c090000;
     is_rom = s_add_i >= 32'h1a000000 && s_add_i < 32'h1a040000;
     // CPU debug entry also uses its instruction port (SOURCE_ID=3).
-    // riscv-dbg dm_mem: WhereTo=0x300; abstract commands=0x338..0x35f;
+    // riscv-dbg dm_mem: WhereTo is the 64-bit word at 0x300 (jump + zero);
+    // the CPU can prefetch its high word at 0x304 before resolving the jump.
+    // Abstract commands=0x338..0x35f;
     // program buffer=0x360..0x37f; debug_rom: 19 x 64-bit words at 0x800.
+    // Include two 32-bit prefetch slots after ROM end (0x898..0x89f).
+    // debug_rom explicitly returns zero there for speculative fetch; this
+    // does not expose the adjacent data/flags/handshake register windows.
     // Data/flags/handshake registers and other peripheral pages stay non-executable.
-    is_debug_code = s_add_i == 32'h1a110300 ||
+    is_debug_code = s_add_i == 32'h1a110300 || s_add_i == 32'h1a110304 ||
       (s_add_i >= 32'h1a110338 && s_add_i < 32'h1a110380) ||
-      (s_add_i >= 32'h1a110800 && s_add_i < 32'h1a110898);
+      (s_add_i >= 32'h1a110800 && s_add_i < 32'h1a1108a0);
     is_manager = s_add_i >= 32'h1a107000 && s_add_i < 32'h1a108000;
     autonomy_lock = task_active_i || npu_owned_i != 0 || reserved_i != 0 || freeze_i != 0;
     global_control = (s_add_i >= 32'h1a104000 && s_add_i < 32'h1a105000) ||
@@ -123,7 +128,11 @@ module soc_access_guard #(
     else if (SOURCE_ID == 3 && is_debug_code && s_wen_i) begin permission = 1'b1; reason = 0; end
     else if (SOURCE_ID == 3 || SOURCE_ID == 4) reason = 4'd3;
     else if (s_add_i >= 32'h10000000 && s_add_i < 32'h10001000) begin
-      permission = SOURCE_ID == 1 || s_wen_i || !task_active_i;
+      // CPU/debug may service IRQ mask/W1C during an active STR1 task.
+      // Model, job and loader writes remain excluded by task ownership.
+      permission = SOURCE_ID == 1 || s_wen_i || !task_active_i ||
+        ((SOURCE_ID == 0 || SOURCE_ID == 2) &&
+         (s_add_i[11:0] == 12'h010 || s_add_i[11:0] == 12'h014));
       reason = permission ? 0 : 4'd9;
     end
     else if (is_resource) begin

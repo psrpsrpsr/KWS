@@ -19,6 +19,8 @@ module kws_soc_writer_tb;
   logic [63:0] memory [0:1023];
   logic [1:0] bresp=0,rresp=0;
   logic inject_b_error=0;
+  logic result_published;
+  integer publication_events=0;
   logic [63:0] record_base=64'h1c011000,ctrl_base=64'h1c010080;
   kws_stream_result_writer #(.FIFO_BITS(3),.POLL_CYCLES(40)) u_writer(
     .clk_i(clk),.rst_ni(rst),.begin_valid_i(begin_valid),.begin_ready_o(begin_ready),
@@ -26,7 +28,7 @@ module kws_soc_writer_tb;
     .finish_i(finish),.abort_i(abort_req),.terminal_error_i(32'd0),
     .samples_i(64'd18000),.retired_slots_i(64'd36000),.i2s_seq_i(32'd2),
     .running_o(running),.stop_o(stop_req),.idle_o(idle),.done_valid_o(done),.done_ready_i(done_ready),
-    .error_o(error),.producer_o(producer),.logits_valid_i(lv),.logits_ready_o(lr),
+    .error_o(error),.producer_o(producer),.result_published_o(result_published),.logits_valid_i(lv),.logits_ready_o(lr),
     .logits_data_i(ld),.logits_last_i(last),.window_end_i(window_id),.startup_i(startup),
     .req_valid_o(qv),.req_ready_i(qr),.req_write_o(qw),.req_addr_o(qa),.req_beats_o(qb),
     .req_data_o(qd),.req_strb_o(qs),.rsp_valid_i(rv),.rsp_ready_o(rr),.rsp_data_i(rd),.rsp_resp_i(rp));
@@ -42,6 +44,11 @@ module kws_soc_writer_tb;
   assign wr=rst&&aw_active&&cycles%5!=0;
   assign arr=rst&&!ar_active&&!rvalid&&cycles%4==0;
   always @(posedge clk) if(rst) begin
+    if(result_published)begin
+      publication_events++;
+      if(index_b_acks!=publication_events || memory[18][31:0]!=producer+1)
+        $fatal(1,"IRQ before successful producer write retirement");
+    end
     cycles<=cycles+1;
     if(awv&&awr) begin
       if(awa[63:32]!=0||awa<ctrl_base||awa+64'(8*(awl+1))>record_base+256||awa[2:0]!=0)
@@ -106,7 +113,15 @@ module kws_soc_writer_tb;
     seq=14;slots=8;begin_job();@(negedge clk);inject_b_error=1;send_record(0);
     wait(error!=0);@(negedge clk);inject_b_error=0;finish=1;
     wait(done);if(error!=ERR_AXI||producer!=0)$fatal(1,"AXI error publication");ack();
-    $display("kws_soc_writer_tb PASS record_B=%0d producer_B=%0d total_B=%0d",record_b_acks,index_b_acks,b_acks);$finish;
+    // Record may have reached memory, but a rejected producer publication
+    // must not notify software that it has a newly committed record.
+    seq=15;begin_job();send_record(0);
+    wait(qv&&qw&&qa==ctrl_base+16&&qb==1);
+    @(negedge clk);inject_b_error=1;
+    wait(error!=0);@(negedge clk);inject_b_error=0;finish=1;
+    wait(done);if(error!=ERR_AXI||producer!=0)$fatal(1,"producer B error advanced index");ack();
+    if(publication_events!=7)$fatal(1,"missing/spurious publication IRQ events=%0d",publication_events);
+    $display("kws_soc_writer_tb PASS record_B=%0d producer_B=%0d total_B=%0d irq_events=%0d",record_b_acks,index_b_acks,b_acks,publication_events);$finish;
   end
   initial begin #1000000;$fatal(1,"writer watchdog state=%0d error=%h producer=%d",u_writer.state_q,error,producer);end
 endmodule

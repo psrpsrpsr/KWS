@@ -19,6 +19,49 @@ __attribute__((noreturn)) static void fail(uint32_t code,uint32_t got,uint32_t w
  wr(0x1a1040a0,0x80000000u|code);for(;;)__asm__ volatile("nop");
 }
 static void check(uint32_t a,uint32_t want,uint32_t code){uint32_t got=rd(a);if(got!=want)fail(code,got,want);}
+/* Keep the ISR short: acknowledge notification sources, then return to the
+ * foreground ring drain. Records/producer are the authoritative work queue.
+ * No BSS is needed: counters live in the acceptance progress block. */
+void __attribute__((interrupt("machine"),aligned(256))) kws_irq_handler(void){
+ uint32_t cause;
+ __asm__ volatile("csrr %0,mcause":"=r"(cause));
+ if(cause!=(0x80000000u|KWS_FC_IRQ_ID))fail(70,cause,0x80000000u|KWS_FC_IRQ_ID);
+ uint32_t n=rd(NPU+KWS_CSR_IRQ_STATUS),m=rd(MB+KWS_MB_IRQ_STATUS);
+ wr(NPU+KWS_CSR_IRQ_STATUS,n);wr(MB+KWS_MB_IRQ_STATUS,m);
+ /* APB EU latches levels and may relatch before the peripheral W1C arrives.
+  * Clear that copy after the sources. A newly asserted source relatches. */
+ wr(KWS_FC_IRQ_CTRL_BASE+KWS_FC_IRQ_PENDING_CLEAR,KWS_FC_IRQ_MASK);
+ wr(PROGRESS+44,rd(PROGRESS+44)+1);
+ if(n&KWS_IRQ_STREAM_RESULT)wr(PROGRESS+52,rd(PROGRESS+52)+1);
+ if(m)wr(PROGRESS+56,rd(PROGRESS+56)+1);
+ if(rd(RM+0x014)&1)fail(73,rd(RM+0x304),rd(RM+0x300));
+ if(rd(RM+KWS_RM_FAULT_MASK))fail(71,rd(RM+KWS_RM_FAULT_MASK),0);
+}
+static void irq_init(void){
+ __asm__ volatile("csrci mstatus,8":::"memory");
+ for(uint32_t off=44;off<=56;off+=4)wr(PROGRESS+off,0);
+ __asm__ volatile("csrw mtvec,%0"::"r"((uint32_t)kws_irq_handler):"memory");
+ wr(NPU+KWS_CSR_IRQ_STATUS,3);wr(MB+KWS_MB_IRQ_STATUS,3);
+ wr(KWS_FC_IRQ_CTRL_BASE+KWS_FC_IRQ_PENDING_CLEAR,KWS_FC_IRQ_MASK);
+ wr(NPU+KWS_CSR_IRQ_ENABLE,KWS_IRQ_STREAM_RESULT);wr(MB+KWS_MB_IRQ_ENABLE,3);
+ wr(KWS_FC_IRQ_CTRL_BASE+KWS_FC_IRQ_MASK_SET,KWS_FC_IRQ_MASK);
+ __asm__ volatile("csrs mie,%0"::"r"(KWS_FC_IRQ_MASK):"memory");
+ __asm__ volatile("csrsi mstatus,8":::"memory");
+}
+static void await_work(uint32_t consumed,uint32_t completion_only){
+ if(FIXTURE_POLLING)return;
+ /* Disable global dispatch across check->WFI, but retain local mie enables.
+  * CV32E40P wakes for locally enabled pending IRQ even with mstatus.MIE=0.
+  * Thus an event in this interval either prevents sleep or wakes the core;
+  * restoring MIE dispatches the ISR before the next foreground check. */
+ __asm__ volatile("csrci mstatus,8":::"memory");
+ fence();
+ if(!(rd(MB+KWS_MB_STATUS)&2) && (completion_only || rd(CTRL+KWS_CTRL_PRODUCER)==consumed)){
+  wr(PROGRESS+48,rd(PROGRESS+48)+1);
+  __asm__ volatile("wfi":::"memory");
+ }
+ __asm__ volatile("csrsi mstatus,8":::"memory");
+}
 static void table(uint32_t start,uint32_t end){
  const uint32_t *p=(const uint32_t *)0x1c020000u;
  for(uint32_t i=start;i<end;i++)wr(p[2*i],p[2*i+1]);
@@ -48,6 +91,7 @@ int main(void){
  wr(PROGRESS,1);check(NPU+KWS_CSR_HW_PROFILE,2,1);check(NPU+KWS_CSR_PRODUCT_VERSION,0x30000,2);
  table(0,FIXTURE_LOAD_END);wr(PROGRESS,2);check(NPU+KWS_CSR_GENERATION,1,3);
  wr(RM+0x400,8);while(!(rd(RM+0x40c)&8)){}while(!(rd(RM+KWS_RM_SUPPORTED)&16)){}
+ if(!FIXTURE_POLLING)irq_init();
  for(uint32_t seq=1;seq<=FIXTURE_SESSIONS+FIXTURE_REJECT_FIRST+FIXTURE_OVERFLOW_FIRST;seq++){
   uint32_t overflow=FIXTURE_OVERFLOW_FIRST && seq==1+FIXTURE_REJECT_FIRST;
   prepare_i2s();
@@ -56,7 +100,7 @@ int main(void){
   if(FIXTURE_REJECT_FIRST && seq==1)wr(0x1c010000,0); /* intentionally bad descriptor magic */
   wr(MB+KWS_MB_COMMAND,1);
   if(FIXTURE_REJECT_FIRST && seq==1){
-   while(!(rd(MB+KWS_MB_STATUS)&2)){}
+   while(!(rd(MB+KWS_MB_STATUS)&2))await_work(0,1);
    check(MB+KWS_MB_COMPLETE_ERROR,KWS_ERR_DESCRIPTOR,50);
    check(MB+KWS_MB_COMPLETE_SEQUENCE,seq,51);
    check(RM+KWS_RM_NPU_OWNED,0,52);check(RM+KWS_RM_FAULT_MASK,0,53);
@@ -74,7 +118,7 @@ int main(void){
       * completion, just as the assembly acceptance program does. */
      fence();if(rd(CTRL+KWS_CTRL_PRODUCER)==consumed)break;
     }
-    continue;
+    await_work(consumed,0);continue;
    }
    if(producer-consumed>16 || consumed>=FIXTURE_RECORDS)fail(62,producer,consumed);
    uint32_t rec=RING+(consumed&15)*32;
@@ -84,8 +128,14 @@ int main(void){
    if((FIXTURE_DELAY || overflow) && consumed==8){
     /* Deliberately withhold consumer until the ring-full terminal response.
      * Normal slow-consumer sessions use a bounded delay below ring capacity. */
-    if(overflow){while(!(rd(MB+KWS_MB_STATUS)&2)){}}
-    else for(volatile uint32_t wait=FIXTURE_DELAY;wait;--wait){}
+    if(overflow){while(!(rd(MB+KWS_MB_STATUS)&2))await_work(consumed,1);}
+    else {
+     /* Deliberately mask CPU dispatch during the slow-consumer interval:
+      * the hardware pending bit must survive and coalesce new records. */
+     if(!FIXTURE_POLLING)__asm__ volatile("csrci mstatus,8":::"memory");
+     for(volatile uint32_t wait=FIXTURE_DELAY;wait;--wait){}
+     if(!FIXTURE_POLLING)__asm__ volatile("csrsi mstatus,8":::"memory");
+    }
     uint32_t delayed_producer=rd(CTRL+KWS_CTRL_PRODUCER);
     wr(PROGRESS+40,delayed_producer);
     if(delayed_producer-consumed<2)fail(63,delayed_producer-consumed,2);
@@ -114,6 +164,11 @@ int main(void){
   if(rd(MB+KWS_MB_STATUS)&3)fail(42,rd(MB+KWS_MB_STATUS),0);
   if(overflow)wr(PROGRESS+36,expected_error);
   wr(PROGRESS+32,seq);
+ }
+ if(!FIXTURE_POLLING){
+  if(!rd(PROGRESS+44)||!rd(PROGRESS+48)||!rd(PROGRESS+52)||!rd(PROGRESS+56))fail(72,rd(PROGRESS+44),1);
+  __asm__ volatile("csrci mstatus,8":::"memory");
+  wr(NPU+KWS_CSR_IRQ_ENABLE,0);wr(MB+KWS_MB_IRQ_ENABLE,0);
  }
  wr(PROGRESS,5);wr(0x1a1040a0,0x80000000u);for(;;)__asm__ volatile("nop");
 }

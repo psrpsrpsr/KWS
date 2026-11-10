@@ -2,7 +2,7 @@
 from pathlib import Path
 import re,argparse
 R=Path(__file__).resolve().parents[2]
-p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--samples',type=int,default=20000);p.add_argument('--sessions',type=int,default=1);a=p.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
+p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--samples',type=int,default=20000);p.add_argument('--sessions',type=int,default=1);p.add_argument('--require-irq',action='store_true');a=p.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
 tb=(R/'soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_pulp_simple.sv').read_text().replace('module tb_pulp_simple;','module tb_kws_fullsoc_stream;')
 tb=tb.replace('`timescale 1ns/100ps','`timescale 1ns/1ps')
 tb=tb.replace('localparam time REF_CLK_PERIOD = 30517ns;','localparam realtime REF_CLK_PERIOD = 81.380208333ns; // simulation 12.288 MHz')
@@ -36,6 +36,12 @@ extra=extra.replace("32'h1c010100:begin","32'h1c010120:begin cpu_sessions=`SOC.s
 extra=extra.replace("32'h1c010100:begin","32'h1c010128:$display(\"CPU_DELAY_BACKLOG %0d\",`SOC.s_lint_fc_data_bus.wdata-8);\n        32'h1c010100:begin")
 extra=extra.replace("32'h1c010100:begin","32'h1c010124:$display(\"CPU_EXPECTED_RECOVERY_ERROR %h\",`SOC.s_lint_fc_data_bus.wdata);\n        32'h1c010100:begin")
 tb=tb.replace('cpu_stage != 5 ||', 'cpu_sessions != %d || cpu_stage != 5 ||'%a.sessions)
+if a.require_irq:
+ extra=extra.replace('integer cpu_stage=0','longint irq_ack_count=0,sleep_cycles=0; integer irq_count=0,wfi_count=0,result_irq_count=0,terminal_irq_count=0;\n  integer cpu_stage=0')
+ extra=extra.replace('if(npu_soc_rst_no && w_pad_clk_byp_en', 'if(npu_soc_rst_no)begin\n      if(`SOC.fc_subsystem_i.core_irq_ack)irq_ack_count++;\n      if(`SOC.fc_subsystem_i.FC_CORE.FC_CORE_i.core_sleep_o)sleep_cycles++;\n    end\n    if(npu_soc_rst_no && w_pad_clk_byp_en')
+ extra=extra.replace("32'h1c010100:begin", "32'h1c01012c:irq_count=`SOC.s_lint_fc_data_bus.wdata;\n        32'h1c010130:wfi_count=`SOC.s_lint_fc_data_bus.wdata;\n        32'h1c010134:result_irq_count=`SOC.s_lint_fc_data_bus.wdata;\n        32'h1c010138:terminal_irq_count=`SOC.s_lint_fc_data_bus.wdata;\n        32'h1c010100:begin")
+ tb=tb.replace('    $display("FULLSOC_STREAM_CPU_PASS', '    if(irq_ack_count==0 || sleep_cycles==0 || irq_count==0 || wfi_count==0 || result_irq_count==0 || terminal_irq_count==0)$fatal(1,"FULLSOC_IRQ_NOT_EXERCISED");\n    $display("FULLSOC_IRQ_PASS ack=%0d handlers=%0d wfi=%0d sleeping_cycles=%0d result_irqs=%0d terminal_irqs=%0d",irq_ack_count,irq_count,wfi_count,sleep_cycles,result_irq_count,terminal_irq_count);\n    $display("FULLSOC_STREAM_CPU_PASS')
+
 decls, body = extra.split('  assign w_pad_io[4]=pad_sd;', 1)
 tb=tb.replace('  // DUT Connection Signals',decls+'\n  // DUT Connection Signals')
 tb=tb.replace('endmodule',model+'  assign w_pad_io[4]=pad_sd;'+body+'\nendmodule')

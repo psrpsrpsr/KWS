@@ -3,9 +3,9 @@ import argparse,json,subprocess,time,hashlib,os,signal,shutil
 from pathlib import Path
 R=Path(__file__).resolve().parents[2]
 os.environ['MTI_VCO_MODE']='64'
-p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--fixture',required=True);p.add_argument('--uvm-library',required=True);p.add_argument('--reuse-library');p.add_argument('--samples',type=int,default=20000);p.add_argument('--stop-after',type=int,default=0);p.add_argument('--quiesce-bypassed-fll',action='store_true');p.add_argument('--timeout',type=int,default=1800);p.add_argument('--sessions',type=int,default=1);p.add_argument('--consumer-delay',type=int,default=0);p.add_argument('--gcc');p.add_argument('--bus-waits',action='store_true');p.add_argument('--reject-first',action='store_true');p.add_argument('--overflow-first',action='store_true');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--fixture',required=True);p.add_argument('--uvm-library',required=True);p.add_argument('--reuse-library');p.add_argument('--samples',type=int,default=20000);p.add_argument('--stop-after',type=int,default=0);p.add_argument('--quiesce-bypassed-fll',action='store_true');p.add_argument('--timeout',type=int,default=1800);p.add_argument('--sessions',type=int,default=1);p.add_argument('--consumer-delay',type=int,default=0);p.add_argument('--gcc');p.add_argument('--bus-waits',action='store_true');p.add_argument('--reject-first',action='store_true');p.add_argument('--overflow-first',action='store_true');p.add_argument('--polling',action='store_true',help='C regression only: disable IRQ/WFI');a=p.parse_args()
 out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=False);fixture=Path(a.fixture).resolve()
-report={'overflow_first':a.overflow_first,'reject_first':a.reject_first,'bus_waits':a.bus_waits,'passed':False,'commands':[],'sessions':a.sessions,'consumer_delay':a.consumer_delay,'samples':a.samples,'stop_after':a.stop_after,'scope':'full pulpissimo real CPU, real I2S pads, behavioral Macro','excluded_defines':['CV32E40P_TRACE_EXECUTION','TRACE_EXECUTION']}
+report={'notification_mode':('polling' if a.polling or not a.gcc else 'IRQ16 and WFI'),'overflow_first':a.overflow_first,'reject_first':a.reject_first,'bus_waits':a.bus_waits,'passed':False,'commands':[],'sessions':a.sessions,'consumer_delay':a.consumer_delay,'samples':a.samples,'stop_after':a.stop_after,'scope':'full pulpissimo real CPU, real I2S pads, behavioral Macro','excluded_defines':['CV32E40P_TRACE_EXECUTION','TRACE_EXECUTION']}
 # Freeze validation inputs before generating firmware/TB; concurrent edits must
 # not make a later checkout look like the source used by this particular run.
 inputs=list((R/'scripts/fullsoc').glob('*.py'))+list((R/'sw/fullsoc').glob('*'))+[R/'sw/include/kws_stream_soc_v1.h',R/'tb/v1/soc/fullsoc/stream_monitors.svh',R/'soc/pulp_npu_v2/sim.json']
@@ -27,7 +27,7 @@ def run(cmd,name,timeout=240):
  return text
 try:
  run(['vsim','-64','-c','-version'],'version')
- if (a.reject_first or a.overflow_first) and not a.gcc: raise ValueError('Reject/recovery test requires C firmware')
+ if (a.reject_first or a.overflow_first or a.polling) and not a.gcc: raise ValueError('Reject/recovery test requires C firmware')
  if a.bus_waits and a.reuse_library: raise ValueError('Bus wait overlay requires fresh compile')
  if a.reuse_library:
   shutil.copytree(str(Path(a.reuse_library)/'work'),str(out/'work'),ignore=shutil.ignore_patterns('_lock*'))
@@ -56,8 +56,8 @@ try:
   previous=json.loads((Path(a.reuse_library)/'report.json').read_text())
   if hashes!=previous.get('source_sha256'):raise RuntimeError('reused library source hashes differ')
  report['source_sha256']=hashes
- run(['python3',str(R/'scripts/fullsoc'/('build_firmware_c.py' if a.gcc else 'build_firmware.py')),'--fixture',str(fixture),'--out',str(out),'--samples',str(a.samples),'--stop-after',str(a.stop_after),'--sessions',str(a.sessions),'--consumer-delay',str(a.consumer_delay)]+(['--gcc',a.gcc] if a.gcc else [])+(['--reject-first'] if a.reject_first else [])+(['--overflow-first'] if a.overflow_first else []),'firmware')
- run(['python3',str(R/'scripts/fullsoc/build_testbench.py'),'--out',str(out),'--samples',str(a.samples),'--sessions',str(a.sessions+int(a.reject_first)+int(a.overflow_first))],'testbench')
+ run(['python3',str(R/'scripts/fullsoc'/('build_firmware_c.py' if a.gcc else 'build_firmware.py')),'--fixture',str(fixture),'--out',str(out),'--samples',str(a.samples),'--stop-after',str(a.stop_after),'--sessions',str(a.sessions),'--consumer-delay',str(a.consumer_delay)]+(['--gcc',a.gcc] if a.gcc else [])+(['--reject-first'] if a.reject_first else [])+(['--overflow-first'] if a.overflow_first else [])+(['--polling'] if a.polling else []),'firmware')
+ run(['python3',str(R/'scripts/fullsoc/build_testbench.py'),'--out',str(out),'--samples',str(a.samples),'--sessions',str(a.sessions+int(a.reject_first)+int(a.overflow_first))]+(['--require-irq'] if a.gcc and not a.polling else []),'testbench')
  run(['vlog','-64','-sv','-mfcu','-work','work',str(R/'tb/v1/models/abi2_cim_macro_model.sv'),str(out/'tb_kws_fullsoc_stream.sv')],'tb_compile')
  do='onerror {quit -code 1}; onbreak {quit -code 2}; '
  if a.quiesce_bypassed_fll:
@@ -67,6 +67,8 @@ try:
  do+='run -all; quit -code 0'
  text=run(['vsim','-64','-c','-t','1ps','-onfinish','exit','work.tb_kws_fullsoc_stream','+BOOTMODE=fastboot','+BINARY_SREC_PATH='+str(out/'firmware.srec'),'+FIXTURE='+str(fixture),'-do',do],'run',a.timeout)
  report['passed']='FULLSOC_STREAM_CPU_PASS' in text and '** Error:' not in text and '** Fatal:' not in text
+ if a.gcc and not a.polling:
+  report['passed']=report['passed'] and 'FULLSOC_IRQ_PASS' in text
  if a.bus_waits:
   import re
   stalls=re.findall(r'FULLSOC_AXI_WAIT_CYCLES (\d+)',text);report['axi_wait_cycles']=[int(v) for v in stalls];report['passed']=report['passed'] and bool(stalls) and all(int(v)>0 for v in stalls)

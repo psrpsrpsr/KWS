@@ -257,6 +257,7 @@ module abi2_kws_axi_top (
   );
 
   abi2_kws_csr u_csr (
+    .stream_result_published_i(1'b0),
     .clk_i,
     .rst_ni,
     .flush_i,

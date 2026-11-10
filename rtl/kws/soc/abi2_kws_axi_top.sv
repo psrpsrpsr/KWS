@@ -354,6 +354,7 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
   logic core_busy;
   logic [3:0] core_phase;
   logic core_irq;
+  logic stream_result_published;
   logic dma_job_ready;
   logic dma_busy;
   logic dma_axi_outstanding;
@@ -434,7 +435,7 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
   );
 
   abi2_kws_csr #(.REQUIRED_PARAMETER_RECORDS(MODEL_PARAMETER_RECORDS),
-                  .REQUIRED_LUT_BYTES(MODEL_LUT_BYTES)) u_csr (
+                  .REQUIRED_LUT_BYTES(MODEL_LUT_BYTES),.STREAM_RESULT_IRQ(1'b1)) u_csr (
     .clk_i,
     .rst_ni,
     .flush_i(safe_flush),
@@ -505,6 +506,7 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
     .core_phase_i(core_phase),
     .core_start_ready_i(core_start_ready),
     .core_irq_i(core_irq),
+    .stream_result_published_i(stream_result_published),
     .dma_busy_i(dma_busy),
     .dma_job_ready_i(dma_job_ready),
     .dma_axi_outstanding_i(dma_axi_outstanding),
@@ -676,7 +678,10 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
   assign cu_evt_ready_o=rst_ni&&cu_evt_id_i>=I2S_PER_ID*4&&cu_evt_id_i<I2S_PER_ID*4+4;
 
   assign cfg_extended=cfg_req_addr>=12'h900;
-  assign cfg_blocked=(cfg_req_write&&(task_state_q!=T_IDLE||cu_task_valid_i||cu_quiesce_req_i)) ||
+  // IRQ mask/W1C are service operations, legal while STR1 owns the datapath.
+  // All other configuration writes retain the existing ownership exclusion.
+  assign cfg_blocked=(cfg_req_write&&(task_state_q!=T_IDLE||cu_task_valid_i||cu_quiesce_req_i)&&
+    cfg_req_addr!=12'h010&&cfg_req_addr!=12'h014) ||
     (cfg_req_addr>=12'h100&&cfg_req_addr<12'h800) ||
     (cfg_req_write&&(cfg_req_addr==12'h004||(cfg_req_addr>=12'h018&&cfg_req_addr<=12'h028)));
   assign legacy_cfg_req_valid=cfg_req_valid&&!cfg_inflight&&!cfg_extended&&!cfg_blocked;
@@ -898,6 +903,7 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
     .error_o(stream_error),
     .samples_o(stream_samples),
     .producer_o(stream_producer),
+    .result_published_o(stream_result_published),
     .phase_o(stream_phase),
     .i2s_clk_i(i2s_clk_i),
     .i2s_data_i(i2s_data_i),

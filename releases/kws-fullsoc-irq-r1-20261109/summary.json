@@ -1,0 +1,306 @@
+{
+  "collected_at": "2026-11-10T18:57:49.958875",
+  "cases": [
+    {
+      "job": 64018,
+      "directory": "fullsoc_irq_smoke_r1_20261109",
+      "disposition": "failed: unhandled shared boot diagnostic; CPU startup timeout",
+      "passed": false,
+      "notification_mode": "IRQ16 and WFI",
+      "records_per_session": [],
+      "completed_task_sequences": [],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [
+        0
+      ],
+      "irq_stats": [],
+      "i2s_start_ns": [],
+      "first_record_cpu_checked_ns": [],
+      "last_record_cpu_checked_ns": [],
+      "simulation_wall_seconds": 115.41226530075073
+    },
+    {
+      "job": 64083,
+      "directory": "fullsoc_irq_smoke_r2_20261109",
+      "disposition": "failed: Debug prefetch at 0x1a110304 rejected; code73",
+      "passed": false,
+      "notification_mode": "IRQ16 and WFI",
+      "records_per_session": [],
+      "completed_task_sequences": [],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [
+        0
+      ],
+      "irq_stats": [],
+      "i2s_start_ns": [],
+      "first_record_cpu_checked_ns": [],
+      "last_record_cpu_checked_ns": [],
+      "simulation_wall_seconds": 74.01745200157166
+    },
+    {
+      "job": 64123,
+      "directory": "fullsoc_irq_long48k_r2_20261109",
+      "disposition": "failed: same boot diagnostic",
+      "passed": false,
+      "notification_mode": "IRQ16 and WFI",
+      "records_per_session": [],
+      "completed_task_sequences": [],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [],
+      "irq_stats": [],
+      "i2s_start_ns": [],
+      "first_record_cpu_checked_ns": [],
+      "last_record_cpu_checked_ns": [],
+      "simulation_wall_seconds": 75.37115240097046
+    },
+    {
+      "job": 64124,
+      "directory": "fullsoc_irq_recovery_r2_20261109",
+      "disposition": "failed: same boot diagnostic",
+      "passed": false,
+      "notification_mode": "IRQ16 and WFI",
+      "records_per_session": [],
+      "completed_task_sequences": [],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [],
+      "irq_stats": [],
+      "i2s_start_ns": [],
+      "first_record_cpu_checked_ns": [],
+      "last_record_cpu_checked_ns": [],
+      "simulation_wall_seconds": 74.21879172325134
+    },
+    {
+      "job": 64125,
+      "directory": "fullsoc_irq_polling_r2_20261109",
+      "disposition": "cancelled: superseded guard revision",
+      "passed": false,
+      "notification_mode": "polling",
+      "records_per_session": [],
+      "completed_task_sequences": [],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [],
+      "irq_stats": [],
+      "i2s_start_ns": [
+        54519961
+      ],
+      "first_record_cpu_checked_ns": [],
+      "last_record_cpu_checked_ns": [],
+      "simulation_wall_seconds": null
+    },
+    {
+      "job": 64162,
+      "directory": "fullsoc_irq_smoke_r3_20261109",
+      "disposition": "failed: Debug ROM tail prefetch at 0x1a110898 rejected; code73",
+      "passed": false,
+      "notification_mode": "IRQ16 and WFI",
+      "records_per_session": [],
+      "completed_task_sequences": [],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [
+        0
+      ],
+      "irq_stats": [],
+      "i2s_start_ns": [],
+      "first_record_cpu_checked_ns": [],
+      "last_record_cpu_checked_ns": [],
+      "simulation_wall_seconds": 73.3185408115387
+    },
+    {
+      "job": 64213,
+      "directory": "fullsoc_irq_smoke_r4_20261109",
+      "disposition": "required",
+      "passed": true,
+      "notification_mode": "IRQ16 and WFI",
+      "records_per_session": [
+        24
+      ],
+      "completed_task_sequences": [
+        1,
+        2
+      ],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [
+        "00000100"
+      ],
+      "axi_wait_cycles": [
+        327
+      ],
+      "irq_stats": [
+        {
+          "acks": 26,
+          "handlers": 26,
+          "wfi": 24,
+          "sleeping_cycles": 15401672,
+          "result_irqs": 24,
+          "terminal_irqs": 2
+        }
+      ],
+      "i2s_start_ns": [
+        54920188
+      ],
+      "first_record_cpu_checked_ns": [
+        1080209393
+      ],
+      "last_record_cpu_checked_ns": [
+        1310236148
+      ],
+      "simulation_wall_seconds": 698.977068901062
+    },
+    {
+      "job": 64244,
+      "directory": "fullsoc_irq_long48k_r4_20261109",
+      "disposition": "required",
+      "passed": true,
+      "notification_mode": "IRQ16 and WFI",
+      "records_per_session": [
+        199
+      ],
+      "completed_task_sequences": [
+        1
+      ],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [],
+      "irq_stats": [
+        {
+          "acks": 200,
+          "handlers": 200,
+          "wfi": 199,
+          "sleeping_cycles": 36720446,
+          "result_irqs": 199,
+          "terminal_irqs": 1
+        }
+      ],
+      "i2s_start_ns": [
+        54562116
+      ],
+      "first_record_cpu_checked_ns": [
+        1079850914
+      ],
+      "last_record_cpu_checked_ns": [
+        3059873352
+      ],
+      "simulation_wall_seconds": 1556.42525100708
+    },
+    {
+      "job": 64245,
+      "directory": "fullsoc_irq_recovery_r4_20261109",
+      "disposition": "required",
+      "passed": true,
+      "notification_mode": "IRQ16 and WFI",
+      "records_per_session": [
+        24,
+        18,
+        18
+      ],
+      "completed_task_sequences": [
+        1,
+        2,
+        3
+      ],
+      "measured_backlogs": [
+        16,
+        8,
+        8
+      ],
+      "expected_recovery_errors": [
+        "00000104"
+      ],
+      "axi_wait_cycles": [],
+      "irq_stats": [
+        {
+          "acks": 51,
+          "handlers": 51,
+          "wfi": 47,
+          "sleeping_cycles": 42957965,
+          "result_irqs": 48,
+          "terminal_irqs": 3
+        }
+      ],
+      "i2s_start_ns": [
+        54577090,
+        1321112585,
+        2516926174
+      ],
+      "first_record_cpu_checked_ns": [
+        1079867515,
+        2346365901,
+        3542205938
+      ],
+      "last_record_cpu_checked_ns": [
+        1320580848,
+        2516392809,
+        3712232847
+      ],
+      "simulation_wall_seconds": 1822.678151845932
+    },
+    {
+      "job": 64246,
+      "directory": "fullsoc_irq_polling_r4_20261109",
+      "disposition": "required",
+      "passed": true,
+      "notification_mode": "polling",
+      "records_per_session": [
+        24
+      ],
+      "completed_task_sequences": [
+        1
+      ],
+      "measured_backlogs": [],
+      "expected_recovery_errors": [],
+      "axi_wait_cycles": [],
+      "irq_stats": [],
+      "i2s_start_ns": [
+        54512149
+      ],
+      "first_record_cpu_checked_ns": [
+        1079772301
+      ],
+      "last_record_cpu_checked_ns": [
+        1309772607
+      ],
+      "simulation_wall_seconds": 1432.835614681244
+    }
+  ],
+  "unit_report": {
+    "passed": true,
+    "source_sha256": {
+      "generated/abi2/kws_npu_abi2_pkg.sv": "f41d75b27676ee9696b78ba647895997b592eb5605a0d974b9973eba16b5ac54",
+      "rtl/kws/compute/abi2_runtime_pkg.sv": "3e1c6db17b16e350bf26b26b4306cd866dad2c40e63c50cc25ac257c37aa8ffe",
+      "rtl/kws/control/abi2_kws_csr.sv": "3a47f68ae11360c13f37cae77704ec4fa56a100152593104c44c9e05734252b5",
+      "tb/v1/abi2_axi/abi2_csr_abort_join_tb.sv": "083e03ea8bf49d831fdd76cdbbf5f4997d9023ed06f684e8262173bb1c864870",
+      "generated/soc/kws_soc_pkg.sv": "7c0fe731c57d1931c62267286d26de1dcd2c3208473ead5edeb64e64c5f24d39",
+      "rtl/kws/soc/kws_soc_axi_transfer.sv": "c7d91475457fb741b781592c1cc6b7f6f797eba55cbcba8a9b63e1f956a17d5a",
+      "rtl/kws/soc/kws_stream_result_writer.sv": "a5b446773ed34b3f2ab62d09a3139ae147c4de8aab750f76de6ead2e6b9ef150",
+      "tb/v1/soc/kws_soc_writer_tb.sv": "ef29cb859609c305ddae1c322ef658972fd4f546bcf830f8082ba994cc7b0add",
+      "soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_access_guard.v": "118bc83f7554af998e44711b76df92259575e2359b23c9b3950a3e403f9c8492",
+      "tb/v1/soc/fullsoc/soc_debug_guard_tb.sv": "b52d5acd961a65995f033968c25cafd9b247316a87013e0f2be4d9079dfbf019"
+    },
+    "runs": [
+      {
+        "case": "legacy",
+        "passed": true
+      },
+      {
+        "case": "irq",
+        "passed": true
+      },
+      {
+        "case": "writer",
+        "passed": true
+      },
+      {
+        "case": "guard",
+        "passed": true
+      }
+    ]
+  },
+  "production_rtl_changed": true,
+  "scope": "Real CPU/SoC IRQ16 and WFI; real I2S WAV, original simulation SRAM, behavioral Macro. No physical power signoff."
+}

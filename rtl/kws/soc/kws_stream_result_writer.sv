@@ -12,6 +12,8 @@ module kws_stream_result_writer #(parameter integer FIFO_BITS=5, POLL_CYCLES=250
   input logic [63:0] samples_i,retired_slots_i,
   output logic running_o,stop_o,idle_o,done_valid_o,terminal_sealed_o,input logic done_ready_i,
   output logic final_write_failed_o,
+  // Pulse only on successful retirement of the producer publication write.
+  output logic result_published_o,
   output logic [31:0] error_o,producer_o,
   input logic logits_valid_i,output logic logits_ready_o,
   input logic [63:0] logits_data_i,input logic logits_last_i,
@@ -63,6 +65,7 @@ module kws_stream_result_writer #(parameter integer FIFO_BITS=5, POLL_CYCLES=250
   assign push=logits_valid_i&&logits_ready_o&&half_q&&!bad_packet&&
     error_q==0&&incoming_error==0&&count_q<DEPTH;
   assign pop=state_q==PUBLISH_WAIT&&rsp_valid_i&&rsp_resp_i==0;
+  assign result_published_o=rst_ni&&pop;
   assign clear_queue=state_q==RUN&&error_q!=0;
   assign record={32'b0,logits_data_i[31:0],low_q,{31'b0,startup_q},window_q,generation_q,seq_q};
   always_comb begin

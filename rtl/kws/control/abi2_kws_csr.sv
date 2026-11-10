@@ -8,7 +8,8 @@
 // loader ports without inventing initialized memories inside production RTL.
 module abi2_kws_csr #(
   parameter integer REQUIRED_PARAMETER_RECORDS=1700,
-  parameter integer REQUIRED_LUT_BYTES=3072
+  parameter integer REQUIRED_LUT_BYTES=3072,
+  parameter bit STREAM_RESULT_IRQ=1'b0
 ) (
   input  logic                                      clk_i,
   input  logic                                      rst_ni,
@@ -88,6 +89,7 @@ module abi2_kws_csr #(
   input  logic [3:0]                                core_phase_i,
   input  logic                                      core_start_ready_i,
   input  logic                                      core_irq_i,
+  input  logic                                      stream_result_published_i,
   input  logic                                      dma_busy_i,
   input  logic                                      dma_job_ready_i,
   input  logic                                      dma_axi_outstanding_i,
@@ -202,6 +204,7 @@ module abi2_kws_csr #(
   logic [63:0] output_addr_q;
   abi2_job_id_t job_id_q;
   logic irq_enable_q;
+  logic stream_irq_enable_q, stream_irq_pending_q;
   logic irq_pending_q;
   logic done_sticky_q;
   logic error_sticky_q;
@@ -503,7 +506,7 @@ module abi2_kws_csr #(
         ((cfg_req_addr_i == REG_IRQ_ENABLE) ||
          (cfg_req_addr_i == REG_IRQ_STATUS)))
       local_request_error_c = local_request_error_c ||
-                              (strobed_wdata_c[31:1] != 0);
+                              ((strobed_wdata_c & (STREAM_RESULT_IRQ ? 32'hfffffffc : 32'hfffffffe)) != 0);
     if (cfg_req_write_i && (cfg_req_addr_i == REG_DEBUG_CTRL))
       local_request_error_c = local_request_error_c ||
                               (strobed_wdata_c[31:2] != 0);
@@ -560,7 +563,7 @@ module abi2_kws_csr #(
         local_read_data_c[3] = 1'b0; // FATAL is not implemented in this cut.
         local_read_data_c[4] = model_valid_q;
         local_read_data_c[5] = aborting_q || dma_abort_active_i;
-        local_read_data_c[6] = irq_pending_q;
+        local_read_data_c[6] = irq_pending_q | stream_irq_pending_q;
         local_read_data_c[7] = program_compatible_c;
         local_read_data_c[8] = program_valid_q;
       end
@@ -572,8 +575,8 @@ module abi2_kws_csr #(
         local_read_data_c[23:16] = visible_controller_state_q;
         local_read_data_c[31:24] = visible_error_q.detail;
       end
-      REG_IRQ_ENABLE: local_read_data_c[0] = irq_enable_q;
-      REG_IRQ_STATUS: local_read_data_c[0] = irq_pending_q;
+      REG_IRQ_ENABLE: local_read_data_c[1:0] = {stream_irq_enable_q,irq_enable_q};
+      REG_IRQ_STATUS: local_read_data_c[1:0] = {stream_irq_pending_q,irq_pending_q};
       REG_INPUT_ADDR_LO: local_read_data_c = input_addr_q[31:0];
       REG_INPUT_ADDR_HI: local_read_data_c = input_addr_q[63:32];
       REG_OUTPUT_ADDR_LO: local_read_data_c = output_addr_q[31:0];
@@ -783,7 +786,8 @@ module abi2_kws_csr #(
   assign combined_result_c = core_completion_valid_i && dma_result_valid_i;
   assign core_completion_ready_o = combined_result_c && !result_pending_q;
   assign dma_result_ready_o = combined_result_c && !result_pending_q;
-  assign irq_o = irq_enable_q && irq_pending_q;
+  assign irq_o = (irq_enable_q && irq_pending_q) ||
+                 (stream_irq_enable_q && stream_irq_pending_q);
   assign debug_trace_enable_o = debug_ctrl_q[0];
   assign local_handshake = cfg_req_valid_i && cfg_req_ready_o &&
                            (state_q == CFG_IDLE);
@@ -822,7 +826,9 @@ module abi2_kws_csr #(
       output_addr_q <= 64'b0;
       job_id_q <= '0;
       irq_enable_q <= 1'b0;
+      stream_irq_enable_q <= 1'b0;
       irq_pending_q <= 1'b0;
+      stream_irq_pending_q <= 1'b0;
       done_sticky_q <= 1'b0;
       error_sticky_q <= 1'b0;
       aborting_q <= 1'b0;
@@ -883,6 +889,7 @@ module abi2_kws_csr #(
       local_rsp_rdata_q <= 32'b0;
       local_rsp_error_q <= 1'b0;
       irq_pending_q <= 1'b0;
+      stream_irq_pending_q <= 1'b0;
       done_sticky_q <= 1'b0;
       error_sticky_q <= 1'b0;
       aborting_q <= 1'b0;
@@ -1034,6 +1041,7 @@ module abi2_kws_csr #(
               error_sticky_q <= 1'b0;
               result_pending_q <= 1'b0;
               irq_pending_q <= 1'b0;
+              stream_irq_pending_q <= 1'b0;
               visible_error_q <= '0;
               visible_error_address_q <= 64'b0;
               visible_error_source_q <= 4'b0;
@@ -1045,13 +1053,16 @@ module abi2_kws_csr #(
             end
           end
           REG_IRQ_ENABLE: begin
-            merged_value = merge_wstrb({31'b0, irq_enable_q},
+            merged_value = merge_wstrb({30'b0, stream_irq_enable_q, irq_enable_q},
                                        cfg_req_wdata_i, cfg_req_wstrb_i);
             irq_enable_q <= merged_value[0];
+            stream_irq_enable_q <= STREAM_RESULT_IRQ && merged_value[1];
           end
           REG_IRQ_STATUS: begin
             if (cfg_req_wstrb_i[0] && cfg_req_wdata_i[0])
               irq_pending_q <= 1'b0;
+            if (STREAM_RESULT_IRQ && cfg_req_wstrb_i[0] && cfg_req_wdata_i[1])
+              stream_irq_pending_q <= 1'b0;
           end
           REG_INPUT_ADDR_LO:
             input_addr_q[31:0] <= merge_wstrb(input_addr_q[31:0],
@@ -1197,6 +1208,11 @@ module abi2_kws_csr #(
         desc_error_valid_q <= 1'b1;
         desc_error_detail_q <= local_commit_detail_c;
       end
+
+      // Set wins over W1C in the same cycle. Masking never discards events.
+      // Result notifications are independent of mailbox task completion/ACK.
+      if (STREAM_RESULT_IRQ && stream_result_published_i)
+        stream_irq_pending_q <= 1'b1;
 
       if (combined_result_c && !result_pending_q) begin
         result_pending_q <= 1'b1;

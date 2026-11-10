@@ -11,6 +11,14 @@ Without `--gcc`, no cross compiler is required. With `--gcc /path/to/riscv-...-g
 `build_firmware_c.py` compiles `sw/fullsoc/acceptance.c` for RV32IMC/ILP32,
 using the included minimal startup and linker script. This is validation firmware, not a claim that
 the portable C host driver or a board BSP has been validated on hardware.
+The C firmware now defaults to result-publication IRQ16 and WFI. `--gcc ... --polling`
+selects the old busy-polling regression explicitly; the no-GCC assembly diagnostic
+continues to use polling. See [the interrupt contract](../../docs/architecture/kws_stream_result_irq_r1.md).
+The IRQ handler acknowledges notification sources, while the foreground drains
+the ring and performs the comparisons. IRQ acknowledgement never replaces consumer
+publication or terminal mailbox ACK. SoC checks require actual core sleep cycles,
+IRQ acknowledgements, result notifications and terminal notifications, not just
+execution of a WFI instruction.
 The CPU writes the complete model through its MMIO portal, publishes it,
 sets the I2S pad mux, enables its clocks and waits for clock ACK/support,
 authorizes/offers I2S, writes a STR1 descriptor/control,
@@ -43,6 +51,9 @@ flags and reserved fields are checked by the CPU, including warmup records.
 - `--consumer-delay 100000`: delay consumption at record index 8, then require
   at least two pending records. `CPU_DELAY_BACKLOG` reports the measured backlog.
   Choose a STOP point after index 8 if this delay must execute in a STOP test.
+  With C firmware, use e.g. 30000 for a bounded slow-consumer case; it is a
+  different instruction sequence from the assembly loop. C IRQ dispatch is
+  masked during this interval to exercise pending/coalescing and later draining.
 - `--stop-after 8`: unlimited descriptor; CPU requests STOP after eight results,
   drains accepted work, checks completion/release and ACKs. Supports C and assembly.
 - `--gcc GCC --reject-first`: submit a malformed descriptor, require descriptor
