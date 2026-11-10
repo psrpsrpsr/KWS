@@ -1,5 +1,7 @@
 # KWS V3：STR1 持续监听架构与集成契约
 
+2026-11-10 批量通知 R1：C默认十条通知/32槽，48k同源对照IRQ由199降至20，199条原始结果一致。参见[批量契约](kws_stream_batch_irq_r1.md)及[验收与CDC未闭合项](../versioning/versions/kws-fullsoc-batch-irq-r1-20261110.md)。
+
 2026-11-09：新增 [结果发布中断与 CPU 休眠](kws_stream_result_irq_r1.md)。NPU
 成功发布 producer 后锁存 IRQ bit1，经已有 SoC IRQ16 通知 CPU；裸机 C
 默认采用短 ISR、前台排空和 WFI。ABI2 数值、STR1 1.1、模型及结果环布局不变。

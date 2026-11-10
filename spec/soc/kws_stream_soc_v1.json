@@ -1,6 +1,6 @@
 {
   "schema": "kws_stream_soc",
-  "revision": 5,
+  "revision": 6,
   "description": "ABI2 NPU integration; STR1 session wire ABI 1.1; internal I2S clocks default, explicit EXT_RX_P0 supported. Result publication IRQ extension: CSR bit1, shared FC IRQ16; wire/model ABI unchanged.",
   "constants": {
     "ABI_VERSION": 65537,
@@ -151,7 +151,9 @@
     "FC_IRQ_MASK": 65536,
     "FC_IRQ_CTRL_BASE": 437293056,
     "FC_IRQ_MASK_SET": 4,
-    "FC_IRQ_PENDING_CLEAR": 20
+    "FC_IRQ_PENDING_CLEAR": 20,
+    "CSR_IRQ_BATCH": 120,
+    "CSR_IRQ_TIMEOUT": 124
   },
   "rules": [
     "The 128-byte descriptor is 16-byte aligned and must not cross a 4 KiB boundary.",

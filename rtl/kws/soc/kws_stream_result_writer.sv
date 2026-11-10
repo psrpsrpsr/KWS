@@ -14,6 +14,7 @@ module kws_stream_result_writer #(parameter integer FIFO_BITS=5, POLL_CYCLES=250
   output logic final_write_failed_o,
   // Pulse only on successful retirement of the producer publication write.
   output logic result_published_o,
+  output logic result_pressure_o,
   output logic [31:0] error_o,producer_o,
   input logic logits_valid_i,output logic logits_ready_o,
   input logic [63:0] logits_data_i,input logic logits_last_i,
@@ -66,6 +67,8 @@ module kws_stream_result_writer #(parameter integer FIFO_BITS=5, POLL_CYCLES=250
     error_q==0&&incoming_error==0&&count_q<DEPTH;
   assign pop=state_q==PUBLISH_WAIT&&rsp_valid_i&&rsp_resp_i==0;
   assign result_published_o=rst_ni&&pop;
+  // Conservative occupancy based on the periodically refreshed consumer.
+  assign result_pressure_o=result_published_o && (distance+32'd1 >= (slots_q>4 ? slots_q-4 : 1));
   assign clear_queue=state_q==RUN&&error_q!=0;
   assign record={32'b0,logits_data_i[31:0],low_q,{31'b0,startup_q},window_q,generation_q,seq_q};
   always_comb begin

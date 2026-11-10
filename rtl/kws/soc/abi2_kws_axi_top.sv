@@ -354,7 +354,7 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
   logic core_busy;
   logic [3:0] core_phase;
   logic core_irq;
-  logic stream_result_published;
+  logic stream_result_published,stream_result_pressure;
   logic dma_job_ready;
   logic dma_busy;
   logic dma_axi_outstanding;
@@ -507,6 +507,9 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
     .core_start_ready_i(core_start_ready),
     .core_irq_i(core_irq),
     .stream_result_published_i(stream_result_published),
+    .stream_session_start_i(cu_task_valid_i && cu_task_ready_o),
+    .stream_session_end_i(stream_done),
+    .stream_result_pressure_i(stream_result_pressure),
     .dma_busy_i(dma_busy),
     .dma_job_ready_i(dma_job_ready),
     .dma_axi_outstanding_i(dma_axi_outstanding),
@@ -904,6 +907,7 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
     .samples_o(stream_samples),
     .producer_o(stream_producer),
     .result_published_o(stream_result_published),
+    .result_pressure_o(stream_result_pressure),
     .phase_o(stream_phase),
     .i2s_clk_i(i2s_clk_i),
     .i2s_data_i(i2s_data_i),

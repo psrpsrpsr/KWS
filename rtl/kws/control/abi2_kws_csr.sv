@@ -90,6 +90,9 @@ module abi2_kws_csr #(
   input  logic                                      core_start_ready_i,
   input  logic                                      core_irq_i,
   input  logic                                      stream_result_published_i,
+  input  logic                                      stream_session_start_i,
+  input  logic                                      stream_session_end_i,
+  input  logic                                      stream_result_pressure_i,
   input  logic                                      dma_busy_i,
   input  logic                                      dma_job_ready_i,
   input  logic                                      dma_axi_outstanding_i,
@@ -203,6 +206,23 @@ module abi2_kws_csr #(
   logic [63:0] input_addr_q;
   logic [63:0] output_addr_q;
   abi2_job_id_t job_id_q;
+  localparam logic [11:0] REG_IRQ_BATCH = 12'h078, REG_IRQ_TIMEOUT = 12'h07c;
+  logic [31:0] stream_batch_q, stream_timeout_q, stream_age_q;
+  logic [31:0] stream_count_q;
+  logic stream_notify;
+  logic [32:0] stream_count_next;
+  assign stream_count_next = {1'b0,stream_count_q} + {32'b0,stream_result_published_i};
+  assign stream_notify = STREAM_RESULT_IRQ && (stream_count_next != 0) &&
+    ((stream_count_next >= {1'b0,stream_batch_q}) || stream_session_end_i || stream_result_pressure_i ||
+     ((stream_timeout_q != 0) && (stream_count_q != 0) && (stream_age_q >= stream_timeout_q-1)));
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if(!rst_ni) begin stream_count_q<=0; stream_age_q<=0; end
+    else if(flush_i || stream_session_start_i || stream_notify) begin stream_count_q<=0; stream_age_q<=0; end
+    else begin
+      stream_count_q<=stream_count_next[31:0];
+      if(stream_count_q!=0 && stream_age_q!=32'hffffffff) stream_age_q<=stream_age_q+1;
+    end
+  end
   logic irq_enable_q;
   logic stream_irq_enable_q, stream_irq_pending_q;
   logic irq_pending_q;
@@ -357,7 +377,7 @@ module abi2_kws_csr #(
     begin
       unique case (address)
         REG_VERSION, REG_CONTROL, REG_STATUS, REG_ERROR_STATUS,
-        REG_IRQ_ENABLE, REG_IRQ_STATUS, REG_INPUT_ADDR_LO,
+        REG_IRQ_ENABLE, REG_IRQ_STATUS, REG_IRQ_BATCH, REG_IRQ_TIMEOUT, REG_INPUT_ADDR_LO,
         REG_INPUT_ADDR_HI, REG_OUTPUT_ADDR_LO, REG_OUTPUT_ADDR_HI,
         REG_JOB_ID, REG_MODEL_ID, REG_MODEL_INFO, REG_TOTAL_CYCLES,
         REG_OP_CYCLES, REG_STALL_CYCLES, REG_DESC_INDEX,
@@ -385,7 +405,7 @@ module abi2_kws_csr #(
   function automatic logic address_is_writeable(input logic [11:0] address);
     begin
       unique case (address)
-        REG_CONTROL, REG_IRQ_ENABLE, REG_IRQ_STATUS, REG_INPUT_ADDR_LO,
+        REG_CONTROL, REG_IRQ_ENABLE, REG_IRQ_STATUS, REG_IRQ_BATCH, REG_IRQ_TIMEOUT, REG_INPUT_ADDR_LO,
         REG_INPUT_ADDR_HI, REG_OUTPUT_ADDR_LO, REG_OUTPUT_ADDR_HI,
         REG_JOB_ID, REG_DEBUG_CTRL, REG_PROGRAM_CTRL,
         REG_STAGING_COUNT, REG_PROGRAM_ID,
@@ -507,6 +527,13 @@ module abi2_kws_csr #(
          (cfg_req_addr_i == REG_IRQ_STATUS)))
       local_request_error_c = local_request_error_c ||
                               ((strobed_wdata_c & (STREAM_RESULT_IRQ ? 32'hfffffffc : 32'hfffffffe)) != 0);
+    if ((cfg_req_addr_i == REG_IRQ_BATCH) || (cfg_req_addr_i == REG_IRQ_TIMEOUT)) begin
+      local_request_error_c = local_request_error_c || !STREAM_RESULT_IRQ;
+      if(cfg_req_write_i) local_request_error_c = local_request_error_c || !load_eligible_c;
+      if(cfg_req_write_i && cfg_req_addr_i==REG_IRQ_BATCH)
+        local_request_error_c = local_request_error_c || (merge_wstrb(stream_batch_q,cfg_req_wdata_i,cfg_req_wstrb_i)==0) ||
+          (merge_wstrb(stream_batch_q,cfg_req_wdata_i,cfg_req_wstrb_i)>65535);
+    end
     if (cfg_req_write_i && (cfg_req_addr_i == REG_DEBUG_CTRL))
       local_request_error_c = local_request_error_c ||
                               (strobed_wdata_c[31:2] != 0);
@@ -575,6 +602,8 @@ module abi2_kws_csr #(
         local_read_data_c[23:16] = visible_controller_state_q;
         local_read_data_c[31:24] = visible_error_q.detail;
       end
+      REG_IRQ_BATCH: local_read_data_c = stream_batch_q;
+      REG_IRQ_TIMEOUT: local_read_data_c = stream_timeout_q;
       REG_IRQ_ENABLE: local_read_data_c[1:0] = {stream_irq_enable_q,irq_enable_q};
       REG_IRQ_STATUS: local_read_data_c[1:0] = {stream_irq_pending_q,irq_pending_q};
       REG_INPUT_ADDR_LO: local_read_data_c = input_addr_q[31:0];
@@ -825,6 +854,8 @@ module abi2_kws_csr #(
       input_addr_q <= 64'b0;
       output_addr_q <= 64'b0;
       job_id_q <= '0;
+      stream_batch_q <= 1;
+      stream_timeout_q <= 0;
       irq_enable_q <= 1'b0;
       stream_irq_enable_q <= 1'b0;
       irq_pending_q <= 1'b0;
@@ -1052,6 +1083,8 @@ module abi2_kws_csr #(
               job_observed_active_q <= 1'b1;
             end
           end
+          REG_IRQ_BATCH: stream_batch_q <= merge_wstrb(stream_batch_q,cfg_req_wdata_i,cfg_req_wstrb_i);
+          REG_IRQ_TIMEOUT: stream_timeout_q <= merge_wstrb(stream_timeout_q,cfg_req_wdata_i,cfg_req_wstrb_i);
           REG_IRQ_ENABLE: begin
             merged_value = merge_wstrb({30'b0, stream_irq_enable_q, irq_enable_q},
                                        cfg_req_wdata_i, cfg_req_wstrb_i);
@@ -1211,7 +1244,8 @@ module abi2_kws_csr #(
 
       // Set wins over W1C in the same cycle. Masking never discards events.
       // Result notifications are independent of mailbox task completion/ACK.
-      if (STREAM_RESULT_IRQ && stream_result_published_i)
+      if (STREAM_RESULT_IRQ && stream_session_start_i) stream_irq_pending_q <= 1'b0;
+      if (stream_notify && !stream_session_start_i)
         stream_irq_pending_q <= 1'b1;
 
       if (combined_result_c && !result_pending_q) begin

@@ -1,5 +1,24 @@
 # Full SoC CPU streaming validation
 
+Batch IRQ extension (2026-11-10): the C builder defaults to `--irq-batch 10`,
+`--ring-slots 32`, `--irq-timeout 1228800` SYS cycles. The timeout is 100 ms
+only at the nominal 12.288 MHz test clock. Set `--irq-batch 1 --ring-slots 16`
+for the earlier notification/ring settings. Hardware reset remains batch=1;
+firmware programs batching while idle. The no-GCC diagnostic keeps its 16-slot
+ring and polling behavior. All original records are retained and compared;
+there is no ten-frame averaging. A 24-record case wraps only with 16 slots;
+the new C default 32-slot ring wraps in the 48k long case.
+
+Notifications count successful producer publications. A terminal partial batch,
+timeout, or near-full ring can notify before ten. Near-full uses conservatively
+cached consumer progress and may notify early; it cannot prevent overflow if
+software does not run. W1C clears pending only, not an unfinished batch count.
+The overflow-first C case expects `8 + ring_slots` records before recovery.
+Choose `--samples 48000` to provide sufficient audio for these cases.
+Dynamic clock-ratio checks use `run_cdc_sweep.py --out NEW_OUTPUT` via LSF.
+Static CDC findings are tracked in
+`docs/architecture/kws_batch_irq_cdc_review_20261110.md`.
+
 This suite runs the actual `pulpissimo` CPU, padframe, interconnect, I2S,
 mailbox/resource manager, V3 NPU and result DMA. The microphone and Macro
 are behavioral models; memories and clock generation use the repository's
@@ -29,7 +48,7 @@ an unoffered NONE-owned resource is reclaimed before offering. Repeating OFFER
 without CPU ownership is a protocol error, not a valid restart procedure.
 
 The default 20000-sample test expects 124 feature frames and 24 decisions,
-including physical wrap of a 16-slot ring. `--stop-after 8` instead uses an
+including physical wrap when configured with a 16-slot ring. `--stop-after 8` instead uses an
 unbounded STR1 descriptor and requests STOP after the CPU consumes 8 records.
 Audio is 16-bit PCM in the low half of a 32-bit left slot; right slots carry a
 sentinel and must not enter the FE. This is an explicit simulation setting.
@@ -60,7 +79,7 @@ flags and reserved fields are checked by the CPU, including warmup records.
   error and clean ownership, ACK it, then run the requested number of valid sessions.
 - `--gcc GCC --overflow-first --samples 48000`: prepend an unlimited session
   that withholds consumer after eight records until ring-full completion. Require
-  `ERR_RING_FULL`, exactly 24 published records (8 consumed + 16 pending), compare
+  `ERR_RING_FULL`, exactly 8 + ring_slots published records, compare
   those records, check release/ACK, then start the normal sessions. This tests
   runtime failure recovery without changing the hardware's ring-full policy.
 - `--bus-waits`: compile a test-only adapter overlay inserting stalls on all five
@@ -84,7 +103,7 @@ python3 scripts/fullsoc/submit_lsf.py --name c_ring_NEW --fixture build/fullsoc_
 ```
 
 Loop counts are not a time unit: the C volatile-counter loop is slower than the
-assembly register-counter loop. A C delay of 100000 iterations filled this
+assembly register-counter loop. A C delay of 100000 iterations filled the earlier
 16-slot ring and correctly produced `ERR_RING_FULL`, so it is not a normal-STOP
 test. The ring-full policy terminates after refreshing consumer and confirming
 the ring is still full; the internal result FIFO does not guarantee an extra

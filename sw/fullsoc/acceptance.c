@@ -91,11 +91,14 @@ int main(void){
  wr(PROGRESS,1);check(NPU+KWS_CSR_HW_PROFILE,2,1);check(NPU+KWS_CSR_PRODUCT_VERSION,0x30000,2);
  table(0,FIXTURE_LOAD_END);wr(PROGRESS,2);check(NPU+KWS_CSR_GENERATION,1,3);
  wr(RM+0x400,8);while(!(rd(RM+0x40c)&8)){}while(!(rd(RM+KWS_RM_SUPPORTED)&16)){}
+ wr(NPU+KWS_CSR_IRQ_BATCH,FIXTURE_IRQ_BATCH);
+ wr(NPU+KWS_CSR_IRQ_TIMEOUT,FIXTURE_IRQ_TIMEOUT);
  if(!FIXTURE_POLLING)irq_init();
  for(uint32_t seq=1;seq<=FIXTURE_SESSIONS+FIXTURE_REJECT_FIRST+FIXTURE_OVERFLOW_FIRST;seq++){
   uint32_t overflow=FIXTURE_OVERFLOW_FIRST && seq==1+FIXTURE_REJECT_FIRST;
   prepare_i2s();
-  table(FIXTURE_LOAD_END,FIXTURE_WRITES);wr(CTRL+KWS_CTRL_TASK_SEQ,seq);
+  table(FIXTURE_LOAD_END,FIXTURE_WRITES);
+  wr(0x1c010000+4*KWS_DESC_W_RING_SLOTS,FIXTURE_RING_SLOTS);wr(CTRL+KWS_CTRL_TASK_SEQ,seq);
   if(overflow)wr(0x1c010000+4*KWS_DESC_W_SAMPLE_LIMIT,0);
   if(FIXTURE_REJECT_FIRST && seq==1)wr(0x1c010000,0); /* intentionally bad descriptor magic */
   wr(MB+KWS_MB_COMMAND,1);
@@ -120,8 +123,8 @@ int main(void){
     }
     await_work(consumed,0);continue;
    }
-   if(producer-consumed>16 || consumed>=FIXTURE_RECORDS)fail(62,producer,consumed);
-   uint32_t rec=RING+(consumed&15)*32;
+   if(producer-consumed>FIXTURE_RING_SLOTS || consumed>=FIXTURE_RECORDS)fail(62,producer,consumed);
+   uint32_t rec=RING+(consumed&(FIXTURE_RING_SLOTS-1))*32;
    check(rec,seq,10);check(rec+4,1,11);check(rec+8,100+consumed,12);
    check(rec+12,consumed<116?1:0,13);check(rec+28,0,14);
    for(uint32_t j=0;j<3;j++)check(rec+16+4*j,gold[consumed*3+j],20+j);
@@ -139,7 +142,7 @@ int main(void){
     uint32_t delayed_producer=rd(CTRL+KWS_CTRL_PRODUCER);
     wr(PROGRESS+40,delayed_producer);
     if(delayed_producer-consumed<2)fail(63,delayed_producer-consumed,2);
-    if(overflow && delayed_producer-consumed!=16)fail(64,delayed_producer-consumed,16);
+    if(overflow && delayed_producer-consumed!=FIXTURE_RING_SLOTS)fail(64,delayed_producer-consumed,FIXTURE_RING_SLOTS);
    }
    consumed++;wr(CTRL+KWS_CTRL_CONSUMER,consumed);wr(PROGRESS+4,consumed);
    if(!overflow && FIXTURE_STOP_AFTER && consumed==FIXTURE_STOP_AFTER){
@@ -147,7 +150,7 @@ int main(void){
    }
   }
   check(CTRL+KWS_CTRL_PRODUCER,consumed,25);
-  if(overflow){if(consumed!=24)fail(26,consumed,24);}
+  if(overflow){if(consumed!=8+FIXTURE_RING_SLOTS)fail(26,consumed,8+FIXTURE_RING_SLOTS);}
   else if(FIXTURE_STOP_AFTER){
    if(!stop_sent || consumed<FIXTURE_STOP_AFTER)fail(26,consumed,FIXTURE_STOP_AFTER);
   }else if(consumed!=FIXTURE_RECORDS)fail(26,consumed,FIXTURE_RECORDS);

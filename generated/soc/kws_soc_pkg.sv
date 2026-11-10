@@ -2,7 +2,7 @@
 // ABI2 NPU integration; STR1_SESSION_ABI_VERSION is the session wire version.
 // ABI_VERSION is a retained compatibility name, not the model ABI.
 package kws_soc_pkg;
-  localparam logic [255:0] SCHEMA_SHA256 = 256'h59d6598a755a686906eb28ae9f128218befa47952b5d614f047b81921c88db65;
+  localparam logic [255:0] SCHEMA_SHA256 = 256'h31ccecfbc43dbec174b09a7a2f8acc49fdcd22fbb5bfba9ac964c278a77e7bdc;
   localparam logic [31:0] ABI_VERSION = 32'h00010001;
   localparam logic [31:0] TASK_FLAG_STREAM = 32'h00000001;
   localparam logic [31:0] AUDIO_CAP_STREAM = 32'h00000002;
@@ -152,6 +152,8 @@ package kws_soc_pkg;
   localparam logic [31:0] FC_IRQ_CTRL_BASE = 32'h1a109000;
   localparam logic [31:0] FC_IRQ_MASK_SET = 32'h00000004;
   localparam logic [31:0] FC_IRQ_PENDING_CLEAR = 32'h00000014;
+  localparam logic [31:0] CSR_IRQ_BATCH = 32'h00000078;
+  localparam logic [31:0] CSR_IRQ_TIMEOUT = 32'h0000007c;
   localparam logic [255:0] CAF1_IMAGE_SHA256 = 256'h471da8c85136cfe378605ca193ec355638417b87976414cd76b085f0c76af41f;
   localparam logic [255:0] CAF1_SCHEDULE_SHA256 = 256'h500423b0d59b9b02c6f51ecd397f355fbf75f3b6149d0c26a22d2eb67a612be0;
 `ifdef KWS_STREAM_PROFILE_CAF1

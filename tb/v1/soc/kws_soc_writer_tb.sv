@@ -19,7 +19,8 @@ module kws_soc_writer_tb;
   logic [63:0] memory [0:1023];
   logic [1:0] bresp=0,rresp=0;
   logic inject_b_error=0;
-  logic result_published;
+  logic result_published,result_pressure;
+  integer pressure_events=0;
   integer publication_events=0;
   logic [63:0] record_base=64'h1c011000,ctrl_base=64'h1c010080;
   kws_stream_result_writer #(.FIFO_BITS(3),.POLL_CYCLES(40)) u_writer(
@@ -28,7 +29,7 @@ module kws_soc_writer_tb;
     .finish_i(finish),.abort_i(abort_req),.terminal_error_i(32'd0),
     .samples_i(64'd18000),.retired_slots_i(64'd36000),.i2s_seq_i(32'd2),
     .running_o(running),.stop_o(stop_req),.idle_o(idle),.done_valid_o(done),.done_ready_i(done_ready),
-    .error_o(error),.producer_o(producer),.result_published_o(result_published),.logits_valid_i(lv),.logits_ready_o(lr),
+    .error_o(error),.producer_o(producer),.result_published_o(result_published),.result_pressure_o(result_pressure),.logits_valid_i(lv),.logits_ready_o(lr),
     .logits_data_i(ld),.logits_last_i(last),.window_end_i(window_id),.startup_i(startup),
     .req_valid_o(qv),.req_ready_i(qr),.req_write_o(qw),.req_addr_o(qa),.req_beats_o(qb),
     .req_data_o(qd),.req_strb_o(qs),.rsp_valid_i(rv),.rsp_ready_o(rr),.rsp_data_i(rd),.rsp_resp_i(rp));
@@ -44,6 +45,10 @@ module kws_soc_writer_tb;
   assign wr=rst&&aw_active&&cycles%5!=0;
   assign arr=rst&&!ar_active&&!rvalid&&cycles%4==0;
   always @(posedge clk) if(rst) begin
+    if(result_pressure)begin
+      pressure_events++;
+      if(!result_published)$fatal(1,"pressure without successful publication");
+    end
     if(result_published)begin
       publication_events++;
       if(index_b_acks!=publication_events || memory[18][31:0]!=producer+1)
@@ -120,6 +125,7 @@ module kws_soc_writer_tb;
     @(negedge clk);inject_b_error=1;
     wait(error!=0);@(negedge clk);inject_b_error=0;finish=1;
     wait(done);if(error!=ERR_AXI||producer!=0)$fatal(1,"producer B error advanced index");ack();
+    if(pressure_events!=4)$fatal(1,"expected two near-full notifications and two tiny-ring notifications, got %0d",pressure_events);
     if(publication_events!=7)$fatal(1,"missing/spurious publication IRQ events=%0d",publication_events);
     $display("kws_soc_writer_tb PASS record_B=%0d producer_B=%0d total_B=%0d irq_events=%0d",record_b_acks,index_b_acks,b_acks,publication_events);$finish;
   end

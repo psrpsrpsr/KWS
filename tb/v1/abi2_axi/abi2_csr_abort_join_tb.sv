@@ -72,6 +72,7 @@ module abi2_csr_abort_join_tb #(parameter bit STREAM_IRQ=0);
   logic core_start_ready_i;
   logic core_irq_i;
   logic stream_result_published_i=0;
+  logic stream_session_start_i=0, stream_session_end_i=0, stream_result_pressure_i=0;
   logic dma_busy_i;
   logic dma_job_ready_i;
   logic dma_axi_outstanding_i;
@@ -105,11 +106,12 @@ module abi2_csr_abort_join_tb #(parameter bit STREAM_IRQ=0);
   task check(input logic condition,input string message);
     checks++; if(condition!==1) $fatal(1,"D07_JOIN %s",message);
   endtask
+  logic [3:0] access_strb=4'hf;
   task access(input bit wr,input logic [11:0] addr,input logic [31:0] data,
               input bit err,output logic [31:0] value);
     @(negedge clk_i);
     cfg_req_valid_i=1; cfg_req_write_i=wr; cfg_req_addr_i=addr;
-    cfg_req_wdata_i=data; cfg_req_wstrb_i=15;
+    cfg_req_wdata_i=data; cfg_req_wstrb_i=access_strb;
     do @(posedge clk_i); while(!cfg_req_ready_o);
     @(negedge clk_i); cfg_req_valid_i=0;
     while(!cfg_rsp_valid_o) @(negedge clk_i);
@@ -247,6 +249,66 @@ module abi2_csr_abort_join_tb #(parameter bit STREAM_IRQ=0);
       access(0,12'h014,0,0,value);check(value==0&&!irq_o,"flush clears stale notification");
       access(0,12'h010,0,0,value);check(value==2,"flush preserves enable");
       access(1,12'h010,4,1,value);
+      // Programmable ten-publication boundary, terminal tail and timeout.
+      access(1,12'h078,0,1,value);
+      access(1,12'h078,65536,1,value);
+      access(1,12'h078,10,0,value);
+      access(0,12'h078,0,0,value);check(value==10,"batch readback");
+      for(int n=0;n<9;n++)begin
+        @(negedge clk_i);stream_result_published_i=1;
+        @(negedge clk_i);stream_result_published_i=0;
+        check(!irq_o,"no premature batch IRQ");
+      end
+      @(negedge clk_i);stream_result_published_i=1;
+      @(negedge clk_i);stream_result_published_i=0;
+      check(irq_o,"tenth publication IRQ");
+      access(1,12'h014,2,0,value);
+      @(negedge clk_i);stream_result_published_i=1;
+      @(negedge clk_i);stream_result_published_i=0;stream_session_end_i=1;
+      @(negedge clk_i);stream_session_end_i=0;
+      check(irq_o,"terminal partial batch IRQ");
+      access(1,12'h014,2,0,value);
+      access(1,12'h07c,8,0,value);
+      @(negedge clk_i);stream_result_published_i=1;
+      @(negedge clk_i);stream_result_published_i=0;
+      repeat(7)@(negedge clk_i);
+      check(!irq_o,"timeout not early");
+      @(negedge clk_i);check(irq_o,"bounded partial timeout");
+      access(1,12'h014,2,0,value);
+      repeat(12)@(negedge clk_i);check(!irq_o,"empty batch does not retrigger");
+      @(negedge clk_i);stream_result_published_i=1;
+      @(negedge clk_i);stream_result_published_i=0;stream_session_start_i=1;
+      @(negedge clk_i);stream_session_start_i=0;
+      repeat(12)@(negedge clk_i);check(!irq_o,"new session discards stale batch");
+      core_busy_i=1;
+      access(1,12'h078,1,1,value);
+      access(1,12'h07c,1,1,value);core_busy_i=0;
+      @(negedge clk_i);stream_result_published_i=1;stream_result_pressure_i=1;
+      @(negedge clk_i);stream_result_published_i=0;stream_result_pressure_i=0;
+      check(irq_o,"ring pressure bypasses batch");
+      access(1,12'h014,2,0,value);
+      access_strb=0;access(1,12'h078,0,0,value);access_strb=15;
+      access(0,12'h078,0,0,value);check(value==10,"zero strobe preserves batch");
+      access_strb=1;access(1,12'h078,32'hffff0009,0,value);access_strb=15;
+      access(0,12'h078,0,0,value);check(value==9,"partial byte merged before validation");
+      access(1,12'h078,10,0,value);access(1,12'h07c,0,0,value);
+      for(int n=0;n<9;n++)begin
+        @(negedge clk_i);stream_result_published_i=1;
+        @(negedge clk_i);stream_result_published_i=0;
+      end
+      access(1,12'h014,2,0,value);check(!irq_o,"W1C retains unpublished batch count");
+      // Accepted W1C and tenth publication on exactly the same rising edge.
+      @(negedge clk_i);cfg_req_valid_i=1;cfg_req_write_i=1;cfg_req_addr_i=12'h014;
+      cfg_req_wdata_i=2;cfg_req_wstrb_i=15;stream_result_published_i=1;
+      @(posedge clk_i);check(cfg_req_ready_o,"same-edge ACK accepted");
+      @(negedge clk_i);cfg_req_valid_i=0;stream_result_published_i=0;
+      check(irq_o,"batch threshold wins same-edge W1C");
+      while(!cfg_rsp_valid_o)@(negedge clk_i);
+      cfg_rsp_ready_i=1;@(negedge clk_i);cfg_rsp_ready_i=0;
+      @(negedge clk_i);flush_i=1;
+      @(negedge clk_i);flush_i=0;
+      access(0,12'h078,0,0,value);check(value==10&&!irq_o,"flush keeps config but clears batch");
+      $display("STREAM_BATCH_IRQ_PASS");
       $display("STREAM_RESULT_IRQ_PASS");
     end else begin
       access(1,12'h010,2,1,value); // legacy CSR contract remains bit0-only
