@@ -4,6 +4,10 @@
 复核、归档。基线为 `57c5011`，Linux `kws_v3_fullsoc_cpu_20261102` 为权威。
 本轮本地提交，不推送 GitHub；旧 release/tag 不变。
 
+实现提交 `e6ebbee` 对应上述R1标签。归档的 `verification.log` 被通用日志
+忽略规则排除，随后以独立文档提交显式收录，完整校验回执恢复标签为
+`kws-fullsoc-irq-r1-verified-20261110`；原R1标签不移动，RTL及证据ZIP未改变。
+
 ## 最终行为
 
 NPU writer 成功退休 producer 发布 B 响应后，经会话模块置位 CSR 的结果
