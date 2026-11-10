@@ -1,5 +1,16 @@
 # Single-Macro NPU RTL
 
+**2026-11-10 current status:** Linux Questa full-SoC runs use the real CPU and
+bare-metal C firmware, with result IRQ16 notifications and WFI by default.
+Real 48k PCM / 199 records, complete history warmup, ring-full recovery with
+two restarts, AXI stalls and polling compatibility are verified. Start with
+[the test/firmware guide](scripts/fullsoc/README.md),
+[IRQ acceptance](docs/versioning/versions/kws-fullsoc-irq-r1-20261109.md), and
+[R3 architecture overview](docs/overview/KWS_NPU架构与SoC调试进度_20261110_R3.docx).
+This is digital simulation, not board Flash boot or physical power signoff.
+The dated October notes below retain their historical scope; the XSim failure
+does not describe the current Linux Questa result.
+
 当前版本统一称 **ABI2 NPU V3 / STR1 会话协议**；模型镜像 ABI 2.1 与会话线上格式 1.1 分开编号。默认由 SoC 提供 I2S BCLK/WS。参见 [版本与时钟契约](docs/architecture/kws_abi2_version_clock_contract.md)、[Linux 耗时与 FPGA 选型](docs/architecture/kws_linux_runtime_fpga_budget_20261105.md)。
 
 Production RTL: **`rtl/kws/`**. See [directory/build guide](docs/architecture/kws_rtl_layout_r1.md).
