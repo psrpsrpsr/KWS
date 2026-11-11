@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "files": 7401,
+  "zip_bytes": 26445461,
+  "sha256": "e7f59e1fd04b13fb99470c98a297444c914667df1fd3baafd8e7d3682c21aca3",
+  "checks": [
+    "ZIP CRC",
+    "exact file set",
+    "each size and SHA256",
+    "final dynamic passes and frozen input gate"
+  ]
+}

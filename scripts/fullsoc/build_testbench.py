@@ -2,11 +2,39 @@
 from pathlib import Path
 import re,argparse
 R=Path(__file__).resolve().parents[2]
-p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--samples',type=int,default=20000);p.add_argument('--sessions',type=int,default=1);p.add_argument('--require-irq',action='store_true');a=p.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
+p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--samples',type=int,default=20000);p.add_argument('--sessions',type=int,default=1);p.add_argument('--require-irq',action='store_true');p.add_argument('--dynamic-clock',action='store_true');a=p.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
 tb=(R/'soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_pulp_simple.sv').read_text().replace('module tb_pulp_simple;','module tb_kws_fullsoc_stream;')
 tb=tb.replace('`timescale 1ns/100ps','`timescale 1ns/1ps')
 tb=tb.replace('localparam time REF_CLK_PERIOD = 30517ns;','localparam realtime REF_CLK_PERIOD = 81.380208333ns; // simulation 12.288 MHz')
 tb=tb.replace("assign w_pad_clk_byp_en = 1'b0;", "assign w_pad_clk_byp_en = 1'b1;")
+
+if a.dynamic_clock:
+ # Reference bypass feeds SYS and peripheral generation together. Preserve the
+ # actual internal BCLK/WS divider; this is variable-rate functional testing.
+ pattern=r"  tb_clk_gen #\(.*?\) i_ref_clk_gen \(.*?\);"
+ clock="""  realtime dynamic_half=40.690104166;
+  integer clock_changes=0;
+  initial begin
+    s_clk_ref=0;
+    forever begin #(dynamic_half);s_clk_ref=~s_clk_ref;end
+  end
+  initial begin
+    wait(cpu_stage>=3);
+    repeat(6)begin
+      #70ms;@(negedge s_clk_ref);#0.001;
+      case(clock_changes%3)
+        0:dynamic_half=33.333333333;
+        1:dynamic_half=50.0;
+        2:dynamic_half=40.690104166;
+      endcase
+      clock_changes++;
+      $display("FULLSOC_CLOCK_CHANGE index=%0d half_ns=%f t=%t",clock_changes,dynamic_half,$realtime);
+    end
+  end
+"""
+ tb,n=re.subn(pattern,lambda _:clock,tb,count=1,flags=re.S)
+ if n!=1:raise RuntimeError('reference clock instance not found')
+
 ports=[];decl=[]
 for line in (R/'soc/pulp_npu_v2/rtl/pulpissimo/hw/pulpissimo.sv').read_text().splitlines():
  m=re.match(r'\s*(input|output)\s+(.*?)\s+(npu_\w+)\s*,?\s*$',line)
@@ -24,6 +52,8 @@ tb=tb.replace('    $stop;','''    if(exit_code != 0 || cpu_stage != 5 || cpu_rec
     if(cpu_slots != serial_slots || cpu_samples < 16000)$fatal(1,"CPU final count mismatch");
     $display("FULLSOC_STREAM_CPU_PASS stage=%0d records=%0d samples=%0d serial_slots=%0d",cpu_stage,cpu_records,cpu_samples,serial_slots);
     $finish;''')
+if a.dynamic_clock:
+ tb=tb.replace('    $display("FULLSOC_STREAM_CPU_PASS', '    if(clock_changes!=6)$fatal(1,"clock changes not exercised");\n    $display("FULLSOC_STREAM_CPU_PASS')
 # Upstream preload indexes past the queue and treats an X as a sentinel.
 # Explicit queue bound avoids a simulator-dependent out-of-range read.
 tb=tb.replace('stimuli_start_offset > $size(stimuli) || stimuli[stimuli_start_offset] === 96\'bx','stimuli_start_offset >= stimuli.size()')

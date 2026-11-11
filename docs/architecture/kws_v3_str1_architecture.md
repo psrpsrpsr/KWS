@@ -1,5 +1,8 @@
 # KWS V3：STR1 持续监听架构与集成契约
 
+2026-11-11：新增 [FIFO、分层CDC与整机变频验证说明](kws_fifo_cdc_evidence_r1.md)。
+独立压力矩阵和真实CPU变频功能通过；静态负向测试暴露协议漏检，尚未完成CDC签核。
+
 2026-11-10 批量通知 R1：C默认十条通知/32槽，48k同源对照IRQ由199降至20，199条原始结果一致。参见[批量契约](kws_stream_batch_irq_r1.md)及[验收与CDC未闭合项](../versioning/versions/kws-fullsoc-batch-irq-r1-20261110.md)。
 
 2026-11-09：新增 [结果发布中断与 CPU 休眠](kws_stream_result_irq_r1.md)。NPU
