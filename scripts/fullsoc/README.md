@@ -3,7 +3,7 @@
 Batch IRQ extension (2026-11-10): the C builder defaults to `--irq-batch 10`,
 `--ring-slots 32`, `--irq-timeout 1228800` SYS cycles. The timeout is 100 ms
 only at the nominal 12.288 MHz test clock. Set `--irq-batch 1 --ring-slots 16`
-for the earlier notification/ring settings. Hardware reset remains batch=1;
+for the earlier notification/ring settings. Hardware reset now defaults to batch=10;
 firmware programs batching while idle. The no-GCC diagnostic keeps its 16-slot
 ring and polling behavior. All original records are retained and compared;
 there is no ten-frame averaging. A 24-record case wraps only with 16 slots;

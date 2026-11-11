@@ -854,7 +854,7 @@ module abi2_kws_csr #(
       input_addr_q <= 64'b0;
       output_addr_q <= 64'b0;
       job_id_q <= '0;
-      stream_batch_q <= 1;
+      stream_batch_q <= 32'd10;
       stream_timeout_q <= 0;
       irq_enable_q <= 1'b0;
       stream_irq_enable_q <= 1'b0;

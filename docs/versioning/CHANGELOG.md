@@ -1,8 +1,14 @@
 # KWS 版本变更总账
 
 总账说明每次改动的目的与范围；Git commit/tag提供实际代码差异和恢复锚点。
-最后更新：2026-11-10。当前数字实现为产品V3，默认VB31/N32M4/STR1-only。
+最后更新：2026-11-11。当前数字实现为产品V3，默认VB31/N32M4/STR1-only。
 Linux Questa 完整 CPU/SoC 的合成/真实48k PCM、多会话慢消费、裸机C与错误恢复验收通过；XSim 2021.1 的原浮点库问题未声称修复。
+
+## 2026-11-11 — 硬件复位默认十条通知
+
+- stream_batch_q复位改32'd10，保留软件配置及其他IRQ语义。
+- Linux LSF 106864四组定向回归通过，IRQ组233项；新增不配置时第十条触发检查。未重跑整机或静态CDC。
+- [版本记录](versions/kws-batch-reset10-r1-20261111.md)；[FIFO/SoC CDC下一步方案](../plans/kws_fifo_soc_cdc_closure_20261111.md)。
 
 ## 2026-11-10 — 可配置批量结果通知 R1
 

@@ -225,6 +225,15 @@ module abi2_csr_abort_join_tb #(parameter bit STREAM_IRQ=0);
     end
     check(pulses==4,"accepted ABORT pulse count");
     if(STREAM_IRQ)begin
+      access(0,12'h078,0,0,value);check(value==10,"reset batch default ten");
+      access(1,12'h010,2,0,value);
+      for(int n=0;n<10;n++)begin
+        @(negedge clk_i);stream_result_published_i=1;
+        @(negedge clk_i);stream_result_published_i=0;
+        check(irq_o==(n==9),"unconfigured default fires on tenth publication");
+      end
+      access(1,12'h014,2,0,value);
+      access(1,12'h078,1,0,value); // explicit per-record compatibility setting
       // A publication while masked is retained, without manufacturing a
       // task completion. Enabling IRQ later must expose that notification.
       access(1,12'h010,0,0,value);
