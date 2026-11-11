@@ -33,3 +33,5 @@ model/hamming_qat_integer_with_source_1021/** -text whitespace=cr-at-eol
 
 # Frozen stream fixtures are authenticated by SHA-256.
 build/kws_v3/stream_r1/** -text whitespace=cr-at-eol
+# Software research receipts bind the original source bytes.
+scripts/research/kws_silence_forgetting.py -text whitespace=cr-at-eol

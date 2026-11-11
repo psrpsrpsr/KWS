@@ -1,0 +1,784 @@
+{
+  "format": "kws_silence_fe_discrimination_v1",
+  "status": "COMPLETE",
+  "elapsed_seconds": 21.46142020006664,
+  "source_manifest_sha256": "9ef2592581388accd5f502c7272c196f18596a86166d93c212cbba3d47e3263f",
+  "thresholds_sha256": "30bdcb285f52b05cbe051dc80dcea333b88766234a98762ff2063696f46bc284",
+  "extractor_sha256": "24379ef994cab48b2d38d513768c7137e02e06baa7de2e85525f35eb574fb95c",
+  "script_sha256": "c847df1ea54eb8035d7bbc4f35c9f4c3e17da13c3891dc3d8de88531ac2e8a39",
+  "valid": {
+    "a8_mean": {
+      "on_threshold": -119.4,
+      "speech_by_gain": {
+        "1.0": {
+          "distribution": {
+            "count": 3415,
+            "quantiles": {
+              "min": -91.8,
+              "q01": -87.2465,
+              "q10": -66.45,
+              "median": -32.85,
+              "q90": 4.4,
+              "q99": 20.457500000000017,
+              "max": 31.3
+            }
+          },
+          "support_frames": 3415,
+          "missed_support_frames": 0,
+          "missed_support_fraction": 0.0,
+          "utterances": 70,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.9757575757575757
+        },
+        "0.25": {
+          "distribution": {
+            "count": 3415,
+            "quantiles": {
+              "min": -113.15,
+              "q01": -109.41799999999999,
+              "q10": -90.63,
+              "median": -58.125,
+              "q90": -21.125,
+              "q99": -5.066999999999962,
+              "max": 5.775
+            }
+          },
+          "support_frames": 3415,
+          "missed_support_frames": 0,
+          "missed_support_fraction": 0.0,
+          "utterances": 70,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.9028860028860028
+        },
+        "0.0625": {
+          "distribution": {
+            "count": 3415,
+            "quantiles": {
+              "min": -123.275,
+              "q01": -121.6,
+              "q10": -109.4,
+              "median": -81.95,
+              "q90": -46.27,
+              "q99": -30.517499999999984,
+              "max": -19.725
+            }
+          },
+          "support_frames": 3415,
+          "missed_support_frames": 102,
+          "missed_support_fraction": 0.02986822840409956,
+          "utterances": 70,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.8167388167388168
+        }
+      },
+      "background_by_rms": {
+        "8": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": -127.0,
+              "q01": -99.375,
+              "q10": -98.075,
+              "median": -95.175,
+              "q90": -89.9,
+              "q99": -86.59925,
+              "max": -83.55
+            }
+          },
+          "active_frames": 5994,
+          "active_fraction": 0.9993331110370124
+        },
+        "32": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": -127.0,
+              "q01": -74.575,
+              "q10": -73.3,
+              "median": -70.225,
+              "q90": -64.725,
+              "q99": -61.3,
+              "max": -58.2
+            }
+          },
+          "active_frames": 5994,
+          "active_fraction": 0.9993331110370124
+        },
+        "128": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": -127.0,
+              "q01": -49.15,
+              "q10": -47.8575,
+              "median": -44.8,
+              "q90": -39.275,
+              "q99": -35.85,
+              "max": -32.675
+            }
+          },
+          "active_frames": 5995,
+          "active_fraction": 0.9994998332777593
+        }
+      },
+      "auc_by_condition": {
+        "speech_gain=1.0,noise_rms=8": 0.9993580339371299,
+        "speech_gain=1.0,noise_rms=32": 0.9214961356079162,
+        "speech_gain=1.0,noise_rms=128": 0.6398994638036983,
+        "speech_gain=0.25,noise_rms=8": 0.9295297065835024,
+        "speech_gain=0.25,noise_rms=32": 0.645428149060912,
+        "speech_gain=0.25,noise_rms=128": 0.33606970991306523,
+        "speech_gain=0.0625,noise_rms=8": 0.6788172680302902,
+        "speech_gain=0.0625,noise_rms=32": 0.3434199638044307,
+        "speech_gain=0.0625,noise_rms=128": 0.08057380766746554
+      },
+      "pooled_auc": 0.6193991376009345
+    },
+    "a8_p90": {
+      "on_threshold": -115.9,
+      "speech_by_gain": {
+        "1.0": {
+          "distribution": {
+            "count": 3415,
+            "quantiles": {
+              "min": -85.0,
+              "q01": -78.9,
+              "q10": -44.8,
+              "median": 4.800000000000011,
+              "q90": 41.36,
+              "q99": 56.1,
+              "max": 62.300000000000004
+            }
+          },
+          "support_frames": 3415,
+          "missed_support_frames": 0,
+          "missed_support_fraction": 0.0,
+          "utterances": 70,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.9784992784992785
+        },
+        "0.25": {
+          "distribution": {
+            "count": 3415,
+            "quantiles": {
+              "min": -108.9,
+              "q01": -103.0,
+              "q10": -70.0,
+              "median": -20.799999999999983,
+              "q90": 16.1,
+              "q99": 30.930000000000064,
+              "max": 36.400000000000006
+            }
+          },
+          "support_frames": 3415,
+          "missed_support_frames": 0,
+          "missed_support_fraction": 0.0,
+          "utterances": 70,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.9115440115440115
+        },
+        "0.0625": {
+          "distribution": {
+            "count": 3415,
+            "quantiles": {
+              "min": -122.0,
+              "q01": -119.9,
+              "q10": -95.29999999999998,
+              "median": -46.09999999999999,
+              "q90": -9.599999999999994,
+              "q99": 5.100000000000001,
+              "max": 11.300000000000004
+            }
+          },
+          "support_frames": 3415,
+          "missed_support_frames": 102,
+          "missed_support_fraction": 0.02986822840409956,
+          "utterances": 70,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.8474747474747475
+        }
+      },
+      "background_by_rms": {
+        "8": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": -127.0,
+              "q01": -94.0,
+              "q10": -91.6,
+              "median": -86.0,
+              "q90": -81.9,
+              "q99": -75.79400000000005,
+              "max": -53.29999999999999
+            }
+          },
+          "active_frames": 5994,
+          "active_fraction": 0.9993331110370124
+        },
+        "32": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": -127.0,
+              "q01": -68.9,
+              "q10": -66.0,
+              "median": -61.0,
+              "q90": -56.47999999999992,
+              "q99": -50.49999999999999,
+              "max": -27.29999999999999
+            }
+          },
+          "active_frames": 5994,
+          "active_fraction": 0.9993331110370124
+        },
+        "128": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": -127.0,
+              "q01": -43.8,
+              "q10": -40.8,
+              "median": -35.8,
+              "q90": -30.9,
+              "q99": -24.9,
+              "max": -2.29999999999999
+            }
+          },
+          "active_frames": 5995,
+          "active_fraction": 0.9994998332777593
+        }
+      },
+      "auc_by_condition": {
+        "speech_gain=1.0,noise_rms=8": 0.9986937324642621,
+        "speech_gain=1.0,noise_rms=32": 0.9634544360077077,
+        "speech_gain=1.0,noise_rms=128": 0.8567227631269965,
+        "speech_gain=0.25,noise_rms=8": 0.9634526540569648,
+        "speech_gain=0.25,noise_rms=32": 0.856741851969202,
+        "speech_gain=0.25,noise_rms=128": 0.6672052470393987,
+        "speech_gain=0.0625,noise_rms=8": 0.8565843324055799,
+        "speech_gain=0.0625,noise_rms=32": 0.6673186083989929,
+        "speech_gain=0.0625,noise_rms=128": 0.3908834423577991
+      },
+      "pooled_auc": 0.8023396742029894
+    },
+    "mel_log2_total": {
+      "on_threshold": 32.75920053865768,
+      "speech_by_gain": {
+        "1.0": {
+          "distribution": {
+            "count": 3415,
+            "quantiles": {
+              "min": 36.665109381887724,
+              "q01": 38.38356546278398,
+              "q10": 44.63476001807554,
+              "median": 50.19419966091339,
+              "q90": 55.49524079763572,
+              "q99": 58.27406275651068,
+              "max": 59.552109005155515
+            }
+          },
+          "support_frames": 3415,
+          "missed_support_frames": 0,
+          "missed_support_fraction": 0.0,
+          "utterances": 70,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.9522366522366522
+        },
+        "0.25": {
+          "distribution": {
+            "count": 3415,
+            "quantiles": {
+              "min": 33.02688980478859,
+              "q01": 34.48656485072656,
+              "q10": 40.63996458837271,
+              "median": 46.1940469984029,
+              "q90": 51.49532041491698,
+              "q99": 54.27411688475335,
+              "max": 55.552170891708876
+            }
+          },
+          "support_frames": 3415,
+          "missed_support_frames": 0,
+          "missed_support_fraction": 0.0,
+          "utterances": 70,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.8888888888888888
+        },
+        "0.0625": {
+          "distribution": {
+            "count": 3415,
+            "quantiles": {
+              "min": 31.1131978196126,
+              "q01": 31.636710968743213,
+              "q10": 36.67012351345228,
+              "median": 42.19670097434188,
+              "q90": 47.49529831692223,
+              "q99": 50.27419137095766,
+              "max": 51.55222790106698
+            }
+          },
+          "support_frames": 3415,
+          "missed_support_frames": 102,
+          "missed_support_fraction": 0.02986822840409956,
+          "utterances": 70,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.7922077922077922
+        }
+      },
+      "background_by_rms": {
+        "8": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": 30.390359521920733,
+              "q01": 35.07548621289259,
+              "q10": 35.433848288472404,
+              "median": 36.07171459168936,
+              "q90": 36.67036251597341,
+              "q99": 38.02324232566509,
+              "max": 40.822300128177176
+            }
+          },
+          "active_frames": 5994,
+          "active_fraction": 0.9993331110370124
+        },
+        "32": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": 30.390359521920733,
+              "q01": 38.97417987562738,
+              "q10": 39.36537121689002,
+              "median": 40.02808504341008,
+              "q90": 40.63835557907417,
+              "q99": 42.01423342110811,
+              "max": 44.821245665357516
+            }
+          },
+          "active_frames": 5994,
+          "active_fraction": 0.9993331110370124
+        },
+        "128": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": 30.390359521920733,
+              "q01": 42.968155376749685,
+              "q10": 43.35923290124766,
+              "median": 44.02409425238396,
+              "q90": 44.637004671156,
+              "q99": 46.01190411707797,
+              "max": 48.82164910575216
+            }
+          },
+          "active_frames": 5995,
+          "active_fraction": 0.9994998332777593
+        }
+      },
+      "auc_by_condition": {
+        "speech_gain=1.0,noise_rms=8": 0.9997567759287259,
+        "speech_gain=1.0,noise_rms=32": 0.9723194212614551,
+        "speech_gain=1.0,noise_rms=128": 0.9156034441934525,
+        "speech_gain=0.25,noise_rms=8": 0.9723165896684937,
+        "speech_gain=0.25,noise_rms=32": 0.9155950958762731,
+        "speech_gain=0.25,noise_rms=128": 0.6785352071969329,
+        "speech_gain=0.0625,noise_rms=8": 0.915634054689777,
+        "speech_gain=0.0625,noise_rms=32": 0.6785308133457858,
+        "speech_gain=0.0625,noise_rms=128": 0.3695559818133619
+      },
+      "pooled_auc": 0.8242052648860286
+    }
+  },
+  "test": {
+    "a8_mean": {
+      "on_threshold": -119.4,
+      "speech_by_gain": {
+        "1.0": {
+          "distribution": {
+            "count": 11442,
+            "quantiles": {
+              "min": -114.675,
+              "q01": -105.13975,
+              "q10": -68.875,
+              "median": -28.625,
+              "q90": 5.675,
+              "q99": 31.864750000000004,
+              "max": 44.175
+            }
+          },
+          "support_frames": 11442,
+          "missed_support_frames": 0,
+          "missed_support_fraction": 0.0,
+          "utterances": 230,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.9774264382960035
+        },
+        "0.25": {
+          "distribution": {
+            "count": 11442,
+            "quantiles": {
+              "min": -123.3,
+              "q01": -117.675,
+              "q10": -92.2975,
+              "median": -53.975,
+              "q90": -19.85,
+              "q99": 6.3647500000000035,
+              "max": 18.625
+            }
+          },
+          "support_frames": 11442,
+          "missed_support_frames": 44,
+          "missed_support_fraction": 0.0038454815591679775,
+          "utterances": 230,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.9093983311374616
+        },
+        "0.0625": {
+          "distribution": {
+            "count": 11442,
+            "quantiles": {
+              "min": -127.0,
+              "q01": -123.6,
+              "q10": -110.61249999999998,
+              "median": -78.3,
+              "q90": -45.15250000000001,
+              "q99": -19.110249999999997,
+              "max": -6.8
+            }
+          },
+          "support_frames": 11442,
+          "missed_support_frames": 422,
+          "missed_support_fraction": 0.03688166404474742,
+          "utterances": 230,
+          "fully_unawakened_utterances": 1,
+          "all_frame_active_fraction": 0.78300395256917
+        }
+      },
+      "background_by_rms": {
+        "8": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": -127.0,
+              "q01": -97.825,
+              "q10": -95.825,
+              "median": -92.025,
+              "q90": -90.05,
+              "q99": -88.34925,
+              "max": -84.925
+            }
+          },
+          "active_frames": 5994,
+          "active_fraction": 0.9993331110370124
+        },
+        "32": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": -127.0,
+              "q01": -73.325,
+              "q10": -71.1,
+              "median": -67.0,
+              "q90": -64.9,
+              "q99": -63.17350000000001,
+              "max": -59.525
+            }
+          },
+          "active_frames": 5995,
+          "active_fraction": 0.9994998332777593
+        },
+        "128": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": -127.0,
+              "q01": -47.92575,
+              "q10": -45.6575,
+              "median": -41.55,
+              "q90": -39.45,
+              "q99": -37.67425,
+              "max": -34.125
+            }
+          },
+          "active_frames": 5995,
+          "active_fraction": 0.9994998332777593
+        }
+      },
+      "auc_by_condition": {
+        "speech_gain=1.0,noise_rms=8": 0.9678217405568796,
+        "speech_gain=1.0,noise_rms=32": 0.8912469963914441,
+        "speech_gain=1.0,noise_rms=128": 0.6700912262952651,
+        "speech_gain=0.25,noise_rms=8": 0.8988575053188795,
+        "speech_gain=0.25,noise_rms=32": 0.6738632987783203,
+        "speech_gain=0.25,noise_rms=128": 0.34992116902686027,
+        "speech_gain=0.0625,noise_rms=8": 0.6989523732172217,
+        "speech_gain=0.0625,noise_rms=32": 0.3591906458477478,
+        "speech_gain=0.0625,noise_rms=128": 0.08038446830642551
+      },
+      "pooled_auc": 0.6211477137487826
+    },
+    "a8_p90": {
+      "on_threshold": -115.9,
+      "speech_by_gain": {
+        "1.0": {
+          "distribution": {
+            "count": 11442,
+            "quantiles": {
+              "min": -110.79999999999998,
+              "q01": -79.0,
+              "q10": -44.29999999999999,
+              "median": 7.700000000000017,
+              "q90": 44.2,
+              "q99": 60.2,
+              "max": 70.1
+            }
+          },
+          "support_frames": 11442,
+          "missed_support_frames": 0,
+          "missed_support_fraction": 0.0,
+          "utterances": 230,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.979534475186649
+        },
+        "0.25": {
+          "distribution": {
+            "count": 11442,
+            "quantiles": {
+              "min": -122.6,
+              "q01": -103.69999999999999,
+              "q10": -69.8,
+              "median": -17.799999999999997,
+              "q90": 19.0,
+              "q99": 35.0,
+              "max": 45.1
+            }
+          },
+          "support_frames": 11442,
+          "missed_support_frames": 25,
+          "missed_support_fraction": 0.0021849327040727147,
+          "utterances": 230,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.9258673693456302
+        },
+        "0.0625": {
+          "distribution": {
+            "count": 11442,
+            "quantiles": {
+              "min": -127.0,
+              "q01": -120.0,
+              "q10": -94.78999999999998,
+              "median": -43.14999999999999,
+              "q90": -6.699999999999996,
+              "q99": 9.200000000000003,
+              "max": 19.1
+            }
+          },
+          "support_frames": 11442,
+          "missed_support_frames": 272,
+          "missed_support_fraction": 0.023772067820311136,
+          "utterances": 230,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.8210803689064559
+        }
+      },
+      "background_by_rms": {
+        "8": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": -127.0,
+              "q01": -85.8,
+              "q10": -83.0,
+              "median": -80.9,
+              "q90": -77.9,
+              "q99": -73.9,
+              "max": -68.0
+            }
+          },
+          "active_frames": 5994,
+          "active_fraction": 0.9993331110370124
+        },
+        "32": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": -127.0,
+              "q01": -60.699999999999996,
+              "q10": -57.9,
+              "median": -55.8,
+              "q90": -52.8,
+              "q99": -48.8,
+              "max": -43.0
+            }
+          },
+          "active_frames": 5995,
+          "active_fraction": 0.9994998332777593
+        },
+        "128": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": -127.0,
+              "q01": -35.0,
+              "q10": -32.39999999999999,
+              "median": -30.0,
+              "q90": -27.0,
+              "q99": -22.9,
+              "max": -17.9
+            }
+          },
+          "active_frames": 5995,
+          "active_fraction": 0.9994998332777593
+        }
+      },
+      "auc_by_condition": {
+        "speech_gain=1.0,noise_rms=8": 0.9918434108928345,
+        "speech_gain=1.0,noise_rms=32": 0.9363161110803175,
+        "speech_gain=1.0,noise_rms=128": 0.8390762020014946,
+        "speech_gain=0.25,noise_rms=8": 0.9362173556191515,
+        "speech_gain=0.25,noise_rms=32": 0.83897019743049,
+        "speech_gain=0.25,noise_rms=128": 0.6314646905840955,
+        "speech_gain=0.0625,noise_rms=8": 0.8387079399361635,
+        "speech_gain=0.0625,noise_rms=32": 0.6317179067263521,
+        "speech_gain=0.0625,noise_rms=128": 0.3511466692941229
+      },
+      "pooled_auc": 0.7772733870627803
+    },
+    "mel_log2_total": {
+      "on_threshold": 32.75920053865768,
+      "speech_by_gain": {
+        "1.0": {
+          "distribution": {
+            "count": 11442,
+            "quantiles": {
+              "min": 33.73789634488866,
+              "q01": 37.002026889808064,
+              "q10": 44.44693442923504,
+              "median": 50.59930081976779,
+              "q90": 55.95763779885115,
+              "q99": 58.40263868334228,
+              "max": 59.66438801997463
+            }
+          },
+          "support_frames": 11442,
+          "missed_support_frames": 0,
+          "missed_support_fraction": 0.0,
+          "utterances": 230,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.9678524374176548
+        },
+        "0.25": {
+          "distribution": {
+            "count": 11442,
+            "quantiles": {
+              "min": 31.238165038810198,
+              "q01": 33.29709706186193,
+              "q10": 40.44659335413077,
+              "median": 46.59964222343473,
+              "q90": 51.957762254744935,
+              "q99": 54.402682268940104,
+              "max": 55.664470600052844
+            }
+          },
+          "support_frames": 11442,
+          "missed_support_frames": 63,
+          "missed_support_fraction": 0.00550603041426324,
+          "utterances": 230,
+          "fully_unawakened_utterances": 0,
+          "all_frame_active_fraction": 0.8916117698726395
+        },
+        "0.0625": {
+          "distribution": {
+            "count": 11442,
+            "quantiles": {
+              "min": 30.390359521920733,
+              "q01": 31.133881700128825,
+              "q10": 36.48779391375325,
+              "median": 42.6015965994977,
+              "q90": 47.95781057232899,
+              "q99": 50.40282282196264,
+              "max": 51.6645188175777
+            }
+          },
+          "support_frames": 11442,
+          "missed_support_frames": 387,
+          "missed_support_fraction": 0.03382275825904562,
+          "utterances": 230,
+          "fully_unawakened_utterances": 1,
+          "all_frame_active_fraction": 0.7567413263065437
+        }
+      },
+      "background_by_rms": {
+        "8": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": 30.390359521920733,
+              "q01": 35.95018954588578,
+              "q10": 36.263648853143216,
+              "median": 36.54590508418857,
+              "q90": 36.839894465408854,
+              "q99": 37.2758299102017,
+              "max": 38.06160047225561
+            }
+          },
+          "active_frames": 5994,
+          "active_fraction": 0.9993331110370124
+        },
+        "32": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": 30.390359521920733,
+              "q01": 39.89523830489288,
+              "q10": 40.22157389105883,
+              "median": 40.51065347560224,
+              "q90": 40.811260834798915,
+              "q99": 41.2527372996487,
+              "max": 42.04867401511254
+            }
+          },
+          "active_frames": 5995,
+          "active_fraction": 0.9994998332777593
+        },
+        "128": {
+          "distribution": {
+            "count": 5998,
+            "quantiles": {
+              "min": 30.390359521920733,
+              "q01": 43.88971494253356,
+              "q10": 44.21737562607506,
+              "median": 44.507717286877764,
+              "q90": 44.807966904000814,
+              "q99": 45.25491776713862,
+              "max": 46.04802168501144
+            }
+          },
+          "active_frames": 5995,
+          "active_fraction": 0.9994998332777593
+        }
+      },
+      "auc_by_condition": {
+        "speech_gain=1.0,noise_rms=8": 0.9931316177815841,
+        "speech_gain=1.0,noise_rms=32": 0.9650999147358972,
+        "speech_gain=1.0,noise_rms=128": 0.8936797175123165,
+        "speech_gain=0.25,noise_rms=8": 0.9651045483377638,
+        "speech_gain=0.25,noise_rms=32": 0.8936426049841586,
+        "speech_gain=0.25,noise_rms=128": 0.6654371447826896,
+        "speech_gain=0.0625,noise_rms=8": 0.8936519159011169,
+        "speech_gain=0.0625,noise_rms=32": 0.6653944369617117,
+        "speech_gain=0.0625,noise_rms=128": 0.3506613432118228
+      },
+      "pooled_auc": 0.8095336938010068
+    }
+  },
+  "limitations": [
+    "Speech positives are high-energy support in speech clips, not manual speech/phoneme boundaries.",
+    "Background sources are official GSC exercise bike/pink noise (valid), running tap/white noise (test), not new quiet-room recordings.",
+    "Metrics characterize energy activity, not semantic human-vs-nonhuman voice discrimination.",
+    "Standalone clips diagnose FE separability only; continuous gated NN evaluation must regenerate FE from concatenated PCM.",
+    "Read/write energy, hardware area, board effects and power are not measured.",
+    "Validation/test data are mutually source/speaker disjoint, but historical checkpoint training independence is unproven.",
+    "All FE threshold decisions here are per-frame without entry hangover; main gate study evaluates temporal logic."
+  ]
+}

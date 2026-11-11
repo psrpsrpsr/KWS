@@ -1,0 +1,10 @@
+{
+  "score": "a8_mean",
+  "threshold": -119.4,
+  "off_delta": 2,
+  "hold_frames": 20,
+  "margin": 4,
+  "selection": "preselected final-A8 mean; validation-only pooled support 1% quantile; no test tuning",
+  "fe_thresholds_sha256": "30bdcb285f52b05cbe051dc80dcea333b88766234a98762ff2063696f46bc284",
+  "warning": "research event rule is fixed a priori, not an accepted product operating point"
+}

@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "binding": {
+    "image_sha256": "855328fb6ecd5e43c7ed2d75d1f4e83b9f477aa84a031dbe6796af72f3b08f22",
+    "image_manifest_sha256": "8443e88836f2eea25d0003564b46cb770bfd6daaea3b8dd58adfecb32e94ea9d",
+    "canonical_bundle_sha256": "dae2cfa09e673610fca82c9d4717ffae0761b2f59b89ef73f476c4a599ae4a35",
+    "schedule_sha256": "f19e76d99006fb55c6ea7f820137c20303fd01d2df047d7362b5567b679a3689",
+    "model_id": 1447179057,
+    "program_id": 1448096561
+  },
+  "per_strategy": {
+    "baseline": {
+      "accelerated_seconds": 0.0462050000205636,
+      "packed_seconds": 5.09257399989292,
+      "decisions": 146,
+      "differences": 0
+    },
+    "freeze": {
+      "accelerated_seconds": 0.019445500103756785,
+      "packed_seconds": 4.429686599876732,
+      "decisions": 117,
+      "differences": 0
+    },
+    "reset": {
+      "accelerated_seconds": 0.014726900029927492,
+      "packed_seconds": 4.4149625999853015,
+      "decisions": 20,
+      "differences": 0
+    }
+  },
+  "intermediate_values_compared": 897408,
+  "differences": 0,
+  "elapsed_seconds": 23.216011999873444,
+  "source_sha256": "7cb735ecaa82fc47f3eed1a6f7fafd36f6ba1d8956833327afd5dc21eaad0b1c",
+  "scope": "Software integer reference equivalence; no RTL, power or accuracy claim"
+}

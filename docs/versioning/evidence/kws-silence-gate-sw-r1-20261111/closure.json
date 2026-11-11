@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "restored_files": 4009,
+  "archive_parts": 5,
+  "restored_binding": {
+    "image_sha256": "855328fb6ecd5e43c7ed2d75d1f4e83b9f477aa84a031dbe6796af72f3b08f22",
+    "image_manifest_sha256": "8443e88836f2eea25d0003564b46cb770bfd6daaea3b8dd58adfecb32e94ea9d",
+    "canonical_bundle_sha256": "dae2cfa09e673610fca82c9d4717ffae0761b2f59b89ef73f476c4a599ae4a35",
+    "schedule_sha256": "f19e76d99006fb55c6ea7f820137c20303fd01d2df047d7362b5567b679a3689",
+    "model_id": 1447179057,
+    "program_id": 1448096561
+  },
+  "one_restored_stream_four_policies": {
+    "baseline": {
+      "decisions": 559,
+      "differences": 0
+    },
+    "fe_freeze": {
+      "decisions": 380,
+      "differences": 0
+    },
+    "fe_reset": {
+      "decisions": 180,
+      "differences": 0
+    },
+    "fe_template": {
+      "decisions": 380,
+      "differences": 0
+    }
+  },
+  "restored_gate_mask_exact": true,
+  "software_only": true,
+  "no_hardware_or_training": true,
+  "recovery_root": "E:/24212020150/intern/achieve_memory/build/silence_gate_recovery_r1_20261111",
+  "report_sha256": "9b7d06826e2b00f55b170a15c7f6e2ae7c78ea1d6b5e2b15cd3bfed2145e53da"
+}

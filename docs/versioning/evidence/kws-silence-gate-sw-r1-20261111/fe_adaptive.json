@@ -1,0 +1,177 @@
+{
+  "format": "kws_silence_adaptive_exploratory_v1",
+  "status": "COMPLETE",
+  "elapsed_seconds": 108.6639995998703,
+  "selected_delta": 0,
+  "valid_wake_constraint_pass": true,
+  "validation": {
+    "0": {
+      "condition_streams": 396,
+      "unawakened_streams": 3,
+      "utterance_awake_fraction": 0.9924242424242424,
+      "support_retained_fraction": 0.9532816999304935,
+      "background_active_fraction": 0.8931715806715806,
+      "post_calibration_background_active_fraction": 0.5997314921365554,
+      "nn_active_frame_proxy_fraction": 0.889211665527455,
+      "support_frames": 20142,
+      "retained_support_frames": 19201
+    },
+    "2": {
+      "condition_streams": 396,
+      "unawakened_streams": 10,
+      "utterance_awake_fraction": 0.9747474747474747,
+      "support_retained_fraction": 0.8950451792274848,
+      "background_active_fraction": 0.8285217035217035,
+      "post_calibration_background_active_fraction": 0.35749904104334485,
+      "nn_active_frame_proxy_fraction": 0.8059479506847927,
+      "support_frames": 20142,
+      "retained_support_frames": 18028
+    },
+    "4": {
+      "condition_streams": 396,
+      "unawakened_streams": 13,
+      "utterance_awake_fraction": 0.9671717171717171,
+      "support_retained_fraction": 0.8607884023433622,
+      "background_active_fraction": 0.8202719765219765,
+      "post_calibration_background_active_fraction": 0.3265886715253804,
+      "nn_active_frame_proxy_fraction": 0.7839105339105339,
+      "support_frames": 20142,
+      "retained_support_frames": 17338
+    },
+    "8": {
+      "condition_streams": 396,
+      "unawakened_streams": 26,
+      "utterance_awake_fraction": 0.9343434343434344,
+      "support_retained_fraction": 0.8013603415748188,
+      "background_active_fraction": 0.8151105651105651,
+      "post_calibration_background_active_fraction": 0.30724971231300346,
+      "nn_active_frame_proxy_fraction": 0.761873117136275,
+      "support_frames": 20142,
+      "retained_support_frames": 16141
+    }
+  },
+  "test_selected": {
+    "condition_streams": 990,
+    "unawakened_streams": 3,
+    "utterance_awake_fraction": 0.996969696969697,
+    "support_retained_fraction": 0.9592746855147462,
+    "background_active_fraction": 0.9124965874965875,
+    "post_calibration_background_active_fraction": 0.6721391126454418,
+    "nn_active_frame_proxy_fraction": 0.9056859320017214,
+    "support_frames": 47538,
+    "retained_support_frames": 45602
+  },
+  "test_by_condition": {
+    "gain=1.0,noise_rms=8": {
+      "condition_streams": 110,
+      "unawakened_streams": 0,
+      "utterance_awake_fraction": 1.0,
+      "support_retained_fraction": 1.0,
+      "background_active_fraction": 0.928071253071253,
+      "post_calibration_background_active_fraction": 0.7304948216340621,
+      "nn_active_frame_proxy_fraction": 0.9435634540897698,
+      "support_frames": 5282,
+      "retained_support_frames": 5282
+    },
+    "gain=1.0,noise_rms=32": {
+      "condition_streams": 110,
+      "unawakened_streams": 0,
+      "utterance_awake_fraction": 1.0,
+      "support_retained_fraction": 0.9996213555471413,
+      "background_active_fraction": 0.9216216216216216,
+      "post_calibration_background_active_fraction": 0.7063291139240506,
+      "nn_active_frame_proxy_fraction": 0.9324675324675324,
+      "support_frames": 5282,
+      "retained_support_frames": 5280
+    },
+    "gain=1.0,noise_rms=128": {
+      "condition_streams": 110,
+      "unawakened_streams": 0,
+      "utterance_awake_fraction": 1.0,
+      "support_retained_fraction": 0.9755774327906096,
+      "background_active_fraction": 0.9107186732186732,
+      "post_calibration_background_active_fraction": 0.6654775604142693,
+      "nn_active_frame_proxy_fraction": 0.910913647755753,
+      "support_frames": 5282,
+      "retained_support_frames": 5153
+    },
+    "gain=0.25,noise_rms=8": {
+      "condition_streams": 110,
+      "unawakened_streams": 0,
+      "utterance_awake_fraction": 1.0,
+      "support_retained_fraction": 0.9996213555471413,
+      "background_active_fraction": 0.9240479115479115,
+      "post_calibration_background_active_fraction": 0.7154200230149598,
+      "nn_active_frame_proxy_fraction": 0.9338118022328549,
+      "support_frames": 5282,
+      "retained_support_frames": 5280
+    },
+    "gain=0.25,noise_rms=32": {
+      "condition_streams": 110,
+      "unawakened_streams": 0,
+      "utterance_awake_fraction": 1.0,
+      "support_retained_fraction": 0.9755774327906096,
+      "background_active_fraction": 0.912960687960688,
+      "post_calibration_background_active_fraction": 0.6738780207134637,
+      "nn_active_frame_proxy_fraction": 0.9128503075871497,
+      "support_frames": 5282,
+      "retained_support_frames": 5153
+    },
+    "gain=0.25,noise_rms=128": {
+      "condition_streams": 110,
+      "unawakened_streams": 0,
+      "utterance_awake_fraction": 1.0,
+      "support_retained_fraction": 0.9350624763347217,
+      "background_active_fraction": 0.9032862407862408,
+      "post_calibration_background_active_fraction": 0.6376294591484465,
+      "nn_active_frame_proxy_fraction": 0.8797903850535429,
+      "support_frames": 5282,
+      "retained_support_frames": 4939
+    },
+    "gain=0.0625,noise_rms=8": {
+      "condition_streams": 110,
+      "unawakened_streams": 0,
+      "utterance_awake_fraction": 1.0,
+      "support_retained_fraction": 0.9755774327906096,
+      "background_active_fraction": 0.9136670761670762,
+      "post_calibration_background_active_fraction": 0.6765247410817031,
+      "nn_active_frame_proxy_fraction": 0.9116655274550012,
+      "support_frames": 5282,
+      "retained_support_frames": 5153
+    },
+    "gain=0.0625,noise_rms=32": {
+      "condition_streams": 110,
+      "unawakened_streams": 0,
+      "utterance_awake_fraction": 1.0,
+      "support_retained_fraction": 0.9327906096175691,
+      "background_active_fraction": 0.9039619164619165,
+      "post_calibration_background_active_fraction": 0.6401611047180668,
+      "nn_active_frame_proxy_fraction": 0.8811118705855548,
+      "support_frames": 5282,
+      "retained_support_frames": 4927
+    },
+    "gain=0.0625,noise_rms=128": {
+      "condition_streams": 110,
+      "unawakened_streams": 3,
+      "utterance_awake_fraction": 0.9727272727272728,
+      "support_retained_fraction": 0.8396440742143128,
+      "background_active_fraction": 0.8941339066339067,
+      "post_calibration_background_active_fraction": 0.603337169159954,
+      "nn_active_frame_proxy_fraction": 0.8449988607883345,
+      "support_frames": 5282,
+      "retained_support_frames": 4435
+    }
+  },
+  "script_sha256": "07debfd60124716c372be35286f34e8765aa931029a194fc75ff67b30e915ea9",
+  "extractor_sha256": "24379ef994cab48b2d38d513768c7137e02e06baa7de2e85525f35eb574fb95c",
+  "source_manifest_sha256": "9ef2592581388accd5f502c7272c196f18596a86166d93c212cbba3d47e3263f",
+  "freeze_sha256": "6ad59fa2649513b3678940fb06051d263c52047648c8c2dffc8afc89c142fa60",
+  "limitations": [
+    "Exploratory repeated test, not untouched holdout; a new source-disjoint dataset is required for confirmation.",
+    "Assumes known speech-free 2.4s startup and a frozen per-stream noise-floor estimate; not a general online speech/noise detector.",
+    "Energy support weak labels from original speech frame RMS, not human VAD ground truth.",
+    "Condition streams reuse only22validation/55test source utterances and2noise recordings per split; counts are not independent samples.",
+    "A8 mean thresholds detect background-relative activity; no proof of semantic human-vs-nonhuman discrimination.",
+    "No NN executed. No keyword accuracy, SRAM energy, power or hardware benefit established."
+  ]
+}

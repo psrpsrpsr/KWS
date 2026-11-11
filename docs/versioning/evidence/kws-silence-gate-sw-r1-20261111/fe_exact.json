@@ -1,0 +1,27 @@
+{
+  "format": "kws_silence_fe_exact_check_v1",
+  "status": "PASS",
+  "description": "Exact A8 and Mel total against scalar continuous integer FE; chunk invariant",
+  "fe_manifest_sha256": "562bc322f24a3442118d4c8981efa7f925ee7d87ea8a0254fef2a325ecac4e2d",
+  "script_sha256": "24379ef994cab48b2d38d513768c7137e02e06baa7de2e85525f35eb574fb95c",
+  "cases": [
+    {
+      "case": "zero",
+      "frames": 21,
+      "elapsed_seconds": 0.13213639985769987,
+      "features_sha256": "1f739114008b8ac71306204308893a1bcd7c8d70dfc8c3d50a0214ef541dcdcf"
+    },
+    {
+      "case": "low",
+      "frames": 21,
+      "elapsed_seconds": 0.1225932000670582,
+      "features_sha256": "ecd2ae031a3665ada6a7a8bf6f78ae791736f1232a44b52158f7fdb7fc8ffe7f"
+    },
+    {
+      "case": "full",
+      "frames": 21,
+      "elapsed_seconds": 0.1279830001294613,
+      "features_sha256": "456bd66701d04972ffb268107b61357ed7bbacd708e93803202a4375d4aa1fe1"
+    }
+  ]
+}

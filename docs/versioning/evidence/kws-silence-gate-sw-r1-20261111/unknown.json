@@ -1,0 +1,220 @@
+{
+  "format": "kws_unknown_fixed_policy_negative_v1",
+  "status": "COMPLETE",
+  "freeze": {
+    "format": "kws_unknown_fixed_policy_freeze_v1",
+    "config": {
+      "score": "a8_mean",
+      "threshold": -119.4,
+      "off_delta": 2,
+      "hold_frames": 20,
+      "margin": 4,
+      "selection": "preselected final-A8 mean; validation-only pooled support 1% quantile; no test tuning",
+      "fe_thresholds_sha256": "30bdcb285f52b05cbe051dc80dcea333b88766234a98762ff2063696f46bc284",
+      "warning": "research event rule is fixed a priori, not an accepted product operating point"
+    },
+    "config_sha256": "fede62ce622edcf0bfe14c71ef9f6e5fb2558285a584fedb65a0b48ae49078d6",
+    "data_manifest_sha256": "9ef2592581388accd5f502c7272c196f18596a86166d93c212cbba3d47e3263f",
+    "source_sha256": {
+      "scripts/research/kws_silence_unknown.py": "a4e251b965551d610db2589b485ae71449b193c57d1ac96407c518eab1c0a92c",
+      "scripts/research/kws_silence_experiment.py": "13de1a1a0888cd63259b117fe46af2f015cddea6639443e81e81173be1151fa7",
+      "scripts/research/kws_silence_fe.py": "24379ef994cab48b2d38d513768c7137e02e06baa7de2e85525f35eb574fb95c",
+      "tools/kws_silence_stream.py": "7cb735ecaa82fc47f3eed1a6f7fafd36f6ba1d8956833327afd5dc21eaad0b1c"
+    },
+    "binding": {
+      "image_sha256": "855328fb6ecd5e43c7ed2d75d1f4e83b9f477aa84a031dbe6796af72f3b08f22",
+      "image_manifest_sha256": "8443e88836f2eea25d0003564b46cb770bfd6daaea3b8dd58adfecb32e94ea9d",
+      "canonical_bundle_sha256": "dae2cfa09e673610fca82c9d4717ffae0761b2f59b89ef73f476c4a599ae4a35",
+      "schedule_sha256": "f19e76d99006fb55c6ea7f820137c20303fd01d2df047d7362b5567b679a3689",
+      "model_id": 1447179057,
+      "program_id": 1448096561
+    },
+    "protocol": "2.4s zero lead +1s raw unknown PCM zero-padded/truncated +1.2s zero tail",
+    "event_rule": {
+      "margin": 4,
+      "stable_frames": 3,
+      "per_label_refractory_seconds": 0.5,
+      "count_window_seconds": [
+        2.4,
+        3.9
+      ]
+    },
+    "software_only": true,
+    "no_threshold_tuning": true,
+    "evaluation_scope": "Exploratory supplementary unknown-word check; not a fresh blind test or product FAR acceptance"
+  },
+  "elapsed_seconds": 11.588795999996364,
+  "summary": {
+    "valid": {
+      "baseline": {
+        "utterances": 10,
+        "utterances_with_false_keyword_event": 5,
+        "false_keyword_events": 9,
+        "baseline_clean_became_false": 0,
+        "baseline_false_became_clean": 0,
+        "total_frames": 4590,
+        "processed_frames": 4590,
+        "real_nn_update_reduction_percent": 0.0,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 0.0
+      },
+      "freeze": {
+        "utterances": 10,
+        "utterances_with_false_keyword_event": 5,
+        "false_keyword_events": 7,
+        "baseline_clean_became_false": 0,
+        "baseline_false_became_clean": 0,
+        "total_frames": 4590,
+        "processed_frames": 3576,
+        "real_nn_update_reduction_percent": 22.091503267973856,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 22.091503267973856
+      },
+      "reset": {
+        "utterances": 10,
+        "utterances_with_false_keyword_event": 3,
+        "false_keyword_events": 3,
+        "baseline_clean_became_false": 0,
+        "baseline_false_became_clean": 2,
+        "total_frames": 4590,
+        "processed_frames": 3576,
+        "real_nn_update_reduction_percent": 22.091503267973856,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 22.091503267973856
+      },
+      "template": {
+        "utterances": 10,
+        "utterances_with_false_keyword_event": 5,
+        "false_keyword_events": 7,
+        "baseline_clean_became_false": 0,
+        "baseline_false_became_clean": 0,
+        "total_frames": 4590,
+        "processed_frames": 3576,
+        "real_nn_update_reduction_percent": 22.091503267973856,
+        "template_restores": 10,
+        "naive_template_prefill_frames": 2170,
+        "naive_prefill_inclusive_reduction_percent": -25.185185185185176
+      }
+    },
+    "test": {
+      "baseline": {
+        "utterances": 30,
+        "utterances_with_false_keyword_event": 10,
+        "false_keyword_events": 11,
+        "baseline_clean_became_false": 0,
+        "baseline_false_became_clean": 0,
+        "total_frames": 13770,
+        "processed_frames": 13770,
+        "real_nn_update_reduction_percent": 0.0,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 0.0
+      },
+      "freeze": {
+        "utterances": 30,
+        "utterances_with_false_keyword_event": 9,
+        "false_keyword_events": 10,
+        "baseline_clean_became_false": 0,
+        "baseline_false_became_clean": 1,
+        "total_frames": 13770,
+        "processed_frames": 10654,
+        "real_nn_update_reduction_percent": 22.628903413217138,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 22.628903413217138
+      },
+      "reset": {
+        "utterances": 30,
+        "utterances_with_false_keyword_event": 0,
+        "false_keyword_events": 0,
+        "baseline_clean_became_false": 0,
+        "baseline_false_became_clean": 10,
+        "total_frames": 13770,
+        "processed_frames": 10654,
+        "real_nn_update_reduction_percent": 22.628903413217138,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 22.628903413217138
+      },
+      "template": {
+        "utterances": 30,
+        "utterances_with_false_keyword_event": 9,
+        "false_keyword_events": 10,
+        "baseline_clean_became_false": 0,
+        "baseline_false_became_clean": 1,
+        "total_frames": 13770,
+        "processed_frames": 10654,
+        "real_nn_update_reduction_percent": 22.628903413217138,
+        "template_restores": 30,
+        "naive_template_prefill_frames": 6510,
+        "naive_prefill_inclusive_reduction_percent": -24.647785039941894
+      }
+    },
+    "all": {
+      "baseline": {
+        "utterances": 40,
+        "utterances_with_false_keyword_event": 15,
+        "false_keyword_events": 20,
+        "baseline_clean_became_false": 0,
+        "baseline_false_became_clean": 0,
+        "total_frames": 18360,
+        "processed_frames": 18360,
+        "real_nn_update_reduction_percent": 0.0,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 0.0
+      },
+      "freeze": {
+        "utterances": 40,
+        "utterances_with_false_keyword_event": 14,
+        "false_keyword_events": 17,
+        "baseline_clean_became_false": 0,
+        "baseline_false_became_clean": 1,
+        "total_frames": 18360,
+        "processed_frames": 14230,
+        "real_nn_update_reduction_percent": 22.494553376906325,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 22.494553376906325
+      },
+      "reset": {
+        "utterances": 40,
+        "utterances_with_false_keyword_event": 3,
+        "false_keyword_events": 3,
+        "baseline_clean_became_false": 0,
+        "baseline_false_became_clean": 12,
+        "total_frames": 18360,
+        "processed_frames": 14230,
+        "real_nn_update_reduction_percent": 22.494553376906325,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 22.494553376906325
+      },
+      "template": {
+        "utterances": 40,
+        "utterances_with_false_keyword_event": 14,
+        "false_keyword_events": 17,
+        "baseline_clean_became_false": 0,
+        "baseline_false_became_clean": 1,
+        "total_frames": 18360,
+        "processed_frames": 14230,
+        "real_nn_update_reduction_percent": 22.494553376906325,
+        "template_restores": 40,
+        "naive_template_prefill_frames": 8680,
+        "naive_prefill_inclusive_reduction_percent": -24.782135076252732
+      }
+    }
+  },
+  "limitations": [
+    "Only10validation/30test unknown utterances, all under zero background; not natural continuous speech or far-field coverage.",
+    "Known keywords absent by corpus word label; no new human phonetic annotation.",
+    "Research events use the existing fixed margin4/stability3/refractory.5 policy, not an accepted product detector.",
+    "Counts cover clip start through0.5s after its end, not long-duration FAR.",
+    "Already selected experiment sources reused; supplementary exploratory check, not an untouched blind test.",
+    "NN real updates exclude template prefill. Ideal template restore hardware cost is unmeasured; naive217-frame prefill proxy reported.",
+    "No training, production-model/RTL changes, SRAM energy or physical power measurements."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "command": "python -B -m unittest tools.test_kws_silence_policy -v",
+  "observed_exit_code": 0,
+  "tests_run": 4,
+  "failures": 0,
+  "scope": [
+    "gate causal prefix",
+    "hysteresis and immediate wake",
+    "no cached sleep events",
+    "continuous PCM placement"
+  ],
+  "record_kind": "receipt of observed tool output; not a new test run"
+}

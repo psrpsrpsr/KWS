@@ -1,0 +1,273 @@
+{
+  "format": "kws_background_fixed_policy_v1",
+  "status": "PASS",
+  "freeze": {
+    "format": "kws_background_fixed_policy_freeze_v1",
+    "config": {
+      "score": "a8_mean",
+      "threshold": -119.4,
+      "off_delta": 2,
+      "hold_frames": 20,
+      "margin": 4,
+      "selection": "preselected final-A8 mean; validation-only pooled support 1% quantile; no test tuning",
+      "fe_thresholds_sha256": "30bdcb285f52b05cbe051dc80dcea333b88766234a98762ff2063696f46bc284",
+      "warning": "research event rule is fixed a priori, not an accepted product operating point"
+    },
+    "config_sha256": "fede62ce622edcf0bfe14c71ef9f6e5fb2558285a584fedb65a0b48ae49078d6",
+    "data_manifest_sha256": "9ef2592581388accd5f502c7272c196f18596a86166d93c212cbba3d47e3263f",
+    "source_sha256": {
+      "scripts/research/kws_silence_background.py": "f39544027f4e8f865382de307a530f1c101218c5bf311d279ac883ef81f6d059",
+      "scripts/research/kws_silence_experiment.py": "13de1a1a0888cd63259b117fe46af2f015cddea6639443e81e81173be1151fa7",
+      "scripts/research/kws_silence_fe.py": "24379ef994cab48b2d38d513768c7137e02e06baa7de2e85525f35eb574fb95c",
+      "tools/kws_silence_stream.py": "7cb735ecaa82fc47f3eed1a6f7fafd36f6ba1d8956833327afd5dc21eaad0b1c"
+    },
+    "binding": {
+      "image_sha256": "855328fb6ecd5e43c7ed2d75d1f4e83b9f477aa84a031dbe6796af72f3b08f22",
+      "image_manifest_sha256": "8443e88836f2eea25d0003564b46cb770bfd6daaea3b8dd58adfecb32e94ea9d",
+      "canonical_bundle_sha256": "dae2cfa09e673610fca82c9d4717ffae0761b2f59b89ef73f476c4a599ae4a35",
+      "schedule_sha256": "f19e76d99006fb55c6ea7f820137c20303fd01d2df047d7362b5567b679a3689",
+      "model_id": 1447179057,
+      "program_id": 1448096561
+    },
+    "track_protocol": "first real 30 s/source, scaled to RMS counts 8/32/128; one additional 30 s zero PCM boundary",
+    "gate_protocol": "same causal gate; initial 217 frames always active and included in counts",
+    "event_protocol": {
+      "margin": 4,
+      "stable_frames": 3,
+      "per_label_refractory_seconds": 0.5
+    },
+    "no_threshold_tuning": true,
+    "software_only": true
+  },
+  "tracks": 13,
+  "elapsed_seconds": 27.921700899954885,
+  "summary": {
+    "all": {
+      "baseline": {
+        "tracks": 13,
+        "observed_seconds": 390.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 27.65291329434453,
+        "total_frames": 38987,
+        "processed_frames": 38987,
+        "real_nn_update_reduction_percent": 0.0,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 0.0
+      },
+      "freeze": {
+        "tracks": 13,
+        "observed_seconds": 390.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 27.65291329434453,
+        "total_frames": 38987,
+        "processed_frames": 36224,
+        "real_nn_update_reduction_percent": 7.086977710518894,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 7.086977710518894
+      },
+      "reset": {
+        "tracks": 13,
+        "observed_seconds": 390.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 27.65291329434453,
+        "total_frames": 38987,
+        "processed_frames": 36224,
+        "real_nn_update_reduction_percent": 7.086977710518894,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 7.086977710518894
+      },
+      "template": {
+        "tracks": 13,
+        "observed_seconds": 390.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 27.65291329434453,
+        "total_frames": 38987,
+        "processed_frames": 36224,
+        "real_nn_update_reduction_percent": 7.086977710518894,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 7.086977710518894
+      }
+    },
+    "valid": {
+      "baseline": {
+        "tracks": 6,
+        "observed_seconds": 180.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 59.914645471079815,
+        "total_frames": 17994,
+        "processed_frames": 17994,
+        "real_nn_update_reduction_percent": 0.0,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 0.0
+      },
+      "freeze": {
+        "tracks": 6,
+        "observed_seconds": 180.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 59.914645471079815,
+        "total_frames": 17994,
+        "processed_frames": 17994,
+        "real_nn_update_reduction_percent": 0.0,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 0.0
+      },
+      "reset": {
+        "tracks": 6,
+        "observed_seconds": 180.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 59.914645471079815,
+        "total_frames": 17994,
+        "processed_frames": 17994,
+        "real_nn_update_reduction_percent": 0.0,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 0.0
+      },
+      "template": {
+        "tracks": 6,
+        "observed_seconds": 180.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 59.914645471079815,
+        "total_frames": 17994,
+        "processed_frames": 17994,
+        "real_nn_update_reduction_percent": 0.0,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 0.0
+      }
+    },
+    "test": {
+      "baseline": {
+        "tracks": 6,
+        "observed_seconds": 180.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 59.914645471079815,
+        "total_frames": 17994,
+        "processed_frames": 17994,
+        "real_nn_update_reduction_percent": 0.0,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 0.0
+      },
+      "freeze": {
+        "tracks": 6,
+        "observed_seconds": 180.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 59.914645471079815,
+        "total_frames": 17994,
+        "processed_frames": 17994,
+        "real_nn_update_reduction_percent": 0.0,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 0.0
+      },
+      "reset": {
+        "tracks": 6,
+        "observed_seconds": 180.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 59.914645471079815,
+        "total_frames": 17994,
+        "processed_frames": 17994,
+        "real_nn_update_reduction_percent": 0.0,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 0.0
+      },
+      "template": {
+        "tracks": 6,
+        "observed_seconds": 180.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 59.914645471079815,
+        "total_frames": 17994,
+        "processed_frames": 17994,
+        "real_nn_update_reduction_percent": 0.0,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 0.0
+      }
+    },
+    "boundary": {
+      "baseline": {
+        "tracks": 1,
+        "observed_seconds": 30.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 359.48787282647885,
+        "total_frames": 2999,
+        "processed_frames": 2999,
+        "real_nn_update_reduction_percent": 0.0,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 0.0
+      },
+      "freeze": {
+        "tracks": 1,
+        "observed_seconds": 30.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 359.48787282647885,
+        "total_frames": 2999,
+        "processed_frames": 236,
+        "real_nn_update_reduction_percent": 92.13071023674559,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 92.13071023674559
+      },
+      "reset": {
+        "tracks": 1,
+        "observed_seconds": 30.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 359.48787282647885,
+        "total_frames": 2999,
+        "processed_frames": 236,
+        "real_nn_update_reduction_percent": 92.13071023674559,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 92.13071023674559
+      },
+      "template": {
+        "tracks": 1,
+        "observed_seconds": 30.0,
+        "events": 0,
+        "research_events_per_hour": 0.0,
+        "zero_event_poisson95_upper_per_hour": 359.48787282647885,
+        "total_frames": 2999,
+        "processed_frames": 236,
+        "real_nn_update_reduction_percent": 92.13071023674559,
+        "template_restores": 0,
+        "naive_template_prefill_frames": 0,
+        "naive_prefill_inclusive_reduction_percent": 92.13071023674559
+      }
+    }
+  },
+  "unique_recorded_background_seconds": 120,
+  "scaled_background_seconds": 360,
+  "zero_pcm_boundary_seconds": 30,
+  "limitations": [
+    "Research events, including repeated stationary predictions, are not a deployed product wake policy.",
+    "Background recordings have no new phonetic annotation; assumed non-keyword negatives.",
+    "Only four source recordings, first 30 s each; RMS variants share identical source content and are correlated.",
+    "Exposure is synthetic processed track time, not independent natural monitoring hours.",
+    "Zero-event Poisson upper bounds are descriptive exposure references, not FAR signoff or independence claims.",
+    "Cold-start 217 active frames included. No training, hardware modification, SRAM energy or physical power measurement."
+  ]
+}
