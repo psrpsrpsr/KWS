@@ -1,0 +1,8 @@
+{
+  "changed_existing_sources": [],
+  "removed_sources": [],
+  "added_sources": [
+    "scripts/cdc/run_static.py",
+    "scripts/cdc/sram_analysis_overlay.py"
+  ]
+}

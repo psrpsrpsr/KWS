@@ -54,3 +54,34 @@ functional testing, not a fixed-16-kHz accuracy or latency measurement.
 
 See `docs/architecture/kws_fifo_cdc_evidence_r1.md` and the version record for
 actual checked runs, boundaries and immutable evidence.
+
+SRAM compatibility and production DFT view (2026-11-16):
+
+```sh
+python3 scripts/cdc/run_sram_analysis_check.py --out build/sram_analysis_new
+python3 scripts/cdc/run_static.py --scope soc --normalize-port-defaults --sram-analysis-overlay --soc-production-mode --struct-only --out build/soc_production_new
+python3 scripts/cdc/classify_report.py build/soc_production_new/cdc/consolidated_reports/pulp_soc_cdc_cdc_verify_struct/moresimple.rpt --out build/soc_production_new/classes.json
+```
+
+The SRAM overlay is source-hash locked and supports only `SimInit=none`. It
+replaces an unused random-initialization helper, preserving storage and reset
+logic. Differential simulation and two negative checks precede static use.
+`--soc-production-mode` only disables the two DFT enables tied low by the real
+parent and declares JTAG TRST; it does not complete all I2S/peripheral constraints
+or equate SYS and PER. Classification includes `ElaborationError`, not just
+severity `Error`. Zero blackboxes or successful tool exit is not CDC signoff.
+
+`--optimized-memories` is a separate diagnostic view using the installed tool's
+documented `handlememory yes` and `mthresh 4096`. It is not a user waiver or a
+change to RTL capacity. Inspect all synthesis/blackbox and CDC diagnostics after
+using it. Compare mode changes under the same memory settings. The default keeps
+the previous full-expansion settings; never present tool memory optimization as
+proof of FIFO protocol safety or functional SRAM equivalence.
+
+`--parent-reset-domains` declares the SYS/PER/SLOW reset inputs' source clocks,
+as implemented by the three real parent `rstgen` instances. The installed
+SpyGlass `input(1)` documentation explicitly supports this use on reset ports.
+The asynchronous reset declarations remain. The cluster reset is not assigned
+an invented source domain, and use of a SYS reset in a PER/SER register remains
+subject to crossing checks. This option assumes the real parent is connected;
+it must not be reused for an unrelated integration without reviewing that parent.
