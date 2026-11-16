@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-16",
+  "scope": "software-only, no training or hardware changes",
+  "formal_data": "data_r2, speech active RMS1024, B SNR20/10/5 plus zero gap1/3; A actual SNR separately reported",
+  "formal_evaluator_protocol": "evaluator_protocol_r3/protocol.json",
+  "main_test": "200 B sources * 5 related conditions; R1-informed development follow-up, not independent blind test",
+  "report_all_policies": true,
+  "decision_filters": {
+    "strict_observed": "zero additional A and B baseline-success failures, and no extra per-case A/B wrong events",
+    "aggregate_observed": "zero additional A and B baseline-success failures, and aggregate A/B wrong events each no higher than baseline",
+    "warning": "Neither observed filter proves statistical noninferiority; no latency budget assumed, show actual delay"
+  },
+  "energy_scope": "startup-aware semantic A8 column demand and writes; independent Macro operations; precomputed full snapshot read/write; no physical SRAM energy claim",
+  "sensitivity": {
+    "common_wake_frame_equivalents": [
+      0,
+      0.1,
+      1,
+      5
+    ],
+    "snapshot_restore_frame_equivalents": [
+      0,
+      1,
+      2,
+      5,
+      10,
+      25,
+      100
+    ],
+    "reset_metadata_frame_equivalents": [
+      0,
+      0.01,
+      0.1,
+      1
+    ]
+  },
+  "latency_sensitivity_ms": [
+    0,
+    100,
+    300,
+    1000
+  ],
+  "cost_assumptions": "keep common wake/restore costs symbolic, no claim freeze is energy optimal; retention/power-domain/copy source energy unknown",
+  "primary_question": "Find tradeoffs between current-word completion, next-word recovery and NN work plus state-copy traffic, at shared gate masks"
+}

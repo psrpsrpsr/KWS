@@ -1,0 +1,67 @@
+{
+  "format": "kws_silence_fair_data_protocol_v2",
+  "date": "2026-11-16",
+  "source_manifest": "build/silence_gate_r1_20261111/data/selection_r1/manifest.json",
+  "source_manifest_sha256": "9ef2592581388accd5f502c7272c196f18596a86166d93c212cbba3d47e3263f",
+  "source_sha256": {
+    "scripts/research/kws_silence_fair_data.py": "7ee2badf3323dd08b4a032ec884edd1c1485b90ac6bef220f2048a845df94959",
+    "scripts/research/kws_silence_fe.py": "24379ef994cab48b2d38d513768c7137e02e06baa7de2e85525f35eb574fb95c"
+  },
+  "conditions": [
+    {
+      "name": "zero_gap1",
+      "gap_seconds": 1.0,
+      "target_snr_db": null
+    },
+    {
+      "name": "zero_gap3",
+      "gap_seconds": 3.0,
+      "target_snr_db": null
+    },
+    {
+      "name": "noise_SNR20_gap3",
+      "gap_seconds": 3.0,
+      "target_snr_db": 20.0
+    },
+    {
+      "name": "noise_SNR10_gap3",
+      "gap_seconds": 3.0,
+      "target_snr_db": 10.0
+    },
+    {
+      "name": "noise_SNR5_gap3",
+      "gap_seconds": 3.0,
+      "target_snr_db": 5.0
+    }
+  ],
+  "target_clean_activity_rms_counts": 1024.0,
+  "speech_calibration": "Each A/B independently scaled to activity RMS1024 counts; unchanged FE and model; not SPL calibration",
+  "peak_protection": "If floating mixed peak exceeds30000, one shared gain applies to complete speech and noise components before RNE quantization",
+  "lead_seconds": 2.4,
+  "a_clip_seconds": 1.0,
+  "b_clip_seconds": 1.0,
+  "tail_seconds": 1.5,
+  "snr_rule": "B dry activity-frame weighted RMS / same supported-window background RMS; scale background only",
+  "support_rule": "480 samples/hop160, centers0..990ms with zeros outside clean one-second clip; RMS > max(3,peak_frame_RMS/20)",
+  "snr_measurement": "actual SNR after speech/background shared peak gain and rounding; overlap-weighted supported windows; clipped count separately checked",
+  "predecessor": "different-label A, candidates[(B_index*17)%len(candidates)]; same A/noise source for B's five conditions",
+  "noise_rule": "split-specific sources rotate by B_index; contiguous crop offset=(B_index*7193)%(source_samples-stream_samples+1)",
+  "splits": [
+    "valid",
+    "test"
+  ],
+  "planned_unique_b": {
+    "valid": 60,
+    "test": 200
+  },
+  "planned_cases": 1300,
+  "software_only": true,
+  "no_nn_execution": true,
+  "no_training": true,
+  "caveats": [
+    "Activity RMS1024 digital PCM counts is a controlled reference, not calibrated SPL or guaranteed microphone loudness.",
+    "R1 sources and test have already been studied; developmental paired research, not a blind holdout.",
+    "Energy support is a weak annotation, not phonetic speech ground truth.",
+    "Historical checkpoint training overlap remains unresolved."
+  ]
+}

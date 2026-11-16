@@ -1,0 +1,15 @@
+{
+  "format": "kws_ignored_build_assets",
+  "version": 1,
+  "revision": "kws-silence-gate-fair-r2-20261116",
+  "archive": "assets.zip",
+  "archive_sha256": "286d358d7cd01f27b42ab5bfc5ab509cd4c92dcab50c38eb030438237856beb6",
+  "restore_policy": "create missing files; identical files retained; conflicts rejected before writing",
+  "files": [
+    {
+      "path": "build/silence_gate_fair_r2_20261116/results/test/cases.jsonl",
+      "bytes": 37067727,
+      "sha256": "591116dc0c307450cd20d5fab98ca39c7cdc0dd596d77faa8162a4a4b551c41b"
+    }
+  ]
+}
