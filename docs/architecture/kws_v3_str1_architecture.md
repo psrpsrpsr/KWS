@@ -1,5 +1,7 @@
 # KWS V3：STR1 持续监听架构与集成契约
 
+2026-11-16：当前 V3 合并 SYS-I2S、PER 根门控、外设裁剪和 SoC JTAG 诊断，保留批量十条通知等现有契约。见[合并架构](kws_soc_clock_prune_r1.md)及[本轮实际验收状态](../versioning/versions/kws-v3-soc-merge-r1-20261116.md)；历史整机 PASS 不代替新源回归。
+
 2026-11-11：新增 [FIFO、分层CDC与整机变频验证说明](kws_fifo_cdc_evidence_r1.md)。
 独立压力矩阵和真实CPU变频功能通过；静态负向测试暴露协议漏检，尚未完成CDC签核。
 

@@ -40,6 +40,9 @@ module udma_tx_channels
     parameter N_LIN_CHANNELS = 8,
     parameter N_EXT_CHANNELS = 8,
     localparam N_TOT_EXT_CHANNELS = N_EXT_CHANNELS + N_STREAMS,
+    localparam N_TOT_EXT_IF = (N_TOT_EXT_CHANNELS > 0) ? N_TOT_EXT_CHANNELS : 1,
+    localparam N_STREAMS_IF = (N_STREAMS > 0) ? N_STREAMS : 1,
+    localparam N_EXT_IF = (N_EXT_CHANNELS > 0) ? N_EXT_CHANNELS : 1,
     parameter TRANS_SIZE     = 16,
     parameter STREAM_ID_WIDTH = 1
     )
@@ -54,8 +57,8 @@ module udma_tx_channels
     input  logic    [L2_DATA_WIDTH-1 : 0]  l2_rdata_i,
     input  logic                           l2_rvalid_i,
 
-    UDMA_EXT_CH.tx_out                     str_ext_ch[N_STREAMS-1:0],
-    UDMA_EXT_CH.tx_out                     ext_ch[N_EXT_CHANNELS-1:0],
+    UDMA_EXT_CH.tx_out                     str_ext_ch[N_STREAMS_IF-1:0],
+    UDMA_EXT_CH.tx_out                     ext_ch[N_EXT_IF-1:0],
     UDMA_LIN_CH.tx_out                     lin_ch[N_LIN_CHANNELS-1:0],
 
     input logic [32-L2_AWIDTH_NOAL-1:0]    l2_src_i
@@ -69,9 +72,20 @@ module udma_tx_channels
     localparam LOG_N_CHANNELS = (N_CHANNELS_TX) > 1 ? $clog2(N_CHANNELS_TX) : 1;
     localparam INTFIFO_SIZE   = L2_AWIDTH_NOAL + LOG_N_CHANNELS + DATASIZE_WIDTH + DEST_WIDTH;//store addr_data and size and request
 
-    UDMA_EXT_CH ext_ch_int[N_TOT_EXT_CHANNELS-1:0](.clk_i(clk_i));
+    UDMA_EXT_CH ext_ch_int[N_TOT_EXT_IF-1:0](.clk_i(clk_i));
 
-    // we need to split str_ext_ch and ext_ch into ext_int_ch
+    if (N_STREAMS == 0) begin : gen_no_stream_tx
+      assign str_ext_ch[0].gnt = 1'b0;
+      assign str_ext_ch[0].valid = 1'b0;
+      assign str_ext_ch[0].data = '0;
+    end
+    if (N_EXT_CHANNELS == 0) begin : gen_no_ext_tx
+      assign ext_ch[0].gnt = 1'b0;
+      assign ext_ch[0].valid = 1'b0;
+      assign ext_ch[0].data = '0;
+    end
+
+    // Merge the populated external channels in arbiter order.
     `MERGE_EXT_CHANNEL_ARRAYS(str_ext_ch,ext_ch,ext_ch_int,N_STREAMS,N_EXT_CHANNELS)
    
    // Internal signals
@@ -84,11 +98,11 @@ module udma_tx_channels
    ch_data_t [N_LIN_CHANNELS-1:0]     s_lin_data       ;
    //ch_addr_t [N_LIN_CHANNELS-1:0]     s_lin_curr_addr  ;
 
-   ch_addr_t     [N_TOT_EXT_CHANNELS-1:0] s_ext_addr       ;
-   ch_datasize_t [N_TOT_EXT_CHANNELS-1:0] s_ext_datasize   ;
-   ch_dest_t     [N_TOT_EXT_CHANNELS-1:0] s_ext_destination;
-   logic         [N_TOT_EXT_CHANNELS-1:0] s_ext_valid      ;
-   ch_data_t     [N_TOT_EXT_CHANNELS-1:0] s_ext_data       ;
+   ch_addr_t     [N_TOT_EXT_IF-1:0] s_ext_addr       ;
+   ch_datasize_t [N_TOT_EXT_IF-1:0] s_ext_datasize   ;
+   ch_dest_t     [N_TOT_EXT_IF-1:0] s_ext_destination;
+   logic         [N_TOT_EXT_IF-1:0] s_ext_valid      ;
+   ch_data_t     [N_TOT_EXT_IF-1:0] s_ext_data       ;
 
     logic        [N_CHANNELS_TX-1:0] s_grant;
     logic        [N_CHANNELS_TX-1:0] r_grant;

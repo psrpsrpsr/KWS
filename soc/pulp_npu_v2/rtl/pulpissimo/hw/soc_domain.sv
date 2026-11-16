@@ -33,6 +33,9 @@ module soc_domain #(
   parameter bit NPU_CU_ENABLE = 1'b0,
   parameter bit NPU_AUDIO_TASK_ENABLE = 1'b0,
   parameter bit NPU_I2S_STREAM_ENABLE = 1'b0,
+  // Select the SoC SYS root for the entire I2S peripheral clock domain.
+  parameter bit I2S_USE_SOC_CLK = 1'b1,
+  parameter bit PER_CLK_GATING_ENABLE = 1'b0,
   parameter int unsigned NPU_RECLAIM_TIMEOUT_CYCLES = 65535,
 // SOC_CHANGE END F030_B001 | annotated lines 33-35
     parameter CORE_TYPE            = 0,
@@ -52,6 +55,10 @@ module soc_domain #(
     input logic                 soc_rstn_synced_i,
     input logic                 per_clk_i,
     input logic                 per_rstn_synced_i,
+    input logic                 per_clk_ready_i,
+    output logic                per_sleep_req_o,
+    input logic [1:0]           per_debug_state_i,
+    input logic [31:0]          debug_clock_status_i,
 
     // DFT signals
     input logic                 dft_test_mode_i,
@@ -80,9 +87,6 @@ module soc_domain #(
 // SOC_CHANGE NOTE F030_B002 | Pass autonomy parameters, optional pad interfaces and quiesce signals through the domain wrapper.
     output                      i2c_pkg::i2c_to_pad_t [udma_cfg_pkg::N_I2C_PAD-1:0] i2c_to_pad_o,
     input                       i2c_pkg::pad_to_i2c_t [udma_cfg_pkg::N_I2C_PAD-1:0] pad_to_i2c_i,
-    // SDIO
-    output                      sdio_pkg::sdio_to_pad_t [udma_cfg_pkg::N_SDIO-1:0] sdio_to_pad_o,
-    input                       sdio_pkg::pad_to_sdio_t [udma_cfg_pkg::N_SDIO-1:0] pad_to_sdio_i,
     // I2S
     output                      i2s_pkg::i2s_to_pad_t [udma_cfg_pkg::N_I2S_PAD-1:0] i2s_to_pad_o,
     input                       i2s_pkg::pad_to_i2s_t [udma_cfg_pkg::N_I2S_PAD-1:0] pad_to_i2s_i,
@@ -90,11 +94,6 @@ module soc_domain #(
     // QSPI
     output                      qspi_pkg::qspi_to_pad_t [udma_cfg_pkg::N_QSPIM-1:0] qspi_to_pad_o,
     input                       qspi_pkg::pad_to_qspi_t [udma_cfg_pkg::N_QSPIM-1:0] pad_to_qspi_i,
-    // CPI
-    input                       cpi_pkg::pad_to_cpi_t [udma_cfg_pkg::N_CPI-1:0] pad_to_cpi_i,
-    // HYPER
-    output                      hyper_pkg::hyper_to_pad_t [udma_cfg_pkg::N_HYPER-1:0] hyper_to_pad_o,
-    input                       hyper_pkg::pad_to_hyper_t [udma_cfg_pkg::N_HYPER-1:0] pad_to_hyper_i,
     // fll bypass bit in legacy pulp JTAG TAP. Can be used to control FLL
     // bypassing via JTAG instead of dedicated pad
     output logic                jtag_tap_bypass_fll_clk_o,
@@ -156,6 +155,8 @@ module soc_domain #(
     .NPU_CU_ENABLE(NPU_CU_ENABLE),
     .NPU_RECLAIM_TIMEOUT_CYCLES(NPU_RECLAIM_TIMEOUT_CYCLES),
     .NPU_I2S_STREAM_ENABLE(NPU_I2S_STREAM_ENABLE),
+    .I2S_USE_SOC_CLK(I2S_USE_SOC_CLK),
+    .PER_CLK_GATING_ENABLE(PER_CLK_GATING_ENABLE),
     .NPU_AUDIO_TASK_ENABLE(NPU_AUDIO_TASK_ENABLE),
 // SOC_CHANGE END F030_B004 | annotated lines 155-157
       .CORE_TYPE           ( CORE_TYPE  ),
@@ -181,6 +182,10 @@ module soc_domain #(
       .soc_rstn_synced_i,
       .per_clk_i,
       .per_rstn_synced_i,
+      .per_clk_ready_i,
+      .per_sleep_req_o,
+      .per_debug_state_i,
+      .debug_clock_status_i,
       .soc_cluster_cdc_rst_ni(soc_rstn_synced_i), // There is no cluster in
                                 // PULPissimo, therefore we are allowed to use
                                 // the same reset for the CDCs and the
@@ -242,15 +247,10 @@ module soc_domain #(
       .pad_to_uart_i,
       .i2c_to_pad_o,
       .pad_to_i2c_i,
-      .sdio_to_pad_o,
-      .pad_to_sdio_i,
       .i2s_to_pad_o,
       .pad_to_i2s_i,
       .qspi_to_pad_o,
       .pad_to_qspi_i,
-      .pad_to_cpi_i,
-      .hyper_to_pad_o,
-      .pad_to_hyper_i,
       .gpio_i,
       .gpio_o,
       .gpio_tx_en_o,

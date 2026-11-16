@@ -23,6 +23,7 @@
 `define REG_CLK_BYP     5'b00111
 `define REG_OBSERV      5'b01000
 `define REG6            5'b01001
+`define REG_DIAG        5'b01010
 `define BYPASS          5'b11111
 
 // Top module
@@ -57,7 +58,12 @@ module tap_top #(
   fifo_out_i,       // from reg2 module
   confreg_out_i,     // from reg3 module
   clk_byp_out_i,
-  observ_out_i
+  observ_out_i,
+
+  // Independent TCK diagnostic data register
+  diag_sel_o,
+  diag_out_i,
+  tlr_o
 );
 
 
@@ -90,6 +96,9 @@ input   fifo_out_i;    // from reg2 module
 input   confreg_out_i;     // from reg4 module
 input   clk_byp_out_i;
 input   observ_out_i;
+input   diag_out_i;
+output  diag_sel_o;
+output  tlr_o;
 
 
 // Registers
@@ -117,6 +126,7 @@ reg     bypass_sel;
 
 reg     clk_byp_sel;
 reg     observ_sel;
+reg     diag_sel;
 
 reg     tdo_comb;
 reg     td_o;
@@ -135,6 +145,8 @@ assign confreg_sel_o = confreg_sel;
 
 assign clk_byp_sel_o  = clk_byp_sel;
 assign observ_sel_o   = observ_sel;
+assign diag_sel_o    = diag_sel;
+assign tlr_o         = test_logic_reset;
 
 
 always @ (posedge tck_i)
@@ -501,6 +513,7 @@ begin
   bypass_sel           = 1'b0;
   clk_byp_sel          = 1'b0;
   observ_sel           = 1'b0;
+  diag_sel             = 1'b0;
 
   case(latched_jtag_ir)    /* synthesis parallel_case */
     `IDCODE:            idcode_sel           = 1'b1;    // ID Code
@@ -509,6 +522,7 @@ begin
     `REG3:              confreg_sel          = 1'b1;    // REG3
     `REG_CLK_BYP:       clk_byp_sel          = 1'b1;    // REG4
     `REG_OBSERV:        observ_sel           = 1'b1;    // REG5
+    `REG_DIAG:          diag_sel             = 1'b1;    // Dedicated diagnostic DR
     `BYPASS:            bypass_sel           = 1'b1;    // BYPASS
     default:            bypass_sel           = 1'b1;    // BYPASS
   endcase
@@ -534,6 +548,7 @@ begin
         `REG3:              tdo_comb = confreg_out_i;     // REG3
         `REG_CLK_BYP:       tdo_comb = confreg_out_i;     // REG4
         `REG_OBSERV:        tdo_comb = clk_byp_out_i;     // REG5
+        `REG_DIAG:          tdo_comb = diag_out_i;        // Diagnostic DR
         `BYPASS:            tdo_comb = bypassed_tdo;     // BYPASS
         default:            tdo_comb = bypassed_tdo;      // BYPASS instruction
       endcase

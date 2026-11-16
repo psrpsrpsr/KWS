@@ -40,11 +40,7 @@ module soc_access_guard #(
   output wire [3:0] fault_reason_o
 );
   localparam ST_IDLE = 2'd0, ST_ISSUE = 2'd1, ST_WAIT = 2'd2, ST_RETURN = 2'd3;
-  localparam PER_SDIO = 2 + PULP_N_I2C;
   localparam PER_I2S = 3 + PULP_N_I2C;
-  localparam PER_CPI = 3 + PULP_N_I2C + PULP_N_I2S;
-  localparam PER_HYPER = 4 + PULP_N_I2C + PULP_N_I2S;
-  localparam PER_FILTER = 6 + PULP_N_I2C + PULP_N_I2S;
   reg [1:0] state_current, state_next;
   reg permission, is_ram, is_rom, is_debug_code, is_resource, is_manager, owner_match, stop_operation, status_operation;
   reg autonomy_lock, global_control;
@@ -94,16 +90,12 @@ module soc_access_guard #(
     global_control = (s_add_i >= 32'h1a104000 && s_add_i < 32'h1a105000) ||
       (s_add_i >= 32'h1a120000 && s_add_i < 32'h1a140000);
     is_resource = 1'b0; resource_id = 0;
-    if (s_add_i >= 32'h1a102080 && s_add_i < (32'h1a102080 + ((PER_FILTER+1)*128))) begin
+    if (s_add_i >= 32'h1a102080 && s_add_i < (32'h1a102080 + ((PER_I2S+PULP_N_I2S)*128))) begin
       is_resource = 1'b1;
       if (s_add_i[10:7] == 1) resource_id = 0;
       else if (s_add_i[10:7] == 2) resource_id = 1;
       else if (PULP_N_I2C != 0 && s_add_i[10:7] == 3) resource_id = 2;
-      else if (s_add_i[10:7] == PER_SDIO+1) resource_id = 3;
       else if (PULP_N_I2S != 0 && s_add_i[10:7] == PER_I2S+1) resource_id = 4;
-      else if (s_add_i[10:7] == PER_CPI+1) resource_id = 5;
-      else if (s_add_i[10:7] == PER_HYPER+1 || s_add_i[10:7] == PER_HYPER+2) resource_id = 6;
-      else if (s_add_i[10:7] == PER_FILTER+1) resource_id = 7;
       else is_resource = 1'b0;
     end else if (s_add_i >= 32'h1a101000 && s_add_i < 32'h1a102000) begin is_resource = 1'b1; resource_id = 8; end
     else if (s_add_i >= 32'h1a10b000 && s_add_i < 32'h1a10c000) begin is_resource = 1'b1; resource_id = 9; end

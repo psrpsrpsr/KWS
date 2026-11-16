@@ -22,6 +22,10 @@ module soc_peripherals
 // SOC_CHANGE BEGIN F027_B001 | source lines 22-22 | annotated lines 24-24 | base insertion anchor after line 21
 // SOC_CHANGE NOTE F027_B001 | Route resource APB control, raw/suppressed events and managed I2S status.
   parameter bit NPU_I2S_STREAM_ENABLE = 1'b0,
+  // Select the SoC SYS root for the entire I2S peripheral clock domain.
+  parameter bit I2S_USE_SOC_CLK = 1'b1,
+  parameter bit PER_CLK_GATING_ENABLE = 1'b0,
+  parameter logic [31:0] PER_CG_MASK = '0,
 // SOC_CHANGE END F027_B001 | annotated lines 24-24
   parameter  MEM_ADDR_WIDTH = 13,
   parameter  APB_ADDR_WIDTH = 32,
@@ -77,6 +81,8 @@ module soc_peripherals
   input  logic                       rst_ni,
   input  logic                       periph_clk_i,
   input  logic                       periph_rstn_i,
+  input  logic                       per_clk_ready_i,
+  output logic                       per_wake_req_o,
   //check the reset
   input  logic                       slow_clk_i,
   input  logic                       slow_rstn_i,
@@ -127,9 +133,6 @@ module soc_peripherals
 // SOC_CHANGE NOTE F027_B003 | Route resource APB control, raw/suppressed events and managed I2S status.
   output  i2c_pkg::i2c_to_pad_t   [udma_cfg_pkg::N_I2C_PAD-1:0]  i2c_to_pad_o,
   input   i2c_pkg::pad_to_i2c_t   [udma_cfg_pkg::N_I2C_PAD-1:0]  pad_to_i2c_i,
-  // SDIO
-  output  sdio_pkg::sdio_to_pad_t [udma_cfg_pkg::N_SDIO-1:0]  sdio_to_pad_o,
-  input   sdio_pkg::pad_to_sdio_t [udma_cfg_pkg::N_SDIO-1:0]  pad_to_sdio_i,
   // I2S
   output  i2s_pkg::i2s_to_pad_t   [udma_cfg_pkg::N_I2S_PAD-1:0]    i2s_to_pad_o,
   input   i2s_pkg::pad_to_i2s_t   [udma_cfg_pkg::N_I2S_PAD-1:0]    pad_to_i2s_i,
@@ -137,11 +140,6 @@ module soc_peripherals
   // QSPI
   output  qspi_pkg::qspi_to_pad_t [udma_cfg_pkg::N_QSPIM-1:0]  qspi_to_pad_o,
   input   qspi_pkg::pad_to_qspi_t [udma_cfg_pkg::N_QSPIM-1:0]  pad_to_qspi_i,
-  // CPI
-  input   cpi_pkg::pad_to_cpi_t   [udma_cfg_pkg::N_CPI-1:0] pad_to_cpi_i,
-  // HYPER
-  output hyper_pkg::hyper_to_pad_t [udma_cfg_pkg::N_HYPER-1:0] hyper_to_pad_o,
-  input  hyper_pkg::pad_to_hyper_t [udma_cfg_pkg::N_HYPER-1:0] pad_to_hyper_i,
   // GPIO
   input logic [NGPIO-1:0]               gpio_i,
   output logic [NGPIO-1:0]              gpio_o,
@@ -191,6 +189,9 @@ module soc_peripherals
   logic s_udma_bad_strobe, s_gpio_bad_strobe;
   logic s_udma_ready, s_udma_error, s_gpio_ready, s_gpio_error;
   logic [31:0] s_udma_rdata, s_gpio_rdata;
+  logic s_udma_apb_psel, s_udma_apb_penable, s_udma_apb_pready;
+  logic s_udma_requires_per;
+  logic [4:0] s_udma_slot;
 
 // SOC_CHANGE END F027_B004 | annotated lines 191-194
 
@@ -342,13 +343,38 @@ module soc_peripherals
 
   assign s_udma_bad_strobe = s_udma_slave.pwrite && (s_udma_slave.pstrb != 4'hf);
   assign s_gpio_bad_strobe = s_gpio_slave.pwrite && (s_gpio_slave.pstrb != 4'hf);
-  assign s_udma_slave.pready = s_udma_bad_strobe ? 1'b1 : s_udma_ready;
+  assign s_udma_slave.pready = s_udma_bad_strobe ? 1'b1 : s_udma_apb_pready;
   assign s_udma_slave.pslverr = s_udma_bad_strobe | s_udma_error;
   assign s_udma_slave.prdata = s_udma_bad_strobe ? '0 : s_udma_rdata;
   assign s_gpio_slave.pready = s_gpio_bad_strobe ? 1'b1 : s_gpio_ready;
   assign s_gpio_slave.pslverr = s_gpio_bad_strobe | s_gpio_error;
   assign s_gpio_slave.prdata = s_gpio_bad_strobe ? '0 : s_gpio_rdata;
 // SOC_CHANGE END F027_B009 | annotated lines 340-350
+
+  // Match udma_apb_if: slot zero is the SYS controller, then the leaf slots.
+  // The global CG register replaces the whole vector, including bits it clears.
+  assign s_udma_slot = s_udma_slave.paddr[11:7];
+  assign s_udma_requires_per = PER_CLK_GATING_ENABLE &&
+      (s_udma_slave.paddr[31:12] == `SOC_MEM_MAP_UDMA_START_ADDR >> 12) &&
+      (s_udma_slave.paddr[1:0] == 2'b00) &&
+      ((s_udma_slot != 0 && int'(s_udma_slot) <= udma_cfg_pkg::N_PERIPHS &&
+        PER_CG_MASK[s_udma_slot - 5'd1]) ||
+       (s_udma_slave.paddr[11:0] == 12'h000 && s_udma_slave.pwrite &&
+        (|((s_udma_slave.pwdata | udma_cg_value_o) & PER_CG_MASK))));
+
+  soc_per_apb_gate i_udma_per_apb_gate (
+    .clk_i,
+    .rst_ni,
+    .per_clk_ready_i,
+    .access_requires_per_i ( s_udma_requires_per                          ),
+    .psel_i                ( s_udma_slave.psel && !s_udma_bad_strobe       ),
+    .penable_i             ( s_udma_slave.penable                         ),
+    .pready_i              ( s_udma_ready                                 ),
+    .wake_req_o            ( per_wake_req_o                               ),
+    .psel_o                ( s_udma_apb_psel                              ),
+    .penable_o             ( s_udma_apb_penable                           ),
+    .pready_o              ( s_udma_apb_pready                            )
+  );
 
  // AXI Lite to APB converter with integrated APB Crossbar
   axi_lite_to_apb #(
@@ -430,6 +456,7 @@ module soc_peripherals
 // SOC_CHANGE BEGIN F027_B011 | source lines 400-425 | annotated lines 432-457 | base lines 349-350
 // SOC_CHANGE NOTE F027_B011 | Route resource APB control, raw/suppressed events and managed I2S status.
     .NPU_I2S_STREAM_ENABLE(NPU_I2S_STREAM_ENABLE),
+    .I2S_USE_SOC_CLK(I2S_USE_SOC_CLK),
     .APB_ADDR_WIDTH ( APB_ADDR_WIDTH )
   ) i_pulp_io (
     .i2s_stream_available_i(i2s_stream_available_i),
@@ -490,8 +517,8 @@ module soc_peripherals
     .udma_apb_pwrite  ( s_udma_slave.pwrite  ),
 // SOC_CHANGE BEGIN F027_B013 | source lines 455-468 | annotated lines 493-506 | base lines 379-392
 // SOC_CHANGE NOTE F027_B013 | Route resource APB control, raw/suppressed events and managed I2S status.
-    .udma_apb_psel    ( s_udma_slave.psel & ~s_udma_bad_strobe ),
-    .udma_apb_penable ( s_udma_slave.penable ),
+    .udma_apb_psel    ( s_udma_apb_psel     ),
+    .udma_apb_penable ( s_udma_apb_penable  ),
     .udma_apb_prdata  ( s_udma_rdata ),
     .udma_apb_pready  ( s_udma_ready ),
     .udma_apb_pslverr ( s_udma_error ),
@@ -515,15 +542,10 @@ module soc_peripherals
     .pad_to_uart                ( pad_to_uart_i              ),
     .i2c_to_pad                 ( i2c_to_pad_o               ),
     .pad_to_i2c                 ( pad_to_i2c_i               ),
-    .sdio_to_pad                ( sdio_to_pad_o              ),
-    .pad_to_sdio                ( pad_to_sdio_i              ),
     .i2s_to_pad                 ( i2s_to_pad_o               ),
     .pad_to_i2s                 ( pad_to_i2s_i               ),
     .qspi_to_pad                ( qspi_to_pad_o              ),
     .pad_to_qspi                ( pad_to_qspi_i              ),
-    .pad_to_cpi                 ( pad_to_cpi_i               ),
-    .hyper_to_pad               ( hyper_to_pad_o             ),
-    .pad_to_hyper               ( pad_to_hyper_i             ),
     .gpio_in                    ( gpio_i                     ),
     .gpio_out                   ( gpio_o                     ),
     .gpio_tx_en_o               ( gpio_tx_en_o               ),

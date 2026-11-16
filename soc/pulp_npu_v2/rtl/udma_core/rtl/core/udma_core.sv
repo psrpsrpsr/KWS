@@ -39,7 +39,13 @@ module udma_core
     parameter N_TX_LIN_CHANNELS = 8,
     parameter N_TX_EXT_CHANNELS = 8,
     parameter N_PERIPHS         = 8,
-    parameter N_STREAMS         = 4
+    // A static per-slot root selection preserves the existing gate and ACK contract.
+    parameter logic [N_PERIPHS-1:0] PERIPH_USE_SYS_CLK = '0,
+    parameter N_STREAMS         = 4,
+    parameter logic [N_PERIPHS-1:0] PERIPH_ACTIVE = '1,
+    localparam N_STREAMS_IF = (N_STREAMS > 0) ? N_STREAMS : 1,
+    localparam N_RX_EXT_IF = (N_RX_EXT_CHANNELS > 0) ? N_RX_EXT_CHANNELS : 1,
+    localparam N_TX_EXT_IF = (N_TX_EXT_CHANNELS > 0) ? N_TX_EXT_CHANNELS : 1
 
     )
    (
@@ -110,30 +116,17 @@ module udma_core
     input  logic    [L2_DATA_WIDTH-1:0] tx_l2_rdata_i,
     input  logic                        tx_l2_rvalid_i,
 
-    UDMA_EXT_CH.rx_out                  str_ch_tx[N_STREAMS-1:0],
+    UDMA_EXT_CH.rx_out                  str_ch_tx[N_STREAMS_IF-1:0],
 
     UDMA_LIN_CH.rx_in                   lin_ch_rx[N_RX_LIN_CHANNELS-1:0],
     UDMA_LIN_CH.tx_out                  lin_ch_tx[N_TX_LIN_CHANNELS-1:0],
 
-    UDMA_EXT_CH.rx_in                   ext_ch_rx[N_RX_EXT_CHANNELS-1:0],
-    UDMA_EXT_CH.tx_out                  ext_ch_tx[N_TX_EXT_CHANNELS-1:0]
+    UDMA_EXT_CH.rx_in                   ext_ch_rx[N_RX_EXT_IF-1:0],
+    UDMA_EXT_CH.tx_out                  ext_ch_tx[N_TX_EXT_IF-1:0]
     );
 
   localparam int unsigned               N_REAL_PERIPHS = N_PERIPHS + 1;
   localparam int unsigned               ADDR_PREFIX_WIDTH = 32-L2_AWIDTH_NOAL;
-
-    logic [N_STREAMS-1:0]                             s_tx_ch_req;
-    logic [N_STREAMS-1:0]      [L2_AWIDTH_NOAL-1 : 0] s_tx_ch_addr;
-    logic [N_STREAMS-1:0]                     [1 : 0] s_tx_ch_datasize;
-    logic [N_STREAMS-1:0]                             s_tx_ch_gnt;
-    logic [N_STREAMS-1:0]                             s_tx_ch_valid;
-    logic [N_STREAMS-1:0]          [DATA_WIDTH-1 : 0] s_tx_ch_data;
-    logic [N_STREAMS-1:0]                             s_tx_ch_ready;
-
-    logic [N_STREAMS-1:0]                             s_cfg_en;
-    logic [N_STREAMS-1:0]      [L2_AWIDTH_NOAL-1 : 0] s_cfg_addr;
-    logic [N_STREAMS-1:0]          [TRANS_SIZE-1 : 0] s_cfg_buffsize;
-    logic [N_STREAMS-1:0]                     [1 : 0] s_cfg_datasize;
 
     logic                      [31:0] s_periph_data_to;
     logic                       [4:0] s_periph_addr;
@@ -187,7 +180,7 @@ module udma_core
     assign s_periph_data_from[N_REAL_PERIPHS-1:1] = periph_data_from_i;
    
 
-  UDMA_EXT_CH str_ext_ch[N_STREAMS-1:0](.clk_i(s_clk_core));
+  UDMA_EXT_CH str_ext_ch[N_STREAMS_IF-1:0](.clk_i(s_clk_core));
 
   udma_tx_channels
   #(
@@ -279,7 +272,8 @@ module udma_core
     udma_ctrl #(
       .L2_AWIDTH_NOAL(L2_AWIDTH_NOAL),
       .TRANS_SIZE    (TRANS_SIZE    ),
-      .N_PERIPHS     (N_PERIPHS     )
+      .N_PERIPHS     (N_PERIPHS     ),
+      .PERIPH_ACTIVE (PERIPH_ACTIVE )
     )  u_udma_ctrl (
         .clk_i(sys_clk_i),
         .rstn_i(HRESETn),
@@ -324,28 +318,33 @@ module udma_core
 
     genvar i;
     generate
-      for (i=0;i<N_PERIPHS;i++)
-      begin
-        pulp_clock_gating_async i_clk_gate_per
-        (
-            .clk_i(per_clk_i),
-            .rstn_i(HRESETn),
-            .en_async_i(s_cg_value[i]),
+      for (i=0;i<N_PERIPHS;i++) begin : gen_periph_clocks
+        if (PERIPH_ACTIVE[i]) begin : gen_active
+          pulp_clock_gating_async i_clk_gate_per
+          (
+              .clk_i(PERIPH_USE_SYS_CLK[i] ? sys_clk_i : per_clk_i),
+              .rstn_i(HRESETn),
+              .en_async_i(s_cg_value[i]),
 // SOC_CHANGE BEGIN F039_B007 | source lines 316-316 | annotated lines 336-336 | base lines 271-271
 // SOC_CHANGE NOTE F039_B007 | Connect managed RX cancellation/commit feedback and synchronized clock acknowledgements.
-            .en_ack_o(s_cg_ack_async[i]),
+              .en_ack_o(s_cg_ack_async[i]),
 // SOC_CHANGE END F039_B007 | annotated lines 336-336
-            .test_en_i(dft_cg_enable_i),
-            .clk_o(periph_per_clk_o[i])
-        );
+              .test_en_i(dft_cg_enable_i),
+              .clk_o(periph_per_clk_o[i])
+          );
     
-        pulp_clock_gating i_clk_gate_sys
-        (
-            .clk_i(s_clk_core),
-            .en_i(s_cg_value[i]),
-            .test_en_i(dft_cg_enable_i),
-            .clk_o(periph_sys_clk_o[i])
-        );
+          pulp_clock_gating i_clk_gate_sys
+          (
+              .clk_i(s_clk_core),
+              .en_i(s_cg_value[i]),
+              .test_en_i(dft_cg_enable_i),
+              .clk_o(periph_sys_clk_o[i])
+          );
+        end else begin : gen_inactive
+          assign periph_per_clk_o[i] = 1'b0;
+          assign periph_sys_clk_o[i] = 1'b0;
+          assign s_cg_ack_async[i] = 1'b0;
+        end
       end
     endgenerate
 

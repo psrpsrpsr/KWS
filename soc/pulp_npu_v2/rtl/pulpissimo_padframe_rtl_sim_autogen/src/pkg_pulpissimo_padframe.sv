@@ -6,22 +6,6 @@ package pkg_pulpissimo_padframe;
 
   //Static connections signals
    typedef struct packed {
-      logic        hyper_ck;
-      logic        hyper_ckn;
-      logic        hyper_cs0_no;
-      logic        hyper_cs1_no;
-      logic        hyper_dq0_o;
-      logic        hyper_dq1_o;
-      logic        hyper_dq2_o;
-      logic        hyper_dq3_o;
-      logic        hyper_dq4_o;
-      logic        hyper_dq5_o;
-      logic        hyper_dq6_o;
-      logic        hyper_dq7_o;
-      logic        hyper_dq_oe;
-      logic        hyper_reset_no;
-      logic        hyper_rwds_o;
-      logic        hyper_rwds_oe;
       logic        jtag_tdo;
      } pad_domain_all_pads_static_connection_signals_soc2pad_t;
 
@@ -29,15 +13,6 @@ package pkg_pulpissimo_padframe;
       logic        bootsel0;
       logic        bootsel1;
       logic        clk_byp_en;
-      logic        hyper_dq0_i;
-      logic        hyper_dq1_i;
-      logic        hyper_dq2_i;
-      logic        hyper_dq3_i;
-      logic        hyper_dq4_i;
-      logic        hyper_dq5_i;
-      logic        hyper_dq6_i;
-      logic        hyper_dq7_i;
-      logic        hyper_rwds_i;
       logic        jtag_tck;
       logic        jtag_tdi;
       logic        jtag_tms;
@@ -193,44 +168,6 @@ package pkg_pulpissimo_padframe;
      } pad_domain_all_pads_port_group_qspim0_pad2soc_t;
 
    typedef struct packed {
-      logic        data0_i;
-      logic        data1_i;
-      logic        data2_i;
-      logic        data3_i;
-      logic        data4_i;
-      logic        data5_i;
-      logic        data6_i;
-      logic        data7_i;
-      logic        data8_i;
-      logic        data9_i;
-      logic        hsync_i;
-      logic        pclk_i;
-      logic        vsync_i;
-     } pad_domain_all_pads_port_group_cpi0_pad2soc_t;
-
-   typedef struct packed {
-      logic        sdclk_out;
-      logic        sdcmd_oen;
-      logic        sdcmd_out;
-      logic        sddata0_oen;
-      logic        sddata0_out;
-      logic        sddata1_oen;
-      logic        sddata1_out;
-      logic        sddata2_oen;
-      logic        sddata2_out;
-      logic        sddata3_oen;
-      logic        sddata3_out;
-     } pad_domain_all_pads_port_group_sdio0_soc2pad_t;
-
-   typedef struct packed {
-      logic        sdcmd_in;
-      logic        sddata0_in;
-      logic        sddata1_in;
-      logic        sddata2_in;
-      logic        sddata3_in;
-     } pad_domain_all_pads_port_group_sdio0_pad2soc_t;
-
-   typedef struct packed {
       logic        master_sck_oe;
       logic        master_sck_out;
       logic        master_sd0_out;
@@ -285,7 +222,6 @@ package pkg_pulpissimo_padframe;
      pad_domain_all_pads_port_group_i2c0_soc2pad_t i2c0;
      pad_domain_all_pads_port_group_uart0_soc2pad_t uart0;
      pad_domain_all_pads_port_group_qspim0_soc2pad_t qspim0;
-     pad_domain_all_pads_port_group_sdio0_soc2pad_t sdio0;
      pad_domain_all_pads_port_group_i2s0_soc2pad_t i2s0;
      pad_domain_all_pads_port_group_timer0_soc2pad_t timer0;
      pad_domain_all_pads_port_group_timer1_soc2pad_t timer1;
@@ -298,8 +234,6 @@ package pkg_pulpissimo_padframe;
      pad_domain_all_pads_port_group_i2c0_pad2soc_t i2c0;
      pad_domain_all_pads_port_group_uart0_pad2soc_t uart0;
      pad_domain_all_pads_port_group_qspim0_pad2soc_t qspim0;
-     pad_domain_all_pads_port_group_cpi0_pad2soc_t cpi0;
-     pad_domain_all_pads_port_group_sdio0_pad2soc_t sdio0;
      pad_domain_all_pads_port_group_i2s0_pad2soc_t i2s0;
      } pad_domain_all_pads_ports_pad2soc_t;
 

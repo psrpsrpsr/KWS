@@ -78,6 +78,8 @@ def main():
     profile.add_argument('--legacy-profile',action='store_true',
                          help='Explicit noncausal regression ROM and default fixture')
     p.add_argument('--timeout',type=int,default=1800)
+    p.add_argument('--out',type=Path,
+                   help='New output directory; a short path avoids Windows snapshot path limits')
     p.add_argument('--seed',type=int,default=1)
     p.add_argument('--macro-profile',choices=('n64_m8','n32_m4'),default='n32_m4')
     p.add_argument('--plusarg',action='append',default=[])
@@ -109,7 +111,9 @@ def main():
                 d=step['descriptor']
                 if step['engine']=='CIM' and d['cin']*abi.KERNEL_SIZE_BY_CODE[d['kernel_h_code']]*abi.KERNEL_SIZE_BY_CODE[d['kernel_w_code']]>hardware['n']:
                     raise ValueError('Schedule K exceeds selected Macro at descriptor '+str(step['descriptor_id']))
-    out=ROOT/'build'/('kws-stream-rtl-'+time.strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8])
+    out=((ROOT/args.out).resolve() if args.out else
+         ROOT/'build'/('kws-stream-rtl-'+time.strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8]))
+    if out.exists():raise ValueError('output directory already exists: '+str(out))
     snap=out/'source';snap.mkdir(parents=True)
     # Isolated engine/store benches may never include the profile selector.
     # Still freeze the explicitly authenticated ROM before revalidating inputs.
@@ -128,7 +132,10 @@ def main():
         path=(ROOT/rel).resolve();path.relative_to(ROOT)
         target=snap/rel
         if target.exists(): return
-        target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(path,target)
+        target.parent.mkdir(parents=True,exist_ok=True)
+        try:shutil.copy2(path,target)
+        except OSError as exc:
+            raise OSError('Cannot freeze source '+str(path)+' to '+str(target)+': '+str(exc)) from exc
         for inc in re.findall(r'`include\s+"([^"]+)"',path.read_text(encoding='utf-8-sig')):
             if inc == 'generated/stream/kws_stream_selected_schedule.svh':
                 # Conditional include exists only in an explicit profile build.

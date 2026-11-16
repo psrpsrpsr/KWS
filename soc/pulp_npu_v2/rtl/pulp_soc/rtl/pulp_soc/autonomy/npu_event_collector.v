@@ -30,11 +30,7 @@ module npu_event_collector #(
   input wire [7:0] event_cmd_id_i,
   input wire [2:0] event_cmd_op_i
 );
-  localparam PER_SDIO = 2 + PULP_N_I2C;
   localparam PER_I2S = 3 + PULP_N_I2C;
-  localparam PER_CPI = 3 + PULP_N_I2C + PULP_N_I2S;
-  localparam PER_HYPER = 4 + PULP_N_I2C + PULP_N_I2S;
-  localparam PER_FILTER = 6 + PULP_N_I2C + PULP_N_I2S;
   reg [7:0] event_count [0:159];
   reg [159:0] subscription, overflow_sticky, previous_level;
   reg output_valid_o_reg;
@@ -62,11 +58,7 @@ module npu_event_collector #(
       if (event_number < 4) resource_map[event_number] = 0;
       else if (event_number < 8) resource_map[event_number] = 1;
       else if (PULP_N_I2C != 0 && event_number >= 8 && event_number < 12) resource_map[event_number] = 2;
-      else if (event_number >= PER_SDIO*4 && event_number < (PER_SDIO+1)*4) resource_map[event_number] = 3;
       else if (PULP_N_I2S != 0 && event_number >= PER_I2S*4 && event_number < (PER_I2S+1)*4) resource_map[event_number] = 4;
-      else if (event_number >= PER_CPI*4 && event_number < (PER_CPI+1)*4) resource_map[event_number] = 5;
-      else if (event_number >= PER_HYPER*4 && event_number < (PER_HYPER+2)*4) resource_map[event_number] = 6;
-      else if (event_number >= PER_FILTER*4 && event_number < (PER_FILTER+1)*4) resource_map[event_number] = 7;
       else if (event_number == 139) resource_map[event_number] = 8;
       else if (event_number >= 135 && event_number < 139) resource_map[event_number] = 10;
       else mapped[event_number] = 1'b0;

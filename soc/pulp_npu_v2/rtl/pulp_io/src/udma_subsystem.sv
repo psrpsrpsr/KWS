@@ -31,10 +31,6 @@ module udma_subsystem
     import qspi_pkg::*;
     import i2c_pkg::*;
     import i2s_pkg::*;
-    import sdio_pkg::*;
-    import cpi_pkg::*;
-    import hyper_pkg::*;
-    import filter_pkg::*;
     // peripherals and channels configuration
     import udma_cfg_pkg::*;
 
@@ -42,6 +38,8 @@ module udma_subsystem
 // SOC_CHANGE BEGIN F015_B001 | source lines 42-70 | annotated lines 44-72 | base lines 42-43
 // SOC_CHANGE NOTE F015_B001 | Integrate managed UART/I2S lifecycle, RX commit feedback and direct stream routing.
     parameter bit NPU_I2S_STREAM_ENABLE = 1'b0,
+    // Select the SoC SYS root for the entire I2S peripheral clock domain.
+    parameter bit I2S_USE_SOC_CLK = 1'b1,
     parameter APB_ADDR_WIDTH = 12  //APB slaves are 4KB by default
 ) (
 
@@ -131,38 +129,13 @@ module udma_subsystem
 // SOC_CHANGE NOTE F015_B003 | Integrate managed UART/I2S lifecycle, RX commit feedback and direct stream routing.
     output  i2c_to_pad_t  [ N_I2C_PAD-1:0] i2c_to_pad,
     input   pad_to_i2c_t  [ N_I2C_PAD-1:0] pad_to_i2c,
-    // SDIO
-    output  sdio_to_pad_t [  N_SDIO-1:0]  sdio_to_pad,
-    input   pad_to_sdio_t [  N_SDIO-1:0]  pad_to_sdio,
     // I2S
     output  i2s_to_pad_t  [ N_I2S_PAD-1:0]    i2s_to_pad,
     input   pad_to_i2s_t  [ N_I2S_PAD-1:0]    pad_to_i2s,
 // SOC_CHANGE END F015_B003 | annotated lines 132-139
     // QSPI
     output  qspi_to_pad_t [ N_QSPIM-1:0] qspi_to_pad,
-    input   pad_to_qspi_t [ N_QSPIM-1:0] pad_to_qspi,
-    // CPI
-    input  pad_to_cpi_t [ N_CPI-1:0] pad_to_cpi,
-
-    `ifndef HYPER_MACRO
-    // HYPER
-    output  hyper_to_pad_t [ N_HYPER-1:0] hyper_to_pad,
-    input   pad_to_hyper_t [ N_HYPER-1:0] pad_to_hyper
-    `else
-    // configuration from udma core to the macro
-    output cfg_req_t [N_HYPER-1:0] hyper_cfg_req_o,
-    input cfg_rsp_t [N_HYPER-1:0] hyper_cfg_rsp_i,
-    // data channels from/to the macro
-    output udma_linch_tx_req_t [N_HYPER-1:0] hyper_linch_tx_req_o,
-    input udma_linch_tx_rsp_t [N_HYPER-1:0] hyper_linch_tx_rsp_i,
-
-    input udma_linch_rx_req_t [N_HYPER-1:0] hyper_linch_rx_req_i,
-    output udma_linch_rx_rsp_t [N_HYPER-1:0] hyper_linch_rx_rsp_o,
-
-    input udma_evt_t [N_HYPER-1:0] hyper_macro_evt_i,
-    output udma_evt_t [N_HYPER-1:0] hyper_macro_evt_o
-    `endif
-
+    input   pad_to_qspi_t [ N_QSPIM-1:0] pad_to_qspi
 );
 
     // max 32 peripherals
@@ -183,8 +156,6 @@ module udma_subsystem
 
     logic         [3:0] s_trigger_events;
 
-    logic s_filter_eot_evt;
-    logic s_filter_act_evt;
 
 
 // SOC_CHANGE BEGIN F015_B004 | source lines 181-189 | annotated lines 192-200 | base insertion anchor after line 152
@@ -208,11 +179,41 @@ module udma_subsystem
     // udma channel declaration
     UDMA_LIN_CH lin_ch_rx[N_RX_LIN_CHANNELS-1:0](.clk_i(s_clk_periphs_core[0]));
     UDMA_LIN_CH lin_ch_tx[N_TX_LIN_CHANNELS-1:0](.clk_i(s_clk_periphs_core[0]));
-    UDMA_EXT_CH ext_ch_rx[N_RX_EXT_CHANNELS-1:0](.clk_i(s_clk_periphs_core[0]));
-    UDMA_EXT_CH ext_ch_tx[N_TX_EXT_CHANNELS-1:0](.clk_i(s_clk_periphs_core[0]));
-    UDMA_EXT_CH str_ch_tx[        N_STREAMS-1:0](.clk_i(s_clk_periphs_core[0]));
+    UDMA_EXT_CH ext_ch_rx[((N_RX_EXT_CHANNELS > 0) ? N_RX_EXT_CHANNELS : 1)-1:0](.clk_i(s_clk_periphs_core[0]));
+    UDMA_EXT_CH ext_ch_tx[((N_TX_EXT_CHANNELS > 0) ? N_TX_EXT_CHANNELS : 1)-1:0](.clk_i(s_clk_periphs_core[0]));
+    UDMA_EXT_CH str_ch_tx[        ((N_STREAMS > 0) ? N_STREAMS : 1)-1:0](.clk_i(s_clk_periphs_core[0]));
+
+    // The interface declarations need one element even when no channels exist.
+    if (N_RX_EXT_CHANNELS == 0) begin : gen_no_rx_ext
+      assign ext_ch_rx[0].addr = '0;
+      assign ext_ch_rx[0].datasize = '0;
+      assign ext_ch_rx[0].destination = '0;
+      assign ext_ch_rx[0].stream = '0;
+      assign ext_ch_rx[0].stream_id = '0;
+      assign ext_ch_rx[0].sot = 1'b0;
+      assign ext_ch_rx[0].eot = 1'b0;
+      assign ext_ch_rx[0].valid = 1'b0;
+      assign ext_ch_rx[0].data = '0;
+    end
+    if (N_TX_EXT_CHANNELS == 0) begin : gen_no_tx_ext
+      assign ext_ch_tx[0].req = 1'b0;
+      assign ext_ch_tx[0].addr = '0;
+      assign ext_ch_tx[0].datasize = '0;
+      assign ext_ch_tx[0].destination = '0;
+      assign ext_ch_tx[0].stream = '0;
+      assign ext_ch_tx[0].stream_id = '0;
+      assign ext_ch_tx[0].ready = 1'b0;
+    end
+    if (N_STREAMS == 0) begin : gen_no_stream_sink
+      assign str_ch_tx[0].ready = 1'b0;
+    end
+
+    localparam logic [N_PERIPHS-1:0] PERIPH_SYS_CLK_MASK =
+        I2S_USE_SOC_CLK ? I2S_SLOT_MASK[N_PERIPHS-1:0] : '0;
 
     udma_core #(
+        .PERIPH_ACTIVE           ( ACTIVE_SLOT_MASK[N_PERIPHS-1:0] ),
+        .PERIPH_USE_SYS_CLK      ( PERIPH_SYS_CLK_MASK  ),
 
         .N_RX_LIN_CHANNELS       ( N_RX_LIN_CHANNELS    ),
         .N_TX_LIN_CHANNELS       ( N_TX_LIN_CHANNELS    ),
@@ -314,8 +315,8 @@ module udma_subsystem
 // SOC_CHANGE NOTE F015_B008 | Integrate managed UART/I2S lifecycle, RX commit feedback and direct stream routing.
     assign udma_cg_value_o[31:N_PERIPHS] = '0;
     assign udma_cg_ack_o[31:N_PERIPHS] = '0;
-    assign resource_present_o = {5'b0, 3'b111, (N_FILTER > 0), (N_HYPER > 0),
-       (N_CPI > 0), (N_I2S > 0), (N_SDIO > 0), (N_I2C > 0), (N_QSPIM > 0), (N_UART > 0)};
+    assign resource_present_o = {5'b0, 3'b111, 3'b000,
+        (N_I2S > 0), 1'b0, (N_I2C > 0), (N_QSPIM > 0), (N_UART > 0)};
     // Only resources with a complete drain contract advertise support.
     assign resource_supported_o = ((N_UART > 0 && uart_supported) ? 16'h0001 : 16'h0000) |
                                   ((N_I2S > 0 && i2s_supported) ? 16'h0010 : 16'h0000);
@@ -338,8 +339,22 @@ module udma_subsystem
     assign resource_idle_o[0] = uart_idle && rx_pipeline_idle && (rx_writes_outstanding == 0);
     assign resource_stop_ack_o[0] = uart_stop_ack && resource_idle_o[0];
 
-    for (genvar slot = 0; slot < N_PERIPHS; slot++) begin : gen_periph_errors
-      if (slot != PER_ID_UART && !(N_I2S > 0 && slot == PER_ID_I2S)) assign s_periph_error[slot] = 1'b0;
+    for (genvar slot = 0; slot < N_PERIPHS; slot++) begin : gen_periph_slots
+      if (!ACTIVE_SLOT_MASK[slot]) begin : gen_unpopulated
+        assign s_periph_data_from[slot] = '0;
+        assign s_periph_ready[slot] = 1'b1;
+        assign s_periph_error[slot] = 1'b1;
+        assign s_events[slot] = '0;
+      end else if (slot != PER_ID_UART &&
+                   !(slot >= PER_ID_I2S && slot < PER_ID_I2S + N_I2S)) begin : gen_no_cfg_error
+        assign s_periph_error[slot] = 1'b0;
+      end
+    end
+
+    for (genvar slot = N_PERIPHS; slot < 32; slot++) begin : gen_extra_events
+      if (!(slot >= I2C_EXTRA_EVENT_BASE && slot < I2C_EXTRA_EVENT_BASE + N_I2C)) begin : gen_unpopulated
+        assign s_events[slot] = '0;
+      end
     end
 
     // UART Peripheral
@@ -413,38 +428,12 @@ module udma_subsystem
       assign s_events[PER_ID_I2C + g_i2c] = s_evt_i2c[g_i2c];
       // bind the additional i2c events to the end of the events array to not
       // alter the existing ID assignment of all other peripherals
-      assign s_events[N_PERIPHS + g_i2c] = {2'b0, s_evt_i2c_nack[g_i2c], s_evt_i2c_err[g_i2c]};
+      assign s_events[I2C_EXTRA_EVENT_BASE + g_i2c] = {2'b0, s_evt_i2c_nack[g_i2c], s_evt_i2c_err[g_i2c]};
     end: i2c
 
 
-    // SDIO Peripheral
-    udma_evt_t [N_SDIO-1:0] s_evt_sdio;
-    for (genvar g_sdio = 0; g_sdio < N_SDIO; g_sdio++) begin :gen_sdio
-      udma_sdio_wrap i_udma_sdio_wrap (
-          .sys_clk_i   ( s_clk_periphs_core[PER_ID_SDIO + g_sdio] ),
-          .periph_clk_i( s_clk_periphs_per[ PER_ID_SDIO + g_sdio] ),
-          .rstn_i      ( sys_resetn_i                             ),
-          .cfg_data_i  ( s_periph_data_to                         ),
-          .cfg_addr_i  ( s_periph_addr                            ),
-          .cfg_valid_i ( s_periph_valid[PER_ID_SDIO + g_sdio]     ),
-          .cfg_rwn_i   ( s_periph_rwn                             ),
-          .cfg_ready_o ( s_periph_ready[PER_ID_SDIO + g_sdio]     ),
-          .cfg_data_o  ( s_periph_data_from[PER_ID_SDIO + g_sdio] ),
-          .events_o    ( s_evt_sdio[g_sdio]                       ),
-          .events_i    ( s_trigger_events                         ),
-          // pads
-          .sdio_to_pad ( sdio_to_pad[g_sdio]                      ),
-          .pad_to_sdio ( pad_to_sdio[g_sdio]                      ),
-          // channels
-          .tx_ch       ( lin_ch_tx[CH_ID_LIN_TX_SDIO + g_sdio:    CH_ID_LIN_TX_SDIO + g_sdio]     ),
-          .rx_ch       ( lin_ch_rx[CH_ID_LIN_RX_SDIO + g_sdio:    CH_ID_LIN_RX_SDIO + g_sdio]     )
-      );
 // SOC_CHANGE BEGIN F015_B010 | source lines 415-463 | annotated lines 444-492 | base lines 323-329
 // SOC_CHANGE NOTE F015_B010 | Integrate managed UART/I2S lifecycle, RX commit feedback and direct stream routing.
-      assign s_events[PER_ID_SDIO + g_sdio] = s_evt_sdio[g_sdio];
-    end
-
-
     // Only actual I2S channels use the finite-window commit/cancel contract.
     for (genvar channel = 0; channel < N_RX_LIN_CHANNELS; channel++) begin : gen_rx_management
       if (N_I2S > 0 && channel >= CH_ID_LIN_RX_I2S && channel < CH_ID_LIN_RX_I2S + N_I2S) begin
@@ -560,127 +549,6 @@ module udma_subsystem
         // bind qspi events
         assign s_events[PER_ID_QSPIM + g_qspi] = s_evt_qspi[g_qspi];
     end: qspi
-
-    // CPI peripheral
-    udma_evt_t [N_CPI-1:0] s_evt_cpi;
-    for (genvar g_cpi = 0; g_cpi < N_CPI; g_cpi++) begin: cpi
-        udma_cpi_wrap i_udma_cpi_wrap (
-            .sys_clk_i   ( s_clk_periphs_core[PER_ID_CPI + g_cpi]  ),
-            .periph_clk_i( s_clk_periphs_per[ PER_ID_CPI + g_cpi]  ),
-            .rstn_i      ( sys_resetn_i                            ),
-            .dft_test_mode_i,
-            .dft_cg_enable_i,
-            .cfg_data_i  ( s_periph_data_to                        ),
-            .cfg_addr_i  ( s_periph_addr                           ),
-            .cfg_valid_i ( s_periph_valid[    PER_ID_CPI + g_cpi]  ),
-            .cfg_rwn_i   ( s_periph_rwn                            ),
-            .cfg_ready_o ( s_periph_ready[    PER_ID_CPI + g_cpi]  ),
-            .cfg_data_o  ( s_periph_data_from[PER_ID_CPI + g_cpi]  ),
-            .events_o    ( s_evt_cpi[                       g_cpi] ),
-            .events_i    ( s_trigger_events                        ),
-            .pad_to_cpi  ( pad_to_cpi[                      g_cpi] ),
-            .rx_ch       ( lin_ch_rx[  CH_ID_LIN_RX_CPI + g_cpi:    CH_ID_LIN_RX_CPI + g_cpi]       )
-        );
-        //bind cpi events
-        assign s_events[PER_ID_CPI + g_cpi] = s_evt_cpi[g_cpi];
-    end: cpi
-
-    udma_evt_t [N_HYPER-1:0] s_evt_hyper;
-    // Hyperbus peripheral
-    for (genvar g_hyper = 0; g_hyper < N_HYPER; g_hyper++) begin: hyper
-        `ifndef HYPER_MACRO
-            udma_hyper_wrap i_udma_hyper_wrap (
-                .sys_clk_i    ( s_clk_periphs_core[PER_ID_HYPER + g_hyper] ),
-                .periph_clk_i ( s_clk_periphs_per[ PER_ID_HYPER + g_hyper] ),
-                .rstn_i       ( sys_resetn_i                               ),
-                .cfg_data_i   ( s_periph_data_to                           ),
-                .cfg_addr_i   ( s_periph_addr                              ),
-                .cfg_valid_i  ( s_periph_valid[    PER_ID_HYPER + (g_hyper+1)*(1+N_CH_HYPER)-1:PER_ID_HYPER + g_hyper*(1+N_CH_HYPER)] ),
-                .cfg_rwn_i    ( s_periph_rwn                               ),
-                .cfg_ready_o  ( s_periph_ready[    PER_ID_HYPER + (g_hyper+1)*(1+N_CH_HYPER)-1:PER_ID_HYPER + g_hyper*(1+N_CH_HYPER)] ),
-                .cfg_data_o   ( s_periph_data_from[PER_ID_HYPER + (g_hyper+1)*(1+N_CH_HYPER)-1:PER_ID_HYPER + g_hyper*(1+N_CH_HYPER)] ),
-                .events_o     ( s_evt_hyper[       g_hyper         ]       ),
-                .events_i     ( s_trigger_events                           ),
-                .tx_ch        ( lin_ch_tx[  CH_ID_LIN_TX_HYPER + (g_hyper+1)*N_CH_HYPER-1:    CH_ID_LIN_TX_HYPER + g_hyper*N_CH_HYPER] ),
-                .rx_ch        ( lin_ch_rx[  CH_ID_LIN_RX_HYPER + (g_hyper+1)*N_CH_HYPER-1:    CH_ID_LIN_RX_HYPER + g_hyper*N_CH_HYPER] ),
-
-                .hyper_to_pad( hyper_to_pad[ g_hyper                     ] ),
-                .pad_to_hyper( pad_to_hyper[ g_hyper                     ] )
-            );
-            //bind Hyperbus events
-            assign s_events[PER_ID_HYPER + g_hyper * N_CH_HYPER] = s_evt_hyper[g_hyper];
-            for (genvar i=0; i<N_CH_HYPER; i++) begin : hyper_open_events
-              assign s_events[PER_ID_HYPER + g_hyper * N_CH_HYPER + i + 1] = '0;
-            end
-        `else
-            hyper_macro_bridge i_hyper_macro_bridge (
-                .sys_clk_i           ( s_clk_periphs_core[PER_ID_HYPER + g_hyper] ),
-                .periph_clk_i        ( s_clk_periphs_per[ PER_ID_HYPER + g_hyper] ),
-                .rstn_i              ( sys_resetn_i                               ),
-                .cfg_data_i          ( s_periph_data_to                           ),
-                .cfg_addr_i          ( s_periph_addr                              ),
-                .cfg_valid_i         ( s_periph_valid[    PER_ID_HYPER + (g_hyper+1)*(1+N_CH_HYPER)-1:PER_ID_HYPER + g_hyper*(1+N_CH_HYPER)] ),
-                .cfg_rwn_i           ( s_periph_rwn                               ),
-                .cfg_ready_o         ( s_periph_ready[    PER_ID_HYPER + (g_hyper+1)*(1+N_CH_HYPER)-1:PER_ID_HYPER + g_hyper*(1+N_CH_HYPER)] ),
-                .cfg_data_o          ( s_periph_data_from[PER_ID_HYPER + (g_hyper+1)*(1+N_CH_HYPER)-1:PER_ID_HYPER + g_hyper*(1+N_CH_HYPER)] ),
-                .events_o            ( s_evt_hyper[       g_hyper         ]       ),
-                .events_i            ( s_trigger_events                           ),
-                .tx_ch               ( lin_ch_tx[  CH_ID_LIN_TX_HYPER + (g_hyper+1)*N_CH_HYPER-1:    CH_ID_LIN_TX_HYPER + g_hyper*N_CH_HYPER] ),
-                .rx_ch               ( lin_ch_rx[  CH_ID_LIN_RX_HYPER + (g_hyper+1)*N_CH_HYPER-1:    CH_ID_LIN_RX_HYPER + g_hyper*N_CH_HYPER] ),
-
-                .hyper_macro_evt_i   ( hyper_macro_evt_i[g_hyper]                 ),
-                .hyper_macro_evt_o   ( hyper_macro_evt_o[g_hyper]                 ),
-                .hyper_cfg_req_o     ( hyper_cfg_req_o[g_hyper]                   ),
-                .hyper_cfg_rsp_i     ( hyper_cfg_rsp_i[g_hyper]                   ),
-                .hyper_linch_tx_req_o( hyper_linch_tx_req_o[g_hyper]              ),
-                .hyper_linch_tx_rsp_i( hyper_linch_tx_rsp_i[g_hyper]              ),
-
-                .hyper_linch_rx_req_i( hyper_linch_rx_req_i[g_hyper]              ),
-                .hyper_linch_rx_rsp_o( hyper_linch_rx_rsp_o[g_hyper]              )
-            );
-            //bind Hyperbus events
-            assign s_events[PER_ID_HYPER + g_hyper * N_CH_HYPER] = s_evt_hyper[g_hyper];
-            for (genvar i=0; i<N_CH_HYPER; i++) begin : hyper_open_events
-              assign s_events[PER_ID_HYPER + g_hyper * N_CH_HYPER + i + 1] = '0;
-            end
-        `endif
-
-    end: hyper
-
-    // uDMA filter peripheral
-    udma_evt_t [N_FILTER-1:0] s_evt_filter;
-    for (genvar g_filter = 0; g_filter < N_FILTER; g_filter++) begin: filter
-        udma_filter_wrap i_udma_filter_wrap (
-            .sys_clk_i    (s_clk_periphs_core[PER_ID_FILTER + g_filter] ),
-            .rstn_i       (sys_resetn_i                                 ),
-            .cfg_data_i   (s_periph_data_to                             ),
-            .cfg_addr_i   (s_periph_addr                                ),
-            .cfg_valid_i  (s_periph_valid[    PER_ID_FILTER + g_filter] ),
-            .cfg_rwn_i    (s_periph_rwn                                 ),
-            .cfg_ready_o  (s_periph_ready[    PER_ID_FILTER + g_filter] ),
-            .cfg_data_o   (s_periph_data_from[PER_ID_FILTER + g_filter] ),
-            .events_o     (s_evt_filter[                      g_filter] ),
-            .events_i     (4'h0                                         ),
-            .rx_ch        (ext_ch_rx[   CH_ID_EXT_RX_FILTER + g_filter: CH_ID_EXT_RX_FILTER + g_filter] ),
-            .tx_ch        (ext_ch_tx[   CH_ID_EXT_TX_FILTER + g_filter*2 + 1: CH_ID_EXT_TX_FILTER + g_filter*2] ),
-            .str_rx_ch    (str_ch_tx[      STREAM_ID_FILTER + g_filter:    STREAM_ID_FILTER + g_filter] )
-        );
-        // bind filter events
-// SOC_CHANGE BEGIN F015_B012 | source lines 636-636 | annotated lines 671-671 | base lines 487-487
-// SOC_CHANGE NOTE F015_B012 | Integrate managed UART/I2S lifecycle, RX commit feedback and direct stream routing.
-        assign s_events[PER_ID_FILTER + g_filter] = s_evt_filter[g_filter];
-// SOC_CHANGE END F015_B012 | annotated lines 671-671
-    end: filter
-
-    // here we are connecting the last stream to the output port
-    // `EXPORT_UDMA_STREAM(str_ch_tx[STREAM_ID_EXTERNAL],udma_stream)
-
-    // pad unused events (the I2C peripherals use one additional slot at the
-    // very end to pack the err_o and nack_o signals that do not fit into the 4
-    // events dedicated per peripheral)
-    for (genvar i = N_PERIPHS+N_I2C; i < 32; i++) begin: evt_zero
-        assign s_events[i] = 4'b0000;
-    end: evt_zero
 
 // SOC_CHANGE BEGIN F015_B013 | source lines 649-668 | annotated lines 687-706 | base insertion anchor after line 499
 // SOC_CHANGE NOTE F015_B013 | Integrate managed UART/I2S lifecycle, RX commit feedback and direct stream routing.

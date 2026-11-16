@@ -1,0 +1,3922 @@
+{
+  "schema": "kws_soc_merge_evidence_summary",
+  "revision": 1,
+  "collection_complete": true,
+  "started_utc": "2026-11-16T15:47:58.058933+00:00",
+  "selections": [
+    {
+      "role": "runs",
+      "name": "unit_diagnose-udma-byte-chain-2019-f",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\diagnose-udma-byte-chain-2019-f",
+      "archive": "evidence.zip",
+      "included_files": 271,
+      "bytes": 3647534,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_28632.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_28632.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": false,
+          "error": "simulate failed"
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "tool telemetry, not validation evidence": 4,
+        "simulator/cache/binary/trace format": 2,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "unit_diagnose-udma-debug-only-2019-i",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\diagnose-udma-debug-only-2019-i",
+      "archive": "evidence.zip",
+      "included_files": 271,
+      "bytes": 3646861,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "udma.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_4192.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_4192.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": true
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "simulator/cache/binary/trace format": 3,
+        "tool telemetry, not validation evidence": 4,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "unit_diagnose-udma-noopt-2019-g",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\diagnose-udma-noopt-2019-g",
+      "archive": "evidence.zip",
+      "included_files": 271,
+      "bytes": 3644943,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "udma.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_15232.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_15232.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": true
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "simulator/cache/binary/trace format": 3,
+        "tool telemetry, not validation evidence": 4,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "unit_diagnose-udma-o0-only-2019-h",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\diagnose-udma-o0-only-2019-h",
+      "archive": "evidence.zip",
+      "included_files": 271,
+      "bytes": 3645731,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_21448.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_21448.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": false,
+          "error": "simulate failed"
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "tool telemetry, not validation evidence": 4,
+        "simulator/cache/binary/trace format": 2,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "unit_diagnose-udma-sensitive-2019-d",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\diagnose-udma-sensitive-2019-d",
+      "archive": "evidence.zip",
+      "included_files": 264,
+      "bytes": 3496393,
+      "exclusions": [],
+      "outcomes": {
+        "report.json": {
+          "passed": false,
+          "error": "diagnostic script newline match assertion; no RTL changed or simulator executed"
+        }
+      },
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "runs",
+      "name": "unit_diagnose-udma-sensitive-2019-e",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\diagnose-udma-sensitive-2019-e",
+      "archive": "evidence.zip",
+      "included_files": 271,
+      "bytes": 3645898,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_31536.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_31536.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": false,
+          "error": "simulate failed"
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "tool telemetry, not validation evidence": 4,
+        "simulator/cache/binary/trace format": 2,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "unit_final-2019-noopt-20261116-r1",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\final-2019-noopt-20261116-r1",
+      "archive": "evidence.zip",
+      "included_files": 344,
+      "bytes": 5042283,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "csr_batch.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "csr_legacy.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "cu.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "cu_disabled.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "cu_fallback.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "cu_i2c.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "guard.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "i2s.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "padframe.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "protocol_disabled.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "protocol_near_equal.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "protocol_slow_per.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "protocol_slow_sys.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "resource.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "udma.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_13824.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_13824.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_2848.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_2848.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_35108.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_35108.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_36828.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_36828.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_37296.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_37296.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "writer.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_12104.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_12188.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_20672.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_33312.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_36400.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": true,
+          "scope": "Directed module/subsystem simulation; no CPU/FE/compute/physical signoff",
+          "validation_inputs_unchanged": true,
+          "frozen_inputs_unchanged": true
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "simulator/cache/binary/trace format": 18,
+        "tool telemetry, not validation evidence": 12,
+        "not a selected evidence/source format": 6
+      }
+    },
+    {
+      "role": "runs",
+      "name": "unit_final-i2s-eof-2019-20261116-r1",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\final-i2s-eof-2019-20261116-r1",
+      "archive": "evidence.zip",
+      "included_files": 278,
+      "bytes": 3721520,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "i2s.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_35136.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_35136.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": true,
+          "scope": "Directed module/subsystem simulation; no CPU/FE/compute/physical signoff",
+          "validation_inputs_unchanged": true,
+          "frozen_inputs_unchanged": true
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "simulator/cache/binary/trace format": 3,
+        "tool telemetry, not validation evidence": 4,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "unit_probe-control-2019-20261116-a",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\probe-control-2019-20261116-a",
+      "archive": "evidence.zip",
+      "included_files": 67,
+      "bytes": 338480,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_17612.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_17612.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_27596.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_27596.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_36004.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_36004.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_36416.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_36416.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_3704.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_3704.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_20676.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_26604.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_35960.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_38308.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_6200.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": true,
+          "scope": "Directed module/subsystem simulation; no CPU/FE/compute/physical signoff",
+          "validation_inputs_unchanged": true,
+          "frozen_inputs_unchanged": true
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "tool telemetry, not validation evidence": 12,
+        "simulator/cache/binary/trace format": 2,
+        "not a selected evidence/source format": 6
+      }
+    },
+    {
+      "role": "runs",
+      "name": "unit_probe-escalated-2021-r1",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\probe-escalated-2021-r1",
+      "archive": "evidence.zip",
+      "included_files": 2,
+      "bytes": 1592,
+      "exclusions": [
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        }
+      ],
+      "outcomes": {
+        "diagnostic_receipt.json": {
+          "scope": "Escalated local XSim2021.1 CSR startup probe, not RTL acceptance"
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 1,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "unit_probe-i2s-loss-2019-20261116-c",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\probe-i2s-loss-2019-20261116-c",
+      "archive": "evidence.zip",
+      "included_files": 278,
+      "bytes": 3721021,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_15528.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_15528.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": true,
+          "scope": "Directed module/subsystem simulation; no CPU/FE/compute/physical signoff",
+          "validation_inputs_unchanged": true,
+          "frozen_inputs_unchanged": true
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "tool telemetry, not validation evidence": 4,
+        "simulator/cache/binary/trace format": 2,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "unit_probe-io-2019-20261116-a",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\probe-io-2019-20261116-a",
+      "archive": "evidence.zip",
+      "included_files": 291,
+      "bytes": 4794255,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_15132.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_15132.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": false,
+          "error": "udma-simulate failed; see E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\probe-io-2019-20261116-a\\udma-simulate.log",
+          "scope": "Directed module/subsystem simulation; no CPU/FE/compute/physical signoff",
+          "validation_inputs_unchanged": true,
+          "frozen_inputs_unchanged": true
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "tool telemetry, not validation evidence": 4,
+        "simulator/cache/binary/trace format": 2,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "unit_probe-io-i2s-2019-20261116-b",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\probe-io-i2s-2019-20261116-b",
+      "archive": "evidence.zip",
+      "included_files": 291,
+      "bytes": 4788779,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_37116.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_37116.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_38728.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_38728.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": true,
+          "scope": "Directed module/subsystem simulation; no CPU/FE/compute/physical signoff",
+          "validation_inputs_unchanged": true,
+          "frozen_inputs_unchanged": true
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "tool telemetry, not validation evidence": 6,
+        "simulator/cache/binary/trace format": 2,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "unit_probe-irq-20261116-a",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\probe-irq-20261116-a",
+      "archive": "evidence.zip",
+      "included_files": 25,
+      "bytes": 217109,
+      "exclusions": [
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": false,
+          "error": "Command '['E:\\\\vivado2021.1\\\\Vivado\\\\2021.1\\\\bin\\\\xsim.bat', 'csr_legacy', '-runall', '--onerror', 'quit', '--onfinish', 'quit']' timed out after 30 seconds",
+          "scope": "Directed module/subsystem simulation; no CPU/FE/compute/physical signoff",
+          "validation_inputs_unchanged": true,
+          "frozen_inputs_unchanged": true
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 1,
+        "tool telemetry, not validation evidence": 2,
+        "simulator/cache/binary/trace format": 2,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "unit_probe-padframe-2019-20261116-c",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\probe-padframe-2019-20261116-c",
+      "archive": "evidence.zip",
+      "included_files": 282,
+      "bytes": 4735397,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_21392.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_21392.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": true,
+          "scope": "Directed module/subsystem simulation; no CPU/FE/compute/physical signoff",
+          "validation_inputs_unchanged": true,
+          "frozen_inputs_unchanged": true
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "tool telemetry, not validation evidence": 4,
+        "simulator/cache/binary/trace format": 2,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "unit_probe-udma-2019-20261116-b",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\probe-udma-2019-20261116-b",
+      "archive": "evidence.zip",
+      "included_files": 271,
+      "bytes": 3890234,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_10048.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_10048.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": false,
+          "error": "udma-simulate failed; see E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\probe-udma-2019-20261116-b\\udma-simulate.log",
+          "scope": "Directed module/subsystem simulation; no CPU/FE/compute/physical signoff",
+          "validation_inputs_unchanged": true,
+          "frozen_inputs_unchanged": true
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "tool telemetry, not validation evidence": 4,
+        "simulator/cache/binary/trace format": 2,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "unit_probe-udma-2019-20261116-c",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\probe-udma-2019-20261116-c",
+      "archive": "evidence.zip",
+      "included_files": 272,
+      "bytes": 3686513,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_36896.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_36896.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": false,
+          "error": "udma-simulate failed; see E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_units\\probe-udma-2019-20261116-c\\udma-simulate.log",
+          "scope": "Directed module/subsystem simulation; no CPU/FE/compute/physical signoff",
+          "validation_inputs_unchanged": true,
+          "frozen_inputs_unchanged": true
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "tool telemetry, not validation evidence": 4,
+        "simulator/cache/binary/trace format": 2,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "diag_jtag-merge-2019-a",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\jtag-merge-2019-a",
+      "archive": "evidence.zip",
+      "included_files": 29,
+      "bytes": 147713,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "jtag_diag.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_5584.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_5584.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": false,
+          "error": "RuntimeError: simulate failed: \n****** xsim v2019.2 (64-bit)\n  **** SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019\n  **** IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019\n    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.\n\nsource xsim.dir/jtag_diag/xsim_script.tcl\n# xsim {jtag_diag} -autoloadwcfg -runall -onfinish quit -onerror quit\nVivado Simulator 2019.2\nTime resolution is 1 ps\nrun -all\nFatal: JTAG_CHECK_FAIL PER transaction was accepted t=           140648000\nTime: 140648 ns  Iteration: 0  Process: /tb_jtag_diag/check  File: E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/jtag-merge-2019-a/source/tb/v1/soc/merge_r1/tb_jtag_diag.sv\n$finish called at time : 140648 ns : File \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/jtag-merge-2019-a/source/tb/v1/soc/merge_r1/tb_jtag_diag.sv\" Line 110\nexit 0\nINFO: [Common 17-206] Exiting xsim at Mon Nov 16 23:07:22 2026...\n",
+          "scope": "real RISC-V/PULP TAPs, diagnostic transport/controller and PER guard; controlled bus/status stimuli"
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "simulator/cache/binary/trace format": 3,
+        "tool telemetry, not validation evidence": 4,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "diag_jtag-merge-2019-b",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\jtag-merge-2019-b",
+      "archive": "evidence.zip",
+      "included_files": 29,
+      "bytes": 146471,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "jtag_diag.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_33180.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_33180.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": true,
+          "scope": "real RISC-V/PULP TAPs, diagnostic transport/controller and PER guard; controlled bus/status stimuli"
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "simulator/cache/binary/trace format": 3,
+        "tool telemetry, not validation evidence": 4,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "diag_kws-soc-compile-20261116-230412-ddce98f5",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\kws-soc-compile-20261116-230412-ddce98f5",
+      "archive": "evidence.zip",
+      "included_files": 1334,
+      "bytes": 15994450,
+      "exclusions": [
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xvhdl.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_caf1_str1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_layout_r1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_soc_merge_r1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_str1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/model/gf22_DCO_model.tc.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/model/gf22_FLL_model.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clk_divider.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clk_period_quantizer.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clock_gated.rtl.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_digital.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_dither_pattern_gen.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_glitchfree_clkdiv.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_glitchfree_clkmux.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_loop_filter.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_mux.rtl.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_reg.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_settling_monitor.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_synchroedge.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_zerodelta.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLLPkg.vhd",
+          "reason": "not a selected evidence/source format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": false,
+          "status": "failed",
+          "error": "xelab failed; E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\kws-soc-compile-20261116-230412-ddce98f5\\54-xelab.log\n412-ddce98f5/source/soc/pulp_npu_v2/rtl/axi/src/axi_to_axi_lite.sv\" Line 105 : The \"System Verilog Assume\" is not supported yet for simulation. The statement will be ignored.\nWARNING: [XSIM 43-4127] File \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/kws-soc-compile-20261116-230412-ddce98f5/source/soc/pulp_npu_v2/rtl/axi/src/axi_to_axi_lite.sv\" Line 106 : The \"System Verilog Assume\" is not supported yet for simulation. The statement will be ignored.\nWARNING: [XSIM 43-4127] File \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/kws-soc-compile-20261116-230412-ddce98f5/source/soc/pulp_npu_v2/rtl/axi/src/axi_to_axi_lite.sv\" Line 107 : The \"System Verilog Assume\" is not supported yet for simulation. The statement will be ignored.\nWARNING: [XSIM 43-4127] File \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/kws-soc-compile-20261116-230412-ddce98f5/source/soc/pulp_npu_v2/rtl/axi/src/axi_burst_splitter_gran.sv\" Line 738 : The \"System Verilog Assume\" is not supported yet for simulation. The statement will be ignored.\nWARNING: [XSIM 43-4127] File \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/kws-soc-compile-20261116-230412-ddce98f5/source/soc/pulp_npu_v2/rtl/axi/src/axi_burst_splitter_gran.sv\" Line 738 : The \"System Verilog Assume\" is not supported yet for simulation. The statement will be ignored.\nWARNING: [XSIM 43-4127] File \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/kws-soc-compile-20261116-230412-ddce98f5/source/soc/pulp_npu_v2/rtl/axi/src/axi_to_axi_lite.sv\" Line 105 : The \"System Verilog Assume\" is not supported yet for simulation. The statement will be ignored.\nWARNING: [XSIM 43-4127] File \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/kws-soc-compile-20261116-230412-ddce98f5/source/soc/pulp_npu_v2/rtl/axi/src/axi_to_axi_lite.sv\" Line 106 : The \"System Verilog Assume\" is not supported yet for simulation. The statement will be ignored.\nWARNING: [XSIM 43-4127] File \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/kws-soc-compile-20261116-230412-ddce98f5/source/soc/pulp_npu_v2/rtl/axi/src/axi_to_axi_lite.sv\" Line 107 : The \"System Verilog Assume\" is not supported yet for simulation. The statement will be ignored.\nStarting simulation data flow analysis\nCompleted simulation data flow analysis\nTime Resolution for simulation is 1ps\nCompiling package std.standard\nCompiling package std.textio\nCompiling package ieee.std_logic_1164\nCompiling package ieee.numeric_std\nCompiling package ieee.math_real\nCompiling package work.fllpkg\nCompiling package work.abi2_runtime_pkg\nCompiling package work.kws_npu_abi2_pkg\nCompiling package work.uart_pkg\nCompiling package work.i2c_pkg\nCompiling package work.i2s_pkg\nCompiling package work.qspi_pkg\nCompiling package work.apb_pkg\nCompiling package work.pkg_pulpissimo_padframe\nCompiling package work.pkg_internal_pulpissimo_padframe...\nCompiling package work.pulpissimo_padframe_all_pads_con...\nCompiling package work.udma_cfg_pkg\nCompiling package work.dm\nCompiling package work.axi_pkg\nCompiling package work.pkg_soc_interconnect\nCompiling package work.soc_ctrl_reg_pkg\nCompiling package work.udma_pkg\nCompiling package work.gpio_reg_pkg\nCompiling package work.cv32e40p_apu_core_pkg\nCompiling package work.ibex_pkg\nCompiling package work.cv32e40p_pkg\nCompiling package work.fpnew_pkg\nERROR: [XSIM 43-3254] File E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/kws-soc-compile-20261116-230412-ddce98f5/source/soc/pulp_npu_v2/rtl/fpnew/src/fpnew_pkg.sv, line 340. Could not find hier sig handle for expression expression : FP_ENCODINGS[fmt].exp_bits.\nERROR: [XSIM 43-4542] Design has hierarchical references, for which we have limited support in mixed language scenarios. You may try to compile using the \"-dup_entity_as_module\" option for the xelab command.\n"
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 1,
+        "simulator/cache/binary/trace format": 3,
+        "not a selected evidence/source format": 21
+      }
+    },
+    {
+      "role": "runs",
+      "name": "diag_kws-soc-compile-20261116-231135-42154745",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\kws-soc-compile-20261116-231135-42154745",
+      "archive": "evidence.zip",
+      "included_files": 1339,
+      "bytes": 16124902,
+      "exclusions": [
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xvhdl.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_caf1_str1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_layout_r1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_soc_merge_r1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_str1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/model/gf22_DCO_model.tc.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/model/gf22_FLL_model.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clk_divider.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clk_period_quantizer.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clock_gated.rtl.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_digital.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_dither_pattern_gen.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_glitchfree_clkdiv.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_glitchfree_clkmux.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_loop_filter.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_mux.rtl.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_reg.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_settling_monitor.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_synchroedge.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_zerodelta.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLLPkg.vhd",
+          "reason": "not a selected evidence/source format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": false,
+          "status": "elaborated"
+        },
+        "fpnew_overlay/receipt.json": {
+          "scope": "Four helper function lookup bodies only; all CPU/FPU modules, precision and encoding tables retained"
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 1,
+        "tool telemetry, not validation evidence": 2,
+        "simulator/cache/binary/trace format": 3,
+        "not a selected evidence/source format": 21
+      }
+    },
+    {
+      "role": "runs",
+      "name": "diag_kws-stream-rtl-20261116-231154-de08d3d3",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\kws-stream-rtl-20261116-231154-de08d3d3",
+      "archive": "evidence.zip",
+      "included_files": 101,
+      "bytes": 6149786,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "str1_i2s_external_tb_snapshot.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_23316.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_23316.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_columns.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_columns.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_commits.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_gap_sums.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_gap_sums.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_input.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_logits.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_pre_lut.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_pre_lut.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": true,
+          "status": "passed"
+        },
+        "fixture/stream_compile_report.json": {
+          "status": "PASS"
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "simulator/cache/binary/trace format": 12,
+        "tool telemetry, not validation evidence": 4,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "diag_kws-stream-rtl-20261116-231403-5c991a9c",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\kws-stream-rtl-20261116-231403-5c991a9c",
+      "archive": "evidence.zip",
+      "included_files": 66,
+      "bytes": 1357762,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "runs",
+      "name": "diag_fsx19a",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fsx19a",
+      "archive": "evidence.zip",
+      "included_files": 1331,
+      "bytes": 16091861,
+      "exclusions": [
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_caf1_str1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_layout_r1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_soc_merge_r1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_str1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/model/gf22_DCO_model.tc.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/model/gf22_FLL_model.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clk_divider.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clk_period_quantizer.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clock_gated.rtl.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_digital.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_dither_pattern_gen.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_glitchfree_clkdiv.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_glitchfree_clkmux.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_loop_filter.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_mux.rtl.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_reg.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_settling_monitor.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_synchroedge.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_zerodelta.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLLPkg.vhd",
+          "reason": "not a selected evidence/source format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": false,
+          "status": "failed",
+          "error": "group-49 failed: ERROR: [XSIM 43-4316] Can not find file: true\n",
+          "scope": "Complete SIM manifest, real CPU/FPU, real I2S pads, behavioral Macro"
+        },
+        "fpnew_overlay/receipt.json": {
+          "scope": "Four helper function lookup bodies only; all CPU/FPU modules, precision and encoding tables retained"
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 1,
+        "simulator/cache/binary/trace format": 1,
+        "not a selected evidence/source format": 21
+      }
+    },
+    {
+      "role": "runs",
+      "name": "diag_fsx19b",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fsx19b",
+      "archive": "evidence.zip",
+      "included_files": 1397,
+      "bytes": 16224112,
+      "exclusions": [
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "group-01.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-02.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-03.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-04.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-05.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-06.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-07.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-08.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-09.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-10.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-11.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-12.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-13.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-14.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-15.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-16.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-17.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-18.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-19.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-20.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-21.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-22.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-23.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-24.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-25.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-26.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-27.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-28.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-29.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-30.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-31.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-32.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-33.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-34.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-35.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-36.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-37.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-38.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-39.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-40.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-41.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-42.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-43.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-44.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-45.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-46.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-47.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-48.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-49.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-50.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-51.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-52.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-53.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-54.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-55.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-56.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-57.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-58.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-59.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-60.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-61.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-62.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-63.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-64.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-65.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-66.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-67.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-68.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-69.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-70.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-71.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvhdl.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_caf1_str1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_layout_r1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_soc_merge_r1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_str1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/model/gf22_DCO_model.tc.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/model/gf22_FLL_model.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clk_divider.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clk_period_quantizer.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clock_gated.rtl.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_digital.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_dither_pattern_gen.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_glitchfree_clkdiv.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_glitchfree_clkmux.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_loop_filter.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_mux.rtl.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_reg.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_settling_monitor.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_synchroedge.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_zerodelta.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLLPkg.vhd",
+          "reason": "not a selected evidence/source format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": false,
+          "status": "failed",
+          "error": "group-71 failed: 0/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19b/source/soc/pulp_npu_v2/rtl/tbtools/dpi_models/dpi_models.sv:254]\nERROR: [VRFC 10-4982] syntax error near 'virtual' [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19b/source/soc/pulp_npu_v2/rtl/tbtools/dpi_models/dpi_models.sv:262]\nERROR: [VRFC 10-2790] SystemVerilog keyword virtual used in incorrect context [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19b/source/soc/pulp_npu_v2/rtl/tbtools/dpi_models/dpi_models.sv:262]\nERROR: [VRFC 10-4982] syntax error near 'virtual' [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19b/source/soc/pulp_npu_v2/rtl/tbtools/dpi_models/dpi_models.sv:272]\nERROR: [VRFC 10-2790] SystemVerilog keyword virtual used in incorrect context [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19b/source/soc/pulp_npu_v2/rtl/tbtools/dpi_models/dpi_models.sv:272]\nERROR: [VRFC 10-4982] syntax error near 'virtual' [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19b/source/soc/pulp_npu_v2/rtl/tbtools/dpi_models/dpi_models.sv:292]\nERROR: [VRFC 10-2790] SystemVerilog keyword virtual used in incorrect context [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19b/source/soc/pulp_npu_v2/rtl/tbtools/dpi_models/dpi_models.sv:292]\nERROR: [VRFC 10-4982] syntax error near 'virtual' [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19b/source/soc/pulp_npu_v2/rtl/tbtools/dpi_models/dpi_models.sv:298]\nERROR: [VRFC 10-2790] SystemVerilog keyword virtual used in incorrect context [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19b/source/soc/pulp_npu_v2/rtl/tbtools/dpi_models/dpi_models.sv:298]\nERROR: [VRFC 10-4982] syntax error near 'virtual' [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19b/source/soc/pulp_npu_v2/rtl/tbtools/dpi_models/dpi_models.sv:304]\nERROR: [VRFC 10-2790] SystemVerilog keyword virtual used in incorrect context [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19b/source/soc/pulp_npu_v2/rtl/tbtools/dpi_models/dpi_models.sv:304]\nERROR: [VRFC 10-4982] syntax error near 'virtual' [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19b/source/soc/pulp_npu_v2/rtl/tbtools/dpi_models/dpi_models.sv:312]\nERROR: [VRFC 10-2790] SystemVerilog keyword virtual used in incorrect context [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19b/source/soc/pulp_npu_v2/rtl/tbtools/dpi_models/dpi_models.sv:312]\nERROR: [VRFC 10-4982] syntax error near 'virtual' [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19b/source/soc/pulp_npu_v2/rtl/tbtools/dpi_models/dpi_models.sv:319]\nINFO: [#UNDEF] Sorry, too many errors..\n",
+          "scope": "Complete SIM manifest, real CPU/FPU, real I2S pads, behavioral Macro"
+        },
+        "fpnew_overlay/receipt.json": {
+          "scope": "Four helper function lookup bodies only; all CPU/FPU modules, precision and encoding tables retained"
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 1,
+        "not a selected evidence/source format": 92,
+        "simulator/cache/binary/trace format": 2
+      }
+    },
+    {
+      "role": "runs",
+      "name": "diag_fsx19c",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fsx19c",
+      "archive": "evidence.zip",
+      "included_files": 1406,
+      "bytes": 16243331,
+      "exclusions": [
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "group-01.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-02.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-03.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-04.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-05.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-06.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-07.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-08.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-09.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-10.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-11.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-12.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-13.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-14.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-15.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-16.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-17.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-18.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-19.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-20.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-21.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-22.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-23.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-24.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-25.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-26.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-27.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-28.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-29.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-30.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-31.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-32.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-33.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-34.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-35.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-36.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-37.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-38.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-39.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-40.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-41.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-42.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-43.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-44.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-45.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-46.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-47.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-48.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-49.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-50.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-51.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-52.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-53.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-54.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-55.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-56.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-57.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-58.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-59.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-60.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-61.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-62.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-63.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-64.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-65.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-66.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-67.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-68.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-69.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-70.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-72.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-73.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-74.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-75.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvhdl.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_caf1_str1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_layout_r1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_soc_merge_r1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_str1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/model/gf22_DCO_model.tc.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/model/gf22_FLL_model.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clk_divider.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clk_period_quantizer.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clock_gated.rtl.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_digital.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_dither_pattern_gen.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_glitchfree_clkdiv.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_glitchfree_clkmux.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_loop_filter.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_mux.rtl.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_reg.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_settling_monitor.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_synchroedge.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_zerodelta.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLLPkg.vhd",
+          "reason": "not a selected evidence/source format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": false,
+          "status": "failed",
+          "error": "group-75 failed: INFO: [VRFC 10-2263] Analyzing SystemVerilog file \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19c/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/riscv_pkg.sv\" into library work\nINFO: [VRFC 10-2263] Analyzing SystemVerilog file \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19c/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/jtag_pkg.sv\" into library work\nINFO: [VRFC 10-2263] Analyzing SystemVerilog file \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19c/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/pulp_tap_pkg.sv\" into library work\nINFO: [VRFC 10-2263] Analyzing SystemVerilog file \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19c/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/srec/srec_pkg.sv\" into library work\nINFO: [VRFC 10-2263] Analyzing SystemVerilog file \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19c/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/tb_clk_gen.sv\" into library work\nINFO: [VRFC 10-311] analyzing module tb_clk_gen\nINFO: [VRFC 10-2263] Analyzing SystemVerilog file \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19c/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/SimDTM.sv\" into library work\nINFO: [VRFC 10-311] analyzing module SimDTM\nINFO: [VRFC 10-2263] Analyzing SystemVerilog file \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19c/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/SimJTAG.sv\" into library work\nINFO: [VRFC 10-311] analyzing module SimJTAG\nINFO: [VRFC 10-2263] Analyzing SystemVerilog file \"E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19c/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_pulp.sv\" into library work\nINFO: [VRFC 10-311] analyzing module tb_pulp\nERROR: [VRFC 10-1488] unexpected timeunit [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19c/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_pulp.sv:20]\nERROR: [VRFC 10-1488] unexpected timeprecision [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19c/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_pulp.sv:21]\nERROR: [VRFC 10-2865] module 'tb_pulp' ignored due to previous errors [E:/24212020150/intern/achieve_memory/build/worktrees/v3-soc-clock-prune-r1/build/fsx19c/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_pulp.sv:18]\n",
+          "scope": "Complete SIM manifest, real CPU/FPU, real I2S pads, behavioral Macro"
+        },
+        "fpnew_overlay/receipt.json": {
+          "scope": "Four helper function lookup bodies only; all CPU/FPU modules, precision and encoding tables retained"
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 1,
+        "not a selected evidence/source format": 95,
+        "simulator/cache/binary/trace format": 2
+      }
+    },
+    {
+      "role": "runs",
+      "name": "diag_fsx19d",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fsx19d",
+      "archive": "evidence.zip",
+      "included_files": 1449,
+      "bytes": 21873404,
+      "exclusions": [
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "group-01.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-02.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-03.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-04.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-05.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-06.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-07.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-08.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-09.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-10.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-11.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-12.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-13.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-14.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-15.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-16.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-17.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-18.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-19.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-20.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-21.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-22.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-23.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-24.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-25.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-26.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-27.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-28.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-29.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-30.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-31.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-32.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-33.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-34.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-35.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-36.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-37.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-38.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-39.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-40.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-41.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-42.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-43.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-44.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-45.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-46.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-47.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-48.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-49.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-50.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-51.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-52.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-53.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-54.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-55.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-56.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-57.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-58.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-59.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-60.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-61.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-62.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-63.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-64.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-65.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-66.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-67.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-68.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-69.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-70.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-72.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-73.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-74.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group-75.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvhdl.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/source.wav",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_columns.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_columns.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_commits.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_gap_sums.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_gap_sums.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_input.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_logits.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_pre_lut.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_pre_lut.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_caf1_str1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_layout_r1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_soc_merge_r1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/filelists_v3_str1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/model/gf22_DCO_model.tc.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/model/gf22_FLL_model.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clk_divider.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clk_period_quantizer.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_clock_gated.rtl.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_digital.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_dither_pattern_gen.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_glitchfree_clkdiv.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_glitchfree_clkmux.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_loop_filter.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_mux.rtl.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_reg.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_settling_monitor.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_synchroedge.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLL_zerodelta.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "source/soc/pulp_npu_v2/rtl/generic_fll/fe/rtl/FLLPkg.vhd",
+          "reason": "not a selected evidence/source format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": false,
+          "status": "failed",
+          "error": "[Errno 2] No such file or directory: 'E:\\\\24212020150\\\\intern\\\\achieve_memory\\\\build\\\\worktrees\\\\v3-soc-clock-prune-r1\\\\build\\\\fsx19d\\\\inputs\\\\fixture\\\\run.csh'",
+          "scope": "Complete SIM manifest, real CPU/FPU, real I2S pads, behavioral Macro"
+        },
+        "fpnew_overlay/receipt.json": {
+          "scope": "Four helper function lookup bodies only; all CPU/FPU modules, precision and encoding tables retained"
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 1,
+        "not a selected evidence/source format": 96,
+        "simulator/cache/binary/trace format": 11
+      }
+    },
+    {
+      "role": "runs",
+      "name": "diag_fsx19probe75",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fsx19probe75",
+      "archive": "evidence.zip",
+      "included_files": 24,
+      "bytes": 214844,
+      "exclusions": [
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "elaborate.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "group75.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "mirror-elaborate-o2.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "mirror-elaborate.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "mirror-tb.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "real-tb.options",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {},
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 1,
+        "not a selected evidence/source format": 6,
+        "simulator/cache/binary/trace format": 2
+      }
+    },
+    {
+      "role": "runs",
+      "name": "diag_const-ref-probe",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\const-ref-probe",
+      "archive": "evidence.zip",
+      "included_files": 13,
+      "bytes": 8184,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "const_ref_tb.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_14700.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_14700.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {},
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "simulator/cache/binary/trace format": 3,
+        "tool telemetry, not validation evidence": 4,
+        "not a selected evidence/source format": 1
+      }
+    },
+    {
+      "role": "runs",
+      "name": "diag_tdo-mirror-probe",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\tdo-mirror-probe",
+      "archive": "evidence.zip",
+      "included_files": 18,
+      "bytes": 12034,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "tdo_mirror_tb.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "tdo_mirror_tb_r2.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_36700.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_36700.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_37560.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_37560.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_38708.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_38708.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_32492.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {},
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "simulator/cache/binary/trace format": 4,
+        "tool telemetry, not validation evidence": 8,
+        "not a selected evidence/source format": 2
+      }
+    },
+    {
+      "role": "runs",
+      "name": "diag_fullsoc_xsim_input_audit_r1",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_xsim_input_audit_r1",
+      "archive": "evidence.zip",
+      "included_files": 42,
+      "bytes": 5588945,
+      "exclusions": [
+        {
+          "path": "inputs/fixture/source.wav",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_columns.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_columns.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_commits.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_gap_sums.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_gap_sums.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_input.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_logits.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_pre_lut.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "inputs/fixture/pcm_fixture/session0_pre_lut.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "report.json": {
+          "passed": true,
+          "scope": "Data-only verification; no EDA or CPU execution"
+        }
+      },
+      "exclusion_reasons": {
+        "not a selected evidence/source format": 1,
+        "simulator/cache/binary/trace format": 9
+      }
+    },
+    {
+      "role": "runs",
+      "name": "system_lifecycle",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\mrg_sys_r3",
+      "archive": "evidence.zip",
+      "included_files": 199,
+      "bytes": 7754273,
+      "exclusions": [
+        {
+          "path": ".Xil/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "xsim.dir/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "soc_str1_system_tb_snapshot.wdb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "webtalk.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_2724.backup.jou",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "webtalk_2724.backup.log",
+          "reason": "tool telemetry, not validation evidence"
+        },
+        {
+          "path": "xelab.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "xsim.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_17544.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_18436.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_20972.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_27644.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xsim_37532.backup.jou",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "xvlog.pb",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_columns.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_columns.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_commits.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_gap_sums.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_gap_sums.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_input.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_logits.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_pre_lut.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "fixture/pcm_fixture/session0_pre_lut.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {
+        "cancellation_receipt.json": {
+          "status": "cancel_requested"
+        },
+        "report.json": {
+          "passed": false,
+          "status": "failed",
+          "error": "xsim exit 3: E:\\24212020150\\intern\\achieve_memory\\build\\mrg_sys_r3\\10-xsim.log\n\n****** xsim v2019.2 (64-bit)\n  **** SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019\n  **** IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019\n    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.\n\nsource xsim.dir/soc_str1_system_tb_snapshot/xsim_script.tcl\n# xsim {soc_str1_system_tb_snapshot} -testplusarg \"FIXTURE=E:/24212020150/intern/achieve_memory/build/mrg_sys_r3/fixture\" -testplusarg \"FIXTURE_DIR=E:/24212020150/intern/achieve_memory/build/mrg_sys_r3/fixture\" -testplusarg \"SEED=1116\" -testplusarg \"SAMPLES=48000\" -testplusarg \"SESSIONS=1\" -autoloadwcfg -runall -onfinish quit -onerror quit -nosignalhandlers\nVivado Simulator 2019.2\nTime resolution is 1 ps\nrun -all\nMODEL_PORTAL PASS cycles=94474\nCommand failed: Simulator command interrupted.\n\nSimulation engine not responding\nThe simulator has terminated in an unexpected manner.  Please review the simulation log (xsim.log) for details.\nexit 3\nINFO: [Common 17-206] Exiting xsim at Mon Nov 16 23:39:46 2026...\n"
+        },
+        "fixture/stream_compile_report.json": {
+          "status": "PASS"
+        }
+      },
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2,
+        "simulator/cache/binary/trace format": 12,
+        "tool telemetry, not validation evidence": 4,
+        "not a selected evidence/source format": 6
+      }
+    },
+    {
+      "role": "runs",
+      "name": "firmware_identity",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_r1\\existing_firmware_long10",
+      "archive": "evidence.zip",
+      "included_files": 8,
+      "bytes": 303738,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "runs",
+      "name": "baseline",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_r1\\baseline",
+      "archive": "evidence.zip",
+      "included_files": 4,
+      "bytes": 275378,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "runs",
+      "name": "meta_status",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_r1\\status.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 447,
+      "exclusions": [],
+      "outcomes": {
+        "status.json": {}
+      },
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "runs",
+      "name": "meta_attempt_notes",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_r1\\attempt_notes.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 971,
+      "exclusions": [],
+      "outcomes": {
+        "attempt_notes.json": {}
+      },
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "runs",
+      "name": "meta_donor_verification",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_r1\\donor_verification.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 213,
+      "exclusions": [],
+      "outcomes": {
+        "donor_verification.json": {
+          "passed": true
+        }
+      },
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "runs",
+      "name": "meta_final_preservation_audit",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_r1\\final_preservation_audit.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 3072,
+      "exclusions": [],
+      "outcomes": {
+        "final_preservation_audit.json": {
+          "passed": true,
+          "scope": "Static preservation, generated bindings and build membership only"
+        }
+      },
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "runs",
+      "name": "meta_fullsoc_local_compat_summary",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_r1\\fullsoc_local_compat_summary.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 4478,
+      "exclusions": [],
+      "outcomes": {
+        "fullsoc_local_compat_summary.json": {
+          "scope": "Preserved local diagnostic attempts; historical acceptance is not evidence for modified RTL"
+        }
+      },
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "runs",
+      "name": "meta_runner_lifecycle_checks_r2",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_r1\\runner_lifecycle_checks_r2.log",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 4669,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "fixtures",
+      "name": "real_pcm",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\fullsoc_real_vb31_20261108",
+      "archive": "evidence.zip",
+      "included_files": 33,
+      "bytes": 5277193,
+      "exclusions": [
+        {
+          "path": "source.wav",
+          "reason": "not a digital memory/PCM/logits/identity input"
+        },
+        {
+          "path": "pcm_fixture/session0_columns.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "pcm_fixture/session0_columns.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "pcm_fixture/session0_commits.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "pcm_fixture/session0_gap_sums.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "pcm_fixture/session0_gap_sums.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "pcm_fixture/session0_input.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "pcm_fixture/session0_logits.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "pcm_fixture/session0_pre_lut.bin",
+          "reason": "simulator/cache/binary/trace format"
+        },
+        {
+          "path": "pcm_fixture/session0_pre_lut.jsonl",
+          "reason": "simulator/cache/binary/trace format"
+        }
+      ],
+      "outcomes": {},
+      "exclusion_reasons": {
+        "not a digital memory/PCM/logits/identity input": 1,
+        "simulator/cache/binary/trace format": 9
+      }
+    },
+    {
+      "role": "sources",
+      "name": "npu",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\rtl\\kws",
+      "archive": "source_snapshot.zip",
+      "included_files": 56,
+      "bytes": 681579,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "sources",
+      "name": "soc",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\soc\\pulp_npu_v2",
+      "archive": "source_snapshot.zip",
+      "included_files": 1024,
+      "bytes": 12946714,
+      "exclusions": [
+        {
+          "path": "filelists.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "filelists_caf1_str1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "filelists_v3_layout_r1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "filelists_v3_soc_merge_r1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "filelists_v3_str1.zip",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/model/gf22_DCO_model.tc.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/model/gf22_FLL_model.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/rtl/FLL_clk_divider.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/rtl/FLL_clk_period_quantizer.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/rtl/FLL_clock_gated.rtl.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/rtl/FLL_digital.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/rtl/FLL_dither_pattern_gen.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/rtl/FLL_glitchfree_clkdiv.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/rtl/FLL_glitchfree_clkmux.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/rtl/FLL_loop_filter.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/rtl/FLL_mux.rtl.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/rtl/FLL_reg.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/rtl/FLL_settling_monitor.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/rtl/FLL_synchroedge.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/rtl/FLL_zerodelta.vhd",
+          "reason": "not a selected evidence/source format"
+        },
+        {
+          "path": "rtl/generic_fll/fe/rtl/FLLPkg.vhd",
+          "reason": "not a selected evidence/source format"
+        }
+      ],
+      "outcomes": {},
+      "exclusion_reasons": {
+        "not a selected evidence/source format": 21
+      }
+    },
+    {
+      "role": "sources",
+      "name": "generated",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\generated",
+      "archive": "source_snapshot.zip",
+      "included_files": 10,
+      "bytes": 555038,
+      "exclusions": [
+        {
+          "path": "abi2/__pycache__/",
+          "reason": "simulator library/cache/VCS directory"
+        }
+      ],
+      "outcomes": {},
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 1
+      }
+    },
+    {
+      "role": "sources",
+      "name": "spec",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\spec",
+      "archive": "source_snapshot.zip",
+      "included_files": 23,
+      "bytes": 409633,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "sources",
+      "name": "software",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\sw",
+      "archive": "source_snapshot.zip",
+      "included_files": 15,
+      "bytes": 75980,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "sources",
+      "name": "scripts",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\scripts",
+      "archive": "source_snapshot.zip",
+      "included_files": 217,
+      "bytes": 1868331,
+      "exclusions": [
+        {
+          "path": "__pycache__/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "fullsoc/__pycache__/",
+          "reason": "simulator library/cache/VCS directory"
+        }
+      ],
+      "outcomes": {},
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2
+      }
+    },
+    {
+      "role": "sources",
+      "name": "tools",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\tools",
+      "archive": "source_snapshot.zip",
+      "included_files": 126,
+      "bytes": 1446079,
+      "exclusions": [
+        {
+          "path": "__pycache__/",
+          "reason": "simulator library/cache/VCS directory"
+        },
+        {
+          "path": "jtag_debug/__pycache__/",
+          "reason": "simulator library/cache/VCS directory"
+        }
+      ],
+      "outcomes": {},
+      "exclusion_reasons": {
+        "simulator library/cache/VCS directory": 2
+      }
+    },
+    {
+      "role": "sources",
+      "name": "testbenches",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\tb",
+      "archive": "source_snapshot.zip",
+      "included_files": 457,
+      "bytes": 3837472,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0001",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_r1\\changes.patch",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 1248817,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0002",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\soc_merge_r1\\changed_paths.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 4594,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0003",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\soc\\pulp_npu_v2\\filelists_v3_soc_merge_r1.zip",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 22063,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0004",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\docs\\versioning\\versions\\kws-v3-soc-merge-r1-20261116.md",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 6722,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0005",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\docs\\plans\\kws_v3_soc_merge_r1.md",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 3792,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0006",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\docs\\architecture\\kws_soc_clock_prune_r1.md",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 7260,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0007",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\docs\\architecture\\kws_v3_str1_architecture.md",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 9660,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0008",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\docs\\versioning\\CHANGELOG.md",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 25658,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0009",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\.gitattributes",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 1504,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    }
+  ],
+  "policy": {
+    "only_explicit_selections": true,
+    "run_success_required": false,
+    "automatic_source_snapshot": false,
+    "excluded_directories": [
+      ".cache",
+      ".git",
+      ".mypy_cache",
+      ".pytest_cache",
+      ".ruff_cache",
+      ".svn",
+      ".xil",
+      "__pycache__",
+      "cache",
+      "node_modules",
+      "work",
+      "xsim.dir"
+    ],
+    "fixture_excluded_directories": [
+      "intermediate",
+      "intermediates",
+      "trace",
+      "traces",
+      "waveforms",
+      "waves"
+    ],
+    "excluded_suffixes": [
+      ".a",
+      ".bin",
+      ".dcp",
+      ".dll",
+      ".dylib",
+      ".exe",
+      ".fst",
+      ".ilk",
+      ".jsonl",
+      ".lib",
+      ".o",
+      ".obj",
+      ".pb",
+      ".pdb",
+      ".pyc",
+      ".pyo",
+      ".rtd",
+      ".so",
+      ".vcd",
+      ".vpd",
+      ".wdb"
+    ]
+  },
+  "file_count": 14785,
+  "total_input_bytes": 209617670,
+  "integrity": {
+    "zip_crc": true,
+    "exact_member_sets": true,
+    "all_member_sizes_and_sha256": true,
+    "source_inputs_unchanged": true
+  },
+  "archives": {
+    "evidence.zip": {
+      "bytes": 42681290,
+      "sha256": "d86e18012ee20812e6fe0e243daf702b7b9a43f6caa5e56eff49464fb6bbb1cb",
+      "file_count": 12857,
+      "crc_and_member_hashes_verified": true
+    },
+    "source_snapshot.zip": {
+      "bytes": 5487988,
+      "sha256": "01fe2b5dd466ec8b6da800f2182ffb0b185ea389f3f4a4c3a33901a10d2da6b9",
+      "file_count": 1928,
+      "crc_and_member_hashes_verified": true
+    }
+  },
+  "finished_utc": "2026-11-16T15:52:06.797560+00:00"
+}

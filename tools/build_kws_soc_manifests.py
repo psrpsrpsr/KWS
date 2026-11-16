@@ -1,103 +1,115 @@
-"""Select canonical V3 STR1 RTL in the supplied grouped SoC manifests.
-
-Paths in rtl.json/sim.json stay relative to soc/pulp_npu_v2. Group defines and
-include directories are retained; only the obsolete embedded NPU is replaced.
-The original input is archived separately, not used as a second active build.
-"""
+"""Generate merged V3 manifests from tracked inputs; preserve historical ZIPs."""
 from pathlib import Path
 import argparse
+from collections import Counter
 import json
 import os
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SOC = ROOT / 'soc/pulp_npu_v2'
+BASE = ROOT / 'spec/integration/kws_soc_manifest_base_r1'
 OLD = 'pulpissimo/working_dir/npu_v1/'
+REMOVED = ('rtl/udma_camera/', 'rtl/udma_sdio/', 'rtl/udma_hyper/', 'rtl/udma_filter/')
+SOC_MODULES = [
+    'rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_per_apb_gate.v',
+    'rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_per_sleep_guard.v',
+    'rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v',
+    'rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v',
+    'rtl/pulp_soc/rtl/pulp_soc/soc_debug_per_guard.v',
+]
+ROOT_GATE = 'rtl/pulpissimo/hw/soc_per_root_gate.v'
+
+
+def removed(path):
+    return any(path.startswith(prefix) for prefix in REMOVED)
 
 
 def convert(groups):
+    canonical = [os.path.relpath(ROOT / line.strip(), SOC).replace('\\', '/')
+                 for line in (ROOT / 'rtl/kws/soc/files.f').read_text().splitlines()
+                 if line.strip() and not line.lstrip().startswith(('#', '//'))]
     result = []
     inserted = False
-    gpio_stage_present = any('rtl/gpio/src/gpio_input_stage.sv' in g['files'] for g in groups)
-    cpu_wrapper = 'rtl/cv32e40p/bhv/cv32e40p_wrapper.sv'
-    cpu_wrapper_present = any(cpu_wrapper in g['files'] for g in groups)
-    canonical = [os.path.relpath(ROOT / line, SOC).replace('\\', '/')
-                 for line in (ROOT / 'rtl/kws/soc/files.f').read_text().splitlines()
-                 if line.strip() and not line.startswith(('#', '//'))]
     for group in groups:
-        files = group['files']
-        if any(OLD in name for name in files) and not inserted:
-            new = dict(group)
+        new = dict(group)
+        files = [f for f in group['files'] if not removed(f)]
+        npu = [f for f in files if f.startswith('../../rtl/kws/') or
+               f.startswith('../../generated/') or
+               (OLD in f and not f.endswith('/abi2_kws_pulp_adapter.sv'))]
+        if npu:
+            if inserted:
+                raise ValueError('More than one canonical NPU group')
             new['files'] = canonical
-            new['incdirs'] = list(dict.fromkeys([*group['incdirs'], '../..']))
+            new['incdirs'] = list(dict.fromkeys(
+                [p for p in group['incdirs'] if not removed(p + '/')] + ['../..']))
             result.append(new)
             inserted = True
-        retained = [name for name in files if OLD not in name or
-                    name.endswith('/abi2_kws_pulp_adapter.sv')]
-        if retained:
+            files = [f for f in files if f not in npu]
             new = dict(group)
-            # The supplied manifest omitted a real child instantiated by gpio.
-            # Add the existing production source, without replacing GPIO logic.
-            gpio = 'rtl/gpio/src/gpio.sv'
-            stage = 'rtl/gpio/src/gpio_input_stage.sv'
-            if gpio in retained and not gpio_stage_present:
-                retained.insert(retained.index(gpio), stage)
-            # fc_subsystem selects this existing wrapper unless SYNTHESIS,
-            # PULP_FPGA_EMUL or VERILATOR is defined. The supplied RTL manifest
-            # defines none of them, although it omitted the wrapper. SIM already
-            # carries it in a separate tracing group and must keep that group.
-            if 'rtl/cv32e40p/rtl/cv32e40p_core.sv' in retained and not cpu_wrapper_present:
-                retained.append(cpu_wrapper)
-                cpu_wrapper_present = True
-            new['files'] = retained
-            result.append(new)
+        if not files:
+            continue
+        if 'rtl/pulp_soc/rtl/pulp_soc/pulp_soc.sv' in files:
+            at = files.index('rtl/pulp_soc/rtl/pulp_soc/soc_interconnect_wrap.sv')
+            files[at:at] = [f for f in SOC_MODULES if f not in files]
+        if 'rtl/pulpissimo/hw/pulpissimo.sv' in files and ROOT_GATE not in files:
+            files.insert(0, ROOT_GATE)
+        new['files'] = files
+        new['incdirs'] = [p for p in group['incdirs'] if not removed(p + '/')]
+        result.append(new)
     if not inserted:
-        raise ValueError('Original embedded NPU group not found')
-    allfiles = [name for group in result for name in group['files']]
-    for name in allfiles:
-        if not (SOC / name).is_file():
-            raise FileNotFoundError(name)
-    if sum(name.endswith('/abi2_kws_axi_top.sv') for name in allfiles) != 1:
-        raise ValueError('Exactly one NPU top must be selected')
-    if sum(name.endswith('/kws_npu_abi2_pkg.sv') for name in allfiles) != 1:
-        raise ValueError('Exactly one numerical ABI package must be selected')
+        raise ValueError('Canonical NPU input group missing')
+    flat = [f for g in result for f in g['files']]
+    prior_counts = Counter(f for g in groups for f in g['files'])
+    for name, count in Counter(flat).items():
+        if count > max(1, prior_counts[name]):
+            raise ValueError('New duplicate production source: ' + name)
+    for f in flat:
+        if not (SOC / f).is_file():
+            raise FileNotFoundError(f)
+        if removed(f):
+            raise ValueError('Pruned IP reintroduced: ' + f)
+        if OLD in f and not f.endswith('/abi2_kws_pulp_adapter.sv'):
+            raise ValueError('Legacy embedded NPU reintroduced: ' + f)
+    for suffix in ('/abi2_kws_axi_top.sv', '/kws_npu_abi2_pkg.sv'):
+        if sum(f.endswith(suffix) for f in flat) != 1:
+            raise ValueError('Exactly one production ' + suffix + ' is required')
     return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--original', type=Path,
-                        default=ROOT/'build/kws_soc_str1_v1/soc_original/pulp_npu_v2')
+    parser.add_argument('--original', type=Path, default=BASE,
+                        help='Grouped input directory; default is tracked pre-merge V3')
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     for kind in ('rtl', 'sim'):
-        groups = convert(json.loads((args.original / (kind+'.json')).read_text()))
+        groups = convert(json.loads((args.original / (kind + '.json')).read_text()))
         outputs = {
-            kind+'.json': json.dumps(groups, indent=2)+'\n',
-            kind+'.sources.txt': '\n'.join(f for g in groups for f in g['files'])+'\n',
+            kind + '.json': json.dumps(groups, indent=2) + '\n',
+            kind + '.sources.txt': '\n'.join(f for g in groups for f in g['files']) + '\n',
         }
         for name, content in outputs.items():
-            path = SOC/name
+            path = SOC / name
             if args.check:
                 if path.read_text() != content:
-                    raise ValueError('Stale V3 manifest: '+name)
+                    raise ValueError('Stale merged V3 manifest: ' + name)
             else:
                 path.write_text(content, encoding='utf-8', newline='\n')
-        print(kind, sum(len(g['files']) for g in groups), 'V3 sources')
-    # Keep the user-supplied filelists.zip immutable as an input snapshot.
-    # A distinctly named archive carries the upgraded active manifests.
-    archive = SOC/'filelists_v3_layout_r1.zip'
+        print(kind, sum(len(g['files']) for g in groups), 'merged V3 sources')
+    archive = SOC / 'filelists_v3_soc_merge_r1.zip'
     names = ['rtl.json', 'rtl.sources.txt', 'sim.json', 'sim.sources.txt']
     if args.check:
         with zipfile.ZipFile(archive) as bundle:
-            if bundle.namelist() != names or any(bundle.read(n) != (SOC/n).read_bytes() for n in names):
-                raise ValueError('Stale V3 filelist archive')
+            if bundle.namelist() != names or any(
+                    bundle.read(n) != (SOC / n).read_bytes() for n in names):
+                raise ValueError('Stale merged V3 manifest archive')
     else:
         with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as bundle:
             for name in names:
-                info = zipfile.ZipInfo(name, date_time=(2026, 10, 28, 0, 0, 0))
+                info = zipfile.ZipInfo(name, date_time=(2026, 11, 16, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
-                bundle.writestr(info, (SOC/name).read_bytes())
+                bundle.writestr(info, (SOC / name).read_bytes())
 
 
 if __name__ == '__main__':

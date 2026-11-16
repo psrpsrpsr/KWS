@@ -10,7 +10,9 @@
 
 // mux two tcdm ports to one
 
-module tcdm_arbiter_2x1
+module tcdm_arbiter_2x1 #(
+  parameter bit CANCEL_UNGRANTED_PORT1 = 1'b0
+)
 (
   input logic                   clk_i,
   input logic                   rst_ni,
@@ -105,6 +107,11 @@ module tcdm_arbiter_2x1
         tcdm_bus_o.wdata     = tcdm_bus_1_i.wdata;
         tcdm_bus_o.be        = tcdm_bus_1_i.be;
         offset_fsm_ns        = tcdm_bus_o.gnt ? WAIT_VALID_1 : WAIT_GNT_1;
+        // Only the diagnostic producer may withdraw an ungranted request.
+        if (CANCEL_UNGRANTED_PORT1 && !tcdm_bus_1_i.req) begin
+          tcdm_bus_1_i.gnt = 1'b0;
+          offset_fsm_ns = IDLE;
+        end
       end
 
       WAIT_VALID_1: begin

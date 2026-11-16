@@ -6,7 +6,15 @@
 // a fixed 64-bit AXI4 master (ID width one, ID zero).  The original blocks
 // share one clock and recovery domain. Live flush_i requests cooperative abort;
 // protocol state is flushed only after complete retirement.
-module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
+module abi2_kws_axi_top #(
+  parameter integer I2S_PER_ID=3,
+  parameter bit PER_CLK_GATING_ENABLE = 1'b0,
+  parameter bit PER_ATTR_CONFIG_VALID = 1'b0,
+  parameter logic [31:0] PER_CG_MASK = 32'hffff_ffff,
+  parameter logic [15:0] PER_RESOURCE_MASK = 16'hffff,
+  parameter logic [31:0] UDMA_ACTIVE_SLOT_MASK = 32'hffff_ffff,
+  parameter integer N_UDMA_PERIPHS = 32
+) (
   input  logic                                      clk_i,
   input  logic                                      rst_ni,
   input  logic                                      flush_i,
@@ -34,6 +42,9 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
   output logic                                      irq_o,
   output logic                                      busy_o,
   output logic [3:0]                                phase_o,
+  input  logic                                      cu_per_clk_ready_i,
+  output logic                                      cu_per_sleep_ok_o,
+  output logic                                      cu_per_wake_req_o,
 
   output logic [0:0]                                m_axi_arid,
   output logic [63:0]                               m_axi_araddr,
@@ -201,7 +212,7 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
   logic [63:0] task_input_q,task_output_q,task_descriptor_q;
   logic [31:0] task_seq_q,task_id_q,task_gen_q,task_error_q;
   logic task_stream_q,task_cancel_q;
-  logic safe_flush,stream_owner;
+  logic safe_flush,stream_owner,stream_per_sleep_ok;
   logic published,stream_busy,stream_ready,stream_done,ctrl_idle,xfer_idle,program_published_q,backend_available;
   logic [31:0] generation,stream_error,stream_samples,stream_producer,stream_phase;
   logic [255:0] image_sha;
@@ -661,6 +672,12 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
   assign dma_result_ready=csr_dma_result_ready;
   // Flush is a cooperative abort while live. Never cancel an accepted AXI transfer.
   assign safe_flush=flush_i&&cu_idle_o;
+  // Sleep permission is separate from request attribution: keep PER available
+  // throughout START/STOP, abort, quiesce and resource recovery.
+  assign cu_per_sleep_ok_o = PER_CLK_GATING_ENABLE && rst_ni && stream_per_sleep_ok &&
+                             !csr_soft_abort && !flush_i && !cu_abort_req_i &&
+                             !cu_quiesce_req_i && !cu_soc_fault_i && !task_cancel_q &&
+                             !cu_reclaim_req_i;
   assign cu_backend_cap_o=3'b100;
   assign cu_backend_audio_cap_o=AUDIO_CAP_STREAM;
   assign backend_available=published&&task_state_q==T_IDLE&&!busy_o&&!cfg_inflight&&!cfg_req_valid&&!cu_quiesce_req_i;
@@ -855,7 +872,12 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
     .rresp_i(stream_m_axi_rresp),
     .rdata_i(stream_m_axi_rdata)
   );
-  kws_soc_ctrl_master  u_ctrl_master(
+  kws_soc_ctrl_master #(
+    .PER_CLK_GATING_ENABLE(PER_CLK_GATING_ENABLE),
+    .PER_ATTR_CONFIG_VALID(PER_ATTR_CONFIG_VALID),
+    .PER_CG_MASK(PER_CG_MASK),.PER_RESOURCE_MASK(PER_RESOURCE_MASK),
+    .UDMA_ACTIVE_SLOT_MASK(UDMA_ACTIVE_SLOT_MASK),.N_UDMA_PERIPHS(N_UDMA_PERIPHS)
+  ) u_ctrl_master(
     .clk_i(clk_i),
     .rst_ni(rst_ni),
     .req_valid_i(c_req_valid),
@@ -868,6 +890,8 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
     .rsp_data_o(c_rsp_data),
     .rsp_resp_o(c_rsp_resp),
     .idle_o(ctrl_idle),
+    .per_clk_ready_i(cu_per_clk_ready_i),
+    .per_wake_req_o(cu_per_wake_req_o),
     .awaddr_o(cu_awaddr_o),
     .wdata_o(cu_wdata_o),
     .araddr_o(cu_araddr_o),
@@ -901,6 +925,7 @@ module abi2_kws_axi_top #(parameter integer I2S_PER_ID=3) (
     .reclaim_i(cu_reclaim_req_i),
     .soc_fault_i(cu_soc_fault_i||(task_cancel_q&&task_error_q==ERR_RESOURCE)),
     .busy_o(stream_busy),
+    .per_sleep_ok_o(stream_per_sleep_ok),
     .done_valid_o(stream_done),
     .done_ready_i(task_state_q==T_SRUN),
     .error_o(stream_error),

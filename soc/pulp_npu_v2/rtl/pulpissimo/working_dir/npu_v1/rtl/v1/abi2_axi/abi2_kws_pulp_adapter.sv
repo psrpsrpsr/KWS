@@ -9,7 +9,13 @@ module abi2_kws_pulp_adapter #(
   parameter bit NPU_CU_ENABLE = 1'b0,
   parameter bit NPU_AUDIO_TASK_ENABLE = 1'b0,
   parameter bit NPU_I2S_STREAM_ENABLE = 1'b0,
-  parameter int I2S_PER_ID = 3
+  parameter int I2S_PER_ID = 3,
+  parameter bit PER_CLK_GATING_ENABLE = 1'b0,
+  parameter bit PER_ATTR_CONFIG_VALID = 1'b0,
+  parameter logic [31:0] PER_CG_MASK = 32'hffff_ffff,
+  parameter logic [15:0] PER_RESOURCE_MASK = 16'hffff,
+  parameter logic [31:0] UDMA_ACTIVE_SLOT_MASK = 32'hffff_ffff,
+  parameter integer N_UDMA_PERIPHS = 32
 ) (
   // Source-clock payload/ready; system-clock active/fault. No CDC is implemented here.
   output logic soc_i2s_ready_o,
@@ -23,6 +29,9 @@ module abi2_kws_pulp_adapter #(
   input logic soc_i2s_fault_i,
   input logic clk_i,
   input logic rst_ni,
+  input logic per_clk_ready_i,
+  output logic per_sleep_ok_o,
+  output logic per_wake_req_o,
   AXI_LITE.Slave ctrl,
   AXI_BUS.Master data,
   AXI_LITE.Master soc_ctrl,
@@ -212,7 +221,15 @@ module abi2_kws_pulp_adapter #(
   assign data.w_user = '0;
   assign data.ar_user = '0;
   assign data.aw_atop = '0;
-  abi2_kws_axi_top #(.I2S_PER_ID(I2S_PER_ID)) i_npu (
+  abi2_kws_axi_top #(.I2S_PER_ID(I2S_PER_ID),
+    .PER_CLK_GATING_ENABLE(PER_CLK_GATING_ENABLE),
+    .PER_ATTR_CONFIG_VALID(PER_ATTR_CONFIG_VALID),
+    .PER_CG_MASK(PER_CG_MASK),.PER_RESOURCE_MASK(PER_RESOURCE_MASK),
+    .UDMA_ACTIVE_SLOT_MASK(UDMA_ACTIVE_SLOT_MASK),.N_UDMA_PERIPHS(N_UDMA_PERIPHS)
+  ) i_npu (
+    .cu_per_clk_ready_i(per_clk_ready_i),
+    .cu_per_sleep_ok_o(per_sleep_ok_o),
+    .cu_per_wake_req_o(per_wake_req_o),
 // SOC_CHANGE BEGIN F032_B003 | source lines 204-266 | annotated lines 212-274 | base insertion anchor after line 54
 // SOC_CHANGE NOTE F032_B003 | Wire CU/I2S to the NPU top and qualify native DMA addresses before SoC narrowing.
     .cu_awvalid_o(top_cu_awvalid_o),

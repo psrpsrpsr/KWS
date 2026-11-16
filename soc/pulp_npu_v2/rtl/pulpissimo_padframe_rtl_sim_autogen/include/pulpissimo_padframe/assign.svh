@@ -152,46 +152,6 @@
 
 
 
-`define ASSIGN_CPI0_PAD2SOC(load, driver) \
-  assign load.data0_i = driver.data0_i; \
-  assign load.data1_i = driver.data1_i; \
-  assign load.data2_i = driver.data2_i; \
-  assign load.data3_i = driver.data3_i; \
-  assign load.data4_i = driver.data4_i; \
-  assign load.data5_i = driver.data5_i; \
-  assign load.data6_i = driver.data6_i; \
-  assign load.data7_i = driver.data7_i; \
-  assign load.data8_i = driver.data8_i; \
-  assign load.data9_i = driver.data9_i; \
-  assign load.hsync_i = driver.hsync_i; \
-  assign load.pclk_i = driver.pclk_i; \
-  assign load.vsync_i = driver.vsync_i; \
-
-
-
-
-`define ASSIGN_SDIO0_PAD2SOC(load, driver) \
-  assign load.sdcmd_in = driver.sdcmd_in; \
-  assign load.sddata_in[0] = driver.sddata0_in; \
-  assign load.sddata_in[1] = driver.sddata1_in; \
-  assign load.sddata_in[2] = driver.sddata2_in; \
-  assign load.sddata_in[3] = driver.sddata3_in; \
-
-`define ASSIGN_SDIO0_SOC2PAD(load, driver) \
-  assign load.sdclk_out = driver.sdclk_out; \
-  assign load.sdcmd_oen = driver.sdcmd_oen; \
-  assign load.sdcmd_out = driver.sdcmd_out; \
-  assign load.sddata0_oen = driver.sddata_oen[0]; \
-  assign load.sddata0_out = driver.sddata_out[0]; \
-  assign load.sddata1_oen = driver.sddata_oen[1]; \
-  assign load.sddata1_out = driver.sddata_out[1]; \
-  assign load.sddata2_oen = driver.sddata_oen[2]; \
-  assign load.sddata2_out = driver.sddata_out[2]; \
-  assign load.sddata3_oen = driver.sddata_oen[3]; \
-  assign load.sddata3_out = driver.sddata_out[3]; \
-
-
-
 `define ASSIGN_I2S0_PAD2SOC(load, driver) \
   assign load.master_sck_in = driver.master_sck_in; \
   assign load.master_ws_in = driver.master_ws_in; \

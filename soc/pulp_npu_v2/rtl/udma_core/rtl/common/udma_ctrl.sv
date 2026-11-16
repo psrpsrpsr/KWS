@@ -30,7 +30,8 @@ module udma_ctrl
   #(
     parameter L2_AWIDTH_NOAL = 15,
     parameter TRANS_SIZE     = 15,
-    parameter N_PERIPHS      = 6
+    parameter N_PERIPHS      = 6,
+    parameter logic [N_PERIPHS-1:0] PERIPH_ACTIVE = '1
     )
    (
 	  input  logic         	                          clk_i,
@@ -132,7 +133,7 @@ module udma_ctrl
             begin
                 case (s_wr_addr)
                 `REG_CG:
-                    r_cg   <= cfg_data_i[N_PERIPHS-1:0];
+                    r_cg   <= cfg_data_i[N_PERIPHS-1:0] & PERIPH_ACTIVE;
                 `REG_RST:
                     r_rst  <= cfg_data_i[N_PERIPHS-1:0];
                 `REG_CFG_EVT:
@@ -151,8 +152,8 @@ module udma_ctrl
 // SOC_CHANGE BEGIN F036_B004 | source lines 142-144 | annotated lines 153-155 | base insertion anchor after line 131
 // SOC_CHANGE NOTE F036_B004 | Arbitrate managed clock set/clear operations and reject locked global configuration writes.
             if (cg_set_valid_i || cg_clr_valid_i)
-                r_cg <= (r_cg & ~(cg_clr_mask_i & {N_PERIPHS{cg_clr_valid_i}})) |
-                        (cg_set_mask_i & {N_PERIPHS{cg_set_valid_i}});
+                r_cg <= ((r_cg & ~(cg_clr_mask_i & {N_PERIPHS{cg_clr_valid_i}})) |
+                         (cg_set_mask_i & {N_PERIPHS{cg_set_valid_i}})) & PERIPH_ACTIVE;
 // SOC_CHANGE END F036_B004 | annotated lines 153-155
         end
     end //always

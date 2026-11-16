@@ -122,12 +122,6 @@ module tb_pulp_simple;
   wire                     w_pad_clk_byp_en;
   wire                     w_pad_reset_n;
   wire [1:0]               w_bootsel;
-  wire [1:0]               w_pad_hyper_csn;
-  wire                     w_pad_hyper_reset_n;
-  wire                     w_pad_hyper_ck;
-  wire                     w_pad_hyper_ckn;
-  wire [7:0]               w_pad_hyper_dq;
-  wire                     w_pad_hyper_rwds;
   wire                     w_pad_jtag_tck;
   wire                     w_pad_jtag_tdi;
   wire                     w_pad_jtag_tdo;
@@ -150,15 +144,6 @@ module tb_pulp_simple;
   logic                    s_uart_rx_en = 1'b1;
   logic                    s_uart_chip2vip; // (from chip to TB) Connected to pad_io[0]
   logic                    s_uart_vip2chip; // (from TB to chip) Connected to pad_io[1]
-  // HyperBus
-  logic                    s_hyper_ck;
-  logic                    s_hyper_ckn;
-  logic [1:0]              s_hyper_csn;
-  logic                    s_hyper_reset_n;
-  logic                    s_hyper_rwds;
-  logic [7:0]              s_hyper_dq_from_chip;
-  logic [7:0]              s_hyper_dq_to_chip = '0;
-  logic [7:0]              s_hyper_dq_tx_en = '0;
 
   //////////////////////
   // Wire Assignments //
@@ -180,14 +165,6 @@ module tb_pulp_simple;
   // UART
   assign s_uart_chip2vip = w_pad_io[0];
   assign w_pad_io[1] = s_uart_vip2chip;
-
-  // HyperBus (Not used at this point)
-  assign s_hyper_ck = w_pad_hyper_ck;
-  assign s_hyper_ckn = w_pad_hyper_ckn;
-  for (genvar i = 0; i < 8; i++) begin: gen_assign_hyper_dq_wires
-    assign s_hyper_dq_from_chip[i] = w_pad_hyper_dq[i];
-    assign w_pad_hyper_dq[i]       = s_hyper_dq_tx_en[i]? s_hyper_dq_to_chip: 1'bz;
-  end
 
 
   ////////////////////////////////
@@ -236,12 +213,6 @@ module tb_pulp_simple;
     .pad_jtag_tdo      ( w_pad_jtag_tdo      ),
     .pad_jtag_tms      ( w_pad_jtag_tms      ),
     .pad_jtag_trstn    ( w_pad_jtag_trstn    ),
-    .pad_hyper_csn     ( w_pad_hyper_csn     ),
-    .pad_hyper_reset_n ( w_pad_hyper_reset_n ),
-    .pad_hyper_ck      ( w_pad_hyper_ck      ),
-    .pad_hyper_ckn     ( w_pad_hyper_ckn     ),
-    .pad_hyper_dq      ( w_pad_hyper_dq      ),
-    .pad_hyper_rwds    ( w_pad_hyper_rwds    ),
     .pad_io            ( w_pad_io            )
   );
 

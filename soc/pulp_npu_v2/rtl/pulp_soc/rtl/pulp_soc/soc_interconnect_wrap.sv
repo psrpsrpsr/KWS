@@ -31,6 +31,8 @@ module soc_interconnect_wrap
   import pkg_soc_interconnect::addr_map_rule_t;
   #(
     parameter bit NPU_CU_ENABLE = 1'b0,
+    parameter bit PER_CLK_GATING_ENABLE = 1'b0,
+    parameter logic [31:0] PER_CG_MASK = '0,
   parameter bit NPU_AUDIO_TASK_ENABLE = 1'b0,
   parameter bit NPU_I2S_STREAM_ENABLE = 1'b0,
   parameter int unsigned NPU_RECLAIM_TIMEOUT_CYCLES = 65535,
@@ -86,6 +88,10 @@ module soc_interconnect_wrap
   input logic  npu_quiesce_req_i,
   output logic  npu_quiesce_ack_o,
   APB.Slave resource_ctrl,
+  input logic per_clk_ready_i,
+  input logic per_udma_wake_req_i,
+  output logic per_sleep_req_o,
+  output logic [3:0] per_debug_flags_o,
   input logic [15:0] resource_present_i,
   input logic [15:0] resource_supported_i,
   input logic [15:0] resource_idle_i,
@@ -196,6 +202,13 @@ module soc_interconnect_wrap
   logic [5:0][31:0] source_fault_addr;
   logic [5:0][3:0] source_fault_reason;
   logic [15:0] clock_ready;
+  logic per_sleep_ok;
+  logic per_wake_req;
+  logic per_manager_wake_req;
+  logic [15:0] per_sleep_resources;
+  localparam logic [15:0] PER_RESOURCE_MASK = 16'h0003 |
+      ((udma_cfg_pkg::N_I2C > 0) ? 16'h0004 : 16'h0000) |
+      (((PER_CG_MASK & udma_cfg_pkg::I2S_SLOT_MASK) != 0) ? 16'h0010 : 16'h0000);
   logic  cpu_cmd_valid;
   logic  cpu_cmd_ready;
   logic [1:0] cpu_cmd_op;
@@ -499,11 +512,21 @@ module soc_interconnect_wrap
 
   abi2_kws_pulp_adapter #(
     .NPU_CU_ENABLE(NPU_CU_ENABLE),
+    .PER_CLK_GATING_ENABLE(PER_CLK_GATING_ENABLE),
+    // Use the concrete populated slots and clock/resource ownership from this build.
+    .PER_ATTR_CONFIG_VALID(1'b1),
+    .PER_CG_MASK(PER_CG_MASK),
+    .PER_RESOURCE_MASK(PER_RESOURCE_MASK),
+    .UDMA_ACTIVE_SLOT_MASK(udma_cfg_pkg::ACTIVE_SLOT_MASK),
+    .N_UDMA_PERIPHS(udma_cfg_pkg::N_PERIPHS),
     .NPU_I2S_STREAM_ENABLE(I2S_STREAM_BUILD_AVAILABLE),
     .NPU_AUDIO_TASK_ENABLE(NPU_AUDIO_TASK_ENABLE),
     .I2S_PER_ID(udma_cfg_pkg::PER_ID_I2S),
     .SOC_ID_W(AXI_IN_ID_WIDTH)
   ) i_npu (
+    .per_clk_ready_i(per_clk_ready_i),
+    .per_sleep_ok_o(per_sleep_ok),
+    .per_wake_req_o(per_wake_req),
     .i2s_attached_o(npu_top_i2s_attached),
     .soc_i2s_ready_o(i2s_stream_ready_o),
 
@@ -900,7 +923,7 @@ module soc_interconnect_wrap
     .present_i(resource_present_i),
     .supported_i(resource_supported_i),
     .periph_idle_i(resource_idle_i),
-    .periph_fault_i(resource_fault_i | (16'h00ff & {16{source_fault[2] || source_fault[3]}})),
+    .periph_fault_i(resource_fault_i | (resource_present_i & 16'h00ff & {16{source_fault[2] || source_fault[3]}})),
     .clock_ready_i(clock_ready),
     .guard_busy_i(guard_busy),
     .event_pending_i(event_pending),
@@ -927,9 +950,16 @@ module soc_interconnect_wrap
     .npu_stop_req_o(npu_stop_req),
     .fault_irq_o(manager_irq)
   );
-  soc_resource_apb #(.PULP_N_I2C(udma_cfg_pkg::N_I2C), .PULP_N_I2S(udma_cfg_pkg::N_I2S)) i_resource_apb (
+  soc_resource_apb #(
+    .PULP_N_I2C(udma_cfg_pkg::N_I2C),
+    .PULP_N_I2S(udma_cfg_pkg::N_I2S),
+    .PER_RESOURCE_MASK(PER_CLK_GATING_ENABLE ? PER_RESOURCE_MASK : 16'b0),
+    .PER_CG_MASK(PER_CLK_GATING_ENABLE ? PER_CG_MASK : 32'b0)
+  ) i_resource_apb (
     .clk_i(clk_i),
     .rst_ni(rst_ni),
+    .per_clk_ready_i(per_clk_ready_i),
+    .per_wake_req_o(per_manager_wake_req),
     .psel_i(resource_ctrl.psel),
     .penable_i(resource_ctrl.penable),
     .pwrite_i(resource_ctrl.pwrite),
@@ -990,6 +1020,23 @@ module soc_interconnect_wrap
     .cfg_ready_i(cfg_ready),
     .cfg_rdata_i(cfg_rdata),
     .cfg_error_i(cfg_error)
+  );
+  // A disabled leaf and its low acknowledgement permit the shared root to stop.
+  // Ungoverned leaves have no separate idle proof and keep PER on while enabled.
+  assign per_sleep_resources = guard_busy | freeze | npu_owned | fault_mask |
+                               resource_fault_i | event_pending;
+  assign per_debug_flags_o = {|(per_sleep_resources & PER_RESOURCE_MASK),
+                              per_sleep_ok, per_manager_wake_req, per_wake_req};
+  soc_per_sleep_guard #(
+    .PER_CG_MASK(PER_CG_MASK),
+    .PER_RESOURCE_MASK(PER_RESOURCE_MASK)
+  ) i_per_sleep_guard (
+    .sleep_ok_i(PER_CLK_GATING_ENABLE && per_sleep_ok),
+    .wake_req_i(per_wake_req || per_udma_wake_req_i || per_manager_wake_req),
+    .cg_value_i(udma_cg_value_i),
+    .cg_ack_i(udma_cg_ack_i),
+    .resource_busy_i(per_sleep_resources),
+    .sleep_req_o(per_sleep_req_o)
   );
   npu_event_collector #(.PULP_N_I2C(udma_cfg_pkg::N_I2C), .PULP_N_I2S(udma_cfg_pkg::N_I2S), .EVENT_SUPPORTED(160'hf | ((udma_cfg_pkg::N_I2S > 0) ? (160'h3 << (udma_cfg_pkg::PER_ID_I2S*4)) : 160'h0)), .EVENT_LEVEL(160'h0)) i_event_collector (
     .clk_i(clk_i),
@@ -1058,11 +1105,8 @@ module soc_interconnect_wrap
     clock_ready[0] = udma_cg_ack_i[udma_cfg_pkg::PER_ID_UART];
     clock_ready[1] = udma_cg_ack_i[udma_cfg_pkg::PER_ID_QSPIM];
     if (udma_cfg_pkg::N_I2C != 0) clock_ready[2] = udma_cg_ack_i[udma_cfg_pkg::PER_ID_I2C];
-    clock_ready[3] = udma_cg_ack_i[udma_cfg_pkg::PER_ID_SDIO];
     if (udma_cfg_pkg::N_I2S != 0) clock_ready[4] = udma_cg_ack_i[udma_cfg_pkg::PER_ID_I2S];
-    clock_ready[5] = udma_cg_ack_i[udma_cfg_pkg::PER_ID_CPI];
-    clock_ready[6] = udma_cg_ack_i[udma_cfg_pkg::PER_ID_HYPER] && udma_cg_ack_i[udma_cfg_pkg::PER_ID_HYPER+1];
-    clock_ready[7] = udma_cg_ack_i[udma_cfg_pkg::PER_ID_FILTER];
+    if (PER_CLK_GATING_ENABLE && !per_clk_ready_i) clock_ready &= ~PER_RESOURCE_MASK;
   end
 // SOC_CHANGE END F026_B011 | annotated lines 596-1053
   // synthesis translate_off

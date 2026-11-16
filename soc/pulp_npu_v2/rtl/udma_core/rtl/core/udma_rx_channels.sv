@@ -41,7 +41,9 @@ module udma_rx_channels
     parameter STREAM_ID_WIDTH    = 2,
     parameter N_STREAMS         = 4,
     parameter N_LIN_CHANNELS    = 8,
-    parameter N_EXT_CHANNELS    = 8
+    parameter N_EXT_CHANNELS    = 8,
+    localparam N_STREAMS_IF = (N_STREAMS > 0) ? N_STREAMS : 1,
+    localparam N_EXT_CHANNELS_IF = (N_EXT_CHANNELS > 0) ? N_EXT_CHANNELS : 1
     )
    (
     input  logic	                         clk_i,
@@ -70,10 +72,10 @@ module udma_rx_channels
     output logic [N_LIN_CHANNELS-1:0][31:0] commit_count_o,
 // SOC_CHANGE END F040_B002 | annotated lines 61-70
 
-    UDMA_EXT_CH.rx_out                     str_ch[N_STREAMS-1:0],
-    UDMA_EXT_CH.tx_in                      str_ext_ch[N_STREAMS-1:0],
+    UDMA_EXT_CH.rx_out                     str_ch[N_STREAMS_IF-1:0],
+    UDMA_EXT_CH.tx_in                      str_ext_ch[N_STREAMS_IF-1:0],
     UDMA_LIN_CH.rx_in                      lin_ch[N_LIN_CHANNELS-1:0],
-    UDMA_EXT_CH.rx_in                      ext_ch[N_EXT_CHANNELS-1:0],
+    UDMA_EXT_CH.rx_in                      ext_ch[N_EXT_CHANNELS_IF-1:0],
 
     input logic [32-L2_AWIDTH_NOAL-1:0]    l2_dest_i
     );
@@ -109,16 +111,16 @@ module udma_rx_channels
     ch_datasize_t     [N_LIN_CHANNELS-1:0] s_lin_datasize;
     logic             [N_LIN_CHANNELS-1:0] s_lin_ready;
 
-    ch_data_t         [N_EXT_CHANNELS-1:0] s_ext_datarx;
-    ch_dest_t         [N_EXT_CHANNELS-1:0] s_ext_destination;
-    ch_datasize_t     [N_EXT_CHANNELS-1:0] s_ext_datasize;
-    logic             [N_EXT_CHANNELS-1:0] s_ext_ready;
+    ch_data_t         [N_EXT_CHANNELS_IF-1:0] s_ext_datarx;
+    ch_dest_t         [N_EXT_CHANNELS_IF-1:0] s_ext_destination;
+    ch_datasize_t     [N_EXT_CHANNELS_IF-1:0] s_ext_datasize;
+    logic             [N_EXT_CHANNELS_IF-1:0] s_ext_ready;
 
-    ch_addr_t         [N_EXT_CHANNELS-1:0] s_ext_addr     ;
-    ch_stream_t       [N_EXT_CHANNELS-1:0] s_ext_stream   ;
-    ch_streamid_t     [N_EXT_CHANNELS-1:0] s_ext_stream_id;
-    logic             [N_EXT_CHANNELS-1:0] s_ext_sot      ;
-    logic             [N_EXT_CHANNELS-1:0] s_ext_eot      ;
+    ch_addr_t         [N_EXT_CHANNELS_IF-1:0] s_ext_addr     ;
+    ch_stream_t       [N_EXT_CHANNELS_IF-1:0] s_ext_stream   ;
+    ch_streamid_t     [N_EXT_CHANNELS_IF-1:0] s_ext_stream_id;
+    logic             [N_EXT_CHANNELS_IF-1:0] s_ext_sot      ;
+    logic             [N_EXT_CHANNELS_IF-1:0] s_ext_eot      ;
 
 
 
@@ -178,7 +180,7 @@ module udma_rx_channels
     logic                                  s_stream_use_buff;
     logic             [STREAM_ID_WIDTH-1:0] s_stream_id;
 
-    logic                  [N_STREAMS-1:0] s_stream_ready;
+    logic                  [N_STREAMS_IF-1:0] s_stream_ready;
     logic                 [DATA_WIDTH-1:0] s_stream_data;
     logic             [STREAM_ID_WIDTH-1:0] s_stream_dest;
     logic                            [1:0] s_stream_size;
@@ -228,7 +230,6 @@ module udma_rx_channels
 // SOC_CHANGE BEGIN F040_B004 | source lines 219-220 | annotated lines 230-231 | base lines 200-201
 // SOC_CHANGE NOTE F040_B004 | Carry channel/epoch tags through RX pipelines and retire writes using actual L2 responses.
     assign s_fifoin        = {s_grant_log,pipe_epoch,s_eot,1'b1,s_bytes,s_stream_storel2,s_stream_id,r_dest,r_size,s_addr[L2_AWIDTH_NOAL-1:0],r_data};
-    assign s_fifoin_stream = {s_grant_log,s_sot,s_eot,r_dest,r_size,r_data};
 // SOC_CHANGE END F040_B004 | annotated lines 230-231
 
     // unpacking fifo output stream
@@ -250,13 +251,7 @@ module udma_rx_channels
 
     assign l2_be_o   = s_l2_be;
 
-    assign s_stream_sot  = s_fifoout_stream[INTFIFO_FILTER_SIZE-LOG_N_CHANNELS-1];
-    assign s_stream_eot  = s_fifoout_stream[INTFIFO_FILTER_SIZE-LOG_N_CHANNELS-2];
-    assign s_stream_dest = s_fifoout_stream[DATA_WIDTH+DATASIZE_BITS+DEST_SIZE-1:DATA_WIDTH+DATASIZE_BITS];
 // SOC_CHANGE END F040_B005 | annotated lines 243-255
-    assign s_stream_size = s_fifoout_stream[DATA_WIDTH+DATASIZE_BITS-1:DATA_WIDTH];
-    assign s_stream_data = s_fifoout_stream[DATA_WIDTH-1:0];
-    assign s_stream_ready_demux = s_stream_ready[s_stream_dest];
 
     assign s_stream_storel2 = s_is_stream & s_stream_use_buff;  //stream is going to L2 buffer
     assign s_stream_direct  = s_is_stream & !s_stream_use_buff; //stream is going directly to streaming unit
@@ -307,7 +302,6 @@ module udma_rx_channels
 
 
     assign {l2_source,l2_epoch,l2_eot,l2_word_last} = s_fifoout[INTFIFO_L2_SIZE-1 -: TAG_BITS];
-    assign stream_source = s_fifoout_stream[INTFIFO_FILTER_SIZE-1 -: LOG_N_CHANNELS];
     always_comb begin
       pipe_epoch = 0;
       for (int n=0; n<N_LIN_CHANNELS; n++)
@@ -357,21 +351,60 @@ module udma_rx_channels
         .ready_o    ( s_sample_indata_l2 )
         );
 
-    io_generic_fifo #(
-      .DATA_WIDTH(INTFIFO_FILTER_SIZE),
-      .BUFFER_DEPTH(4)
-      ) u_filter_fifo (
-        .clk_i      ( clk_i                  ),
-        .rstn_i     ( rstn_i                 ),
-        .elements_o ( ),
-        .clr_i      ( 1'b0                   ),
-        .data_o     ( s_fifoout_stream       ),
-        .valid_o    ( s_stream_valid         ),
-        .ready_i    ( s_stream_ready_demux   ),
-        .valid_i    ( s_push_filter          ),
-        .data_i     ( s_fifoin_stream        ),
-        .ready_o    ( s_sample_indata_stream )
-        );
+    if (N_STREAMS > 0) begin : gen_legacy_stream_fifo
+      assign s_fifoin_stream = {s_grant_log,s_sot,s_eot,r_dest,r_size,r_data};
+      assign stream_source = s_fifoout_stream[INTFIFO_FILTER_SIZE-1 -: LOG_N_CHANNELS];
+      assign s_stream_sot  = s_fifoout_stream[INTFIFO_FILTER_SIZE-LOG_N_CHANNELS-1];
+      assign s_stream_eot  = s_fifoout_stream[INTFIFO_FILTER_SIZE-LOG_N_CHANNELS-2];
+      assign s_stream_dest = s_fifoout_stream[DATA_WIDTH+DATASIZE_BITS+DEST_SIZE-1:DATA_WIDTH+DATASIZE_BITS];
+      assign s_stream_size = s_fifoout_stream[DATA_WIDTH+DATASIZE_BITS-1:DATA_WIDTH];
+      assign s_stream_data = s_fifoout_stream[DATA_WIDTH-1:0];
+      assign s_stream_ready_demux = s_stream_ready[s_stream_dest];
+
+      io_generic_fifo #(
+        .DATA_WIDTH(INTFIFO_FILTER_SIZE),
+        .BUFFER_DEPTH(4)
+        ) u_filter_fifo (
+          .clk_i      ( clk_i                  ),
+          .rstn_i     ( rstn_i                 ),
+          .elements_o ( ),
+          .clr_i      ( 1'b0                   ),
+          .data_o     ( s_fifoout_stream       ),
+          .valid_o    ( s_stream_valid         ),
+          .ready_i    ( s_stream_ready_demux   ),
+          .valid_i    ( s_push_filter          ),
+          .data_i     ( s_fifoin_stream        ),
+          .ready_o    ( s_sample_indata_stream )
+          );
+
+    end else begin : gen_no_legacy_stream
+      assign s_sample_indata_stream = 1'b1;
+      assign s_stream_valid = 1'b0;
+      assign s_stream_ready_demux = 1'b0;
+      assign stream_source = '0;
+
+      assign str_ch[0].addr = '0;
+      assign str_ch[0].datasize = '0;
+      assign str_ch[0].destination = '0;
+      assign str_ch[0].stream = '0;
+      assign str_ch[0].stream_id = '0;
+      assign str_ch[0].sot = 1'b0;
+      assign str_ch[0].eot = 1'b0;
+      assign str_ch[0].valid = 1'b0;
+      assign str_ch[0].data = '0;
+
+      assign str_ext_ch[0].req = 1'b0;
+      assign str_ext_ch[0].addr = '0;
+      assign str_ext_ch[0].datasize = '0;
+      assign str_ext_ch[0].destination = '0;
+      assign str_ext_ch[0].stream = '0;
+      assign str_ext_ch[0].stream_id = '0;
+      assign str_ext_ch[0].ready = 1'b0;
+    end
+
+    if (N_EXT_CHANNELS == 0) begin : gen_no_ext_rx
+      assign ext_ch[0].ready = 1'b0;
+    end
 
     genvar j;
     generate
@@ -497,9 +530,9 @@ module udma_rx_channels
         begin
           s_addr      = s_lin_curr_addr[i];
           s_bytes     = s_lin_curr_bytes[i];
-          s_is_stream = s_stream_cfg[i][1];
-          s_stream_use_buff  = s_stream_cfg[i][0];
-          s_stream_id = s_lin_stream_id_cfg[i];
+          s_is_stream = (N_STREAMS > 0) && s_stream_cfg[i][1];
+          s_stream_use_buff  = (N_STREAMS > 0) && s_stream_cfg[i][0];
+          s_stream_id = (N_STREAMS > 0) ? s_lin_stream_id_cfg[i] : '0;
 // SOC_CHANGE BEGIN F040_B010 | source lines 475-475 | annotated lines 504-504 | base lines 428-428
 // SOC_CHANGE NOTE F040_B010 | Carry channel/epoch tags through RX pipelines and retire writes using actual L2 responses.
           s_eot       = ch_last[i];
@@ -513,9 +546,9 @@ module udma_rx_channels
         begin
           s_addr      = r_ext_addr;
           s_bytes     = s_default_bytes;
-          s_is_stream = r_ext_stream[1];
-          s_stream_use_buff  = r_ext_stream[0];
-          s_stream_id = r_ext_stream_id;
+          s_is_stream = (N_STREAMS > 0) && r_ext_stream[1];
+          s_stream_use_buff  = (N_STREAMS > 0) && r_ext_stream[0];
+          s_stream_id = (N_STREAMS > 0) ? r_ext_stream_id : '0;
           s_sot       = r_ext_sot;
           s_eot       = r_ext_eot;
         end

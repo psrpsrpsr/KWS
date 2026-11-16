@@ -1,0 +1,20 @@
+{
+  "collection_complete": true,
+  "files": 14785,
+  "staging_crc_and_all_member_hashes_verified": true,
+  "release_copy": {
+    "evidence.zip": {
+      "bytes": 42681290,
+      "sha256": "d86e18012ee20812e6fe0e243daf702b7b9a43f6caa5e56eff49464fb6bbb1cb",
+      "copy_verified": true
+    },
+    "source_snapshot.zip": {
+      "bytes": 5487988,
+      "sha256": "01fe2b5dd466ec8b6da800f2182ffb0b185ea389f3f4a4c3a33901a10d2da6b9",
+      "copy_verified": true
+    }
+  },
+  "full_cpu_acceptance": "NOT_COMPLETED",
+  "remote_source_upload": false,
+  "git_push": false
+}

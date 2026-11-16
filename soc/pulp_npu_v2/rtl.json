@@ -707,116 +707,6 @@
       ]
     ],
     "incdirs": [
-      "rtl/pulpissimo/hw/includes",
-      "rtl/uvm_1_2"
-    ],
-    "files": [
-      "rtl/udma_camera/rtl/cpi_pkg.sv",
-      "rtl/udma_camera/rtl/camera_reg_if.sv",
-      "rtl/udma_camera/rtl/camera_if.sv",
-      "rtl/udma_camera/rtl/udma_cpi_wrap.sv"
-    ]
-  },
-  {
-    "file_type": "verilog",
-    "defines": [
-      [
-        "TARGET_RTL",
-        null
-      ],
-      [
-        "TARGET_RTL_SIM",
-        null
-      ]
-    ],
-    "incdirs": [
-      "rtl/pulpissimo/hw/includes",
-      "rtl/uvm_1_2"
-    ],
-    "files": [
-      "rtl/udma_filter/rtl/filter_pkg.sv",
-      "rtl/udma_filter/rtl/udma_filter_au.sv",
-      "rtl/udma_filter/rtl/udma_filter_bincu.sv",
-      "rtl/udma_filter/rtl/udma_filter_reg_if.sv",
-      "rtl/udma_filter/rtl/udma_filter_rx_dataout.sv",
-      "rtl/udma_filter/rtl/udma_filter_tx_datafetch.sv",
-      "rtl/udma_filter/rtl/udma_filter.sv",
-      "rtl/udma_filter/rtl/udma_filter_wrap.sv"
-    ]
-  },
-  {
-    "file_type": "verilog",
-    "defines": [
-      [
-        "TARGET_RTL",
-        null
-      ],
-      [
-        "TARGET_RTL_SIM",
-        null
-      ]
-    ],
-    "incdirs": [
-      "rtl/udma_hyper/udma-hyperbus/src",
-      "rtl/pulpissimo/hw/includes",
-      "rtl/uvm_1_2"
-    ],
-    "files": [
-      "rtl/udma_hyper/udma-hyperbus/src/hyper_pkg.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/cdc_fifo_gray_hyper.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/graycode_hyper.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/clock_diff_out.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/clk_gen_hyper.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/onehot_to_bin_hyper.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/ddr_out.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/read_clk_rwds.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/hyperbus_phy.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/cmd_addr_gen.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/ddr_in.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/udma_hyper_reg_if_common.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/udma_hyper_reg_if_mulid.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/udma_rxbuffer.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/udma_txbuffer.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/udma_hyper_ctrl.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/udma_hyperbus_mulid.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/hyper_unpack.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/udma_cfg_outbuff.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/hyperbus_mux_generic.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/hyper_twd_trans_spliter.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/hyper_rr_flag_req.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/hyper_arbiter.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/hyper_arb_primitive.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/io_generic_fifo_hyper.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/udma_dc_fifo_hyper.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/dc_token_ring_fifo_din_hyper.v",
-      "rtl/udma_hyper/udma-hyperbus/src/dc_token_ring_fifo_dout_hyper.v",
-      "rtl/udma_hyper/udma-hyperbus/src/dc_token_ring_hyper.v",
-      "rtl/udma_hyper/udma-hyperbus/src/dc_data_buffer_hyper.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/dc_full_detector_hyper.v",
-      "rtl/udma_hyper/udma-hyperbus/src/dc_synchronizer_hyper.v",
-      "rtl/udma_hyper/udma-hyperbus/src/udma_cmd_queue.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/udma_hyper_busy.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/udma_hyper_busy_phy.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/udma_hyper_top.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/udma_hyper_wrap.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/hyper_macro_bridge.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/hyper_macro.sv",
-      "rtl/udma_hyper/udma-hyperbus/src/hyperbus_delay_line.sv"
-    ]
-  },
-  {
-    "file_type": "verilog",
-    "defines": [
-      [
-        "TARGET_RTL",
-        null
-      ],
-      [
-        "TARGET_RTL_SIM",
-        null
-      ]
-    ],
-    "incdirs": [
       "rtl/udma_i2c/rtl",
       "rtl/pulpissimo/hw/includes",
       "rtl/uvm_1_2"
@@ -893,35 +783,6 @@
       "rtl/udma_qspi/rtl/udma_spim_txrx.sv",
       "rtl/udma_qspi/rtl/udma_spim_top.sv",
       "rtl/udma_qspi/rtl/udma_qspi_wrap.sv"
-    ]
-  },
-  {
-    "file_type": "verilog",
-    "defines": [
-      [
-        "TARGET_RTL",
-        null
-      ],
-      [
-        "TARGET_RTL_SIM",
-        null
-      ]
-    ],
-    "incdirs": [
-      "rtl/common_cells/include",
-      "rtl/pulpissimo/hw/includes",
-      "rtl/uvm_1_2"
-    ],
-    "files": [
-      "rtl/udma_sdio/rtl/sdio_pkg.sv",
-      "rtl/udma_sdio/rtl/sdio_crc16.sv",
-      "rtl/udma_sdio/rtl/sdio_crc7.sv",
-      "rtl/udma_sdio/rtl/udma_sdio_reg_if.sv",
-      "rtl/udma_sdio/rtl/sdio_txrx_cmd.sv",
-      "rtl/udma_sdio/rtl/sdio_txrx_data.sv",
-      "rtl/udma_sdio/rtl/sdio_txrx.sv",
-      "rtl/udma_sdio/rtl/udma_sdio_top.sv",
-      "rtl/udma_sdio/rtl/udma_sdio_wrap.sv"
     ]
   },
   {
@@ -1692,6 +1553,11 @@
       "rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_apb.v",
       "rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v",
       "rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_task_mailbox.sv",
+      "rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_per_apb_gate.v",
+      "rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_per_sleep_guard.v",
+      "rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+      "rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+      "rtl/pulp_soc/rtl/pulp_soc/soc_debug_per_guard.v",
       "rtl/pulp_soc/rtl/pulp_soc/soc_interconnect_wrap.sv",
       "rtl/pulp_soc/rtl/pulp_soc/soc_ctrl_reg/src/soc_ctrl_reg_pkg.sv",
       "rtl/pulp_soc/rtl/pulp_soc/soc_ctrl_reg/src/soc_ctrl_reg_top.sv",
@@ -1891,6 +1757,7 @@
       "rtl/uvm_1_2"
     ],
     "files": [
+      "rtl/pulpissimo/hw/soc_per_root_gate.v",
       "rtl/pulpissimo/hw/soc_domain.sv",
       "rtl/pulpissimo/hw/pulpissimo.sv"
     ]

@@ -38,12 +38,6 @@ module padframe_adapter #(
   inout wire               pad_jtag_tms,
   inout wire               pad_jtag_tdi,
   inout wire               pad_jtag_tdo,
-  inout wire [1:0]         pad_hyper_csn,
-  inout wire               pad_hyper_reset_n,
-  inout wire               pad_hyper_ck,
-  inout wire               pad_hyper_ckn,
-  inout wire [7:0]         pad_hyper_dq,
-  inout wire               pad_hyper_rwds,
   inout wire [NGPIO-1:0]   pad_io,
   // SoC IO Signals
   output logic             ref_clk_o,
@@ -76,21 +70,13 @@ module padframe_adapter #(
 // SOC_CHANGE NOTE F028_B001 | Connect optional I2C/I2S instances with safe tie-offs for absent interfaces.
   input                    i2c_pkg::i2c_to_pad_t [udma_cfg_pkg::N_I2C_PAD-1:0] i2c_to_pad_i,
   output                   i2c_pkg::pad_to_i2c_t [udma_cfg_pkg::N_I2C_PAD-1:0] pad_to_i2c_o,
-  // SDIO
-  input                    sdio_pkg::sdio_to_pad_t [udma_cfg_pkg::N_SDIO-1:0] sdio_to_pad_i,
-  output                   sdio_pkg::pad_to_sdio_t [udma_cfg_pkg::N_SDIO-1:0] pad_to_sdio_o,
   // I2S
   input                    i2s_pkg::i2s_to_pad_t [udma_cfg_pkg::N_I2S_PAD-1:0] i2s_to_pad_i,
   output                   i2s_pkg::pad_to_i2s_t [udma_cfg_pkg::N_I2S_PAD-1:0] pad_to_i2s_o,
 // SOC_CHANGE END F028_B001 | annotated lines 77-84
   // QSPI
   input                    qspi_pkg::qspi_to_pad_t [udma_cfg_pkg::N_QSPIM-1:0] qspi_to_pad_i,
-  output                   qspi_pkg::pad_to_qspi_t [udma_cfg_pkg::N_QSPIM-1:0] pad_to_qspi_o,
-  // CPI
-  output                   cpi_pkg::pad_to_cpi_t [udma_cfg_pkg::N_CPI-1:0] pad_to_cpi_o,
-  // HYPER
-  input                    hyper_pkg::hyper_to_pad_t [udma_cfg_pkg::N_HYPER-1:0] hyper_to_pad_i,
-  output                   hyper_pkg::pad_to_hyper_t [udma_cfg_pkg::N_HYPER-1:0] pad_to_hyper_o
+  output                   qspi_pkg::pad_to_qspi_t [udma_cfg_pkg::N_QSPIM-1:0] pad_to_qspi_o
 );
   import pkg_pulpissimo_padframe::*;
   `include "pulpissimo_padframe/assign.svh"
@@ -136,9 +122,6 @@ module padframe_adapter #(
 // SOC_CHANGE BEGIN F028_B002 | source lines 133-143 | annotated lines 138-148 | base lines 133-143
 // SOC_CHANGE NOTE F028_B002 | Connect optional I2C/I2S instances with safe tie-offs for absent interfaces.
   localparam N_CONNECTED_I2C   = udma_cfg_pkg::N_I2C;
-  localparam N_CONNECTED_SDIO  = 1;
-  localparam N_CONNECTED_CPI   = 1;
-  localparam N_CONNECTED_HYPER = 1;
   localparam N_CONNECTED_I2S = udma_cfg_pkg::N_I2S;
 
   if (udma_cfg_pkg::N_QSPIM != N_CONNECTED_QSPIM)
@@ -148,12 +131,6 @@ module padframe_adapter #(
   if (udma_cfg_pkg::N_I2C > 1)
 // SOC_CHANGE END F028_B002 | annotated lines 138-148
     $error("The number of I2C is %0d but we are only connecting %0d. Please change the padframe wrapper file.", udma_cfg_pkg::N_I2C, N_CONNECTED_I2C);
-  if (udma_cfg_pkg::N_SDIO != N_CONNECTED_SDIO)
-    $error("The number of SDIO is %0d but we are only connecting %0d. Please change the padframe wrapper file.", udma_cfg_pkg::N_SDIO, N_CONNECTED_SDIO);
-  if (udma_cfg_pkg::N_CPI != N_CONNECTED_CPI)
-    $error("The number of CPI is %0d but we are only connecting %0d. Please change the padframe wrapper file.", udma_cfg_pkg::N_CPI, N_CONNECTED_CPI);
-  if (udma_cfg_pkg::N_HYPER != N_CONNECTED_HYPER)
-    $error("The number of HYPER is %0d but we are only connecting %0d. Please change the padframe wrapper file.", udma_cfg_pkg::N_HYPER, N_CONNECTED_HYPER);
 // SOC_CHANGE BEGIN F028_B003 | source lines 151-151 | annotated lines 159-159 | base lines 151-151
 // SOC_CHANGE NOTE F028_B003 | Connect optional I2C/I2S instances with safe tie-offs for absent interfaces.
   if (udma_cfg_pkg::N_I2S > 1)
@@ -174,32 +151,6 @@ module padframe_adapter #(
   assign jtag_tms_o   = s_static_connections_pad2soc.all_pads.jtag_tms;
   assign jtag_trst_no = s_static_connections_pad2soc.all_pads.jtag_trstn;
   assign s_static_connections_soc2pad.all_pads.jtag_tdo = jtag_tdo_i;
-  // HyperFlash/HyperRAM
-  assign s_static_connections_soc2pad.all_pads.hyper_ck       = hyper_to_pad_i[0].hyper_ck_o;
-  assign s_static_connections_soc2pad.all_pads.hyper_ckn      = hyper_to_pad_i[0].hyper_ck_no;
-  assign s_static_connections_soc2pad.all_pads.hyper_cs0_no   = hyper_to_pad_i[0].hyper_cs0_no;
-  assign s_static_connections_soc2pad.all_pads.hyper_cs1_no   = hyper_to_pad_i[0].hyper_cs1_no;
-  assign s_static_connections_soc2pad.all_pads.hyper_dq0_o    = hyper_to_pad_i[0].hyper_dq0_o;
-  assign s_static_connections_soc2pad.all_pads.hyper_dq1_o    = hyper_to_pad_i[0].hyper_dq1_o;
-  assign s_static_connections_soc2pad.all_pads.hyper_dq2_o    = hyper_to_pad_i[0].hyper_dq2_o;
-  assign s_static_connections_soc2pad.all_pads.hyper_dq3_o    = hyper_to_pad_i[0].hyper_dq3_o;
-  assign s_static_connections_soc2pad.all_pads.hyper_dq4_o    = hyper_to_pad_i[0].hyper_dq4_o;
-  assign s_static_connections_soc2pad.all_pads.hyper_dq5_o    = hyper_to_pad_i[0].hyper_dq5_o;
-  assign s_static_connections_soc2pad.all_pads.hyper_dq6_o    = hyper_to_pad_i[0].hyper_dq6_o;
-  assign s_static_connections_soc2pad.all_pads.hyper_dq7_o    = hyper_to_pad_i[0].hyper_dq7_o;
-  assign s_static_connections_soc2pad.all_pads.hyper_dq_oe    = hyper_to_pad_i[0].hyper_dq_oe;
-  assign s_static_connections_soc2pad.all_pads.hyper_reset_no = hyper_to_pad_i[0].hyper_reset_no;
-  assign s_static_connections_soc2pad.all_pads.hyper_rwds_o   = hyper_to_pad_i[0].hyper_rwds_o;
-  assign s_static_connections_soc2pad.all_pads.hyper_rwds_oe  = hyper_to_pad_i[0].hyper_rwds_oe;
-  assign pad_to_hyper_o[0].hyper_dq0_i                           = s_static_connections_pad2soc.all_pads.hyper_dq0_i;
-  assign pad_to_hyper_o[0].hyper_dq1_i                           = s_static_connections_pad2soc.all_pads.hyper_dq1_i;
-  assign pad_to_hyper_o[0].hyper_dq2_i                           = s_static_connections_pad2soc.all_pads.hyper_dq2_i;
-  assign pad_to_hyper_o[0].hyper_dq3_i                           = s_static_connections_pad2soc.all_pads.hyper_dq3_i;
-  assign pad_to_hyper_o[0].hyper_dq4_i                           = s_static_connections_pad2soc.all_pads.hyper_dq4_i;
-  assign pad_to_hyper_o[0].hyper_dq5_i                           = s_static_connections_pad2soc.all_pads.hyper_dq5_i;
-  assign pad_to_hyper_o[0].hyper_dq6_i                           = s_static_connections_pad2soc.all_pads.hyper_dq6_i;
-  assign pad_to_hyper_o[0].hyper_dq7_i                           = s_static_connections_pad2soc.all_pads.hyper_dq7_i;
-  assign pad_to_hyper_o[0].hyper_rwds_i                          = s_static_connections_pad2soc.all_pads.hyper_rwds_i;
 
   // Muxed Signals
   port_signals_pad2soc_t s_port_signals_pad2soc;
@@ -254,9 +205,6 @@ module padframe_adapter #(
     assign s_port_signals_soc2pad.all_pads.i2c0.sda_oe = 1'b0;
   end
 
-  //SDIO
-  `ASSIGN_SDIO0_PAD2SOC(pad_to_sdio_o[0], s_port_signals_pad2soc.all_pads.sdio0)
-  `ASSIGN_SDIO0_SOC2PAD(s_port_signals_soc2pad.all_pads.sdio0, sdio_to_pad_i[0])
 
   //I2S
   if (udma_cfg_pkg::N_I2S > 0) begin : gen_i2s_pads
@@ -272,8 +220,6 @@ module padframe_adapter #(
   `ASSIGN_QSPIM0_PAD2SOC(pad_to_qspi_o[0], s_port_signals_pad2soc.all_pads.qspim0)
   `ASSIGN_QSPIM0_SOC2PAD(s_port_signals_soc2pad.all_pads.qspim0, qspi_to_pad_i[0])
 
-  //CPI
-  `ASSIGN_CPI0_PAD2SOC(pad_to_cpi_o[0], s_port_signals_pad2soc.all_pads.cpi0)
 
   /////////////////////////////////////////
   // Instantiate Auto-generated Padframe //
@@ -303,20 +249,6 @@ module padframe_adapter #(
     .pad_jtag_tms,
     .pad_jtag_tdi,
     .pad_jtag_tdo,
-    .pad_hyper_csn0                    ( pad_hyper_csn[0]             ),
-    .pad_hyper_csn1                    ( pad_hyper_csn[1]             ),
-    .pad_hyper_reset_n,
-    .pad_hyper_ck,
-    .pad_hyper_ckn,
-    .pad_hyper_dq0                     ( pad_hyper_dq[0]              ),
-    .pad_hyper_dq1                     ( pad_hyper_dq[1]              ),
-    .pad_hyper_dq2                     ( pad_hyper_dq[2]              ),
-    .pad_hyper_dq3                     ( pad_hyper_dq[3]              ),
-    .pad_hyper_dq4                     ( pad_hyper_dq[4]              ),
-    .pad_hyper_dq5                     ( pad_hyper_dq[5]              ),
-    .pad_hyper_dq6                     ( pad_hyper_dq[6]              ),
-    .pad_hyper_dq7                     ( pad_hyper_dq[7]              ),
-    .pad_hyper_rwds,
     .pad_io
   );
 

@@ -7,6 +7,7 @@ module kws_soc_stream_session #(parameter integer I2S_PER_ID=3) (
   input logic model_ready_i,input logic [255:0] model_sha_i,
   input logic abort_i,quiesce_i,reclaim_i,soc_fault_i,output logic busy_o,done_valid_o,input logic done_ready_i,
   output logic [31:0] error_o,samples_o,producer_o,phase_o,
+  output logic per_sleep_ok_o,
   output logic result_published_o,
   output logic result_pressure_o,
   input logic i2s_clk_i,input logic [31:0] i2s_data_i,i2s_seq_i,
@@ -94,6 +95,7 @@ module kws_soc_stream_session #(parameter integer I2S_PER_ID=3) (
   assign cancel_now=cancel_q||terminal_error!=0;
   assign limit_hit=limit_samples!=0&&samples_q>={32'b0,limit_samples};
   assign source_stop=cancel_now||writer_stop||limit_hit||state_q>=STOPPING;
+  assign per_sleep_ok_o=(state_q==RUN)&&!source_stop;
   assign discard_pcm=cancel_now||limit_hit;
   assign feed_slots=started&&state_q>=FMT_BEGIN&&state_q<=DRAIN;
   assign fifo_ready=feed_slots&&fmt_ready;

@@ -4,10 +4,14 @@
 // APB resource view / APB资源视图。及时返回命令接收，执行结果独立可读。
 module soc_resource_apb #(
   parameter PULP_N_I2C = 0,
-  parameter PULP_N_I2S = 1
+  parameter PULP_N_I2S = 1,
+  parameter [15:0] PER_RESOURCE_MASK = 16'b0,
+  parameter [31:0] PER_CG_MASK = 32'b0
 ) (
   input wire clk_i,
   input wire rst_ni,
+  input wire per_clk_ready_i,
+  output wire per_wake_req_o,
   input wire psel_i,
   input wire penable_i,
   input wire pwrite_i,
@@ -85,9 +89,19 @@ module soc_resource_apb #(
   wire access, write_access, mailbox_access, malformed_write, fault_arrival;
   wire reclaim_release_noop, reclaim_claim_noop;
   wire [3:0] resource_id;
-  assign access = psel_i && penable_i;
+  wire per_wait, per_resource_command, per_clock_command;
+  // Wake from upstream setup, independently of the clock-qualified access.
+  assign per_resource_command = (paddr_i == 12'h044 || paddr_i == 12'h048 ||
+                                 paddr_i == 12'h080 || paddr_i == 12'h084) &&
+                                pwdata_i[31:16] == 0 &&
+                                (|(pwdata_i[15:0] & PER_RESOURCE_MASK));
+  assign per_clock_command = (clock_set_word || clock_clr_word) && (|(pwdata_i & PER_CG_MASK));
+  assign per_wake_req_o = psel_i && pwrite_i && !malformed_write &&
+                         (per_resource_command || per_clock_command);
+  assign per_wait = per_wake_req_o && !per_clk_ready_i;
+  assign access = psel_i && penable_i && !per_wait;
   assign mailbox_access = paddr_i[11:8] == 4'h8;
-  assign pready_o = mailbox_access ? cfg_ready_i : 1'b1;
+  assign pready_o = !per_wait && (mailbox_access ? cfg_ready_i : 1'b1);
   assign write_access = access && pwrite_i;
   assign malformed_write = paddr_i[1:0] != 0 || (pwrite_i && pstrb_i != 4'hf);
   assign pslverr_o = mailbox_access ? cfg_error_i : decode_error || command_error || malformed_write;
@@ -128,7 +142,7 @@ module soc_resource_apb #(
   assign cg_clr_valid_o = write_access && clock_clr_word && !pslverr_o;
   assign cg_set_mask_o = frozen_clock_mask | ((write_access && clock_set_word && !pslverr_o) ? pwdata_i : 32'h0);
   assign cg_clr_mask_o = pwdata_i;
-  // 逻辑资源到实际CG位映射。HYPER占用两个配置/时钟槽。
+  // Map populated uDMA resources to their existing CG bits.
   always @(*) begin
     cpu_clock_mask = 0; npu_clock_mask = 0; frozen_clock_mask = 0; stopped_clock_mask = 0;
     clock_bit = 0;
@@ -137,24 +151,14 @@ module soc_resource_apb #(
         0: clock_bit = 0;
         1: clock_bit = 1;
         2: clock_bit = 2;
-        3: clock_bit = 2 + PULP_N_I2C;
         4: clock_bit = 3 + PULP_N_I2C;
-        5: clock_bit = 3 + PULP_N_I2C + PULP_N_I2S;
-        6: clock_bit = 4 + PULP_N_I2C + PULP_N_I2S;
-        7: clock_bit = 6 + PULP_N_I2C + PULP_N_I2S;
         default: clock_bit = 0;
       endcase
-      if (present_i[clock_resource]) begin
+      if (present_i[clock_resource] && (clock_resource < 3 || clock_resource == 4)) begin
         if (cpu_owned_i[clock_resource] && !reserved_i[clock_resource]) cpu_clock_mask[clock_bit] = 1'b1;
         if (npu_owned_i[clock_resource] && supported_i[clock_resource]) npu_clock_mask[clock_bit] = 1'b1;
         if (freeze_i[clock_resource]) frozen_clock_mask[clock_bit] = 1'b1;
         if (periph_idle_i[clock_resource] && !guard_busy_i[clock_resource] && !freeze_i[clock_resource]) stopped_clock_mask[clock_bit] = 1'b1;
-        if (clock_resource == 6) begin
-          cpu_clock_mask[clock_bit+1] = cpu_clock_mask[clock_bit];
-          npu_clock_mask[clock_bit+1] = npu_clock_mask[clock_bit];
-          frozen_clock_mask[clock_bit+1] = frozen_clock_mask[clock_bit];
-          stopped_clock_mask[clock_bit+1] = stopped_clock_mask[clock_bit];
-        end
       end
     end
     clock_set_word = paddr_i == 12'h400 || paddr_i == 12'h420;

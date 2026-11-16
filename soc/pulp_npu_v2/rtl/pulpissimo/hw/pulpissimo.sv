@@ -33,6 +33,9 @@ module pulpissimo #(
   parameter bit NPU_CU_ENABLE = 1'b1,
   parameter bit NPU_AUDIO_TASK_ENABLE = 1'b1,
   parameter bit NPU_I2S_STREAM_ENABLE = 1'b1,
+  // Select the SoC SYS root for the entire I2S peripheral clock domain.
+  parameter bit I2S_USE_SOC_CLK = 1'b1,
+  parameter bit PER_CLK_GATING_ENABLE = 1'b1,
   parameter int unsigned NPU_RECLAIM_TIMEOUT_CYCLES = 65535,
 // SOC_CHANGE END F029_B001 | annotated lines 33-35
   /// 0 for CV32E40P with XPULP Extensions, 1 for IBEX RV32IMC (formerly ZERORISCY),
@@ -79,13 +82,6 @@ module pulpissimo #(
   inout wire               pad_jtag_tdo,
   inout wire               pad_jtag_tms,
   inout wire               pad_jtag_trstn,
-  // HyperFlash/HyperRAM Pads
-  inout wire [1:0]         pad_hyper_csn,
-  inout wire               pad_hyper_reset_n,
-  inout wire               pad_hyper_ck,
-  inout wire               pad_hyper_ckn,
-  inout wire [7:0]         pad_hyper_dq,
-  inout wire               pad_hyper_rwds,
   // general purpose pads, since PULPissimo v8.0 any peripheral including
   // GPIO) can be mapped to any pad any-to-any muxing. Check the latest
   // README.md on description and how to modify the pad count)
@@ -152,10 +148,14 @@ module pulpissimo #(
   logic s_soc_clk_byp_en;
   logic s_soc_clk;
   logic s_soc_rstn_synced;
-  logic s_per_clk_en;
   logic s_per_clk_byp_en;
+  logic s_per_clk_raw;
   logic s_per_clk;
   logic s_per_rstn_synced;
+  logic s_per_clk_ready;
+  logic s_per_sleep_req;
+  logic [1:0] s_per_debug_state;
+  logic [31:0] s_debug_clock_status;
   logic s_slow_clk_en;
   logic s_slow_clk_byp_en;
   logic s_slow_clk;
@@ -206,9 +206,6 @@ module pulpissimo #(
 // SOC_CHANGE NOTE F029_B003 | Propagate autonomy configuration and expose the actual SoC clock/reset and quiesce handshake.
   i2c_pkg::i2c_to_pad_t [udma_cfg_pkg::N_I2C_PAD-1:0] s_i2c_to_pad;
   i2c_pkg::pad_to_i2c_t [udma_cfg_pkg::N_I2C_PAD-1:0] s_pad_to_i2c;
-  // SDIO
-  sdio_pkg::sdio_to_pad_t [udma_cfg_pkg::N_SDIO-1:0] s_sdio_to_pad;
-  sdio_pkg::pad_to_sdio_t [udma_cfg_pkg::N_SDIO-1:0] s_pad_to_sdio;
   // I2S
   i2s_pkg::i2s_to_pad_t [udma_cfg_pkg::N_I2S_PAD-1:0] s_i2s_to_pad;
   i2s_pkg::pad_to_i2s_t [udma_cfg_pkg::N_I2S_PAD-1:0] s_pad_to_i2s;
@@ -216,11 +213,6 @@ module pulpissimo #(
   // QSPI
   qspi_pkg::qspi_to_pad_t [udma_cfg_pkg::N_QSPIM-1:0] s_qspi_to_pad;
   qspi_pkg::pad_to_qspi_t [udma_cfg_pkg::N_QSPIM-1:0] s_pad_to_qspi;
-  // CPI
-  cpi_pkg::pad_to_cpi_t [udma_cfg_pkg::N_CPI-1:0] s_pad_to_cpi;
-  // HYPER
-  hyper_pkg::hyper_to_pad_t [udma_cfg_pkg::N_HYPER-1:0] s_hyper_to_pad;
-  hyper_pkg::pad_to_hyper_t [udma_cfg_pkg::N_HYPER-1:0] s_pad_to_hyper;
 
   // Config. Interfaces
   APB #(.ADDR_WIDTH(32), .DATA_WIDTH(32)) s_apb_chip_ctrl_bus();
@@ -240,7 +232,6 @@ module pulpissimo #(
 // SOC_CHANGE END F029_B004 | annotated lines 236-238
   assign s_soc_clk_en = 1'b1;
   assign s_soc_clk_byp_en =1'b0;
-  assign s_per_clk_en = 1'b1;
   assign s_per_clk_byp_en =1'b0;
   assign s_slow_clk_en = 1'b1;
   assign s_slow_clk_byp_en =1'b0;
@@ -249,6 +240,7 @@ module pulpissimo #(
   // Clock & Reset Generation //
   //////////////////////////////
 `ifndef EXTERNAL_CLOCK
+  assign s_debug_clock_status[3:2] = {1'b1, s_pad_global_clk_byp_en | s_jtag_global_clk_byp_en};
   clock_gen #(
     .APB_ADDR_WIDTH(6)
   ) i_clock_gen(
@@ -263,15 +255,36 @@ module pulpissimo #(
     .soc_clk_en_i      ( s_soc_clk_en                                                           ),
     .soc_clk_byp_en_i  ( s_soc_clk_byp_en | s_pad_global_clk_byp_en | s_jtag_global_clk_byp_en  ),
     .soc_clk_o         ( s_soc_clk                                                              ),
-    .per_clk_en_i      ( s_per_clk_en                                                           ),
+    .per_clk_en_i      ( 1'b1                                                                   ),
     .per_clk_byp_en_i  ( s_per_clk_byp_en | s_pad_global_clk_byp_en | s_jtag_global_clk_byp_en  ),
-    .per_clk_o         ( s_per_clk                                                              )
+    .per_clk_o         ( s_per_clk_raw                                                          )
   );
 `else
+  assign s_debug_clock_status[3:2] = 2'b00;
   assign s_soc_clk = ext_soc_clk_i;
-  assign s_per_clk = ext_per_clk_i;
+  assign s_per_clk_raw = ext_per_clk_i;
   assign s_slow_clk = ext_slow_clk_i;
 `endif // !`ifndef EXTERNAL_CLOCK
+
+  // Static clock selection and reset observations, synchronized in TCK.
+  assign s_debug_clock_status[1:0] = {s_jtag_global_clk_byp_en, s_pad_global_clk_byp_en};
+  assign s_debug_clock_status[31:4] = {26'b0, s_per_rstn_synced, s_soc_rstn_synced};
+
+  // The FLL or external PER source remains active on both sides of sleep.
+  // Legacy PER-rooted I2S configurations keep the functional gate open.
+  soc_per_root_gate #(
+    .PER_CLK_GATING_ENABLE(PER_CLK_GATING_ENABLE && I2S_USE_SOC_CLK)
+  ) i_per_root_gate (
+    .sys_clk_i       ( s_soc_clk          ),
+    .sys_rst_ni      ( s_soc_rstn_synced  ),
+    .per_clk_raw_i   ( s_per_clk_raw      ),
+    .per_rst_ni      ( s_global_rst_n     ),
+    .test_en_i       ( s_dft_test_en      ),
+    .sleep_req_i     ( s_per_sleep_req    ),
+    .per_clk_o       ( s_per_clk          ),
+    .per_clk_ready_o ( s_per_clk_ready    ),
+    .debug_state_o   ( s_per_debug_state  )
+  );
 
   /////////////////////////
   // Reset Synchronizers //
@@ -397,12 +410,6 @@ module pulpissimo #(
     .pad_jtag_tms,
     .pad_jtag_tdi,
     .pad_jtag_tdo,
-    .pad_hyper_csn,
-    .pad_hyper_reset_n,
-    .pad_hyper_ck,
-    .pad_hyper_ckn,
-    .pad_hyper_dq,
-    .pad_hyper_rwds,
     .pad_io,
     // SoC IO Signals
     .ref_clk_o        ( s_ref_clk               ),
@@ -430,20 +437,12 @@ module pulpissimo #(
     // I2C
     .i2c_to_pad_i     ( s_i2c_to_pad            ),
     .pad_to_i2c_o     ( s_pad_to_i2c            ),
-    // SDIO
-    .sdio_to_pad_i    ( s_sdio_to_pad           ),
-    .pad_to_sdio_o    ( s_pad_to_sdio           ),
     // I2S
     .i2s_to_pad_i     ( s_i2s_to_pad            ),
     .pad_to_i2s_o     ( s_pad_to_i2s            ),
     // QSPI Master
     .qspi_to_pad_i    ( s_qspi_to_pad           ),
-    .pad_to_qspi_o    ( s_pad_to_qspi           ),
-    // CPI
-    .pad_to_cpi_o     ( s_pad_to_cpi            ),
-    // Hyperflash/Hyper RAM
-    .hyper_to_pad_i   ( s_hyper_to_pad          ),
-    .pad_to_hyper_o   ( s_pad_to_hyper          )
+    .pad_to_qspi_o    ( s_pad_to_qspi           )
   );
 
 // SOC_CHANGE BEGIN F029_B007 | source lines 430-436 | annotated lines 450-456 | base lines 419-423
@@ -455,6 +454,8 @@ module pulpissimo #(
     .NPU_CU_ENABLE(NPU_CU_ENABLE),
     .NPU_RECLAIM_TIMEOUT_CYCLES(NPU_RECLAIM_TIMEOUT_CYCLES),
     .NPU_I2S_STREAM_ENABLE(NPU_I2S_STREAM_ENABLE),
+    .I2S_USE_SOC_CLK(I2S_USE_SOC_CLK),
+    .PER_CLK_GATING_ENABLE(PER_CLK_GATING_ENABLE && I2S_USE_SOC_CLK),
     .NPU_AUDIO_TASK_ENABLE(NPU_AUDIO_TASK_ENABLE),
 // SOC_CHANGE END F029_B007 | annotated lines 450-456
     .CORE_TYPE  ( CORE_TYPE  ),
@@ -471,6 +472,10 @@ module pulpissimo #(
     .soc_rstn_synced_i      ( s_soc_rstn_synced      ),
     .per_clk_i              ( s_per_clk              ),
     .per_rstn_synced_i      ( s_per_rstn_synced      ),
+    .per_clk_ready_i        ( s_per_clk_ready        ),
+    .per_sleep_req_o        ( s_per_sleep_req        ),
+    .per_debug_state_i      ( s_per_debug_state      ),
+    .debug_clock_status_i   ( s_debug_clock_status   ),
 
     // DFT signals (not used but just connected)
     .dft_test_mode_i ( s_dft_test_en ),
@@ -499,9 +504,6 @@ module pulpissimo #(
     .i2c_to_pad_o ( s_i2c_to_pad ),
     .pad_to_i2c_i ( s_pad_to_i2c ),
 
-    // SDIO
-    .sdio_to_pad_o ( s_sdio_to_pad ),
-    .pad_to_sdio_i ( s_pad_to_sdio ),
 
     // I2S
     .i2s_to_pad_o ( s_i2s_to_pad ),
@@ -511,12 +513,7 @@ module pulpissimo #(
     .qspi_to_pad_o ( s_qspi_to_pad ),
     .pad_to_qspi_i ( s_pad_to_qspi ),
 
-    // CPI
-    .pad_to_cpi_i ( s_pad_to_cpi ),
 
-    // HyperFlash/HyperRAM
-    .hyper_to_pad_o ( s_hyper_to_pad ),
-    .pad_to_hyper_i ( s_pad_to_hyper ),
 
     // fll bypass bit in legacy pulp JTAG TAP. Can be used to control FLL
     // bypassing via JTAG instead of dedicated pad

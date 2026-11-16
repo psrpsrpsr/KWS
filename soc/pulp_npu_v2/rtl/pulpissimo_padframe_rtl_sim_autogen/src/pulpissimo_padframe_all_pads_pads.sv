@@ -20,20 +20,6 @@ module pulpissimo_padframe_all_pads_pads
   inout wire logic pad_pad_jtag_tms_pad,
   inout wire logic pad_pad_jtag_tdi_pad,
   inout wire logic pad_pad_jtag_tdo_pad,
-  inout wire logic pad_pad_hyper_csn0_pad,
-  inout wire logic pad_pad_hyper_csn1_pad,
-  inout wire logic pad_pad_hyper_reset_n_pad,
-  inout wire logic pad_pad_hyper_ck_pad,
-  inout wire logic pad_pad_hyper_ckn_pad,
-  inout wire logic pad_pad_hyper_dq0_pad,
-  inout wire logic pad_pad_hyper_dq1_pad,
-  inout wire logic pad_pad_hyper_dq2_pad,
-  inout wire logic pad_pad_hyper_dq3_pad,
-  inout wire logic pad_pad_hyper_dq4_pad,
-  inout wire logic pad_pad_hyper_dq5_pad,
-  inout wire logic pad_pad_hyper_dq6_pad,
-  inout wire logic pad_pad_hyper_dq7_pad,
-  inout wire logic pad_pad_hyper_rwds_pad,
   inout wire logic pad_pad_io00_pad,
   inout wire logic pad_pad_io01_pad,
   inout wire logic pad_pad_io02_pad,
@@ -138,104 +124,6 @@ module pulpissimo_padframe_all_pads_pads
     .PEN(~1'b0),
     .I(static_connection_signals_soc2pad.jtag_tdo),
     .O()
-  );
-   pad_functional_pu i_pad_hyper_csn0 (
-    .PAD(pad_pad_hyper_csn0_pad),
-    .OEN(~1'b1),
-    .PEN(~1'b0),
-    .I(static_connection_signals_soc2pad.hyper_cs0_no),
-    .O()
-  );
-   pad_functional_pu i_pad_hyper_csn1 (
-    .PAD(pad_pad_hyper_csn1_pad),
-    .OEN(~1'b1),
-    .PEN(~1'b0),
-    .I(static_connection_signals_soc2pad.hyper_cs1_no),
-    .O()
-  );
-   pad_functional_pu i_pad_hyper_reset_n (
-    .PAD(pad_pad_hyper_reset_n_pad),
-    .OEN(~1'b1),
-    .PEN(~1'b0),
-    .I(static_connection_signals_soc2pad.hyper_reset_no),
-    .O()
-  );
-   pad_functional_pu i_pad_hyper_ck (
-    .PAD(pad_pad_hyper_ck_pad),
-    .OEN(~1'b1),
-    .PEN(~1'b0),
-    .I(static_connection_signals_soc2pad.hyper_ck),
-    .O()
-  );
-   pad_functional_pu i_pad_hyper_ckn (
-    .PAD(pad_pad_hyper_ckn_pad),
-    .OEN(~1'b1),
-    .PEN(~1'b0),
-    .I(static_connection_signals_soc2pad.hyper_ckn),
-    .O()
-  );
-   pad_functional_pu i_pad_hyper_dq0 (
-    .PAD(pad_pad_hyper_dq0_pad),
-    .OEN(~static_connection_signals_soc2pad.hyper_dq_oe),
-    .PEN(~1'b0),
-    .I(static_connection_signals_soc2pad.hyper_dq0_o),
-    .O(static_connection_signals_pad2soc.hyper_dq0_i)
-  );
-   pad_functional_pu i_pad_hyper_dq1 (
-    .PAD(pad_pad_hyper_dq1_pad),
-    .OEN(~static_connection_signals_soc2pad.hyper_dq_oe),
-    .PEN(~1'b0),
-    .I(static_connection_signals_soc2pad.hyper_dq1_o),
-    .O(static_connection_signals_pad2soc.hyper_dq1_i)
-  );
-   pad_functional_pu i_pad_hyper_dq2 (
-    .PAD(pad_pad_hyper_dq2_pad),
-    .OEN(~static_connection_signals_soc2pad.hyper_dq_oe),
-    .PEN(~1'b0),
-    .I(static_connection_signals_soc2pad.hyper_dq2_o),
-    .O(static_connection_signals_pad2soc.hyper_dq2_i)
-  );
-   pad_functional_pu i_pad_hyper_dq3 (
-    .PAD(pad_pad_hyper_dq3_pad),
-    .OEN(~static_connection_signals_soc2pad.hyper_dq_oe),
-    .PEN(~1'b0),
-    .I(static_connection_signals_soc2pad.hyper_dq3_o),
-    .O(static_connection_signals_pad2soc.hyper_dq3_i)
-  );
-   pad_functional_pu i_pad_hyper_dq4 (
-    .PAD(pad_pad_hyper_dq4_pad),
-    .OEN(~static_connection_signals_soc2pad.hyper_dq_oe),
-    .PEN(~1'b0),
-    .I(static_connection_signals_soc2pad.hyper_dq4_o),
-    .O(static_connection_signals_pad2soc.hyper_dq4_i)
-  );
-   pad_functional_pu i_pad_hyper_dq5 (
-    .PAD(pad_pad_hyper_dq5_pad),
-    .OEN(~static_connection_signals_soc2pad.hyper_dq_oe),
-    .PEN(~1'b0),
-    .I(static_connection_signals_soc2pad.hyper_dq5_o),
-    .O(static_connection_signals_pad2soc.hyper_dq5_i)
-  );
-   pad_functional_pu i_pad_hyper_dq6 (
-    .PAD(pad_pad_hyper_dq6_pad),
-    .OEN(~static_connection_signals_soc2pad.hyper_dq_oe),
-    .PEN(~1'b0),
-    .I(static_connection_signals_soc2pad.hyper_dq6_o),
-    .O(static_connection_signals_pad2soc.hyper_dq6_i)
-  );
-   pad_functional_pu i_pad_hyper_dq7 (
-    .PAD(pad_pad_hyper_dq7_pad),
-    .OEN(~static_connection_signals_soc2pad.hyper_dq_oe),
-    .PEN(~1'b0),
-    .I(static_connection_signals_soc2pad.hyper_dq7_o),
-    .O(static_connection_signals_pad2soc.hyper_dq7_i)
-  );
-   pad_functional_pu i_pad_hyper_rwds (
-    .PAD(pad_pad_hyper_rwds_pad),
-    .OEN(~static_connection_signals_soc2pad.hyper_rwds_oe),
-    .PEN(~1'b0),
-    .I(static_connection_signals_soc2pad.hyper_rwds_o),
-    .O(static_connection_signals_pad2soc.hyper_rwds_i)
   );
    pad_functional_pu i_pad_io00 (
     .PAD(pad_pad_io00_pad),

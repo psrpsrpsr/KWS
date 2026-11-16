@@ -32,7 +32,12 @@ module jtag_tap_top #(
    output logic               axireg_sel_o,
 
    output logic               dbg_axi_scan_in_o,
-   input  logic               dbg_axi_scan_out_i
+   input  logic               dbg_axi_scan_out_i,
+
+   // TCK diagnostic data register
+   output logic               diag_sel_o,
+   output logic               tlr_o,
+   input  logic               diag_out_i
 );
 
   logic                       s_scan_i;
@@ -72,7 +77,11 @@ module jtag_tap_top #(
     .clk_byp_out_i     ( 1'b0               ),
     .memory_out_i      ( dbg_axi_scan_out_i ),
     .fifo_out_i        ( 1'b0               ),
-    .confreg_out_i     ( confscan           )
+    .confreg_out_i     ( confscan           ),
+
+    .diag_sel_o        ( diag_sel_o         ),
+    .tlr_o             ( tlr_o              ),
+    .diag_out_i        ( diag_out_i         )
   );
 
   // pulp configuration register

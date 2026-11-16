@@ -19,6 +19,9 @@ module pulp_soc import dm::*; #(
   parameter bit NPU_CU_ENABLE = 1'b0,
   parameter bit NPU_AUDIO_TASK_ENABLE = 1'b0,
   parameter bit NPU_I2S_STREAM_ENABLE = 1'b0,
+  // Select the SoC SYS root for the entire I2S peripheral clock domain.
+  parameter bit I2S_USE_SOC_CLK = 1'b1,
+  parameter bit PER_CLK_GATING_ENABLE = 1'b0,
   parameter int unsigned NPU_RECLAIM_TIMEOUT_CYCLES = 65535,
 // SOC_CHANGE END F025_B001 | annotated lines 13-21
   parameter  CORE_TYPE          = 0, // 0 for CV32E40P with XPULP Extensions, 1 for IBEX RV32IMC (formerly ZERORISCY), 2 for IBEX RV32EC (formerly MICRORISCY)
@@ -86,6 +89,10 @@ module pulp_soc import dm::*; #(
   /// reset domains individually! This needs clock domain/reset domain crossing
   /// safe sequencing!!!
   input logic                                                 per_rstn_synced_i,
+  input logic                                                 per_clk_ready_i,
+  output logic                                                per_sleep_req_o,
+  input logic [1:0]                                           per_debug_state_i,
+  input logic [31:0]                                          debug_clock_status_i,
 
   /// If you want to individually reset either the cluster or the SoC clock
   /// domain, a toplevel reset controller is REQUIRED. The controller should
@@ -199,9 +206,6 @@ module pulp_soc import dm::*; #(
 // SOC_CHANGE NOTE F025_B004 | Connect autonomy resources, CU control, task events and direct I2S across the SoC.
   output                                                      i2c_pkg::i2c_to_pad_t [udma_cfg_pkg::N_I2C_PAD-1:0] i2c_to_pad_o,
   input                                                       i2c_pkg::pad_to_i2c_t [udma_cfg_pkg::N_I2C_PAD-1:0] pad_to_i2c_i,
-  // SDIO
-  output                                                      sdio_pkg::sdio_to_pad_t [udma_cfg_pkg::N_SDIO-1:0] sdio_to_pad_o,
-  input                                                       sdio_pkg::pad_to_sdio_t [udma_cfg_pkg::N_SDIO-1:0] pad_to_sdio_i,
   // I2S
   output                                                      i2s_pkg::i2s_to_pad_t [udma_cfg_pkg::N_I2S_PAD-1:0] i2s_to_pad_o,
   input                                                       i2s_pkg::pad_to_i2s_t [udma_cfg_pkg::N_I2S_PAD-1:0] pad_to_i2s_i,
@@ -209,11 +213,6 @@ module pulp_soc import dm::*; #(
   // QSPI
   output                                                      qspi_pkg::qspi_to_pad_t [udma_cfg_pkg::N_QSPIM-1:0] qspi_to_pad_o,
   input                                                       qspi_pkg::pad_to_qspi_t [udma_cfg_pkg::N_QSPIM-1:0] pad_to_qspi_i,
-  // CPI
-  input                                                       cpi_pkg::pad_to_cpi_t [udma_cfg_pkg::N_CPI-1:0] pad_to_cpi_i,
-  // HYPER
-  output                                                      hyper_pkg::hyper_to_pad_t [udma_cfg_pkg::N_HYPER-1:0] hyper_to_pad_o,
-  input                                                       hyper_pkg::pad_to_hyper_t [udma_cfg_pkg::N_HYPER-1:0] pad_to_hyper_i,
   // GPIO
   input logic [NGPIO-1:0]                                     gpio_i,
   output logic [NGPIO-1:0]                                    gpio_o,
@@ -438,6 +437,24 @@ module pulp_soc import dm::*; #(
   logic                  s_jtag_axireg_sel;
   logic                  s_jtag_axireg_tdi;
   logic                  s_jtag_axireg_tdo;
+  logic                  s_jtag_diag_sel;
+  logic                  s_jtag_diag_tdo;
+  logic                  s_jtag_tlr;
+  logic                  s_diag_init_req, s_diag_init_ack;
+  logic                  s_diag_req, s_diag_ack;
+  logic [7:0]            s_diag_op, s_diag_attr, s_diag_status;
+  logic [31:0]           s_diag_seq, s_diag_addr, s_diag_data;
+  logic [31:0]           s_diag_rsp_seq, s_diag_rsp_data;
+  logic [2815:0]         s_diag_rsp_payload;
+  logic [127:0]          s_diag_soc_status, s_diag_soc_valid;
+  logic [3:0]            s_per_debug_flags;
+  logic                  s_jtag_per_required, s_jtag_zero_data;
+  logic [4:0]            s_jtag_udma_slot;
+  logic                  s_jtag_udma_leaf, s_jtag_udma_clock_write;
+  logic                  s_jtag_per_resource_write, s_jtag_per_clock_write;
+  localparam logic [15:0] JTAG_PER_RESOURCE_MASK = 16'h0003 |
+      ((udma_cfg_pkg::N_I2C != 0) ? 16'h0004 : 16'h0000) |
+      (I2S_USE_SOC_CLK ? 16'h0000 : 16'h0010);
 
 // SOC_CHANGE BEGIN F025_B010 | source lines 414-442 | annotated lines 443-471 | base lines 413-413
 // SOC_CHANGE NOTE F025_B010 | Connect autonomy resources, CU control, task events and direct I2S across the SoC.
@@ -459,6 +476,9 @@ module pulp_soc import dm::*; #(
   logic  v2_npu_task_irq;
   logic  v2_soc_control_fault_irq;
   logic [15:0] v2_resource_stop_ack;
+  logic per_udma_wake_req;
+  localparam logic [31:0] PER_CG_MASK = udma_cfg_pkg::ACTIVE_SLOT_MASK &
+      ~(I2S_USE_SOC_CLK ? udma_cfg_pkg::I2S_SLOT_MASK : 32'b0);
   logic i2s_stream_available;
   logic i2s_stream_ready;
   logic i2s_stream_clk;
@@ -517,6 +537,9 @@ module pulp_soc import dm::*; #(
   XBAR_TCDM_BUS  s_mem_l2_pri_bus[NB_L2_BANKS_PRI]();
 
   XBAR_TCDM_BUS s_lint_debug_bus();
+  XBAR_TCDM_BUS s_lint_legacy_debug_bus();
+  XBAR_TCDM_BUS s_lint_diag_bus();
+  XBAR_TCDM_BUS s_lint_debug_admission_bus();
   XBAR_TCDM_BUS s_lint_pulp_jtag_bus();
   XBAR_TCDM_BUS s_lint_riscv_jtag_bus();
   XBAR_TCDM_BUS s_lint_udma_tx_bus ();
@@ -720,6 +743,9 @@ module pulp_soc import dm::*; #(
 // SOC_CHANGE BEGIN F025_B016 | source lines 674-674 | annotated lines 721-721 | base insertion anchor after line 650
 // SOC_CHANGE NOTE F025_B016 | Connect autonomy resources, CU control, task events and direct I2S across the SoC.
     .NPU_I2S_STREAM_ENABLE(NPU_I2S_STREAM_ENABLE),
+    .I2S_USE_SOC_CLK(I2S_USE_SOC_CLK),
+    .PER_CLK_GATING_ENABLE(PER_CLK_GATING_ENABLE),
+    .PER_CG_MASK(PER_CG_MASK),
 // SOC_CHANGE END F025_B016 | annotated lines 721-721
     .MEM_ADDR_WIDTH ( L2_MEM_ADDR_WIDTH+$clog2(NB_L2_BANKS) ),
     .APB_ADDR_WIDTH ( 32                                    ),
@@ -770,6 +796,8 @@ module pulp_soc import dm::*; #(
     .clk_i                  ( soc_clk_i              ),
     .rst_ni                 ( soc_rstn_synced_i      ),
     .periph_clk_i           ( per_clk_i              ),
+    .per_clk_ready_i        ( per_clk_ready_i        ),
+    .per_wake_req_o         ( per_udma_wake_req       ),
     .periph_rstn_i          ( per_rstn_synced_i      ),
 
     .slow_clk_i             ( slow_clk_i             ),
@@ -815,20 +843,12 @@ module pulp_soc import dm::*; #(
     // I2C
     .i2c_to_pad_o,
     .pad_to_i2c_i,
-    // SDIO
-    .sdio_to_pad_o,
-    .pad_to_sdio_i,
     // I2S
     .i2s_to_pad_o,
     .pad_to_i2s_i,
     // QSPI
     .qspi_to_pad_o,
     .pad_to_qspi_i,
-    // CPI
-    .pad_to_cpi_i,
-    // HYPER
-    .hyper_to_pad_o,
-    .pad_to_hyper_i,
 
     // GPIO
     .gpio_i,
@@ -925,6 +945,8 @@ module pulp_soc import dm::*; #(
 // SOC_CHANGE BEGIN F025_B018 | source lines 873-908 | annotated lines 926-961 | base lines 819-823
 // SOC_CHANGE NOTE F025_B018 | Connect autonomy resources, CU control, task events and direct I2S across the SoC.
     .NPU_CU_ENABLE(NPU_CU_ENABLE),
+    .PER_CLK_GATING_ENABLE(PER_CLK_GATING_ENABLE),
+    .PER_CG_MASK(PER_CG_MASK),
     .NPU_RECLAIM_TIMEOUT_CYCLES(NPU_RECLAIM_TIMEOUT_CYCLES),
     .NPU_I2S_STREAM_ENABLE(NPU_I2S_STREAM_ENABLE),
     .NPU_AUDIO_TASK_ENABLE(NPU_AUDIO_TASK_ENABLE),
@@ -933,6 +955,10 @@ module pulp_soc import dm::*; #(
     .AXI_IN_ID_WIDTH ( AXI_ID_IN_WIDTH ),
     .AXI_USER_WIDTH  ( AXI_USER_WIDTH  )
   ) i_soc_interconnect_wrap (
+    .per_clk_ready_i(per_clk_ready_i),
+    .per_udma_wake_req_i(per_udma_wake_req),
+    .per_sleep_req_o(per_sleep_req_o),
+    .per_debug_flags_o(s_per_debug_flags),
     .resource_ctrl(s_resource_ctrl),
     .resource_present_i(v2_resource_present),
     .resource_supported_i(v2_resource_supported),
@@ -1113,6 +1139,9 @@ module pulp_soc import dm::*; #(
     .axireg_sel_o             ( s_jtag_axireg_sel  ),
     .dbg_axi_scan_in_o        ( s_jtag_axireg_tdi  ),
     .dbg_axi_scan_out_i       ( s_jtag_axireg_tdo  ),
+    .diag_sel_o               ( s_jtag_diag_sel    ),
+    .diag_out_i               ( s_jtag_diag_tdo    ),
+    .tlr_o                    ( s_jtag_tlr         ),
     .soc_jtag_reg_i           ( soc_jtag_reg_soc   ),
     .soc_jtag_reg_o           ( soc_jtag_reg_tap   ),
     .sel_fll_clk_o            ( s_sel_fll_clk      )
@@ -1141,7 +1170,96 @@ module pulp_soc import dm::*; #(
     .rst_ni(soc_rstn_synced_i),
     .tcdm_bus_1_i(s_lint_riscv_jtag_bus),
     .tcdm_bus_0_i(s_lint_pulp_jtag_bus),
-    .tcdm_bus_o(s_lint_debug_bus)
+    .tcdm_bus_o(s_lint_legacy_debug_bus)
+  );
+
+  // Diagnostic traffic shares the existing guarded debug ingress.
+  tcdm_arbiter_2x1 #(.CANCEL_UNGRANTED_PORT1(1'b1)) i_debug_arbiter (
+    .clk_i(soc_clk_i),
+    .rst_ni(soc_rstn_synced_i),
+    .tcdm_bus_1_i(s_lint_diag_bus),
+    .tcdm_bus_0_i(s_lint_legacy_debug_bus),
+    .tcdm_bus_o(s_lint_debug_admission_bus)
+  );
+
+  assign s_jtag_udma_slot = s_lint_debug_admission_bus.add[11:7];
+  assign s_jtag_udma_leaf = (s_jtag_udma_slot != 0) &&
+                           (int'(s_jtag_udma_slot) <= udma_cfg_pkg::N_PERIPHS) &&
+                           PER_CG_MASK[s_jtag_udma_slot - 5'd1];
+  assign s_jtag_udma_clock_write = !s_lint_debug_admission_bus.wen &&
+      (s_lint_debug_admission_bus.add[11:0] == 12'h000) &&
+      (|((s_lint_debug_admission_bus.wdata | v2_udma_cg_value) & PER_CG_MASK));
+  assign s_jtag_per_resource_write =
+      (s_lint_debug_admission_bus.add[11:0] inside {12'h044, 12'h048, 12'h080, 12'h084}) &&
+      (|(s_lint_debug_admission_bus.wdata[15:0] & JTAG_PER_RESOURCE_MASK));
+  assign s_jtag_per_clock_write =
+      (s_lint_debug_admission_bus.add[11:0] inside {12'h400, 12'h404, 12'h420, 12'h424}) &&
+      (|(s_lint_debug_admission_bus.wdata & PER_CG_MASK));
+  assign s_jtag_per_required =
+      ((s_lint_debug_admission_bus.add[31:12] == 20'h1a102) &&
+       (s_jtag_udma_leaf || s_jtag_udma_clock_write)) ||
+      ((s_lint_debug_admission_bus.add[31:12] == 20'h1a107) && !s_lint_debug_admission_bus.wen &&
+       (s_jtag_per_resource_write || s_jtag_per_clock_write));
+
+  assign s_lint_debug_bus.add = s_lint_debug_admission_bus.add;
+  assign s_lint_debug_bus.wen = s_lint_debug_admission_bus.wen;
+  assign s_lint_debug_bus.wdata = s_lint_debug_admission_bus.wdata;
+  assign s_lint_debug_bus.be = s_lint_debug_admission_bus.be;
+  assign s_lint_debug_admission_bus.r_rdata = s_jtag_zero_data ? 32'b0 : s_lint_debug_bus.r_rdata;
+  soc_debug_per_guard i_debug_per_guard (
+    .clk_i(soc_clk_i),
+    .rst_ni(soc_rstn_synced_i),
+    .per_required_i(s_jtag_per_required),
+    .per_ready_i(per_clk_ready_i),
+    .source_req_i(s_lint_debug_admission_bus.req),
+    .source_gnt_o(s_lint_debug_admission_bus.gnt),
+    .source_r_valid_o(s_lint_debug_admission_bus.r_valid),
+    .source_r_error_o(s_lint_debug_admission_bus.r_opc),
+    .source_r_zero_o(s_jtag_zero_data),
+    .target_req_o(s_lint_debug_bus.req),
+    .target_gnt_i(s_lint_debug_bus.gnt),
+    .target_r_valid_i(s_lint_debug_bus.r_valid),
+    .target_r_error_i(s_lint_debug_bus.r_opc)
+  );
+
+  // Validity is per field. Serial-domain I2S samples and full NPU phase
+  // are absent from this snapshot; I2S mode/fault is SYS only when configured.
+  assign s_diag_soc_status = {{16'b0, v2_resource_fault}, v2_udma_cg_ack, v2_udma_cg_value,
+      {11'b0, i2s_stream_available, (I2S_USE_SOC_CLK && i2s_stream_fault),
+       (I2S_USE_SOC_CLK && i2s_stream_active), dm_debug_req[FC_CORE_MHARTID],
+       v2_soc_control_fault_irq, v2_npu_task_irq, npu_phase_o, npu_irq_o, npu_busy_o,
+       s_per_debug_flags, per_udma_wake_req, per_debug_state_i, per_clk_ready_i, per_sleep_req_o}};
+  assign s_diag_soc_valid = {32'h0000ffff, udma_cfg_pkg::ACTIVE_SLOT_MASK, udma_cfg_pkg::ACTIVE_SLOT_MASK,
+      {11'b0, 1'b1, {2{I2S_USE_SOC_CLK && NPU_I2S_STREAM_ENABLE && (udma_cfg_pkg::N_I2S != 0)}},
+       3'b111, {6{NPU_CU_ENABLE}}, 9'h1ff}};
+
+  jtag_diag_transport i_diag_transport (
+    .tck_i(jtag_tck_i), .trst_ni(jtag_trst_ni), .tlr_i(s_jtag_tlr),
+    .diag_sel_i(s_jtag_diag_sel), .capture_dr_i(s_jtag_capture_dr),
+    .shift_dr_i(s_jtag_shift_dr), .update_dr_i(s_jtag_update_dr),
+    .scan_in_i(int_td), .scan_out_o(s_jtag_diag_tdo),
+    .bus_reset_ni(soc_rstn_synced_i), .clock_status_i(debug_clock_status_i),
+    .init_req_o(s_diag_init_req), .init_ack_i(s_diag_init_ack),
+    .req_o(s_diag_req), .req_op_o(s_diag_op), .req_seq_o(s_diag_seq),
+    .req_addr_o(s_diag_addr), .req_data_o(s_diag_data), .req_attr_o(s_diag_attr),
+    .ack_i(s_diag_ack), .rsp_seq_i(s_diag_rsp_seq), .rsp_status_i(s_diag_status),
+    .rsp_data_i(s_diag_rsp_data), .rsp_payload_i(s_diag_rsp_payload)
+  );
+
+  soc_debug_controller i_debug_controller (
+    .clk_i(soc_clk_i), .bus_reset_ni(soc_rstn_synced_i), .trst_ni(jtag_trst_ni),
+    .init_req_i(s_diag_init_req), .init_ack_o(s_diag_init_ack),
+    .req_i(s_diag_req), .req_op_i(s_diag_op), .req_seq_i(s_diag_seq),
+    .req_addr_i(s_diag_addr), .req_data_i(s_diag_data), .req_attr_i(s_diag_attr),
+    .ack_o(s_diag_ack), .rsp_seq_o(s_diag_rsp_seq), .rsp_status_o(s_diag_status),
+    .rsp_data_o(s_diag_rsp_data), .rsp_payload_o(s_diag_rsp_payload),
+    .soc_status_i(s_diag_soc_status), .soc_valid_i(s_diag_soc_valid),
+    .per_ready_i(per_clk_ready_i), .npu_busy_i(npu_busy_o),
+    .tcdm_req_o(s_lint_diag_bus.req), .tcdm_add_o(s_lint_diag_bus.add),
+    .tcdm_wen_o(s_lint_diag_bus.wen), .tcdm_wdata_o(s_lint_diag_bus.wdata),
+    .tcdm_be_o(s_lint_diag_bus.be), .tcdm_gnt_i(s_lint_diag_bus.gnt),
+    .tcdm_r_valid_i(s_lint_diag_bus.r_valid), .tcdm_r_data_i(s_lint_diag_bus.r_rdata),
+    .tcdm_r_error_i(s_lint_diag_bus.r_opc)
   );
 
   apb2per #(

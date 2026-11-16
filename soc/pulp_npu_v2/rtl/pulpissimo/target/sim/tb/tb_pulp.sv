@@ -45,9 +45,6 @@ module tb_pulp;
   // use frequency-locked loop to generate internal clock
   parameter USE_FLL = 1;
 
-  // use camera verification IP
-  parameter USE_SDVT_CPI = 0;
-
   // files to be used to load the I2S verification IP, if instantiated
   localparam I2S_FILENAME_0 = "i2s_buffer_0.hex";
   localparam I2S_FILENAME_1 = "i2s_buffer_1.hex";
@@ -113,7 +110,7 @@ module tb_pulp;
   wire w_spi_master_csn1;
   wire w_spi_master_sck;
 
-  wire w_sdio_data0;
+  wire w_gpio22;
 
   wire w_i2c0_scl;
   wire w_i2c0_sda;
@@ -123,11 +120,6 @@ module tb_pulp;
 
   wire w_uart_rx;
   wire w_uart_tx;
-
-  wire w_cam_pclk;
-  wire [7:0] w_cam_data;
-  wire w_cam_hsync;
-  wire w_cam_vsync;
 
   // I2S 0
   wire w_i2s0_sck;
@@ -139,25 +131,6 @@ module tb_pulp;
   wire w_i2s_sck;
   wire w_i2s_ws;
   wire [7:0] w_i2s_data;
-
-  // HyperBus/Flash
-  wire [1:0] w_pad_hyper_csn;
-  wire       w_pad_hyper_reset_n;
-  wire       w_pad_hyper_ck;
-  wire       w_pad_hyper_ckn;
-  wire [7:0] w_pad_hyper_dq;
-  wire       w_pad_hyper_rwds;
-
-  // HyperBus
-  logic      s_hyper_ck;
-  logic      s_hyper_ckn;
-  logic [1:0] s_hyper_csn;
-  logic       s_hyper_reset_n;
-  logic       s_hyper_rwds;
-  logic [7:0] s_hyper_dq_from_chip;
-  logic [7:0] s_hyper_dq_to_chip = '0;
-  logic [7:0] s_hyper_dq_tx_en = '0;
-
 
   wire w_trstn;
   wire w_tck;
@@ -220,7 +193,6 @@ module tb_pulp;
       CTRL ctrl ();
       JTAG jtag ();
       UART uart ();
-      CPI cpi ();
 
       QSPI qspi_0 ();
       QSPI_CS qspi_0_csn[0:1] ();
@@ -249,19 +221,8 @@ module tb_pulp;
       assign qspi_0.sck         = w_spi_master_sck;
       assign qspi_0_csn[0].csn  = w_spi_master_csn0;
       assign qspi_0_csn[1].csn  = w_spi_master_csn1;
-      assign w_cam_pclk         = cpi.pclk;
-      assign w_cam_hsync        = cpi.href;
-      assign w_cam_vsync        = cpi.vsync;
-      assign w_cam_data[0]      = cpi.data[0];
-      assign w_cam_data[1]      = cpi.data[1];
-      assign w_cam_data[2]      = cpi.data[2];
-      assign w_cam_data[3]      = cpi.data[3];
-      assign w_cam_data[4]      = cpi.data[4];
-      assign w_cam_data[5]      = cpi.data[5];
-      assign w_cam_data[6]      = cpi.data[6];
-      assign w_cam_data[7]      = cpi.data[7];
 
-      assign w_sdio_data0       = gpio_22.data_out;
+      assign w_gpio22          = gpio_22.data_out;
 
       initial begin
         automatic tb_driver::tb_driver i_tb_driver = new;
@@ -273,7 +234,6 @@ module tb_pulp;
         i_tb_driver.register_qspim_itf(0, qspi_0, qspi_0_csn);
         i_tb_driver.register_uart_itf(0, uart);
         i_tb_driver.register_jtag_itf(0, jtag);
-        i_tb_driver.register_cpi_itf(0, cpi);
         i_tb_driver.register_ctrl_itf(0, ctrl);
         i_tb_driver.register_gpio_itf(22, gpio_22);
         i_tb_driver.build_from_json(CONFIG_FILE);
@@ -318,7 +278,6 @@ module tb_pulp;
 
   assign w_rst_n      = tmp_rst_n;
   assign w_clk_ref    = tmp_clk_ref;
-  assign s_cam_valid  = 1'b0;
   assign w_trstn      = tmp_trstn;
   assign w_tck        = tmp_tck;
   assign w_tdi        = tmp_tdi;
@@ -326,14 +285,6 @@ module tb_pulp;
   assign s_tdo        = tmp_tdo;
   assign w_bridge_tdo = tmp_bridge_tdo;
   assign sim_jtag_tdo = tmp_tdo;
-
-  // HyperBus (Not used at this point)
-  assign s_hyper_ck = w_pad_hyper_ck;
-  assign s_hyper_ckn = w_pad_hyper_ckn;
-  for (genvar i = 0; i < 8; i++) begin: gen_assign_hyper_dq_wires
-    assign s_hyper_dq_from_chip[i] = w_pad_hyper_dq[i];
-    assign w_pad_hyper_dq[i]       = s_hyper_dq_tx_en[i]? s_hyper_dq_to_chip: 1'bz;
-  end
 
 
   if (CONFIG_FILE == "NONE") begin
@@ -393,19 +344,6 @@ module tb_pulp;
     .RESET(1'b0)
   );
 `endif
-
-  // CPI verification IP
-  if (!USE_SDVT_CPI) begin
-    cam_vip #(
-      .HRES(320),
-      .VRES(240)
-    ) i_cam_vip (
-      .cam_pclk_o (w_cam_pclk),
-      .cam_vsync_o(w_cam_vsync),
-      .cam_href_o (w_cam_hsync),
-      .cam_data_o (w_cam_data)
-    );
-  end
 
   // I2S verification IPs
 `ifdef TARGET_I2S_VIP
@@ -507,12 +445,6 @@ module tb_pulp;
     .pad_jtag_tdo      ( w_tdo               ),
     .pad_jtag_tms      ( w_tms               ),
     .pad_jtag_trstn    ( w_trstn             ),
-    .pad_hyper_csn     ( w_pad_hyper_csn     ),
-    .pad_hyper_reset_n ( w_pad_hyper_reset_n ),
-    .pad_hyper_ck      ( w_pad_hyper_ck      ),
-    .pad_hyper_ckn     ( w_pad_hyper_ckn     ),
-    .pad_hyper_dq      ( w_pad_hyper_dq      ),
-    .pad_hyper_rwds    ( w_pad_hyper_rwds    ),
     .pad_io            ( w_pad_io            )
   );
 
@@ -531,25 +463,13 @@ module tb_pulp;
   alias w_pad_io[7]  = w_spi_master_sdio3;
   alias w_pad_io[8]  = w_spi_master_csn1;
 
-  // CPI Pads
-  alias w_pad_io[9]  = w_cam_pclk;
-  alias w_pad_io[10] = w_cam_hsync;
-  alias w_pad_io[11] = w_cam_data[0];
-  alias w_pad_io[12] = w_cam_data[1];
-  alias w_pad_io[13] = w_cam_data[2];
-  alias w_pad_io[14] = w_cam_data[3];
-  alias w_pad_io[15] = w_cam_data[4];
-  alias w_pad_io[16] = w_cam_data[5];
-  alias w_pad_io[17] = w_cam_data[6];
-  alias w_pad_io[18] = w_cam_data[7];
-  alias w_pad_io[19] = w_cam_vsync;
 
   // I2C
   alias w_pad_io[20] = w_i2c0_sda;
   alias w_pad_io[21] = w_i2c0_scl;
 
   // GPIO 22
-  alias w_pad_io[22] = w_sdio_data0;
+  alias w_pad_io[22] = w_gpio22;
 
   // I2S
   alias w_pad_io[23] = w_i2s0_sck;
@@ -615,19 +535,14 @@ module tb_pulp;
       // Use only the testbench to do the loading and running
 
       // determine if we want to load the binary with jtag or from flash
-      if (bootmode == "spi_flash" || bootmode == "hyper_flash") begin
+      if (bootmode == "spi_flash") begin
         // jtag reset needed anyway
         jtag_pkg::jtag_reset(s_tck, s_tms, s_trstn, s_tdi);
         jtag_pkg::jtag_softreset(s_tck, s_tms, s_trstn, s_tdi);
         #5us;
 
-        if (bootmode == "hyper_flash") begin
-          $display("[TB  ] %t - HyperFlash boot: Setting bootsel to 2'b?", $realtime);
-          $fatal(1, "[TB  ] %t - HyperFlash boot: Not supported yet", $realtime);
-        end else if (bootmode == "spi_flash") begin
-          $display("[TB  ] %t - QSPI boot: Setting bootsel to 1'b10", $realtime);
-          s_bootsel = 2'b10;
-        end
+        $display("[TB  ] %t - QSPI boot: Setting bootsel to 1'b10", $realtime);
+        s_bootsel = 2'b10;
 
         $display("[TB  ] %t - Releasing hard reset", $realtime);
         s_rst_n = 1'b1;
@@ -647,8 +562,6 @@ module tb_pulp;
         if (USE_FLL) $display("[TB  ] %t - Using FLL", $realtime);
         else $display("[TB  ] %t - Not using FLL", $realtime);
 
-        if (USE_SDVT_CPI) $display("[TB  ] %t - Using CAM SDVT", $realtime);
-        else $display("[TB  ] %t - Not using CAM SDVT", $realtime);
 
         // read in the stimuli vectors  == address_value
         // we support two formats:
@@ -694,12 +607,10 @@ module tb_pulp;
         // TODO: currently no supported in the bootrom
         // The boot code installed in the ROM checks the JTAG register value.
         // If jtag_conf_reg is set to 0, the debug module will take over the boot process
-        // The image file can be loaded also from SPI flash and Hyper flash
-        // even though this is not the stand-alone boot
+        // This path also supports loading the image from SPI flash.
 
         // jtag_conf_reg = (STIM_FROM == "JTAG")           ? {1'b0, 4'b0, 3'b001, 1'b0}:
-        //                        (STIM_FROM == "SPI_FLASH")      ? {1'b0, 4'b0, 3'b111, 1'b0}:
-        //                        (STIM_FROM == "HYPER_FLASH")    ? {1'b0, 4'b0, 3'b101, 1'b0}: '0;
+        //                        (STIM_FROM == "SPI_FLASH")      ? {1'b0, 4'b0, 3'b111, 1'b0}: '0;
         // test_mode_if.set_confreg(jtag_conf_reg, jtag_conf_rego, s_tck, s_tms, s_trstn, s_tdi,
         //                          s_tdo);
 

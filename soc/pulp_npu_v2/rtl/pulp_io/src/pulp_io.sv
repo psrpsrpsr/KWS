@@ -22,10 +22,7 @@ module pulp_io
   import uart_pkg::*;
   import qspi_pkg::*;
   import i2c_pkg::*;
-  import sdio_pkg::*;
   import i2s_pkg::*;
-  import cpi_pkg::*;
-  import hyper_pkg::*;
   import udma_pkg::*;
   import gpio_reg_pkg::GPIOCount;
   // peripherals and channels configuration
@@ -35,6 +32,8 @@ module pulp_io
 // SOC_CHANGE BEGIN F013_B001 | source lines 35-35 | annotated lines 37-37 | base insertion anchor after line 34
 // SOC_CHANGE NOTE F013_B001 | Route direct I2S payload, managed peripheral status and clock-control handshakes.
       parameter bit NPU_I2S_STREAM_ENABLE = 1'b0,
+      // Select the SoC SYS root for the entire I2S peripheral clock domain.
+      parameter bit I2S_USE_SOC_CLK = 1'b1,
 // SOC_CHANGE END F013_B001 | annotated lines 37-37
       parameter APB_ADDR_WIDTH = 12,         // APB slaves are 4KB by default
       localparam NUM_GPIOS      = GPIOCount  // The number of GPIOs.
@@ -147,35 +146,13 @@ module pulp_io
 // SOC_CHANGE NOTE F013_B004 | Route direct I2S payload, managed peripheral status and clock-control handshakes.
   output  i2c_to_pad_t  [   N_I2C_PAD-1:0]  i2c_to_pad,
   input   pad_to_i2c_t  [   N_I2C_PAD-1:0]  pad_to_i2c,
-  // SDIO
-  output  sdio_to_pad_t [  N_SDIO-1:0]  sdio_to_pad,
-  input   pad_to_sdio_t [  N_SDIO-1:0]  pad_to_sdio,
   // I2S
   output  i2s_to_pad_t  [ N_I2S_PAD-1:0]    i2s_to_pad,
   input   pad_to_i2s_t  [ N_I2S_PAD-1:0]    pad_to_i2s,
 // SOC_CHANGE END F013_B004 | annotated lines 148-155
   // QSPI
   output  qspi_to_pad_t [ N_QSPIM-1:0]  qspi_to_pad,
-  input   pad_to_qspi_t [ N_QSPIM-1:0]  pad_to_qspi,
-  // CPI
-  input   pad_to_cpi_t   [   N_CPI-1:0] pad_to_cpi,
-
-  `ifndef HYPER_MACRO
-  // HYPER
-  output  hyper_to_pad_t [ N_HYPER-1:0] hyper_to_pad,
-  input   pad_to_hyper_t [ N_HYPER-1:0] pad_to_hyper
-  `else
-  // configuration from udma core to the macro
-  output cfg_req_t [N_HYPER-1:0] hyper_cfg_req_o,
-  input cfg_rsp_t [N_HYPER-1:0] hyper_cfg_rsp_i,
-  // data channels from/to the macro
-  output udma_linch_tx_req_t [N_HYPER-1:0] hyper_linch_tx_req_o,
-  input udma_linch_tx_rsp_t [N_HYPER-1:0] hyper_linch_tx_rsp_i,
-  input udma_linch_rx_req_t [N_HYPER-1:0] hyper_linch_rx_req_i,
-  output udma_linch_rx_rsp_t [N_HYPER-1:0] hyper_linch_rx_rsp_o,
-  input udma_evt_t [N_HYPER-1:0] hyper_macro_evt_i,
-  output udma_evt_t [N_HYPER-1:0] hyper_macro_evt_o
-  `endif
+  input   pad_to_qspi_t [ N_QSPIM-1:0]  pad_to_qspi
 );
 
   APB #(.DATA_WIDTH(32), .ADDR_WIDTH(32)) s_apb_gpio();
@@ -216,7 +193,8 @@ module pulp_io
 
 // SOC_CHANGE BEGIN F013_B005 | source lines 205-229 | annotated lines 219-243 | base lines 177-177
 // SOC_CHANGE NOTE F013_B005 | Route direct I2S payload, managed peripheral status and clock-control handshakes.
-  udma_subsystem #(.NPU_I2S_STREAM_ENABLE(NPU_I2S_STREAM_ENABLE), .APB_ADDR_WIDTH(32)) i_udma_subsystem (
+  udma_subsystem #(.NPU_I2S_STREAM_ENABLE(NPU_I2S_STREAM_ENABLE),
+                    .I2S_USE_SOC_CLK(I2S_USE_SOC_CLK), .APB_ADDR_WIDTH(32)) i_udma_subsystem (
     .i2s_stream_available_i(i2s_stream_available_i),
     .i2s_stream_ready_i(i2s_stream_ready_i),
     .i2s_stream_clk_o(i2s_stream_clk_o),
@@ -283,26 +261,10 @@ module pulp_io
   .pad_to_uart         ( pad_to_uart       ),
   .i2c_to_pad          ( i2c_to_pad        ),
   .pad_to_i2c          ( pad_to_i2c        ),
-  .sdio_to_pad         ( sdio_to_pad       ),
-  .pad_to_sdio         ( pad_to_sdio       ),
   .i2s_to_pad          ( i2s_to_pad        ),
   .pad_to_i2s          ( pad_to_i2s        ),
   .qspi_to_pad         ( qspi_to_pad       ),
-  .pad_to_qspi         ( pad_to_qspi       ),
-  .pad_to_cpi          ( pad_to_cpi        ),
-  `ifndef HYPER_MACRO
-  .hyper_to_pad        ( hyper_to_pad         ),
-  .pad_to_hyper        ( pad_to_hyper         )
-  `else
-  .hyper_cfg_req_o     ( hyper_cfg_req_o      ),
-  .hyper_cfg_rsp_i     ( hyper_cfg_rsp_i      ),
-  .hyper_linch_tx_req_o( hyper_linch_tx_req_o ),
-  .hyper_linch_tx_rsp_i( hyper_linch_tx_rsp_i ),
-  .hyper_linch_rx_req_i( hyper_linch_rx_req_i ),
-  .hyper_linch_rx_rsp_o( hyper_linch_rx_rsp_o ),
-  .hyper_macro_evt_i   ( hyper_macro_evt_i    ),
-  .hyper_macro_evt_o   ( hyper_macro_evt_o    )
-  `endif
+  .pad_to_qspi         ( pad_to_qspi       )
 );
 
 
