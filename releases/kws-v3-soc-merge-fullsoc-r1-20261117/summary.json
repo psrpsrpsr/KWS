@@ -1,0 +1,566 @@
+{
+  "schema": "kws_soc_merge_evidence_summary",
+  "revision": 1,
+  "collection_complete": true,
+  "started_utc": "2026-11-17T10:38:32.470315+00:00",
+  "selections": [
+    {
+      "role": "runs",
+      "name": "final",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\remote_final_runs_light\\build",
+      "archive": "evidence.zip",
+      "included_files": 627,
+      "bytes": 13240398,
+      "exclusions": [],
+      "outcomes": {
+        "merge_batch1_real48k_r4/report.json": {
+          "passed": true,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
+          "validation_inputs_unchanged": true
+        },
+        "merge_gateoff_real48k_r4/report.json": {
+          "passed": true,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
+          "validation_inputs_unchanged": true
+        },
+        "merge_gateon_real48k_r4/report.json": {
+          "passed": true,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
+          "validation_inputs_unchanged": true
+        },
+        "merge_overflow_recover_r4/report.json": {
+          "passed": true,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
+          "validation_inputs_unchanged": true
+        },
+        "merge_reject_wait20k_r4/report.json": {
+          "passed": true,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
+          "validation_inputs_unchanged": true
+        },
+        "merge_timeout20k_r4/report.json": {
+          "passed": true,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
+          "validation_inputs_unchanged": true
+        }
+      },
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "runs",
+      "name": "prior",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\remote_prior_runs_light\\build",
+      "archive": "evidence.zip",
+      "included_files": 1087,
+      "bytes": 22347700,
+      "exclusions": [],
+      "outcomes": {
+        "arbiter_delta_r3/report.json": {
+          "passed": true
+        },
+        "arbiter_delta_r4/report.json": {
+          "passed": true
+        },
+        "arbiter_protocol_r3/run/report.json": {
+          "passed": false,
+          "scope": "Old/new arbiter protocol equivalence with independent grant; both CANCEL parameters",
+          "frozen_inputs_unchanged": true
+        },
+        "arbiter_protocol_r4/run/report.json": {
+          "passed": true,
+          "scope": "Old/new arbiter protocol equivalence with independent grant; both CANCEL parameters",
+          "frozen_inputs_unchanged": true
+        },
+        "merge_batch1_real48k_r2/report.json": {
+          "passed": false,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
+          "validation_inputs_unchanged": true
+        },
+        "merge_batch1_real48k_r3/report.json": {
+          "passed": false,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro"
+        },
+        "merge_gateoff_real48k_r1/report.json": {
+          "passed": false,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
+          "validation_inputs_unchanged": true
+        },
+        "merge_gateoff_real48k_r2/report.json": {
+          "passed": false,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
+          "validation_inputs_unchanged": true
+        },
+        "merge_gateoff_real48k_r3/report.json": {
+          "passed": false,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro"
+        },
+        "merge_gateon_real48k_r1/report.json": {
+          "passed": false,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
+          "validation_inputs_unchanged": true
+        },
+        "merge_gateon_real48k_r2/report.json": {
+          "passed": false,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
+          "validation_inputs_unchanged": true
+        },
+        "merge_gateon_real48k_r3/report.json": {
+          "passed": false,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro"
+        },
+        "merge_overflow_recover_r2/report.json": {
+          "passed": false,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
+          "validation_inputs_unchanged": true
+        },
+        "merge_overflow_recover_r3/report.json": {
+          "passed": false,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro"
+        },
+        "merge_reject_wait20k_r2/report.json": {
+          "passed": false,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
+          "validation_inputs_unchanged": true
+        },
+        "merge_reject_wait20k_r3/report.json": {
+          "passed": false,
+          "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro"
+        }
+      },
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "runs",
+      "name": "postprocess",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\release_stage\\postprocess",
+      "archive": "evidence.zip",
+      "included_files": 85,
+      "bytes": 1694293,
+      "exclusions": [],
+      "outcomes": {
+        "comparator_software_selftest/legacy_final_positive_receipt.json": {},
+        "comparator_software_selftest/modern_final_positive_receipt.json": {},
+        "comparator_software_selftest/negative_missing_patch_receipt.json": {},
+        "comparator_software_selftest/negative_overwrite_receipt.json": {},
+        "comparator_software_selftest/negative_patch_duplicate_path_receipt.json": {},
+        "comparator_software_selftest/negative_patch_escaping_path_receipt.json": {},
+        "comparator_software_selftest/negative_patch_unlisted_arbiter_change_receipt.json": {},
+        "comparator_software_selftest/negative_patch_without_base_receipt.json": {},
+        "comparator_software_selftest/negative_patch_wrong_arbiter_hash_receipt.json": {},
+        "comparator_software_selftest/negative_patch_wrong_base_receipt.json": {},
+        "comparator_software_selftest/negative_result_compile_fingerprint_receipt.json": {},
+        "comparator_software_selftest/negative_result_execution_input_hash_receipt.json": {},
+        "comparator_software_selftest/negative_result_frozen_fixture_tamper_receipt.json": {},
+        "comparator_software_selftest/negative_result_genuine_jtag_failure_receipt.json": {},
+        "comparator_software_selftest/negative_result_hardware_source_tamper_receipt.json": {},
+        "comparator_software_selftest/negative_result_integrity_false_receipt.json": {},
+        "comparator_software_selftest/negative_result_launcher_non_gate_option_receipt.json": {},
+        "comparator_software_selftest/negative_result_missing_frozen_source_receipt.json": {},
+        "comparator_software_selftest/negative_result_missing_record_progress_receipt.json": {},
+        "comparator_software_selftest/negative_result_per_no_closed_words_receipt.json": {},
+        "comparator_software_selftest/negative_result_real_simulator_fatal_receipt.json": {},
+        "comparator_software_selftest/negative_result_report_failed_receipt.json": {},
+        "comparator_software_selftest/negative_result_run_timeout_receipt.json": {},
+        "comparator_software_selftest/negative_result_similar_unused_dpi_name_receipt.json": {},
+        "comparator_software_selftest/negative_result_unused_dpi_wrong_file_receipt.json": {},
+        "comparator_software_selftest/negative_result_unused_dpi_wrong_scope_receipt.json": {},
+        "comparator_software_selftest/negative_result_validation_source_tamper_receipt.json": {},
+        "comparator_software_selftest/negative_result_wfi_zero_receipt.json": {},
+        "comparator_software_selftest/negative_result_wrong_executed_srec_receipt.json": {}
+      },
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "sources",
+      "name": "final_validation",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\release_stage\\final_validation",
+      "archive": "source_snapshot.zip",
+      "included_files": 8,
+      "bytes": 108616,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "sources",
+      "name": "evidence_helpers",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\release_stage\\evidence_helpers",
+      "archive": "source_snapshot.zip",
+      "included_files": 12,
+      "bytes": 74260,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0001",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\input_packages\\fixtures_manifest.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 14619,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0002",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\input_packages\\fixtures_vb31.tar.gz",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 3958057,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0003",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\input_packages\\source_917a0a5.tar.gz",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 4226998,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0004",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\input_packages\\source_patch_manifest_r3.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 916,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0005",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\input_packages\\source_patch_manifest_r4.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 1157,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0006",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\input_packages\\source_patch_r3.tar.gz",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 16753,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0007",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\input_packages\\source_patch_r4.tar.gz",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 21018,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0008",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\input_packages\\transfer_manifest_917a0a5.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 354216,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0009",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\input_packages\\validation_patch_manifest_r1.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 599,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0010",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\input_packages\\validation_patch_manifest_r2.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 599,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0011",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\input_packages\\validation_patch_r1.tar.gz",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 9841,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0012",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\input_packages\\validation_patch_r2.tar.gz",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 11438,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0013",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\release_staging_verification.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 15635,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0014",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\export_final_runs_light_manifest.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 106691,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0015",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\export_prior_runs_light_manifest.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 183419,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0016",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\export_pair_final_r4_manifest.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 44424,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0017",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\docs\\verification\\kws_v3_soc_merge_fullsoc_r1_20261117\\README.md",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 17264,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0018",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\docs\\verification\\kws_v3_soc_merge_fullsoc_r1_20261117\\document_visual_qa.json",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 1196,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0019",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\docs\\overview\\KWS_V3_SoC_merge_fullsoc_report_20261117_R1.docx",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 50632,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0020",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\docs\\versioning\\versions\\kws-v3-soc-merge-fullsoc-r1-20261117.md",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 6875,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0021",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\docx_final_qa\\page-1.png",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 547228,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0022",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\docx_final_qa\\page-2.png",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 600654,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0023",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\docx_final_qa\\page-3.png",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 531711,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0024",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\docx_final_qa\\page-4.png",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 622570,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0025",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\docx_final_qa\\page-5.png",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 566321,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0026",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\docx_final_qa\\page-6.png",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 502712,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    },
+    {
+      "role": "extras",
+      "name": "0027",
+      "source": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\v3-soc-clock-prune-r1\\build\\fullsoc_20261117\\docx_final_qa\\page-7.png",
+      "archive": "evidence.zip",
+      "included_files": 1,
+      "bytes": 432871,
+      "exclusions": [],
+      "outcomes": {},
+      "exclusion_reasons": {}
+    }
+  ],
+  "policy": {
+    "only_explicit_selections": true,
+    "run_success_required": false,
+    "automatic_source_snapshot": false,
+    "excluded_directories": [
+      ".cache",
+      ".git",
+      ".mypy_cache",
+      ".pytest_cache",
+      ".ruff_cache",
+      ".svn",
+      ".xil",
+      "__pycache__",
+      "cache",
+      "node_modules",
+      "work",
+      "xsim.dir"
+    ],
+    "fixture_excluded_directories": [
+      "intermediate",
+      "intermediates",
+      "trace",
+      "traces",
+      "waveforms",
+      "waves"
+    ],
+    "excluded_suffixes": [
+      ".a",
+      ".bin",
+      ".dcp",
+      ".dll",
+      ".dylib",
+      ".exe",
+      ".fst",
+      ".ilk",
+      ".jsonl",
+      ".lib",
+      ".o",
+      ".obj",
+      ".pb",
+      ".pdb",
+      ".pyc",
+      ".pyo",
+      ".rtd",
+      ".so",
+      ".vcd",
+      ".vpd",
+      ".wdb"
+    ]
+  },
+  "file_count": 1846,
+  "total_input_bytes": 50311681,
+  "integrity": {
+    "zip_crc": true,
+    "exact_member_sets": true,
+    "all_member_sizes_and_sha256": true,
+    "source_inputs_unchanged": true
+  },
+  "archives": {
+    "evidence.zip": {
+      "bytes": 19020340,
+      "sha256": "36e073e8fdb92bcb6d3854dc45230ce1593494f544198f34d16007f2819c438f",
+      "file_count": 1826,
+      "crc_and_member_hashes_verified": true
+    },
+    "source_snapshot.zip": {
+      "bytes": 65899,
+      "sha256": "f53c0b67f2f7ade1f17bdb3ba0db630dc648ccf0f734177412bdf575fe9d44f6",
+      "file_count": 20,
+      "crc_and_member_hashes_verified": true
+    }
+  },
+  "finished_utc": "2026-11-17T10:38:36.995350+00:00"
+}

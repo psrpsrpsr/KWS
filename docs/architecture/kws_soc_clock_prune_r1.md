@@ -1,6 +1,6 @@
 # V3 SoC SYS I2S 与 PER 根门控架构
 
-日期：2026-11-16。合并在当前生产 V3 上添加参考 SoC V4 的时钟、裁剪和 JTAG 增量。模型 VB31/VP31、N32/M4/R18/ACC24、ABI2 和 STR1 1.1 保持。实测与未完成项见[本轮版本记录](../versioning/versions/kws-v3-soc-merge-r1-20261116.md)。
+日期：2026-11-17。合并在当前生产 V3 上添加参考 SoC V4 的时钟、裁剪和 JTAG 增量。模型 VB31/VP31、N32/M4/R18/ACC24、ABI2 和 STR1 1.1 保持。最终仲裁修复及六组真实 CPU 验收见[整机版本记录](../versioning/versions/kws-v3-soc-merge-fullsoc-r1-20261117.md)；[11月16日初版记录](../versioning/versions/kws-v3-soc-merge-r1-20261116.md)保留当时状态。
 
 ## 生产路径与时钟
 
@@ -72,7 +72,11 @@ python tools/check_kws_soc_merge.py --output build/NEW/audit.json
 python scripts/fullsoc/run_soc_merge_units.py --out build/NEW_UNITS --xsim-bin PATH
 ```
 
-完整CPU验证尚未通过：本地XSim2019.2遇到验证库兼容/展开资源及工具崩溃，2021.1存在原生fpnew展开和执行启动限制。显式分析副本展开与定向PASS均不补作整机PASS。后续需在支持该验证库的Questa运行最终源。
+最终源码已通过 Linux Questa 原生75组完整编译和六组真实CPU回归，共9个会话、705条逐记录检查。48k门控开/关各199条及20次结果IRQ；batch1为199次，短超时和满环恢复均通过。开启组CLOSED内接收95999个串行word并出现19次IRQ ACK，关闭组CLOSED计数为0。共同golden、同SREC与完整字段检查的证据链见[总结报告](../verification/kws_v3_soc_merge_fullsoc_r1_20261117/README.md)，不是独立payload总线转储。
+
+首次Questa在启动sanity串行PULP TAP写L2 testpattern时暴露级联仲裁的零时间循环。最终仲裁器分离request/payload、return及next-state组合锥，保留五态、port0优先、未grant取消和X/Z传播。真实LINT BIU串行旧FAIL/新PASS及两CANCEL配置共2220项差分通过；测试范围与命令保存在新release。
+
+本地XSim2019.2的验证库/资源/崩溃和2021.1的原生fpnew展开、执行启动限制继续保留，没有借Questa结果声称修复本地工具。整机启动先做真实串行sanity和DMI控制，SREC/只读表通过层级驱动真实debug总线加速预载；模型、任务和结果比较由CPU实际执行。
 
 `run_questa.py`/`submit_lsf.py`新增`--disable-per-gating`及`--per-i2s`对照选项；正常流程要求看到真实PER关闭、收音和IRQ响应。新监测只观察，不force内部音频、时钟或完成状态。源码、fixture、固件、工具、失败及PASS分别绑定在本轮版本证据中。
 

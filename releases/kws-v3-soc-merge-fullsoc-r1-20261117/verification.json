@@ -1,0 +1,59 @@
+{
+  "passed": true,
+  "scope": "Archive CRC/member SHA and clean extraction; shared inputs reconstructed byte-for-byte, no RTL rerun",
+  "archived_files": 1846,
+  "archives": {
+    "evidence.zip": {
+      "bytes": 19020340,
+      "sha256": "36e073e8fdb92bcb6d3854dc45230ce1593494f544198f34d16007f2819c438f",
+      "file_count": 1826,
+      "crc_and_member_hashes_verified": true
+    },
+    "source_snapshot.zip": {
+      "bytes": 65899,
+      "sha256": "f53c0b67f2f7ade1f17bdb3ba0db630dc648ccf0f734177412bdf575fe9d44f6",
+      "file_count": 20,
+      "crc_and_member_hashes_verified": true
+    }
+  },
+  "manifest_sha256": "218466b9d5fa1a25b78817214907c1b02ba0fbe522b569706a59d8ff27eedf9b",
+  "restored_input_receipt_sha256": "2adf1f355cf9417582278198680873c16b6fa9f0c5602cda552614cfbfd3b4d1",
+  "restored_runs": {
+    "merge_batch1_real48k_r4": {
+      "reported_passed": true,
+      "source_files": 1199,
+      "fixture_files": 43,
+      "execution_files": 4
+    },
+    "merge_gateoff_real48k_r4": {
+      "reported_passed": true,
+      "source_files": 1199,
+      "fixture_files": 43,
+      "execution_files": 4
+    },
+    "merge_gateon_real48k_r4": {
+      "reported_passed": true,
+      "source_files": 1199,
+      "fixture_files": 43,
+      "execution_files": 4
+    },
+    "merge_overflow_recover_r4": {
+      "reported_passed": true,
+      "source_files": 1199,
+      "fixture_files": 46,
+      "execution_files": 4
+    },
+    "merge_reject_wait20k_r4": {
+      "reported_passed": true,
+      "source_files": 1199,
+      "fixture_files": 46,
+      "execution_files": 5
+    },
+    "merge_timeout20k_r4": {
+      "reported_passed": true,
+      "source_files": 1199,
+      "fixture_files": 46,
+      "execution_files": 4
+    }
+  }
+}

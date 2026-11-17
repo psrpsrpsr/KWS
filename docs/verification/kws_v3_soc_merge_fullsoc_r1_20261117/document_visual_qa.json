@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "document": "docs\\overview\\KWS_V3_SoC_merge_fullsoc_report_20261117_R1.docx",
+  "document_sha256": "c6688af5b182a8553a96e8537b83e215c336cf7fd6a09d26e8cb9eb8f5dd92fe",
+  "pages": 7,
+  "visually_reviewed_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "checks": [
+    "All seven PNG pages reviewed at full resolution",
+    "No clipped text, overlap, missing CJK glyphs or title border",
+    "Tables wrap and repeat headers cleanly",
+    "PDF text boxes confirm body/header/footer separation"
+  ],
+  "page_png_sha256": {
+    "page-1.png": "9ed5bc8c29f7b847c661fd7cf597af13d833aafd72e46446b9f2b371f8171fad",
+    "page-2.png": "0d70cb43d1e4b838ac45ef54cecc55ab7866307037e22981b789d3018b7ffa50",
+    "page-3.png": "c6754337ed6b82b3289104d4859f0c112cb39cf969babd1aa591af29dddc278c",
+    "page-4.png": "536862a66c536147ba7c4ae8f5e96e40719924b356f3f099c94c604cf1750da3",
+    "page-5.png": "60447063dffca946fa0ab3352996c9ecefbdd55622e0da58a24dbb839ec6d49b",
+    "page-6.png": "1662e9ff8c9cff89ee374af9433aa0086b027b2b58e12894feb1daa8cc82b820",
+    "page-7.png": "a0f218d6947ee0cf5fcc443cb612d6f03ef84de13d5715d0133a00f5f1c245c4"
+  }
+}

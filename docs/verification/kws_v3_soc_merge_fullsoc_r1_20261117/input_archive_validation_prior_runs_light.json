@@ -1,0 +1,81 @@
+{
+  "passed": true,
+  "scope": "Input archive/member hashes and frozen run input reconstruction; no RTL execution",
+  "source_commit": "917a0a56b0723892bce3c1c837e5ac3bcb3395da",
+  "base_files": 2040,
+  "fixture_files": 89,
+  "runs": {
+    "merge_batch1_real48k_r2": {
+      "reported_passed": false,
+      "source_files": 1199,
+      "fixture_files": 43,
+      "execution_files": 4
+    },
+    "merge_batch1_real48k_r3": {
+      "reported_passed": false,
+      "source_files": 1199,
+      "fixture_files": 43,
+      "execution_files": 0
+    },
+    "merge_gateoff_real48k_r1": {
+      "reported_passed": false,
+      "source_files": 1199,
+      "fixture_files": 43,
+      "execution_files": 0
+    },
+    "merge_gateoff_real48k_r2": {
+      "reported_passed": false,
+      "source_files": 1199,
+      "fixture_files": 43,
+      "execution_files": 4
+    },
+    "merge_gateoff_real48k_r3": {
+      "reported_passed": false,
+      "source_files": 1199,
+      "fixture_files": 43,
+      "execution_files": 0
+    },
+    "merge_gateon_real48k_r1": {
+      "reported_passed": false,
+      "source_files": 1199,
+      "fixture_files": 43,
+      "execution_files": 0
+    },
+    "merge_gateon_real48k_r2": {
+      "reported_passed": false,
+      "source_files": 1199,
+      "fixture_files": 43,
+      "execution_files": 4
+    },
+    "merge_gateon_real48k_r3": {
+      "reported_passed": false,
+      "source_files": 1199,
+      "fixture_files": 43,
+      "execution_files": 0
+    },
+    "merge_overflow_recover_r2": {
+      "reported_passed": false,
+      "source_files": 1199,
+      "fixture_files": 46,
+      "execution_files": 4
+    },
+    "merge_overflow_recover_r3": {
+      "reported_passed": false,
+      "source_files": 1199,
+      "fixture_files": 46,
+      "execution_files": 0
+    },
+    "merge_reject_wait20k_r2": {
+      "reported_passed": false,
+      "source_files": 1199,
+      "fixture_files": 46,
+      "execution_files": 5
+    },
+    "merge_reject_wait20k_r3": {
+      "reported_passed": false,
+      "source_files": 1199,
+      "fixture_files": 46,
+      "execution_files": 0
+    }
+  }
+}

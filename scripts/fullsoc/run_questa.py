@@ -1,82 +1,303 @@
-"""Linux Questa full manifest + actual CPU STR1 runner (Python >=3.6)."""
-import argparse,json,subprocess,time,hashlib,os,signal,shutil
-from pathlib import Path
-R=Path(__file__).resolve().parents[2]
-os.environ['MTI_VCO_MODE']='64'
-p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--fixture',required=True);p.add_argument('--uvm-library',required=True);p.add_argument('--reuse-library');p.add_argument('--samples',type=int,default=20000);p.add_argument('--stop-after',type=int,default=0);p.add_argument('--quiesce-bypassed-fll',action='store_true');p.add_argument('--timeout',type=int,default=1800);p.add_argument('--sessions',type=int,default=1);p.add_argument('--consumer-delay',type=int,default=0);p.add_argument('--gcc');p.add_argument('--bus-waits',action='store_true');p.add_argument('--reject-first',action='store_true');p.add_argument('--overflow-first',action='store_true');p.add_argument('--polling',action='store_true',help='C regression only: disable IRQ/WFI');p.add_argument('--irq-batch',type=int,default=10);p.add_argument('--irq-timeout',type=int,default=1228800);p.add_argument('--ring-slots',type=int,default=32);p.add_argument('--dynamic-clock',action='store_true');p.add_argument('--disable-per-gating',action='store_true');p.add_argument('--per-i2s',action='store_true');a=p.parse_args()
-out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=False);fixture=Path(a.fixture).resolve()
-report={'per_gating_enabled':not a.disable_per_gating and not a.per_i2s,'i2s_uses_sys':not a.per_i2s,'dynamic_clock':a.dynamic_clock,'notification_mode':('polling' if a.polling or not a.gcc else 'IRQ16 and WFI'),'overflow_first':a.overflow_first,'reject_first':a.reject_first,'bus_waits':a.bus_waits,'passed':False,'commands':[],'sessions':a.sessions,'consumer_delay':a.consumer_delay,'samples':a.samples,'stop_after':a.stop_after,'scope':'full pulpissimo real CPU, real I2S pads, behavioral Macro','excluded_defines':['CV32E40P_TRACE_EXECUTION','TRACE_EXECUTION']}
-# Freeze validation inputs before generating firmware/TB; concurrent edits must
-# not make a later checkout look like the source used by this particular run.
-inputs=list((R/'scripts/fullsoc').glob('*.py'))+list((R/'sw/fullsoc').glob('*'))+[R/'sw/include/kws_stream_soc_v1.h',R/'tb/v1/soc/fullsoc/stream_monitors.svh',R/'tb/v1/soc/fullsoc/per_gate_monitors.svh',R/'soc/pulp_npu_v2/sim.json']
-report['validation_input_sha256']={}
-for f in inputs:
- if not f.is_file():continue
- relative=f.relative_to(R);dest=out/'validation_inputs'/relative;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(str(f),str(dest))
- report['validation_input_sha256'][str(relative)]=hashlib.sha256(dest.read_bytes()).hexdigest()
-def save():(out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
-def run(cmd,name,timeout=240):
- t=time.time()
- with (out/(name+'.log')).open('w') as f:
-  proc=subprocess.Popen(cmd,cwd=str(out),stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
-  try:rc=proc.wait(timeout=timeout)
-  except subprocess.TimeoutExpired:os.killpg(proc.pid,signal.SIGTERM);proc.wait();rc=124
- report['commands'].append({'command':cmd,'returncode':rc,'seconds':time.time()-t,'log':name+'.log'});save();print(name,rc,flush=True)
- text=(out/(name+'.log')).read_text(errors='replace')
- if rc:raise RuntimeError(name+' rc='+str(rc)+' '+text[-1500:])
- return text
-try:
- run(['vsim','-64','-c','-version'],'version')
- if (a.reject_first or a.overflow_first or a.polling) and not a.gcc: raise ValueError('Reject/recovery test requires C firmware')
- if a.bus_waits and a.reuse_library: raise ValueError('Bus wait overlay requires fresh compile')
- if a.reuse_library:
-  shutil.copytree(str(Path(a.reuse_library)/'work'),str(out/'work'),ignore=shutil.ignore_patterns('_lock*'))
- else:run(['vlib','work'],'vlib')
- run(['vmap','work','work'],'vmap');run(['vmap','mtiUvm',a.uvm_library],'uvm')
- groups=json.loads((R/'soc/pulp_npu_v2/sim.json').read_text());hashes={}
- for i,g in enumerate(groups):
-  base=R/'soc/pulp_npu_v2';files=[str((base/f).resolve()) for f in g['files']]
-  for f in files:hashes[str(Path(f).relative_to(R))]=hashlib.sha256(Path(f).read_bytes()).hexdigest()
-  if a.bus_waits:
-   from axi_wait_overlay import insert_waits
-   for j,f in enumerate(files):
-    if f.endswith('/abi2_kws_pulp_adapter.sv'):
-     overlay=out/'abi2_kws_pulp_adapter_wait.sv';overlay.write_text(insert_waits(Path(f).read_text()))
-     files[j]=str(overlay);report['bus_wait_overlay_sha256']=hashlib.sha256(overlay.read_bytes()).hexdigest()
-  if a.reuse_library:continue
-  if g['file_type']=='vhdl':cmd=['vcom','-64','-2008','-work','work']+files
-  else:
-   cmd=['vlog','-64','-sv','-mfcu','-work','work']
-   if any(f.endswith('/cv32e40p_wrapper.sv') for f in files):cmd+=['-timescale','1ns/1ps']
-   for k,v in g['defines']:
-    if k not in report['excluded_defines']:cmd+=['+define+'+k+('='+str(v) if v is not None else '')]
-   cmd+=['+incdir+'+str((base/f).resolve()) for f in g['incdirs']]+files
-  run(cmd,'group_%02d'%(i+1))
- if a.reuse_library:
-  previous=json.loads((Path(a.reuse_library)/'report.json').read_text())
-  if hashes!=previous.get('source_sha256'):raise RuntimeError('reused library source hashes differ')
- report['source_sha256']=hashes
- run(['python3',str(R/'scripts/fullsoc'/('build_firmware_c.py' if a.gcc else 'build_firmware.py')),'--fixture',str(fixture),'--out',str(out),'--samples',str(a.samples),'--stop-after',str(a.stop_after),'--sessions',str(a.sessions),'--consumer-delay',str(a.consumer_delay)]+(['--gcc',a.gcc,'--irq-batch',str(a.irq_batch),'--irq-timeout',str(a.irq_timeout),'--ring-slots',str(a.ring_slots)] if a.gcc else [])+(['--reject-first'] if a.reject_first else [])+(['--overflow-first'] if a.overflow_first else [])+(['--polling'] if a.polling else []),'firmware')
- run(['python3',str(R/'scripts/fullsoc/build_testbench.py'),'--out',str(out),'--samples',str(a.samples),'--sessions',str(a.sessions+int(a.reject_first)+int(a.overflow_first))]+(['--require-irq'] if a.gcc and not a.polling else [])+(['--dynamic-clock'] if a.dynamic_clock else [])+(['--disable-per-gating'] if a.disable_per_gating else [])+(['--per-i2s'] if a.per_i2s else []),'testbench')
- run(['vlog','-64','-sv','-mfcu','-work','work',str(R/'tb/v1/models/abi2_cim_macro_model.sv'),str(out/'tb_kws_fullsoc_stream.sv')],'tb_compile')
- do='onerror {quit -code 1}; onbreak {quit -code 2}; '
- if a.quiesce_bypassed_fll:
-  report['clock_model']='external pad bypass; unused behavioral FLL RET inputs held in retention'
-  for fll in ['soc','per']:
-   do+='force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_'+fll+'/RET 1; '
- do+='run -all; quit -code 0'
- text=run(['vsim','-64','-c','-t','1ps','-onfinish','exit','work.tb_kws_fullsoc_stream','+BOOTMODE=fastboot','+BINARY_SREC_PATH='+str(out/'firmware.srec'),'+FIXTURE='+str(fixture),'-do',do],'run',a.timeout)
- report['passed']='FULLSOC_PER_GATE_PASS' in text and 'FULLSOC_STREAM_CPU_PASS' in text and '** Error:' not in text and '** Fatal:' not in text
- if a.gcc and not a.polling:
-  report['passed']=report['passed'] and 'FULLSOC_IRQ_PASS' in text
- if a.bus_waits:
-  import re
-  stalls=re.findall(r'FULLSOC_AXI_WAIT_CYCLES (\d+)',text);report['axi_wait_cycles']=[int(v) for v in stalls];report['passed']=report['passed'] and bool(stalls) and all(int(v)>0 for v in stalls)
-except Exception as e:report['error']=str(e);print(str(e),flush=True)
-finally:
- report['validation_inputs_unchanged']=all((R/k).is_file() and hashlib.sha256((R/k).read_bytes()).hexdigest()==v for k,v in report['validation_input_sha256'].items())
- if not report['validation_inputs_unchanged']:
-  report['passed']=False;report['error']='Validation inputs changed during run; preserve artifacts and rerun with frozen sources'
- report['artifact_sha256']={str(p.relative_to(out)):hashlib.sha256(p.read_bytes()).hexdigest() for p in out.iterdir() if p.is_file() and p.suffix in ('.sv','.srec')};save();print('PASS',report['passed'],flush=True)
+"""Native Linux Questa CPU regression with frozen inputs (Python >=3.6).
 
-raise SystemExit(0 if report["passed"] else 1)
+Production RTL, headers, ROMs, validation code and fixture data are copied before
+compilation. Reuse requires the complete source/options/tool/UVM/overlay identity.
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+sys.dont_write_bytecode = True
+os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+os.environ["MTI_VCO_MODE"] = "64"
+from questa_integrity import (MACRO_MODEL, PRODUCTION_TREES, ROOT_INCLUDE_SUFFIXES, build_compile_identity,
+                              evaluate_run_log, file_sha256, tree_hashes, validate_reuse)
+
+ROOT = Path(__file__).resolve().parents[2]
+EXCLUDED_DEFINES = ["CV32E40P_TRACE_EXECUTION", "TRACE_EXECUTION"]
+VALIDATION_FILES = ["scripts/fullsoc/" + name for name in (
+    "run_questa.py", "questa_integrity.py", "build_testbench.py", "build_firmware.py",
+    "build_firmware_c.py", "rv32.py", "axi_wait_overlay.py")
+] + ["tb/v1/soc/fullsoc/stream_monitors.svh", "tb/v1/soc/fullsoc/per_gate_monitors.svh",
+     MACRO_MODEL, "soc/pulp_npu_v2/sim.json"]
+
+
+def parse_arguments():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("out", "fixture", "uvm-library"):
+        parser.add_argument("--" + name, required=True)
+    parser.add_argument("--reuse-library")
+    for name, default in (("samples", 20000), ("stop-after", 0), ("timeout", 7200),
+                          ("sessions", 1), ("consumer-delay", 0), ("irq-batch", 10),
+                          ("irq-timeout", 1228800), ("ring-slots", 32)):
+        parser.add_argument("--" + name, type=int, default=default)
+    parser.add_argument("--gcc")
+    for name in ("quiesce-bypassed-fll", "bus-waits", "reject-first", "overflow-first",
+                 "polling", "dynamic-clock", "disable-per-gating", "per-i2s"):
+        parser.add_argument("--" + name, action="store_true")
+    return parser.parse_args()
+
+
+def freeze_project(destination):
+    for relative in PRODUCTION_TREES + ("sw/fullsoc", "sw/include"):
+        source = ROOT / relative
+        if not source.is_dir():
+            raise ValueError("Missing production/validation input tree: " + str(source))
+        shutil.copytree(str(source), str(destination / relative),
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    for path in ROOT.iterdir():
+        if path.is_file() and path.suffix.lower() in ROOT_INCLUDE_SUFFIXES:
+            shutil.copy2(str(path), str(destination / path.name))
+    for relative in VALIDATION_FILES:
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(str(ROOT / relative), str(target))
+    hashes = tree_hashes(destination)
+    if not source_files_unchanged(ROOT, hashes):
+        raise RuntimeError("Source changed while the snapshot was copied")
+    return hashes
+
+
+def source_files_unchanged(root, hashes):
+    return all((root / key).is_file() and file_sha256(root / key) == value
+               for key, value in hashes.items())
+
+
+def terminate_owned_process_group(process):
+    """Bound termination to this launcher's own process group, including vsimk."""
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(process.pid, sig)
+        except ProcessLookupError:
+            pass
+        try:
+            process.wait(timeout=15)
+            return
+        except subprocess.TimeoutExpired:
+            continue
+    raise RuntimeError("Owned simulator did not exit after bounded TERM/KILL")
+
+
+def main():
+    args = parse_arguments()
+    out = Path(args.out).resolve()
+    out.mkdir(parents=True, exist_ok=False)
+    original_fixture = Path(args.fixture).resolve()
+    fixture, source = out / "fixture", out / "source"
+    manifest = Path("soc/pulp_npu_v2/sim.json")
+    report = {
+        "passed": False, "commands": [], "cache_ready": False,
+        "per_gating_enabled": not args.disable_per_gating and not args.per_i2s,
+        "i2s_uses_sys": not args.per_i2s, "dynamic_clock": args.dynamic_clock,
+        "notification_mode": "polling" if args.polling or not args.gcc else "IRQ16 and WFI",
+        "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
+        "excluded_defines": EXCLUDED_DEFINES, "arguments": vars(args),
+        "frozen_source": str(source), "frozen_fixture": str(fixture),
+        "jtag_initialization": "legacy fastboot; no new diagnostic DBG_INIT",
+    }
+    for key in ("overflow_first", "reject_first", "bus_waits", "sessions", "consumer_delay",
+                "samples", "stop_after", "irq_batch", "irq_timeout", "ring_slots"):
+        report[key] = getattr(args, key)
+    source_hashes, fixture_hashes, identity, tool_identity = None, None, None, None
+    overlays, run_inputs = {"bus_waits": False}, {}
+
+    def save():
+        (out / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    def run(command, name, timeout=240):
+        started, log, timed_out = time.time(), out / (name + ".log"), False
+        with log.open("w") as stream:
+            process = subprocess.Popen(command, cwd=str(out), stdout=stream,
+                                       stderr=subprocess.STDOUT, start_new_session=True)
+            try:
+                returncode = process.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                terminate_owned_process_group(process)
+                returncode = 124
+        report["commands"].append({"command": command, "returncode": returncode,
+                                   "seconds": time.time() - started, "timed_out": timed_out,
+                                   "log": log.name, "log_sha256": file_sha256(log)})
+        save()
+        print(name, returncode, flush=True)
+        text = log.read_text(encoding="utf-8", errors="replace")
+        if returncode:
+            raise RuntimeError(name + " rc=" + str(returncode) + " " + text[-1500:])
+        return text
+
+    try:
+        if (args.reject_first or args.overflow_first or args.polling) and not args.gcc:
+            raise ValueError("Reject/recovery/polling test requires C firmware")
+        if args.bus_waits and args.reuse_library:
+            raise ValueError("Bus wait overlay requires fresh compile")
+        source_hashes = freeze_project(source)
+        report["frozen_source_sha256"] = source_hashes
+        report["validation_input_sha256"] = {key: value for key, value in source_hashes.items()
+            if key.startswith(("scripts/", "sw/", "tb/")) or key == manifest.as_posix()}
+        fixture_hashes = tree_hashes(original_fixture)
+        shutil.copytree(str(original_fixture), str(fixture),
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        if tree_hashes(fixture) != fixture_hashes or tree_hashes(original_fixture) != fixture_hashes:
+            raise RuntimeError("Fixture changed while the snapshot was copied")
+        report["fixture_sha256"] = fixture_hashes
+        save()
+        tool_identity = {}
+        for name in ("vsim", "vlog", "vcom"):
+            executable = shutil.which(name)
+            if executable is None:
+                raise ValueError("Questa executable not found: " + name)
+            version = run([name, "-64", "-c", "-version"] if name == "vsim"
+                          else [name, "-64", "-version"], "version_" + name)
+            tool_identity[name] = {"path": str(Path(executable).resolve()),
+                "version_output": version, "executable_sha256": file_sha256(executable)}
+        tool_identity["compile_policy"] = {
+            "vlog": ["-64", "-sv", "-mfcu", "-work", "work"],
+            "vcom": ["-64", "-2008", "-work", "work"],
+            "cv32e40p_wrapper_timescale": "1ns/1ps",
+            "driver_sha256": file_sha256(source / "scripts/fullsoc/run_questa.py"),
+            "identity_helper_sha256": file_sha256(source / "scripts/fullsoc/questa_integrity.py")}
+        report["tool_identity"] = tool_identity
+        overlay_file = None
+        if args.bus_waits:
+            from axi_wait_overlay import insert_waits
+            adapter = Path("soc/pulp_npu_v2/rtl/pulpissimo/working_dir/npu_v1/rtl/v1/abi2_axi/abi2_kws_pulp_adapter.sv")
+            overlay_file = out / "overlays/abi2_kws_pulp_adapter_wait.sv"
+            overlay_file.parent.mkdir(parents=True)
+            overlay_file.write_text(insert_waits((source / adapter).read_text(encoding="utf-8")), encoding="utf-8")
+            overlays = {"bus_waits": True, "source": adapter.as_posix(),
+                "sha256": file_sha256(overlay_file),
+                "generator_sha256": file_sha256(source / "scripts/fullsoc/axi_wait_overlay.py")}
+            report["bus_wait_overlay_sha256"] = overlays["sha256"]
+        identity = build_compile_identity(source, manifest, tool_identity, args.uvm_library,
+                                          EXCLUDED_DEFINES, overlays)
+        if build_compile_identity(ROOT, manifest, tool_identity, args.uvm_library,
+                                  EXCLUDED_DEFINES, overlays) != identity:
+            raise RuntimeError("Production input changed before compilation")
+        report["compile_identity"], report["source_sha256"] = identity, identity["sources_sha256"]
+        if args.reuse_library:
+            previous_out = Path(args.reuse_library).resolve()
+            previous = json.loads((previous_out / "report.json").read_text(encoding="utf-8"))
+            validate_reuse(previous, identity)
+            if not previous.get("cache_ready"):
+                raise ValueError("Previous production compilation was incomplete")
+            expected = previous.get("compiled_library_sha256")
+            if not isinstance(expected, dict) or not expected:
+                raise ValueError("Previous report lacks compiled-library artifact identity")
+            if tree_hashes(previous_out / "work", ignore_locks=True) != expected:
+                raise ValueError("Previous compiled work library changed")
+            shutil.copytree(str(previous_out / "work"), str(out / "work"),
+                            ignore=shutil.ignore_patterns("_lock*"))
+            if tree_hashes(out / "work", ignore_locks=True) != expected:
+                raise ValueError("Copied library differs from the authenticated cache")
+            report["reuse_provenance"] = {"directory": str(previous_out),
+                "report_sha256": file_sha256(previous_out / "report.json"),
+                "compile_fingerprint": identity["fingerprint"], "library_sha256": expected}
+        else:
+            run(["vlib", "work"], "vlib")
+        run(["vmap", "work", "work"], "vmap")
+        run(["vmap", "mtiUvm", str(Path(args.uvm_library).resolve())], "uvm")
+        groups = json.loads((source / manifest).read_text(encoding="utf-8"))
+        for index, group in enumerate(groups):
+            if args.reuse_library:
+                continue
+            base = source / manifest.parent
+            files = [str((base / filename).resolve()) for filename in group["files"]]
+            if overlay_file:
+                files = [str(overlay_file) if filename.endswith("/abi2_kws_pulp_adapter.sv") else filename for filename in files]
+            if group["file_type"] == "vhdl":
+                command = ["vcom", "-64", "-2008", "-work", "work"] + files
+            else:
+                command = ["vlog", "-64", "-sv", "-mfcu", "-work", "work"]
+                if any(filename.endswith("/cv32e40p_wrapper.sv") for filename in files):
+                    command += ["-timescale", "1ns/1ps"]
+                for key, value in group["defines"]:
+                    if key not in EXCLUDED_DEFINES:
+                        command += ["+define+" + key + ("=" + str(value) if value is not None else "")]
+                command += ["+incdir+" + str((base / directory).resolve()) for directory in group["incdirs"]] + files
+            run(command, "group_%02d" % (index + 1))
+        report["cache_ready"] = True
+        firmware_command = [sys.executable, str(source / "scripts/fullsoc" /
+            ("build_firmware_c.py" if args.gcc else "build_firmware.py")),
+            "--fixture", str(fixture), "--out", str(out), "--samples", str(args.samples),
+            "--stop-after", str(args.stop_after), "--sessions", str(args.sessions),
+            "--consumer-delay", str(args.consumer_delay)]
+        if args.gcc:
+            firmware_command += ["--gcc", args.gcc, "--irq-batch", str(args.irq_batch),
+                                 "--irq-timeout", str(args.irq_timeout), "--ring-slots", str(args.ring_slots)]
+        for option in ("reject_first", "overflow_first", "polling"):
+            if getattr(args, option):
+                firmware_command += ["--" + option.replace("_", "-")]
+        run(firmware_command, "firmware")
+        tb_command = [sys.executable, str(source / "scripts/fullsoc/build_testbench.py"),
+            "--out", str(out), "--samples", str(args.samples), "--sessions",
+            str(args.sessions + int(args.reject_first) + int(args.overflow_first))]
+        if args.gcc and not args.polling:
+            tb_command += ["--require-irq"]
+        for option in ("dynamic_clock", "disable_per_gating", "per_i2s"):
+            if getattr(args, option):
+                tb_command += ["--" + option.replace("_", "-")]
+        run(tb_command, "testbench")
+        run(["vlog", "-64", "-sv", "-mfcu", "-work", "work", str(source / MACRO_MODEL),
+             str(out / "tb_kws_fullsoc_stream.sv")], "tb_compile")
+        for filename in ("tb_kws_fullsoc_stream.sv", "firmware.srec", "firmware.json", "fixture_config.h"):
+            if (out / filename).is_file():
+                run_inputs[filename] = file_sha256(out / filename)
+        if overlay_file:
+            run_inputs[overlay_file.relative_to(out).as_posix()] = file_sha256(overlay_file)
+        report["execution_input_sha256"] = run_inputs
+        do = "onerror {quit -code 1}; onbreak {quit -code 2}; "
+        if args.quiesce_bypassed_fll:
+            report["clock_model"] = "external pad bypass; unused behavioral FLL RET inputs held in retention"
+            for fll in ("soc", "per"):
+                do += "force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_" + fll + "/RET 1; "
+        do += "run -all; quit -code 0"
+        text = run(["vsim", "-64", "-c", "-t", "1ps", "-onfinish", "exit",
+            "work.tb_kws_fullsoc_stream", "+BOOTMODE=fastboot",
+            "+BINARY_SREC_PATH=" + str(out / "firmware.srec"), "+FIXTURE=" + str(fixture), "-do", do], "run", args.timeout)
+        report["acceptance"] = evaluate_run_log(text, require_irq=bool(args.gcc and not args.polling),
+                                                require_bus_waits=args.bus_waits)
+        report["axi_wait_cycles"] = report["acceptance"]["axi_wait_cycles"]
+        report["passed"] = report["acceptance"]["passed"]
+    except Exception as error:
+        report["error"] = str(error)
+        print(str(error), flush=True)
+    finally:
+        try:
+            checks = {
+                "frozen_source_unchanged": source_hashes is not None and tree_hashes(source) == source_hashes,
+                "production_source_unchanged": source_hashes is not None and source_files_unchanged(ROOT, source_hashes),
+                "validation_inputs_unchanged": source_hashes is not None and source_files_unchanged(ROOT, report.get("validation_input_sha256", {})),
+                "frozen_fixture_unchanged": fixture_hashes is not None and tree_hashes(fixture) == fixture_hashes,
+                "original_fixture_unchanged": fixture_hashes is not None and tree_hashes(original_fixture) == fixture_hashes,
+                "execution_inputs_unchanged": source_files_unchanged(out, run_inputs),
+            }
+            if identity is not None:
+                checks["compile_dependencies_unchanged"] = (
+                    build_compile_identity(ROOT, manifest, tool_identity, args.uvm_library, EXCLUDED_DEFINES, overlays) == identity
+                    and build_compile_identity(source, manifest, tool_identity, args.uvm_library, EXCLUDED_DEFINES, overlays) == identity)
+            report.update(checks)
+            if not all(checks.values()):
+                report["passed"] = False
+                report["cache_ready"] = False
+                report["integrity_error"] = "Source/validation/fixture/execution input changed; preserve artifacts and rerun"
+            if report["cache_ready"] and (out / "work").is_dir():
+                report["compiled_library_sha256"] = tree_hashes(out / "work", ignore_locks=True)
+            report["artifact_sha256"] = {path.name: file_sha256(path) for path in out.iterdir()
+                if path.is_file() and path.suffix in (".sv", ".srec", ".elf", ".h", ".log")}
+        except Exception as error:
+            report["passed"] = False
+            report["cache_ready"] = False
+            report["integrity_error"] = "Final input verification failed: " + str(error)
+        save()
+        print("PASS", report["passed"], flush=True)
+    return 0 if report["passed"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

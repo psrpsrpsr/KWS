@@ -1,8 +1,15 @@
 # KWS 版本变更总账
 
 总账说明每次改动的目的与范围；Git commit/tag提供实际代码差异和恢复锚点。
-最后更新：2026-11-16。当前数字实现为产品V3，默认VB31/N32M4/STR1-only。
-合并前 V3 的 Linux Questa 完整 CPU/SoC 历史验收通过；2026-11-16 新 SoC 合并已完成定向验收，完整 CPU 回归尚未通过，不能继承旧结论。XSim 2021.1 的原浮点库问题未声称修复。
+最后更新：2026-11-17。当前数字实现为产品V3，默认VB31/N32M4/STR1-only。
+SoC合并后的最终源码已通过Linux Questa六组真实CPU回归和48k门控开关对照，保持批量十条等契约。物理CDC/STA/功耗以及XSim 2021.1的原浮点库问题未声称闭合。
+
+## 2026-11-17 — V3 SoC 合并整机验收与总结 R1
+
+- 修复启动sanity中串行PULP TAP首次L2写触发的级联仲裁零时间循环；保留五态、优先级、未grant取消和X/Z语义，真实串行旧FAIL/新PASS及两配置2220项差分通过。
+- 最终源75组原生Questa编译、六组真实CPU全部通过：9会话、705条逐记录检查；48k门控开/关各199条/20次结果IRQ，batch1为199次；短超时、拒绝/327等待和24→18→18满环恢复通过。
+- 开启组CLOSED内95999个串行word及19次IRQ ACK，关闭组CLOSED计数为0；共同golden和同SREC对照通过，无独立payload总线转储或物理节能结论。
+- 冻结输入、严格库身份与37项软件门禁、新失败/中止及最终证据均保存；[总结报告](../verification/kws_v3_soc_merge_fullsoc_r1_20261117/README.md)、[Word](../overview/KWS_V3_SoC_merge_fullsoc_report_20261117_R1.docx)及[版本与恢复](versions/kws-v3-soc-merge-fullsoc-r1-20261117.md)。旧release保持，未推送远端。
 
 ## 2026-11-16 — V3 SoC 门控、裁剪与 JTAG 合并 R1
 

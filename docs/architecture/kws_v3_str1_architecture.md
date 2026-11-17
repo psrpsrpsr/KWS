@@ -1,5 +1,7 @@
 # KWS V3：STR1 持续监听架构与集成契约
 
+2026-11-17：合并后最终源完成Linux Questa六组真实CPU及48k门控开关对照，共9会话、705条记录；batch10/timeout/尾批/压力和WFI保持。启动sanity暴露的级联JTAG仲裁零时间循环已修复，并通过2220项参考差分。见[总结报告](../verification/kws_v3_soc_merge_fullsoc_r1_20261117/README.md)及[最终版本记录](../versioning/versions/kws-v3-soc-merge-fullsoc-r1-20261117.md)；物理CDC/STA/功耗仍未签核。
+
 2026-11-16：当前 V3 合并 SYS-I2S、PER 根门控、外设裁剪和 SoC JTAG 诊断，保留批量十条通知等现有契约。见[合并架构](kws_soc_clock_prune_r1.md)及[本轮实际验收状态](../versioning/versions/kws-v3-soc-merge-r1-20261116.md)；历史整机 PASS 不代替新源回归。
 
 2026-11-11：新增 [FIFO、分层CDC与整机变频验证说明](kws_fifo_cdc_evidence_r1.md)。

@@ -1,5 +1,12 @@
 # Full SoC CPU streaming validation
 
+The 2026-11-17 merged SoC uses SYS-rooted I2S and PER root gating by default.
+Its final source passed six native Questa CPU cases and the 48k gate-on/off
+comparison; see [the report](../../docs/verification/kws_v3_soc_merge_fullsoc_r1_20261117/README.md).
+`--disable-per-gating` changes only root gating; retain SYS-I2S for a fair pair.
+`--per-i2s` is the legacy clock-routing compatibility configuration and disables
+root sleep. Clock routing is static; this is not a live clock-switch command.
+
 Batch IRQ extension (2026-11-10): the C builder defaults to `--irq-batch 10`,
 `--ring-slots 32`, `--irq-timeout 1228800` SYS cycles. The timeout is 100 ms
 only at the nominal 12.288 MHz test clock. Set `--irq-batch 1 --ring-slots 16`
@@ -22,8 +29,12 @@ Static CDC findings are tracked in
 This suite runs the actual `pulpissimo` CPU, padframe, interconnect, I2S,
 mailbox/resource manager, V3 NPU and result DMA. The microphone and Macro
 are behavioral models; memories and clock generation use the repository's
-simulation implementations. The upstream JTAG fastboot path preloads firmware and
-read-only data through its debug bus; it does not configure the NPU for the CPU.
+simulation implementations. Serial JTAG performs the entrypoint testpattern
+write/read, DMI halt/DPC/resume and completion polling. Fastboot accelerates bulk
+SREC/read-only-table loading by hierarchically driving the actual debug bus and
+waiting for its grants through the real interconnect/L2, then releasing it.
+It does not poke RAM arrays directly or configure the NPU for the CPU; the
+entire SREC is not downloaded serially or individually read back over JTAG.
 
 `build_firmware.py` generates an auditable RV32I image and instruction listing.
 Without `--gcc`, no cross compiler is required. With `--gcc /path/to/riscv-...-gcc`,
@@ -146,9 +157,25 @@ It maps the installed UVM1.2 library locally and supplies a timescale only for
 the CPU wrapper compilation group. Build output records commands, source and
 fixture hashes, firmware, generated TB and logs. PASS requires the explicit
 marker with no Fatal/Error; simulator exit code zero alone is insufficient.
-`--reuse-library OLD` is optional: source hashes must agree; lock files are
-excluded. Rebuild if compilation defines/includes/tool change. Preserve all
-failed/cancelled output directories.
+Source/headers/ROMs and validation inputs are frozen under `OUT/source`, fixtures
+under `OUT/fixture`. PASS requires unchanged source, fixture and execution inputs,
+the CPU/IRQ/PER markers, serial BYPASS and RISC-V DTM ID markers, and no unhandled
+FAILED/Error/Fatal. The two unused global SimDTM DPI binding warnings have a
+precise source/time/function allowlist recorded in acceptance metadata.
+
+`--reuse-library OLD` is optional and requires the complete ordered compile,
+all source/include/ROM, tool, UVM and overlay fingerprint plus compiled-library
+artifact hashes. Legacy reports without this identity are rejected. Bus-wait
+overlays require fresh compilation. Preserve every failed/cancelled directory.
+The final six-case acceptance used a fresh library for every run.
+
+`compare_soc_merge_runs.py` authenticates a 48k SYS-I2S pair using identical SREC,
+fixture and CPU eight-word record checks. It explicitly does not claim an
+independent actual-payload dump. Supply the original transfer manifest and exact
+patch manifest with `--source-manifest` and `--source-patch-manifest` when checking
+the upload provenance; `--expected-result-irqs 20` asserts the nominal batch10
+count. `run_arbiter_protocol_questa.py` preserves and compares the old/new arbiter
+under both cancellation configurations; its baseline must be explicitly supplied.
 
 `run_guard.py --out OUT` is a small independent regression for the debug-fetch
 fix: five request sources, debug code window boundaries, writes, unaligned

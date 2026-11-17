@@ -1,6 +1,6 @@
 # V3 SoC 时钟门控与外设裁剪合并 R1
 
-日期：2026-11-16。用户已批准实施。以 `0dbc8d66a1456873b03065a434a0bb2a9f432746` 为主线，选择移植参考 `v4-soc-jtag-debug-20261111` 的 SoC 增量。NPU 产品仍为 V3；模型、数值 ABI2、STR1 1.1 不变。实现和证据见[架构](../architecture/kws_soc_clock_prune_r1.md)及[版本记录](../versioning/versions/kws-v3-soc-merge-r1-20261116.md)。
+日期：2026-11-17。用户已批准实施及指定服务器上传/执行。以 `0dbc8d66a1456873b03065a434a0bb2a9f432746` 为主线，选择移植参考 `v4-soc-jtag-debug-20261111` 的 SoC 增量。NPU 产品仍为 V3；模型、数值 ABI2、STR1 1.1 不变。实现见[架构](../architecture/kws_soc_clock_prune_r1.md)，初版定向证据和最终整机证据分别见[11月16日记录](../versioning/versions/kws-v3-soc-merge-r1-20261116.md)及[11月17日记录](../versioning/versions/kws-v3-soc-merge-fullsoc-r1-20261117.md)。
 
 ## 合并边界
 
@@ -24,7 +24,9 @@
 | G5 | JTAG 诊断及原调试兼容 | 真实 TAP/transport/controller、INIT/trace/bus/权限/复位 |
 | G6 | 最终复核与归档 | 新源/工具/fixture/固件哈希、全部成功与失败记录、物理边界 |
 
-当前状态：G0已冻结；G1/G2/G3/G5的代码接入与本轮定向检查通过；G4完整CPU及门控开/关对照未完成；G6完成本轮已有结果归档，物理/静态签核继续保留。各阶段具体范围以本轮版本记录为准。V4的历史7595项记录不作为合并后PASS。
+当前状态：G0已冻结；G1/G2/G3/G5的代码接入及对应定向检查保持初版证据。G4在最终仲裁修复源完成六组原生Questa真实CPU、batch1/10、短超时、门控开关、拒绝/AXI等待、满环和两次STOP恢复；9会话、705条记录及共同golden对照通过。G6完成新证据归档与恢复输入逐SHA复核。物理/静态签核以及新源码的动态变频不在本次放行范围；V4的历史7595项不作为新源PASS。
+
+整机发现的级联debug仲裁零时间循环已修复，真实串行旧FAIL/新PASS与两CANCEL配置2220项四态差分通过；最终源按全新目录重编译，不复用失败/中止源的数值结论。既有旧release不改，新release为 `releases/kws-v3-soc-merge-fullsoc-r1-20261117/`。
 
 ## 必须保留的组合场景
 
