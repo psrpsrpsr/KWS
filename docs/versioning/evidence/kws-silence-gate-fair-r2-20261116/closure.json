@@ -1,0 +1,103 @@
+{
+  "status": "PASS",
+  "software_only": true,
+  "release_index_sha256": "87d377d3600c72930ca40852eb15ad7ea2ea8bea0dae4570dc6c1be019168a96",
+  "parts": 21,
+  "restored_files": 5521,
+  "total_raw_bytes": 618789409,
+  "total_archive_bytes": 439151452,
+  "fresh_recovery_root": "E:/24212020150/intern/achieve_memory/build/recovery_silence_gate_fair_r2_20261116",
+  "replay_case": "test_0000_zero_gap3",
+  "replay_feature_sha256": "30550abd0491fa4f57a2eb778d64ab4e9cae086386dc0c97ea52a4105bca3101",
+  "checks": [
+    {
+      "policy": "baseline",
+      "logits_valid_active": "bit_exact",
+      "processed_frames": 889
+    },
+    {
+      "policy": "oracle_clip_hold50_freeze",
+      "logits_valid_active": "bit_exact",
+      "processed_frames": 537
+    },
+    {
+      "policy": "oracle_clip_hold50_reset",
+      "logits_valid_active": "bit_exact",
+      "processed_frames": 537
+    },
+    {
+      "policy": "oracle_clip_hold50_template",
+      "logits_valid_active": "bit_exact",
+      "processed_frames": 537
+    },
+    {
+      "policy": "fe_relative_hold100_freeze",
+      "logits_valid_active": "bit_exact",
+      "processed_frames": 643
+    }
+  ],
+  "source_sha256": {
+    "scripts/research/analyze_kws_silence_fair.py": "e49dec62e97b7f8fb1c47d78ba8e2556951a0a9154190806fe26175361bb93d4",
+    "scripts/research/analyze_kws_silence_fair_cycles.py": "105139b08b01a85e712da160d1bd33df3618a3bf42fa71d2180e0c0c2ada48aa",
+    "scripts/research/diagnose_kws_silence_fair_tail.py": "d53d77e20df720b201767eda048d5cfc417787cbd00a307161e17e4599dabaa4",
+    "scripts/research/kws_silence_fair_data.py": "7ee2badf3323dd08b4a032ec884edd1c1485b90ac6bef220f2048a845df94959",
+    "scripts/research/plot_kws_silence_fair.py": "8f27518b38d4d1becaee60490072119d5cf9a5bc68e85adea5c9f9ef85f6df65",
+    "tools/kws_silence_fair.py": "73e527e2d954720be5ece4c76dcb7ade529d6be08923aa1fe1e9ddbbc88b5dfc",
+    "tools/kws_silence_fair_exact_tail.py": "3f936f48ae8d39a21a8c4674ae8f33cbc958138dec3a134537c2c5e645ad5000",
+    "tools/kws_silence_cost.py": "0d23c1bcb227b84da22fdbd4dbdffbea5acc465415e8462f6c413a38099dd6e9",
+    "tools/test_kws_silence_fair.py": "0695015ccacb111c0ca2a1f7960de0a3163c01381033d7e580605b296027de57",
+    "tools/test_kws_silence_fair_analysis.py": "3f3f42622ad1768e267e730e64050ad6a8f216125b4265cceae75681caa3d548",
+    "tools/test_kws_silence_cost.py": "b63d287a115f1e4e521b8a8ae5992669e00cde4aa964976b7fc2ea95a14f1e25"
+  },
+  "report_sha256": "095055e788d334521dd9b16694b6210b81e988edc11c367cd8dec6b5049b0874",
+  "tests": {
+    "command": [
+      "python",
+      "-B",
+      "-m",
+      "unittest",
+      "tools.test_kws_silence_fair",
+      "tools.test_kws_silence_cost",
+      "tools.test_kws_silence_fair_analysis",
+      "-v"
+    ],
+    "exit_code": 0,
+    "tests_expected": 20,
+    "log_sha256": "0189d163250b19cb91a8ce57830065d2ef7fcf0773cb259c747a40e51e5565c7"
+  },
+  "binding": {
+    "image_sha256": "855328fb6ecd5e43c7ed2d75d1f4e83b9f477aa84a031dbe6796af72f3b08f22",
+    "image_manifest_sha256": "8443e88836f2eea25d0003564b46cb770bfd6daaea3b8dd58adfecb32e94ea9d",
+    "canonical_bundle_sha256": "dae2cfa09e673610fca82c9d4717ffae0761b2f59b89ef73f476c4a599ae4a35",
+    "schedule_sha256": "f19e76d99006fb55c6ea7f820137c20303fd01d2df047d7362b5567b679a3689",
+    "model_id": 1447179057,
+    "program_id": 1448096561
+  },
+  "limitations": [
+    "Software replay only; no RTL, physical power, training or remote push.",
+    "Fresh recovery contains archived data/model; tracked evaluator code and stream fixture use current Git tree."
+  ],
+  "independent_archive_review": {
+    "status": "PASS",
+    "parts_verified": 21,
+    "zip_size_and_sha256": "index and manifest matched",
+    "selection_manifest_zip_path_sets": "identical per part; no duplicate across parts",
+    "payload_files_size_and_sha256": 5521,
+    "restored_files_size_and_sha256": 5521,
+    "restored_tree_extra_files": 0,
+    "total_raw_bytes": 618789409,
+    "total_archive_bytes": 439151452,
+    "read_only": true
+  },
+  "git_byte_preservation": "New research sources are LF; .gitattributes preserves R2 release original bytes, including authenticated CRLF metadata.",
+  "git_stage_verification": {
+    "status": "PASS",
+    "source_and_release_files_original_byte_equal": 76,
+    "source_files_sha256_equal": 11,
+    "release_index_sha256_equal": true,
+    "report_sha256_equal": true,
+    "staged_files_within_research_whitelist": 97,
+    "diff_cached_check": "PASS",
+    "no_production_rtl_or_model_changes": true
+  }
+}

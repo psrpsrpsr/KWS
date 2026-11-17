@@ -1,0 +1,48 @@
+{
+  "format": "kws_silence_fair_software_protocol_r2",
+  "holds": [
+    0,
+    20,
+    50,
+    100
+  ],
+  "states": [
+    "freeze",
+    "reset",
+    "template"
+  ],
+  "branches": [
+    "fe_relative",
+    "oracle_clip"
+  ],
+  "relative_gate": {
+    "score": "a8_mean",
+    "on": "max(q99(first217),-119.4)",
+    "off": "on-1",
+    "warm": 217,
+    "assumption": "The initial 2.4s contains background only; reused R1 rule, no R2 threshold tuning"
+  },
+  "static_appendix": {
+    "score": "a8_mean",
+    "on": -119.4,
+    "off": -121.4,
+    "warm": 217,
+    "scope": "mask statistics only; all-awake masks imply exact baseline semantics"
+  },
+  "oracle": "complete labelled A/B clip intervals on the FE available-time timeline, with the same column hold; not phoneme VAD",
+  "hold_definition": "hold0: first low frame sleeps; positive H: H-th consecutive below-off frame already sleeps; hysteresis band clears low count; same-frame on wake",
+  "event_rule": {
+    "margin": 4,
+    "stable": 3,
+    "refractory_seconds": 0.5
+  },
+  "word_windows": "A=[a_start,min(a_start+1.5,b_start)), except nontruncated upper endpoint inclusive; B=[b_start,b_start+1.5]",
+  "template": "logical precomputed zero-PCM steady-state snapshot; software prefill is not runtime work or 217 hardware clocks",
+  "reported_cost": "real input update frames, wake/reset/template count, exact sleep runs; no hardware cycles, access energy or mW",
+  "quality_reporting": "Always report both A/B paired losses/gains, wrong events, old-A top1 and latency; retain every cell. Any filter for observed zero extra A/B misses and no excess wrong events is descriptive, not proof of noninferiority.",
+  "data_requirement": "Use data_r2: A/B each calibrated to active-support RMS1024 PCM counts; shared target-SNR background; if necessary scale the entire stream uniformly to prevent clipping. Dataset protocol supplies exact gains.",
+  "source_sha256": "73e527e2d954720be5ece4c76dcb7ade529d6be08923aa1fe1e9ddbbc88b5dfc",
+  "integer_evaluator_sha256": "7cb735ecaa82fc47f3eed1a6f7fafd36f6ba1d8956833327afd5dc21eaad0b1c",
+  "original_event_source_sha256": "13de1a1a0888cd63259b117fe46af2f015cddea6639443e81e81173be1151fa7",
+  "selection": "No fitting, no test parameter selection, all predeclared policies reported. R1-informed development follow-up, not an independent new blind test."
+}

@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "source": "build/silence_gate_fair_r2_20261116/results/test/cases.jsonl",
+  "source_sha256": "591116dc0c307450cd20d5fab98ca39c7cdc0dd596d77faa8162a4a4b551c41b",
+  "cases": 1000,
+  "counts": {
+    "detected_no_wrong": 807,
+    "detected_with_wrong": 103,
+    "missed_with_wrong": 67,
+    "missed_no_wrong": 23
+  },
+  "wrong_event_histogram": {
+    "1": 94,
+    "0": 830,
+    "3": 6,
+    "2": 70
+  },
+  "correct_b_detected": 910,
+  "wrong_event_count": 252,
+  "cases_with_wrong_event": 170,
+  "interpretation": "Read-only aggregation of existing R2 outputs; no new inference or change to the frozen R2 results."
+}

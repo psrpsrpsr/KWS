@@ -1,0 +1,26 @@
+{
+  "format": "post_hoc_exact_tail_timing_convention_check",
+  "branch": "oracle_clip",
+  "hold_parameter": 51,
+  "low_frames_retained": 50,
+  "states": [
+    "freeze",
+    "reset",
+    "template"
+  ],
+  "warm_frames": 217,
+  "original_h50_low_frames_retained": 49,
+  "reason": "After R2 H50 observations, a baseline first event at clip_start+1.494s fell on the first excluded low frame. H51 checks the 500ms tail-label convention on the complete corpus.",
+  "inference_limit": "Post-hoc same-corpus timing check, no parameter search and no new blind-test or noninferiority claim. Main R2 H50 table remains unchanged.",
+  "original_protocol_sha256": "c2f79fbdca25fa3e5560ee0da9e66a5ccf069e86f94f10ec9ca9e0bd00850e87",
+  "source_sha256": "3f936f48ae8d39a21a8c4674ae8f33cbc958138dec3a134537c2c5e645ad5000",
+  "matrix_source_sha256": "73e527e2d954720be5ece4c76dcb7ade529d6be08923aa1fe1e9ddbbc88b5dfc",
+  "integer_evaluator_source_sha256": "7cb735ecaa82fc47f3eed1a6f7fafd36f6ba1d8956833327afd5dc21eaad0b1c",
+  "baseline": "Exact original per-case logits/valid/metrics via canonical source cases and trace-index hashes.",
+  "costs": "Real new-input update frames plus wake/reset/snapshot counts. No hardware time/energy; do not count synthetic217 initialization as snapshot copy cost.",
+  "boundary_test": {
+    "status": "PASS",
+    "h50_retained_low_frames": 49,
+    "h51_retained_low_frames": 50
+  }
+}

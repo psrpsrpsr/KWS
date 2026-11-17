@@ -1,0 +1,10 @@
+{
+  "verified": true,
+  "files": 4486,
+  "zip_sha256": "9f68cf0d9039e851d716d55bc68a04a378071c1850b2c308ff6532f48628e03b",
+  "checks": [
+    "ZIP CRC",
+    "entry membership",
+    "per-file size and SHA256"
+  ]
+}

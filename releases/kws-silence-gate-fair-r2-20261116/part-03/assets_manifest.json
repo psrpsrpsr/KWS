@@ -1,0 +1,840 @@
+{
+  "format": "kws_ignored_build_assets",
+  "version": 1,
+  "revision": "kws-silence-gate-fair-r2-20261116",
+  "archive": "assets.zip",
+  "archive_sha256": "c40b93cdd2b4be65ca67d442fdf0788b9ccd2d8050b81dcdc03a3245681afd19",
+  "restore_policy": "create missing files; identical files retained; conflicts rejected before writing",
+  "files": [
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0048_noise_SNR20_gap3.npz",
+      "bytes": 214606,
+      "sha256": "54cf771b23895c0f3fbc09546932e4d3e0b61b02f0f16ac23202eb330f2e9f9b"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0048_noise_SNR5_gap3.npz",
+      "bytes": 250285,
+      "sha256": "4054db70bfbca7caa0c2335af576b0ffbd9c62927aedcb612f6c0d892ee07187"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0048_zero_gap1.npz",
+      "bytes": 61883,
+      "sha256": "9062b28c9bf66732af869b9986598cc21a7e710d77bdfe6bbebdc12a4d457910"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0048_zero_gap3.npz",
+      "bytes": 63058,
+      "sha256": "bb4bf717f0fa2c91cbdc669ce99bec377d7e162293d06a4e5813b57def822537"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0049_noise_SNR10_gap3.npz",
+      "bytes": 288256,
+      "sha256": "e257cfb0c6a2b44234bc4e7662ea3b33b478bdc01626f01c7cb6f2b1fc84b435"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0049_noise_SNR20_gap3.npz",
+      "bytes": 268060,
+      "sha256": "c1719bc2d32587f05b7e093a4d17b493932d0bfdd2e271632fed0dc7ab4a6d3e"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0049_noise_SNR5_gap3.npz",
+      "bytes": 297357,
+      "sha256": "37bb25a0893879909ccbce4b270ac265d2382c0a86eaadcb8a5a284cba5eeda1"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0049_zero_gap1.npz",
+      "bytes": 60981,
+      "sha256": "e38afedcb47fa414a3aae65b669abd75a4067ca7955ae4ce64d2fa2c2480d80a"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0049_zero_gap3.npz",
+      "bytes": 62204,
+      "sha256": "92b1274f42368acca99b70a04d75dc9309ed1b4ffd1bca77e0922b4c2d79c1ee"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0050_noise_SNR10_gap3.npz",
+      "bytes": 260925,
+      "sha256": "842ef8ed301d842f3708907d31692956f3b082e60dae803621f950c155908c60"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0050_noise_SNR20_gap3.npz",
+      "bytes": 241918,
+      "sha256": "ddf0720876b7b274896229cf8d020ccb55750893197a1c31c61d18d9837dbf3b"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0050_noise_SNR5_gap3.npz",
+      "bytes": 271004,
+      "sha256": "7aa5e6ef7544c60df3cee2954bb0abfed5e46b766e77d228f64427979bedb3c7"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0050_zero_gap1.npz",
+      "bytes": 55163,
+      "sha256": "23e5da9ed6b8b32b8ebf30b90444f933471cfc9dc55ec9d75405946227fe72d8"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0050_zero_gap3.npz",
+      "bytes": 56339,
+      "sha256": "92da8a29ba589e00d6bbad5c35b73689c1719952e9fffcccff9d9e7e8f770cdd"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0051_noise_SNR10_gap3.npz",
+      "bytes": 279653,
+      "sha256": "f405f5cf183a33fcedab25984447cb528fa0c0463e640b4e3311478dfd3f974c"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0051_noise_SNR20_gap3.npz",
+      "bytes": 259193,
+      "sha256": "eea99fad7a888155585ba55ef7be3540f695ece6ab20fab1952da8ee26956aea"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0051_noise_SNR5_gap3.npz",
+      "bytes": 289573,
+      "sha256": "2d54f70f663a278700b43f9f942fcd51bf4826f273d8b61427234ea0101538e8"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0051_zero_gap1.npz",
+      "bytes": 51720,
+      "sha256": "90fab73a47229e7427629d34f0bd8afff4f6f88e0c944a7f95ef7b47a7a4e69e"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0051_zero_gap3.npz",
+      "bytes": 52848,
+      "sha256": "b7a7fe201899bcc2a0069ed87659f3f46329616397fd9eab4cec9edb15690d35"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0052_noise_SNR10_gap3.npz",
+      "bytes": 283976,
+      "sha256": "5069d93bec135acd28ab2deada793c84b329282762d94de8f35c8d05145b147d"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0052_noise_SNR20_gap3.npz",
+      "bytes": 265448,
+      "sha256": "9488f0d859744ed29c85ccb6d5cc4b033831f7b0f15b49cb847d514d1bbd3c5a"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0052_noise_SNR5_gap3.npz",
+      "bytes": 293280,
+      "sha256": "018f917c810692be0449fc66d2991935f2d823a431ad96268e49279e413ae3a1"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0052_zero_gap1.npz",
+      "bytes": 67325,
+      "sha256": "0d14804e7b36c7126d4ec08a730d49368b93ca6020c961b479b87e7e0ac432a3"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0052_zero_gap3.npz",
+      "bytes": 68298,
+      "sha256": "c9267a9a3f4f3093832c44d0b0a82d5694bb4d37aad6040f1da94c734c35aabb"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0053_noise_SNR10_gap3.npz",
+      "bytes": 287690,
+      "sha256": "1e4a076bfd4ca9b206a8f411b8601f5de06288a5b3722765521e66e21785910c"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0053_noise_SNR20_gap3.npz",
+      "bytes": 267692,
+      "sha256": "569d17f55aa0a64d42b6fb7c6b43f8c0abafd8472eb14ba763994f206b2e0340"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0053_noise_SNR5_gap3.npz",
+      "bytes": 296581,
+      "sha256": "23c605301a33df8df284ff173265133a2277fd034599213c153fe493f8bad4f4"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0053_zero_gap1.npz",
+      "bytes": 59396,
+      "sha256": "cf352848e9a5f669e7100ae6b0173f425e3a71b1b83a84fe7719715922845ac0"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0053_zero_gap3.npz",
+      "bytes": 60579,
+      "sha256": "9a7245f14cd7cfcf91031f8773d9f81a383d69e13b2bcb9da811fc748981a80f"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0054_noise_SNR10_gap3.npz",
+      "bytes": 287339,
+      "sha256": "4791ef89b7b058cb4ad57dfc807f7fd441b7b279379fadd7869f81f73e04471f"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0054_noise_SNR20_gap3.npz",
+      "bytes": 268152,
+      "sha256": "0e1fdd6b53c889e4a489fd2aca1a82ce7b1ef08bf5a7a7a8fc2f4f6bd94d0418"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0054_noise_SNR5_gap3.npz",
+      "bytes": 296836,
+      "sha256": "94a3359e7562cdbea005f8980364d217d3ce388458db52909f65cbff802b5035"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0054_zero_gap1.npz",
+      "bytes": 65701,
+      "sha256": "33f0d4e1a57bfe8ebd35685f43ad9da1e1a83c303bc76c8ae1fcf28970853e9a"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0054_zero_gap3.npz",
+      "bytes": 66916,
+      "sha256": "a93c486bc2a7daf8183d1916b479ceaded5f36f16f2860bb56d6aa54e32bdf0b"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0055_noise_SNR10_gap3.npz",
+      "bytes": 258609,
+      "sha256": "3e8a22fdc121502f919ad0ca3ab794caef75cecc950bb14d2960eb829d7a02b2"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0055_noise_SNR20_gap3.npz",
+      "bytes": 241518,
+      "sha256": "b2bfa3857cd501001b6438c0f830416b8cca6e2e7bcd41386af6573eee501b17"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0055_noise_SNR5_gap3.npz",
+      "bytes": 267912,
+      "sha256": "19536a98c46df6caa53ef83d3cf307694438c2d62f0cc2421ea4edd27cf825ac"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0055_zero_gap1.npz",
+      "bytes": 64773,
+      "sha256": "352370ecedaa9a5ab98ee982bfc35d30f50ba85668111d4280f8585341de42e0"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0055_zero_gap3.npz",
+      "bytes": 65979,
+      "sha256": "98db17cad48aea270b681ec8ba3aa82adf20e51f65d1d507a596c137e35f6e37"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0056_noise_SNR10_gap3.npz",
+      "bytes": 285815,
+      "sha256": "ae17a3d8c3ca6b6afb5f83be40c73859a66617c9b64706975e9a7eed3dcd6abe"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0056_noise_SNR20_gap3.npz",
+      "bytes": 266247,
+      "sha256": "aa11715b9a8b7d60657ae1bebc9f2efc27fe31b4d5dee1590343b65a3cc06cf3"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0056_noise_SNR5_gap3.npz",
+      "bytes": 295350,
+      "sha256": "bd1a977e6add9594d58fe3920dc9a856ffceafa7fc19def5417b325eb08ce6a0"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0056_zero_gap1.npz",
+      "bytes": 59034,
+      "sha256": "59830dc3f72c15f55d84f5d229b1891fc95281f01d20e319a65ebf163880e714"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0056_zero_gap3.npz",
+      "bytes": 60233,
+      "sha256": "1b8ccf71b91243b03c4d8ff1650f94e7ab987fbd0d1215d87639dc155504c999"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0057_noise_SNR10_gap3.npz",
+      "bytes": 290526,
+      "sha256": "e9d01b49c1f8827ff1857b03a08e510a6e5d1c044a0dec3127e6fd03723c4d1e"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0057_noise_SNR20_gap3.npz",
+      "bytes": 270305,
+      "sha256": "f4cb2018753865ad55b17af0305b78aefdc193baab9810ea9054fd7a8a818e47"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0057_noise_SNR5_gap3.npz",
+      "bytes": 299324,
+      "sha256": "a5e092df110fc3d11582001b7ba6d48d699b780d3ec7e01eed812629e5be1a97"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0057_zero_gap1.npz",
+      "bytes": 54157,
+      "sha256": "1e725df686a49c226172956d585d43eaeb81aa6e942c018a176e8d350597e5bd"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0057_zero_gap3.npz",
+      "bytes": 55314,
+      "sha256": "edeea98d95ebe3b2cc2be63aa5e917c5dd3892efba1b1e638f241f4cd3fb0a77"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0058_noise_SNR10_gap3.npz",
+      "bytes": 276768,
+      "sha256": "316a9f07e64a76d8b2d0cef460784aa368a72736ff2b4dc6dbb29e2ea03420dd"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0058_noise_SNR20_gap3.npz",
+      "bytes": 258271,
+      "sha256": "e1c1bee4258eb0f083d0828c1e89b9987c141206e97d294b61847bc752141469"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0058_noise_SNR5_gap3.npz",
+      "bytes": 286476,
+      "sha256": "f2db5573dcd85a91608c74e2745d2934643f6825554b2a1292287e18bb429bbb"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0058_zero_gap1.npz",
+      "bytes": 56098,
+      "sha256": "9fb0a97fbc5dc18994f8f31e5b191cf2a0244a471fef99db924de9b3e15ce4d8"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0058_zero_gap3.npz",
+      "bytes": 57294,
+      "sha256": "fa556327598077a1581190d8c5c10c02e5ee22597f997370ff4fe83fc0b42eac"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0059_noise_SNR10_gap3.npz",
+      "bytes": 257450,
+      "sha256": "7230280f55b41cf0911cf64749640ddc21a6b37d6751833fcd2542b1f5922697"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0059_noise_SNR20_gap3.npz",
+      "bytes": 239686,
+      "sha256": "bed3239936914b3797c808f5bdaa4a67c14f152d02d17a75598a56a9b939956d"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0059_noise_SNR5_gap3.npz",
+      "bytes": 266553,
+      "sha256": "ea6bd1ee3a8219298e439c581b24775b58739b5944f4c1cdd04945013399e8db"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0059_zero_gap1.npz",
+      "bytes": 63932,
+      "sha256": "650727baa3abb58fafaeea9753b37bca70a464626b3ce5dbfd5d4e4a895873be"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0059_zero_gap3.npz",
+      "bytes": 65178,
+      "sha256": "4352f786fe834a085eb247eca4c9f9c3134ffd24a738ba81763c8f6dc8a574cd"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0060_noise_SNR10_gap3.npz",
+      "bytes": 284017,
+      "sha256": "af4cbfba5b3d4241c74887b08f04d99dc1c57382bc39202eae42d981fb90db86"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0060_noise_SNR20_gap3.npz",
+      "bytes": 263926,
+      "sha256": "f756535a286d3a0c31b90eac7039df3e2a407d37357cd602e73bb0391ed6e978"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0060_noise_SNR5_gap3.npz",
+      "bytes": 293773,
+      "sha256": "d6b317f396fada437a687c789fd7b706878f999a02f181cf1504c112cddb20ec"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0060_zero_gap1.npz",
+      "bytes": 53952,
+      "sha256": "625f9bc9a80739d9552227c9c24a6bdcbf68f18371364774ca5755f155641ca6"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0060_zero_gap3.npz",
+      "bytes": 55103,
+      "sha256": "76781f4027d8dd23059721462c83ee295b1a719a8d16186cc7e7e83a8ecd22b8"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0061_noise_SNR10_gap3.npz",
+      "bytes": 276050,
+      "sha256": "8997d455abff779cf1c8fbad8e91555e958bdf72920d6a3c15d3ea9a6e736c36"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0061_noise_SNR20_gap3.npz",
+      "bytes": 257001,
+      "sha256": "10b001486f4caf7c2ae94b2383a0b52a4fbf8e949de179512d2b520e5678bc75"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0061_noise_SNR5_gap3.npz",
+      "bytes": 285836,
+      "sha256": "a1b20f66c07937ae1f36d385c32dfa734b66e10942d61653300085cfc34c5138"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0061_zero_gap1.npz",
+      "bytes": 56932,
+      "sha256": "52a994f471c44cccf24259477995fb2184b6d55ac92ab06f71c6d7bdba2357e3"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0061_zero_gap3.npz",
+      "bytes": 58085,
+      "sha256": "d04c3bc14a426b013beca2c8937c8d7beb266da4c1bbef0cbd2aaa0ca8762a73"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0062_noise_SNR10_gap3.npz",
+      "bytes": 298420,
+      "sha256": "21d728494e8ef37be7e357fefb3164e1ae798449f2fa05dfb9c3120440086846"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0062_noise_SNR20_gap3.npz",
+      "bytes": 279207,
+      "sha256": "c41eebb18b5c98962003f2b666499b4c807a5a191933b973ea7658f7108f015c"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0062_noise_SNR5_gap3.npz",
+      "bytes": 306937,
+      "sha256": "5d9fa2f02394058bb6112db1082240f0b1624d48157bfd5da93f81b8053c25bb"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0062_zero_gap1.npz",
+      "bytes": 64535,
+      "sha256": "aa0ee01014bbc2fac08733579bf33fa91019bea7f0fb6d88b7dbb66d9fe81444"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0062_zero_gap3.npz",
+      "bytes": 65708,
+      "sha256": "98dac3e84504acce8a5a5ddeb5ab7c4db634a96529e8a9aa1206906802cea4ba"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0063_noise_SNR10_gap3.npz",
+      "bytes": 279698,
+      "sha256": "2663b8633df46d571b6c277e537635579162dba0a7938f8b79e2c085e54058bb"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0063_noise_SNR20_gap3.npz",
+      "bytes": 261216,
+      "sha256": "79d9e334ffcd0c0a149a07ae57c870e6cf05026f59061ea652531ebcf23b702b"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0063_noise_SNR5_gap3.npz",
+      "bytes": 288762,
+      "sha256": "f02f628e7ff237bace46b527854928dcca3fe118f16fa328c74a8907d3d65b2f"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0063_zero_gap1.npz",
+      "bytes": 68375,
+      "sha256": "6a1101ee51208e0829b6c4d9945a4d5d7a7f991960b354f4a0158b174d82c562"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0063_zero_gap3.npz",
+      "bytes": 69540,
+      "sha256": "27c1792747029a4ddd248e38a0776944707ca0fbf3059b91f53fda1dd5d03d9d"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0064_noise_SNR10_gap3.npz",
+      "bytes": 247510,
+      "sha256": "86617b81a481803b5dd8fb3f037bebc6202eaee22bb602cfeff9b38e57dc1dd3"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0064_noise_SNR20_gap3.npz",
+      "bytes": 226979,
+      "sha256": "743a060fddbe776a171ca0547347ce0a70f5b1a20c0352184228d4b3082eb0e3"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0064_noise_SNR5_gap3.npz",
+      "bytes": 257172,
+      "sha256": "d8e2d643345251e93658e9d58a40af7fd4048a3d928fc173c306338986e275ad"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0064_zero_gap1.npz",
+      "bytes": 56972,
+      "sha256": "f6d06dc4aeea96e027248e20f35bf1d53e9da9b07f784ce63bd83fb7f4687767"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0064_zero_gap3.npz",
+      "bytes": 58181,
+      "sha256": "66f5af8e51263d2f8a91ade4e389257e27a43ded918f668855cd9f233360cb7b"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0065_noise_SNR10_gap3.npz",
+      "bytes": 270723,
+      "sha256": "62a5bd12ab4f0a7db6cb3e41f5dd5eb96de226fc73c34a3cbd9806293de3512b"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0065_noise_SNR20_gap3.npz",
+      "bytes": 251947,
+      "sha256": "38509f515f1217da1612cf51416d8c6ce659f33bef8b109a200c12cb6a299c60"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0065_noise_SNR5_gap3.npz",
+      "bytes": 281092,
+      "sha256": "97c10eb1e7956edf0b0d7d699154093e8a34183a2f1350fbe6f63f4cb90abcd0"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0065_zero_gap1.npz",
+      "bytes": 60457,
+      "sha256": "f7dc22122d09d9f8d15cd68499bc3043983756a4262c512f2b28ec55912361db"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0065_zero_gap3.npz",
+      "bytes": 61643,
+      "sha256": "312e538dae4ba1750ab98c69ee0d09a094b0e877101dfda1b2dbc1b48b29e655"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0066_noise_SNR10_gap3.npz",
+      "bytes": 282235,
+      "sha256": "5625d93be98820c249e74e2b3db926e6e46b310b0b7b4442631af996f51047a0"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0066_noise_SNR20_gap3.npz",
+      "bytes": 263318,
+      "sha256": "94693737cbb09ca446b17522dc4d311817ff66af387183730b4c62b3aab29eb2"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0066_noise_SNR5_gap3.npz",
+      "bytes": 291428,
+      "sha256": "5a4f84cf424059721d0d1c66708c7ecd5871badd4fd4774c7b17313f40a4d77e"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0066_zero_gap1.npz",
+      "bytes": 67777,
+      "sha256": "37475a1ece83fc54cedf1facf5a2394be45deb00fd46b45f84341bc26e239bde"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0066_zero_gap3.npz",
+      "bytes": 68961,
+      "sha256": "d3d06082f548d87184ab22e4307bc0f7872e4d1d34caef7ceb2a059da1786853"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0067_noise_SNR10_gap3.npz",
+      "bytes": 287024,
+      "sha256": "f70de6d92315eef32cfcebe8c76c6899faebd1e722fa97574907037dbbb2f637"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0067_noise_SNR20_gap3.npz",
+      "bytes": 267862,
+      "sha256": "236147ccd1ca79b88b10865e9746dcc17216049e6f4764f9392f7c15994c58cb"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0067_noise_SNR5_gap3.npz",
+      "bytes": 296390,
+      "sha256": "bc8dbd69318e6c44077ad2b9aca14d4433451a08a8df2e7d592233303bd6b538"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0067_zero_gap1.npz",
+      "bytes": 64743,
+      "sha256": "6d4a3682c85533d1d9ddbaaca166cd752fda616d47459fff80e718b079f9969b"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0067_zero_gap3.npz",
+      "bytes": 65940,
+      "sha256": "f391b5d2d3750b348883d5c1f99e201283134483c340661aaf2dc39ab047afff"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0068_noise_SNR10_gap3.npz",
+      "bytes": 286520,
+      "sha256": "4eec4bbab6d711f01d37612cd76f4cafd44f0e88c385fefb2d2bccdc0b4b0491"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0068_noise_SNR20_gap3.npz",
+      "bytes": 268490,
+      "sha256": "534ee5998a281f8d2addf5cc5a0ced492163b3336a774c9d507667799f08a941"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0068_noise_SNR5_gap3.npz",
+      "bytes": 295992,
+      "sha256": "f813a40deb46a6c84721d32bb52d1dda29350907abcfc796ed650f71e02111b0"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0068_zero_gap1.npz",
+      "bytes": 69308,
+      "sha256": "ea5d547ab62cd59dde3d45f890a43543947359659e0db156c623173505880d07"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0068_zero_gap3.npz",
+      "bytes": 70511,
+      "sha256": "e11bfa4b21b11c342beb70c900bd44fccf2723128602e9f6c4a62b4f7d48f1c1"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0069_noise_SNR10_gap3.npz",
+      "bytes": 297163,
+      "sha256": "7ed578da3701b212551c193b81a02ac00cd65926ffb4a9c276b6d14b8beb0b6a"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0069_noise_SNR20_gap3.npz",
+      "bytes": 278066,
+      "sha256": "1d313cb5811365a954f3ca0d73fe60557b23fc2bd879a666974bc4a56c294b58"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0069_noise_SNR5_gap3.npz",
+      "bytes": 305877,
+      "sha256": "c6ace0e7c6f468b85ac72277b6ba80e45d7c64ae692000331ea1146cc75a003f"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0069_zero_gap1.npz",
+      "bytes": 58917,
+      "sha256": "7ac6220addc0ef9abe301c96d4a30f6d84d535a15c1a95bc5eb6c95c9244c508"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0069_zero_gap3.npz",
+      "bytes": 60058,
+      "sha256": "5e18d2599e74d19945bc93980b2a33e4461faaabed313f790c96591e68c7f73e"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0070_noise_SNR10_gap3.npz",
+      "bytes": 267224,
+      "sha256": "950c574db408cbd93c8e56e9cb4dcae6d9f1476e1f84384b4a51d010b78ee368"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0070_noise_SNR20_gap3.npz",
+      "bytes": 248206,
+      "sha256": "efc9507287816eefd5fe8c429c02a80e5f24f40d9ad523f26b66bf80b8086ce2"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0070_noise_SNR5_gap3.npz",
+      "bytes": 276839,
+      "sha256": "f835df8b43f409980b90caa17935ef248db9f5cbdb76510a336af38e52c6f10a"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0070_zero_gap1.npz",
+      "bytes": 62825,
+      "sha256": "60621ac0ed08657ef66f0a32d648ae3822e0b474f100732f94e72b101511b95c"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0070_zero_gap3.npz",
+      "bytes": 64013,
+      "sha256": "99f9fe5f9f8735196c2705b3f70b873cc27272866b2b55d5396110a5cdc6a8f4"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0071_noise_SNR10_gap3.npz",
+      "bytes": 287094,
+      "sha256": "7fa477beffe3203cd13e367054251da18fd1e1a561dd48c9b30b8b741f087ad9"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0071_noise_SNR20_gap3.npz",
+      "bytes": 267485,
+      "sha256": "8cfd85add1b67b4e4673f216f85956078e340d1a7f166fec738c324e0e978ef4"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0071_noise_SNR5_gap3.npz",
+      "bytes": 296492,
+      "sha256": "7490c01cf528733821055c5b57fbbb5fdb4fafb92c6fc332ac704c325f7dbb45"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0071_zero_gap1.npz",
+      "bytes": 65633,
+      "sha256": "7bd618acd55a4c6d9ebc95106c4453df196ec2a2d10e9917d444f1b0632ab27e"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0071_zero_gap3.npz",
+      "bytes": 66828,
+      "sha256": "9d8364debd7cb9087dda0bdcaafaa8fecd2aa4b376b91cf4dd443f2213b935f1"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0072_noise_SNR10_gap3.npz",
+      "bytes": 280822,
+      "sha256": "3b7b2f1adbce5b894813828846c5fbbc6bc636e39e7e510337a48b6f8281d42e"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0072_noise_SNR20_gap3.npz",
+      "bytes": 260635,
+      "sha256": "1372d2d0358218639ee44c66776a891557c7e13b3b31ae5ea8728e251959b8ec"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0072_noise_SNR5_gap3.npz",
+      "bytes": 290857,
+      "sha256": "415ef5ff94654be1573d8b23396b5729c554a2997ce6d57e6022ae2457938eda"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0072_zero_gap1.npz",
+      "bytes": 57980,
+      "sha256": "dfc556ec3febb4ed4f7aa0676eb1cd396ff3c1a973223858aa59a224c0c3255c"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0072_zero_gap3.npz",
+      "bytes": 59100,
+      "sha256": "96eca2e7b6d41f8b7afc1c3d8fc4e477e2a6dfa5902fc7d3eb85024113681857"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0073_noise_SNR10_gap3.npz",
+      "bytes": 244070,
+      "sha256": "2536c2b2c2858532c61c5222568c3e971aab187a28f929f7bf6efc3a5c2e8693"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0073_noise_SNR20_gap3.npz",
+      "bytes": 224280,
+      "sha256": "140307f18f7ae1235af8d9e1cf35c9eec347ea97aabb91ff55d41db48daba026"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0073_noise_SNR5_gap3.npz",
+      "bytes": 252416,
+      "sha256": "a35a3cdd6b7b79526af9bd96f02a741a650126ed1017121544396ca681362789"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0073_zero_gap1.npz",
+      "bytes": 63178,
+      "sha256": "6a7936f7acb55bdec8938785b14a0d9ab98a7f6e82390fa2ad32372f3fc67f88"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0073_zero_gap3.npz",
+      "bytes": 64381,
+      "sha256": "9eb00c631d34e00aff81aee3372784da4899aa6c6da8dee13cdf36b5b7878ad0"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0074_noise_SNR10_gap3.npz",
+      "bytes": 269831,
+      "sha256": "b410e1adf9a5ee31b6131bd0fd630587f85f3a8dacdef368486a3a870e7c7cf8"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0074_noise_SNR20_gap3.npz",
+      "bytes": 250529,
+      "sha256": "b609dec94dfb1f4b0f2d13be9517f93a987513b5b1cd1311e4baed60e9473a4b"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0074_noise_SNR5_gap3.npz",
+      "bytes": 280680,
+      "sha256": "2d87a68b29496a041910effe442681bf18c14ea8cdfe14dec262f9aa9ad38e66"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0074_zero_gap1.npz",
+      "bytes": 58390,
+      "sha256": "f227c03a3baa4e81dfddc9747290c09b097169e13baf5a82d9c20c84cad003cc"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0074_zero_gap3.npz",
+      "bytes": 59649,
+      "sha256": "873e186915c34fa126d55e008137588e47eac3c326ad187b4902b0dd6a6cc8d9"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0075_noise_SNR10_gap3.npz",
+      "bytes": 266068,
+      "sha256": "1b4d27e48d9f3c6c6f6a5e2adb5d23a607eefa9a85c7715812c50fdf673d387a"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0075_noise_SNR20_gap3.npz",
+      "bytes": 246726,
+      "sha256": "5d9241b92e03b33bb83892bbdea5192554df6d2ea7af4ee7e62a460f1452fe61"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0075_noise_SNR5_gap3.npz",
+      "bytes": 276575,
+      "sha256": "3caab6249e9821f37d58f6d804d13e79d5ce30c144208fc8798b7e24ac599366"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0075_zero_gap1.npz",
+      "bytes": 53078,
+      "sha256": "ec5392171667472141a1d8a75318bc5b4382dad5d833d64f981c20cb9931eb15"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0075_zero_gap3.npz",
+      "bytes": 54229,
+      "sha256": "18128366f6ba65e17aa0356f20cd6b42fd08874282cb3bd35ab0b1005b6c1eca"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0076_noise_SNR10_gap3.npz",
+      "bytes": 285796,
+      "sha256": "f1f959d68d40192b8f2632a2843d98662a39c01090992d7ff5db17e034462772"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0076_noise_SNR20_gap3.npz",
+      "bytes": 266198,
+      "sha256": "07df60565d05df474e7bcd233a022f6b455c807478839ae345de7320a42e6702"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0076_noise_SNR5_gap3.npz",
+      "bytes": 295308,
+      "sha256": "4a123f314976a6bd7cf47b9bd614bd8c09db8b00a4b81b886e660ff965328dfe"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0076_zero_gap1.npz",
+      "bytes": 64497,
+      "sha256": "856494c517da281a9788f94db53161566d7b87799204e3e0b618cd5733171fb5"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0076_zero_gap3.npz",
+      "bytes": 65733,
+      "sha256": "078a120a3e7ce52ccbd302dab967b946845bcba5b4ffd88c8da78f7e2da0e97f"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0077_noise_SNR10_gap3.npz",
+      "bytes": 212500,
+      "sha256": "ce5f8dd92a11058f910892c9bc33c044ef909c0aba0943eb27f82b65872aac94"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0077_noise_SNR20_gap3.npz",
+      "bytes": 181505,
+      "sha256": "5a9fe34e0a32bd0842457c8a566f36fea37310e308031d506844a36faa87f46b"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0077_noise_SNR5_gap3.npz",
+      "bytes": 229243,
+      "sha256": "2afca03317994ef647fcfe7e61cd39c0712acc3948fef7a1db36ee67a781c0e0"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0077_zero_gap1.npz",
+      "bytes": 50029,
+      "sha256": "651f9828683c1c987e819b7ec419da08b426487e0576066bc692d29b7dabf11d"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0077_zero_gap3.npz",
+      "bytes": 51172,
+      "sha256": "6443870c542d1cfa3ef3e1ead20c1769b393a0eab5f46802668fbbe3b029c91e"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0078_noise_SNR10_gap3.npz",
+      "bytes": 293479,
+      "sha256": "1663c62752548b741a8f1c661070c59bbd63f4288507e58164240252eac11cea"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0078_noise_SNR20_gap3.npz",
+      "bytes": 273813,
+      "sha256": "1c28c28f515aa3f78ec5f4d335dfb0dc710fe580a72950b2b3610d70ef14169e"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0078_noise_SNR5_gap3.npz",
+      "bytes": 301606,
+      "sha256": "d92e9b77cec9b89c20f5a4fdbd84b77383ef3fbb8f4e3d5b9a7ebba75a56fca1"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0078_zero_gap1.npz",
+      "bytes": 62730,
+      "sha256": "0f84811af42f84f94163f10002e8dacdb33bd7737eab7bce50fc990a24fcae9e"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0078_zero_gap3.npz",
+      "bytes": 63965,
+      "sha256": "f5bd09c78d71a5274431704dd270de56ff77c8fc71f7f8f80c61ab1f25f27253"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0079_noise_SNR10_gap3.npz",
+      "bytes": 282124,
+      "sha256": "c560cb48bcd9c94943d490678e2dd124364e1595d1b2e4f3bb6080d85c2b58a6"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0079_noise_SNR20_gap3.npz",
+      "bytes": 263374,
+      "sha256": "d36a18331fee9745127b15219ab4c8581b364caee60dc9befcbaa62cce4ff0b1"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0079_noise_SNR5_gap3.npz",
+      "bytes": 291579,
+      "sha256": "6188dac45fe7e6521cf88238837527a4d703794b48dff33f95bf613b8b9d0dca"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0079_zero_gap1.npz",
+      "bytes": 67859,
+      "sha256": "dd90476edef6b4cbf7c0901c4b5b4b322d171b00ffb4654f8d5fa7da499547bd"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0079_zero_gap3.npz",
+      "bytes": 69040,
+      "sha256": "54231f9eb142f1d95b15433b28c28178bf1241715f4b64d9c7ba15886f62e3fc"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0080_noise_SNR10_gap3.npz",
+      "bytes": 289138,
+      "sha256": "9b5beb1d074dc2e2f34bbdc6d1c9489866a86b8e9181b7e829bf6521fba4e62c"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0080_noise_SNR20_gap3.npz",
+      "bytes": 270943,
+      "sha256": "c8cb9b30ae5c5ffeee51670c45426650f9a23db825243c1dae18618fee4d8cab"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0080_noise_SNR5_gap3.npz",
+      "bytes": 298197,
+      "sha256": "c5c952432279f43882d3755813077c508924a10b1b2753770c625b9257e8e91f"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0080_zero_gap1.npz",
+      "bytes": 68198,
+      "sha256": "8678b04b52aacc37140fc1c94bdccd043c63d516582bf3698a4a262fb508163b"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0080_zero_gap3.npz",
+      "bytes": 69340,
+      "sha256": "9c1d573db78bf70870da00203a1ea5e32267ffe845b97e2f89b0d29434c2cfef"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0081_noise_SNR10_gap3.npz",
+      "bytes": 251750,
+      "sha256": "e26dc827acea9bbfa8101fbc10eac22c281a6efdfd0c514db1949f30624b9f1c"
+    },
+    {
+      "path": "build/silence_gate_fair_r2_20261116/data/traces/test_0081_noise_SNR20_gap3.npz",
+      "bytes": 233298,
+      "sha256": "75efca78fceb9d5ff71256cfc32b27f60897d07fd83ccc6ebc321a76ac743d52"
+    }
+  ]
+}

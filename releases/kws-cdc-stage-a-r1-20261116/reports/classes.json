@@ -1,0 +1,905 @@
+{
+  "report": "E:\\24212020150\\intern\\achieve_memory\\releases\\kws-cdc-stage-a-r1-20261116\\reports\\reset_domains.rpt",
+  "signoff": false,
+  "count": 148,
+  "by_rule": {
+    "Ac_glitch03": 19,
+    "Ac_unsync01": 38,
+    "Ac_unsync02": 72,
+    "Clock_glitch05": 4,
+    "Clock_info03a": 1,
+    "Clock_sync06": 8,
+    "Reset_sync02": 5,
+    "Setup_port01": 1
+  },
+  "errors": [
+    {
+      "id": "14D6",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/common_cells/src/deprecated/pulp_sync.sv                                        31      10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_sdio[0].i_udma_sdio_wrap .i_udma_sdio_top.error_int_sync.i_pulp_sync.r_reg[0]' clocked by 'pulp_soc.soc_clk_i' can glitch (2 source(s), 1 domain(s)). Reason :'Sources from same domain in fanin'"
+    },
+    {
+      "id": "1500",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/common_cells/src/deprecated/pulp_sync.sv                                        31      10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.i_slave_en_sync.r_reg[0]' clocked by 'pulp_soc.per_clk_i' can glitch (30 source(s), 1 domain(s)). Reason :'Source reconverges,Reconvergence with mixed unateness'"
+    },
+    {
+      "id": "150C",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/common_cells/src/deprecated/pulp_sync.sv                                        31      10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.i_slave_dsp_en_sync.r_reg[0]' clocked by 'pulp_soc.per_clk_i' can glitch (30 source(s), 1 domain(s)). Reason :'Source reconverges,Reconvergence with mixed unateness'"
+    },
+    {
+      "id": "14E8",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_hyper/udma-hyperbus/src/dc_synchronizer_hyper.v                            34      10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\hyper[0].i_udma_hyper_wrap .i_udma_hyper_top.udma_hyperbus_i.u_dc_tran.u_din.full.full_synch.d_middle[0]' clocked by 'pulp_soc.soc_clk_i' can glitch (1 source(s), 1 domain(s)). Reason :'Sources from same domain in fanin'"
+    },
+    {
+      "id": "14E9",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_hyper/udma-hyperbus/src/dc_synchronizer_hyper.v                            34      10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\hyper[0].i_udma_hyper_wrap .i_udma_hyper_top.udma_hyperbus_i.u_dc_tx.u_din.full.full_synch.d_middle[0]' clocked by 'pulp_soc.soc_clk_i' can glitch (1 source(s), 1 domain(s)). Reason :'Sources from same domain in fanin'"
+    },
+    {
+      "id": "150F",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_hyper/udma-hyperbus/src/dc_synchronizer_hyper.v                            34      10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\hyper[0].i_udma_hyper_wrap .i_udma_hyper_top.udma_hyperbus_i.u_dc_toduma.u_din.full.full_synch.d_middle[0]' clocked by 'pulp_soc.per_clk_i' can glitch (1 source(s), 1 domain(s)). Reason :'Sources from same domain in fanin'"
+    },
+    {
+      "id": "1510",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_hyper/udma-hyperbus/src/dc_synchronizer_hyper.v                            34      10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\hyper[0].i_udma_hyper_wrap .i_udma_hyper_top.udma_hyperbus_i.u_dc_rx.u_din.full.full_synch.d_middle[0]' clocked by 'pulp_soc.per_clk_i' can glitch (1 source(s), 1 domain(s)). Reason :'Sources from same domain in fanin'"
+    },
+    {
+      "id": "14BA",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/udma_i2s_top.sv                                                    284     10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.ext_bclk_sync[0]' clocked by 'pulp_soc.soc_clk_i' can glitch (7 source(s), 1 domain(s)). Reason :'Source is port,Reconvergence with mixed unateness'"
+    },
+    {
+      "id": "14BB",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/udma_i2s_top.sv                                                    362     10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.rx_drained_sync[0]' clocked by 'pulp_soc.soc_clk_i' can glitch (3 source(s), 1 domain(s)). Reason :'Sources from same domain in fanin'"
+    },
+    {
+      "id": "14BC",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/udma_i2s_top.sv                                                    469     10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.clock_stopped_sys_sync[0]' clocked by 'pulp_soc.soc_clk_i' can glitch (5 source(s), 1 domain(s)). Reason :'Sources from same domain in fanin'"
+    },
+    {
+      "id": "14D5",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/udma_i2s_top.sv                                                    471     10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.rx_empty_sys_sync[0]' clocked by 'pulp_soc.soc_clk_i' can glitch (35 source(s), 1 domain(s)). Reason :'Source reconverges,Source is port,Reconvergence with mixed unateness'"
+    },
+    {
+      "id": "14F5",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/udma_i2s_top.sv                                                    476     10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.stop_serial_sync[0]' clocked by 'pulp_soc.per_clk_i' can glitch (13 source(s), 1 domain(s)). Reason :'Source reconverges,Reconvergence with mixed unateness'"
+    },
+    {
+      "id": "14EF",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/udma_i2s_top.sv                                                    486     10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.stop_per_sync[0]' clocked by 'pulp_soc.per_clk_i' can glitch (17 source(s), 1 domain(s)). Reason :'Source reconverges,Reconvergence with mixed unateness'"
+    },
+    {
+      "id": "14E7",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_uart/rtl/udma_uart_top.sv                                                  200     10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.per_empty_sync[0]' clocked by 'pulp_soc.soc_clk_i' can glitch (10 source(s), 1 domain(s)). Reason :'Source reconverges'"
+    },
+    {
+      "id": "14E5",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_uart/rtl/udma_uart_top.sv                                                  201     10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.per_stopped_sync[0]' clocked by 'pulp_soc.soc_clk_i' can glitch (16 source(s), 1 domain(s)). Reason :'Source reconverges'"
+    },
+    {
+      "id": "14DE",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_uart/rtl/udma_uart_top.sv                                                  202     10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.event_idle_sync[0]' clocked by 'pulp_soc.soc_clk_i' can glitch (13 source(s), 1 domain(s)). Reason :'Source reconverges'"
+    },
+    {
+      "id": "150E",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_uart/rtl/udma_uart_top.sv                                                  211     10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.stop_sync[0]' clocked by 'pulp_soc.per_clk_i' can glitch (3 source(s), 1 domain(s)). Reason :'Sources from same domain in fanin'"
+    },
+    {
+      "id": "150D",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_uart/rtl/udma_uart_top.sv                                                  212     10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.tx_fifo_empty_sync[0]' clocked by 'pulp_soc.per_clk_i' can glitch (2 source(s), 1 domain(s)). Reason :'Sources from same domain in fanin'"
+    },
+    {
+      "id": "14D7",
+      "rule": "Ac_glitch03",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_uart/rtl/udma_uart_top.sv                                                  433     10    Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.r_status_sync[0][1:0]' clocked by 'pulp_soc.soc_clk_i' can glitch (1 source(s), 1 domain(s)). Reason :'Sources from same domain in fanin'"
+    },
+    {
+      "id": "E02",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/rtl/kws/soc/kws_i2s_async_fifo.sv                                                                   43      2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_npu.i_npu.u_session.u_fifo.full_q, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.stream_mode, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "54D",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v                               106     2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.state_current, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier not found [Total Sources: 10 (Number of source domains: 2)]"
+    },
+    {
+      "id": "4CE",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v                               128     2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.command_reclaim, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 6 (Number of source domains: 1)]"
+    },
+    {
+      "id": "4D5",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v                               128     2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.command_npu, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 6 (Number of source domains: 1)]"
+    },
+    {
+      "id": "734",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/tech_cells_generic/src/rtl/tc_clk.sv                                            48      2     Unsynchronized Crossing: destination latch pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.i_pdm_cg.i_tc_clk_gating.clk_en, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_pdm_clk_en, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "752",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/tech_cells_generic/src/rtl/tc_clk.sv                                            48      2     Unsynchronized Crossing: destination latch pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.i_slave_cg.i_tc_clk_gating.clk_en, clocked by pulp_soc.per_clk_i, source flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.npu_owned_o_reg[4], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 30 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AE2",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_top.sv                                                         65      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.r_en, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_en, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "B13",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_channel.sv                                                  114     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_slave.r_ch0_valid, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_i2s_bits_word[4:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 9 (Number of source domains: 1)]"
+    },
+    {
+      "id": "B0A",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_channel.sv                                                  118     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_slave.r_ch1_valid, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_i2s_bits_word[4:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 10 (Number of source domains: 1)]"
+    },
+    {
+      "id": "B34",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_channel.sv                                                  161     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_slave.r_word_done_dly, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_i2s_bits_word[4:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "B5D",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_channel.sv                                                  175     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_slave.r_ws_old, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_tx_channels.\\tx_channels[4].u_tx_ch_ctrl .r_counters[19:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 32 (Number of source domains: 1)]"
+    },
+    {
+      "id": "B33",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_channel.sv                                                  182     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_slave.r_started, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_tx_channels.\\tx_channels[4].u_tx_ch_ctrl .r_counters[19:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 32 (Number of source domains: 1)]"
+    },
+    {
+      "id": "912",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_dsp_channel.sv                                              236     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_slave.r_ch0_valid, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_tx_channels.\\tx_channels[4].u_tx_ch_ctrl .r_counters[19:0], clocked by pulp_soc.soc_clk_i. Reason: Gating logic not accepted: source drives MUX select input [Total Sources: 33 (Number of source domains: 1)]"
+    },
+    {
+      "id": "8F0",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_dsp_channel.sv                                              237     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_slave.r_ch1_valid, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_tx_channels.\\tx_channels[4].u_tx_ch_ctrl .r_counters[19:0], clocked by pulp_soc.soc_clk_i. Reason: Gating logic not accepted: source drives MUX select input [Total Sources: 33 (Number of source domains: 1)]"
+    },
+    {
+      "id": "D2A",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_lifecycle.sv                                                47      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_managed_rx.ws_old, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_tx_channels.\\tx_channels[4].u_tx_ch_ctrl .r_counters[19:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 32 (Number of source domains: 1)]"
+    },
+    {
+      "id": "C28",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_lifecycle.sv                                                48      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_managed_rx.valid, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_tx_channels.\\tx_channels[4].u_tx_ch_ctrl .r_counters[19:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 31 (Number of source domains: 1)]"
+    },
+    {
+      "id": "D72",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_lifecycle.sv                                                51      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_managed_rx.drain_toggle, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.stream_mode, clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 36 (Number of source domains: 1)]"
+    },
+    {
+      "id": "658",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_tx_dsp_channel.sv                                              230     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_master.master_ready_to_send, clocked by pulp_soc.per_clk_i, source flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.npu_owned_o_reg[4], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 32 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AAC",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_tx_dsp_channel.sv                                              349     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_master.r_en_offset, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_master_dsp_offset[8:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 33 (Number of source domains: 1)]"
+    },
+    {
+      "id": "A8A",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_tx_dsp_channel.sv                                              350     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_master.r_clear_offset, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_master_dsp_offset[8:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 33 (Number of source domains: 1)]"
+    },
+    {
+      "id": "6C2",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_ws_gen.sv                                                      75      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.i_ws_gen_1.ws_o, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_i2s_bits_word[4:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not accepted: crossing source is the same as source of qualifier [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AD3",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/pdm_top.sv                                                         133     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.r_data_ch0, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_mode[1:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AD1",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/pdm_top.sv                                                         134     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.r_data_ch1, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_mode[1:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "ACF",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/pdm_top.sv                                                         138     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.r_data_ch2, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_mode[1:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "ACD",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/pdm_top.sv                                                         139     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.r_data_ch3, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_mode[1:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AE1",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/pdm_top.sv                                                         149     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.r_store_ch0, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_mode[1:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "ADF",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/pdm_top.sv                                                         150     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.r_store_ch1, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_mode[1:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "ADD",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/pdm_top.sv                                                         151     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.r_store_ch2, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_mode[1:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "ADB",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/pdm_top.sv                                                         153     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.r_send_ch0, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_mode[1:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AD9",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/pdm_top.sv                                                         154     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.r_send_ch1, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_mode[1:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AD7",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/pdm_top.sv                                                         155     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.r_send_ch2, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_mode[1:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AD5",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/pdm_top.sv                                                         156     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.r_send_ch3, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_mode[1:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "ACB",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/pdm_top.sv                                                         157     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.r_clk, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_mode[1:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AC9",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/pdm_top.sv                                                         158     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.r_clk_dly, clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_mode[1:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "13F",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/udma_i2s_top.sv                                                    376     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.rx_complete, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+    },
+    {
+      "id": "145",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/udma_i2s_top.sv                                                    376     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.rx_fault, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 5 (Number of source domains: 1)]"
+    },
+    {
+      "id": "150",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/udma_i2s_top.sv                                                    376     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.rx_stop, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 5 (Number of source domains: 1)]"
+    },
+    {
+      "id": "28B",
+      "rule": "Ac_unsync01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_sdio/rtl/udma_sdio_reg_if.sv                                               233     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_sdio[0].i_udma_sdio_wrap .i_udma_sdio_top.u_reg_if.r_clk_div_valid, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_sdio[0].i_udma_sdio_wrap .i_udma_sdio_top.u_clockgen.i_edge_prop.serial_q, clocked by pulp_soc.per_clk_i. Reason: Gating logic not accepted: only sources drive MUX data inputs; atleast one destination domain signal should drive a MUX data input [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "E03",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/rtl/kws/soc/kws_i2s_async_fifo.sv                                                                   41      2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_npu.i_npu.u_session.u_fifo.rgray_s1[9:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.i_soc_interconnect_wrap.i_npu.i_npu.u_session.u_fifo.rgray[9:0], clocked by pulp_soc.soc_clk_i. Reason: Sync reset used in multi-flop synchronizer [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "E04",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/rtl/kws/soc/kws_i2s_async_fifo.sv                                                                   42      2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_npu.i_npu.u_session.u_fifo.wgray[9:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.stream_mode, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "E05",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/rtl/kws/soc/kws_i2s_async_fifo.sv                                                                   42      2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_npu.i_npu.u_session.u_fifo.wbin[9:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.stream_mode, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "E01",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/rtl/kws/soc/kws_i2s_async_fifo.sv                                                                   44      2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_npu.i_npu.u_session.u_fifo.mem[1:0][64:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.stream_mode, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "37C",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/rtl/kws/soc/kws_i2s_async_fifo.sv                                                                   51      2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_npu.i_npu.u_session.u_fifo.wgray_d1[9:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_soc_interconnect_wrap.i_npu.i_npu.u_session.u_fifo.wgray[9:0], clocked by pulp_soc.per_clk_i. Reason: Sync reset used in multi-flop synchronizer [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "614",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/adv_dbg_if/rtl/adbg_lint_biu.sv                                                 339     2     Unsynchronized Crossing: destination flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.data_out_reg[31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.sel_reg[3:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "5BE",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/common_cells/src/cdc_2phase_clearable.sv                                        243     2     Unsynchronized Crossing: destination flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_resp.i_src.data_src_q[data][31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_resp.i_cdc_reset_ctrlr.i_cdc_reset_ctrlr_half_b.i_state_transition_cdc_src.data_src_q[1:0], clocked by pulp_soc.jtag_tck_i. Reason: Gating logic not accepted: source drives MUX select input [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "5C0",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/common_cells/src/cdc_2phase_clearable.sv                                        243     2     Unsynchronized Crossing: destination flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_resp.i_src.data_src_q[resp][1:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_resp.i_cdc_reset_ctrlr.i_cdc_reset_ctrlr_half_b.i_state_transition_cdc_src.data_src_q[1:0], clocked by pulp_soc.jtag_tck_i. Reason: Gating logic not accepted: source drives MUX select input [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "E10",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/common_cells/src/cdc_2phase_clearable.sv                                        243     2     Unsynchronized Crossing: destination flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_req.i_src.data_src_q[addr][6:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_req.i_cdc_reset_ctrlr.i_cdc_reset_ctrlr_half_b.i_state_transition_cdc_src.data_src_q[1:0], clocked by pulp_soc.soc_clk_i. Reason: Gating logic not accepted: source drives MUX select input [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "E12",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/common_cells/src/cdc_2phase_clearable.sv                                        243     2     Unsynchronized Crossing: destination flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_req.i_src.data_src_q[op][1:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_req.i_cdc_reset_ctrlr.i_cdc_reset_ctrlr_half_b.i_state_transition_cdc_src.data_src_q[1:0], clocked by pulp_soc.soc_clk_i. Reason: Gating logic not accepted: source drives MUX select input [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "E14",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/common_cells/src/cdc_2phase_clearable.sv                                        243     2     Unsynchronized Crossing: destination flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_req.i_src.data_src_q[data][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_req.i_cdc_reset_ctrlr.i_cdc_reset_ctrlr_half_b.i_state_transition_cdc_src.data_src_q[1:0], clocked by pulp_soc.soc_clk_i. Reason: Gating logic not accepted: source drives MUX select input [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "367",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/common_cells/src/spill_register_flushable.sv                                    47      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_axi_lite_to_apb.\\gen_resp_spill.i_read_resp_spill .spill_register_flushable_i.\\gen_spill_reg.a_data_q [data][0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.jtag_tap_top_i.confreg.reg_bit_last.r_dataout, clocked by pulp_soc.jtag_tck_i. Reason: Sources from different domains converge before being synchronized [Total Sources: 16 (Number of source domains: 2)]"
+    },
+    {
+      "id": "4E0",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v                               119     2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.npu_result_o_reg[2:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 10 (Number of source domains: 2)]"
+    },
+    {
+      "id": "4EB",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v                               120     2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.cpu_result_o_reg[2:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 10 (Number of source domains: 2)]"
+    },
+    {
+      "id": "52D",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v                               123     2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.npu_owned_o_reg[15:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 10 (Number of source domains: 2)]"
+    },
+    {
+      "id": "522",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v                               124     2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.reserved_o_reg[15:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 10 (Number of source domains: 2)]"
+    },
+    {
+      "id": "542",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v                               125     2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.authorized_o_reg[15:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 10 (Number of source domains: 2)]"
+    },
+    {
+      "id": "4C7",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v                               128     2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.command_mask[15:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 6 (Number of source domains: 1)]"
+    },
+    {
+      "id": "4F6",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v                               129     2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.wait_count[31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 10 (Number of source domains: 2)]"
+    },
+    {
+      "id": "517",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v                               129     2     Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.freeze_o_reg[15:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 10 (Number of source domains: 2)]"
+    },
+    {
+      "id": "33D",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/register_interface/vendor/lowrisc_opentitan/src/prim_subreg.sv                  58      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_soc_ctrl.i_regs.u_jtagreg_confreg_in.q[7:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.jtag_tap_top_i.confreg.reg_bit0.r_dataout, clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 8 (Number of source domains: 1)]"
+    },
+    {
+      "id": "314",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_core/rtl/common/udma_ctrl.sv                                               135     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_udma_ctrl.r_cg[7:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 10 (Number of source domains: 2)]"
+    },
+    {
+      "id": "AEA",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_comb.sv                                                        72      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.\\cic_stages[0].cic_comb_inst .r_data[3:0][50:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_decimation[9:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AEF",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_comb.sv                                                        72      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.\\cic_stages[1].cic_comb_inst .r_data[3:0][50:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_decimation[9:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AF4",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_comb.sv                                                        72      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.\\cic_stages[2].cic_comb_inst .r_data[3:0][50:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_decimation[9:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AF9",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_comb.sv                                                        72      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.\\cic_stages[3].cic_comb_inst .r_data[3:0][50:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_decimation[9:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AFE",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_comb.sv                                                        72      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.\\cic_stages[4].cic_comb_inst .r_data[3:0][50:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_decimation[9:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AEC",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_comb.sv                                                        73      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.\\cic_stages[0].cic_comb_inst .r_previousdata[3:0][50:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_decimation[9:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AF1",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_comb.sv                                                        73      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.\\cic_stages[1].cic_comb_inst .r_previousdata[3:0][50:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_decimation[9:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AF6",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_comb.sv                                                        73      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.\\cic_stages[2].cic_comb_inst .r_previousdata[3:0][50:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_decimation[9:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AFB",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_comb.sv                                                        73      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.\\cic_stages[3].cic_comb_inst .r_previousdata[3:0][50:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_decimation[9:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "B00",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_comb.sv                                                        73      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.\\cic_stages[4].cic_comb_inst .r_previousdata[3:0][50:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_decimation[9:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AE8",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_integrator.sv                                                  63      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.\\cic_stages[0].cic_integrator_inst .r_accumulator[3:0][50:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_en, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AED",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_integrator.sv                                                  63      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.\\cic_stages[1].cic_integrator_inst .r_accumulator[3:0][50:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_en, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AF2",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_integrator.sv                                                  63      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.\\cic_stages[2].cic_integrator_inst .r_accumulator[3:0][50:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_en, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AF7",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_integrator.sv                                                  63      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.\\cic_stages[3].cic_integrator_inst .r_accumulator[3:0][50:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_en, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AFC",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_integrator.sv                                                  63      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.\\cic_stages[4].cic_integrator_inst .r_accumulator[3:0][50:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_en, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AE7",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_top.sv                                                         90      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.r_sample_nr[9:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_decimation[9:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AE4",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/cic_top.sv                                                         93      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_pdm.i_varcic.r_ch_nr[1:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_pdm_mode[1:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "704",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_dsp_ws_gen.sv                                                  44      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.i_ws_dsp_slave_gen.state_n[1:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_dsp_setup_time[15:0], clocked by pulp_soc.soc_clk_i. Reason: Gating logic not accepted: source drives MUX select input [Total Sources: 32 (Number of source domains: 1)]"
+    },
+    {
+      "id": "72E",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_dsp_ws_gen.sv                                                  44      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.i_ws_dsp_master_gen.state_n[1:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_master_dsp_setup_time[15:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 5 (Number of source domains: 1)]"
+    },
+    {
+      "id": "724",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_dsp_ws_gen.sv                                                  58      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.i_ws_dsp_slave_gen.count[15:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_dsp_setup_time[15:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 32 (Number of source domains: 1)]"
+    },
+    {
+      "id": "733",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_dsp_ws_gen.sv                                                  58      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.i_ws_dsp_master_gen.count[15:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_master_dsp_setup_time[15:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 5 (Number of source domains: 1)]"
+    },
+    {
+      "id": "6E4",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_dsp_ws_gen.sv                                                  61      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.i_ws_dsp_slave_gen.state_p[1:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_dsp_setup_time[15:0], clocked by pulp_soc.soc_clk_i. Reason: Gating logic not accepted: source drives MUX select input [Total Sources: 32 (Number of source domains: 1)]"
+    },
+    {
+      "id": "729",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_dsp_ws_gen.sv                                                  61      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.i_ws_dsp_master_gen.state_p[1:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_master_dsp_setup_time[15:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 5 (Number of source domains: 1)]"
+    },
+    {
+      "id": "B3D",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_channel.sv                                                  108     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_slave.r_shiftreg_ch0[31:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_i2s_bits_word[4:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "B3B",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_channel.sv                                                  110     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_slave.r_shiftreg_ch1[31:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_i2s_bits_word[4:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+    },
+    {
+      "id": "B38",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_channel.sv                                                  113     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_slave.r_shiftreg_ch0_shadow[31:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_i2s_bits_word[4:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "B37",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_channel.sv                                                  117     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_slave.r_shiftreg_ch1_shadow[31:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_i2s_bits_word[4:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "B35",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_channel.sv                                                  147     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_slave.r_count_bit[4:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_i2s_bits_word[4:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "A01",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_dsp_channel.sv                                              131     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_slave.r_shiftreg_ch0[31:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_tx_channels.\\tx_channels[4].u_tx_ch_ctrl .r_counters[19:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 33 (Number of source domains: 1)]"
+    },
+    {
+      "id": "9DF",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_dsp_channel.sv                                              132     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_slave.r_shiftreg_ch1[31:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_tx_channels.\\tx_channels[4].u_tx_ch_ctrl .r_counters[19:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 33 (Number of source domains: 1)]"
+    },
+    {
+      "id": "9BD",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_dsp_channel.sv                                              233     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_slave.r_shiftreg_ch0_shadow[31:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_tx_channels.\\tx_channels[4].u_tx_ch_ctrl .r_counters[19:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 33 (Number of source domains: 1)]"
+    },
+    {
+      "id": "99B",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_dsp_channel.sv                                              234     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_slave.r_shiftreg_ch1_shadow[31:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_tx_channels.\\tx_channels[4].u_tx_ch_ctrl .r_counters[19:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 33 (Number of source domains: 1)]"
+    },
+    {
+      "id": "935",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_dsp_channel.sv                                              290     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_slave.r_count_word[4:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_tx_channels.\\tx_channels[4].u_tx_ch_ctrl .r_counters[19:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 34 (Number of source domains: 1)]"
+    },
+    {
+      "id": "957",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_dsp_channel.sv                                              291     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_slave.r_count_bit[4:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_tx_channels.\\tx_channels[4].u_tx_ch_ctrl .r_counters[19:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 33 (Number of source domains: 1)]"
+    },
+    {
+      "id": "8AC",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_dsp_channel.sv                                              380     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_slave.state_r[1:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_tx_channels.\\tx_channels[4].u_tx_ch_ctrl .r_counters[19:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 33 (Number of source domains: 1)]"
+    },
+    {
+      "id": "979",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_dsp_channel.sv                                              393     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_slave.r_count_offset[8:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_tx_channels.\\tx_channels[4].u_tx_ch_ctrl .r_counters[19:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 33 (Number of source domains: 1)]"
+    },
+    {
+      "id": "8CE",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_dsp_channel.sv                                              394     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_slave.state_off[1:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_tx_channels.\\tx_channels[4].u_tx_ch_ctrl .r_counters[19:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 33 (Number of source domains: 1)]"
+    },
+    {
+      "id": "A22",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_tx_dsp_channel.sv                                              234     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_master.state[1:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.npu_owned_o_reg[4], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 32 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AC6",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_tx_dsp_channel.sv                                              250     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_master.r_shiftreg_ch0[31:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_master_dsp_offset[8:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 6 (Number of source domains: 1)]"
+    },
+    {
+      "id": "ABF",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_tx_dsp_channel.sv                                              251     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_master.r_shiftreg_ch1[31:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_master_dsp_offset[8:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 7 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AB7",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_tx_dsp_channel.sv                                              252     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_master.r_shiftreg_shadow[31:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_master_dsp_offset[8:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 7 (Number of source domains: 1)]"
+    },
+    {
+      "id": "AAF",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_tx_dsp_channel.sv                                              253     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_master.r_shiftreg_shadow1[31:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_master_dsp_en, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "A68",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_tx_dsp_channel.sv                                              347     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_master.r_count_bit[4:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_master_dsp_offset[8:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 35 (Number of source domains: 1)]"
+    },
+    {
+      "id": "A44",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_tx_dsp_channel.sv                                              348     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_master.r_count_offset[8:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_master_dsp_offset[8:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 33 (Number of source domains: 1)]"
+    },
+    {
+      "id": "795",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_ws_gen.sv                                                      55      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.i_ws_gen_1.r_word_counter[3:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_i2s_bits_word[4:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not accepted: crossing source is the same as source of qualifier [Total Sources: 2 (Number of source domains: 1)]"
+    },
+    {
+      "id": "796",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_ws_gen.sv                                                      58      2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.i_ws_gen_1.r_counter[4:0], clocked by pulp_soc.per_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_i2s_bits_word[4:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not accepted: crossing source is the same as source of qualifier [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "122",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/udma_i2s_top.sv                                                    369     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.stream_count[63:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_managed_rx.produced[63:0], clocked by pulp_soc.per_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 6 (Number of source domains: 1)]"
+    },
+    {
+      "id": "156",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/udma_i2s_top.sv                                                    375     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.rx_phase[2:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_master_sel_num, clocked by pulp_soc.per_clk_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 5 (Number of source domains: 1)]"
+    },
+    {
+      "id": "289",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_sdio/rtl/udma_sdio_reg_if.sv                                               239     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_sdio[0].i_udma_sdio_wrap .i_udma_sdio_top.u_reg_if.r_status[5:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_sdio[0].i_udma_sdio_wrap .i_udma_sdio_top.i_sdio_txrx.i_cmd_if.r_status[5:0], clocked by pulp_soc.per_clk_i. Reason: Qualifier not accepted: crossing source is the same as source of qualifier [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "28A",
+      "rule": "Ac_unsync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_sdio/rtl/udma_sdio_reg_if.sv                                               239     2     Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_sdio[0].i_udma_sdio_wrap .i_udma_sdio_top.u_reg_if.r_status[13:8], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_sdio[0].i_udma_sdio_wrap .i_udma_sdio_top.i_sdio_txrx.i_data_if.r_status[5:0], clocked by pulp_soc.per_clk_i. Reason: Qualifier not accepted: crossing source is the same as source of qualifier [Total Sources: 1 (Number of source domains: 1)]"
+    },
+    {
+      "id": "18A9",
+      "rule": "Clock_glitch05",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/pulp_soc.sv                                               822     5     Asynchronous source 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_pdm_clk_en' converges with different domain clock(s) at 'pulp_soc.i2s_to_pad_o[0][slave_sck_out]'"
+    },
+    {
+      "id": "18A6",
+      "rule": "Clock_glitch05",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_dsp_channel.sv                                              62      5     Asynchronous source 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_dsp_mode' converges with different domain clock(s) at 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_slave.sck_r'"
+    },
+    {
+      "id": "18A7",
+      "rule": "Clock_glitch05",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_rx_dsp_channel.sv                                              70      5     Asynchronous source 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_slave_dsp_mode' converges with different domain clock(s) at 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_slave.sck_off'"
+    },
+    {
+      "id": "18A8",
+      "rule": "Clock_glitch05",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_i2s/rtl/i2s_tx_dsp_channel.sv                                              73      5     Asynchronous source 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_master_dsp_mode' converges with different domain clock(s) at 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.i_i2s_dsp_master.sck_r'"
+    },
+    {
+      "id": "E9A",
+      "rule": "Clock_info03a",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/common_cells/src/sync.sv                                                        31      2     Clock-Net 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\cpi[0].i_udma_cpi_wrap .i_camera_if.s_cam_clk_dft' is unconstrained"
+    },
+    {
+      "id": "1492",
+      "rule": "Clock_sync06",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/pulp_soc.sv                                               203     2     Primary output signal 'sdio_to_pad_o[0][sddata_oen][3:1]' is in the fan-out cone of multiple clock-domains, clock 'pulp_soc.soc_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_sdio[0].i_udma_sdio_wrap .i_udma_sdio_top.u_reg_if.r_data_quad') and clock 'pulp_soc.per_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_sdio[0].i_udma_sdio_wrap .i_udma_sdio_top.i_sdio_txrx.i_data_if.r_state[0]')"
+    },
+    {
+      "id": "148B",
+      "rule": "Clock_sync06",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/pulp_soc.sv                                               206     2     Primary output signal 'i2s_to_pad_o[0][slave_ws_oe]' is in the fan-out cone of multiple clock-domains, clock 'pulp_soc.soc_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_pdm_clk_en') and clock 'pulp_soc.per_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_slave_clk_en')"
+    },
+    {
+      "id": "148C",
+      "rule": "Clock_sync06",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/pulp_soc.sv                                               206     2     Primary output signal 'i2s_to_pad_o[0][slave_ws_out]' is in the fan-out cone of multiple clock-domains, clock 'pulp_soc.soc_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_pdm_clk_en') and clock 'pulp_soc.per_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.s_ws_int_0')"
+    },
+    {
+      "id": "148D",
+      "rule": "Clock_sync06",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/pulp_soc.sv                                               206     2     Primary output signal 'i2s_to_pad_o[0][slave_sck_oe]' is in the fan-out cone of multiple clock-domains, clock 'pulp_soc.soc_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_pdm_clk_en') and clock 'pulp_soc.per_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_per_slave_clk_en')"
+    },
+    {
+      "id": "148E",
+      "rule": "Clock_sync06",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/pulp_soc.sv                                               206     2     Primary output signal 'i2s_to_pad_o[0][slave_sck_out]' is in the fan-out cone of multiple clock-domains, clock 'pulp_soc.per_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.i_clkgen0.r_clk') and clock 'pulp_soc.soc_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_pdm_clk_en')"
+    },
+    {
+      "id": "148F",
+      "rule": "Clock_sync06",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/pulp_soc.sv                                               206     2     Primary output signal 'i2s_to_pad_o[0][master_ws_out]' is in the fan-out cone of multiple clock-domains, clock 'pulp_soc.per_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_clkws_gen.s_ws_int_0') and clock 'pulp_soc.soc_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_master_dsp_en')"
+    },
+    {
+      "id": "1490",
+      "rule": "Clock_sync06",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/pulp_soc.sv                                               206     2     Primary output signal 'i2s_to_pad_o[0][master_sd1_out]' is in the fan-out cone of multiple clock-domains, clock 'pulp_soc.per_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.tx_pad_master_sd1_o') and clock 'pulp_soc.soc_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_master_i2s_en')"
+    },
+    {
+      "id": "1491",
+      "rule": "Clock_sync06",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/pulp_soc.sv                                               206     2     Primary output signal 'i2s_to_pad_o[0][master_sd0_out]' is in the fan-out cone of multiple clock-domains, clock 'pulp_soc.per_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.i_i2s_txrx.tx_pad_master_sd0_o') and clock 'pulp_soc.soc_clk_i' (at flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_reg_if.r_master_i2s_en')"
+    },
+    {
+      "id": "14AA",
+      "rule": "Reset_sync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/common_cells/src/sync.sv                                                        28      10    Reset signal 'pulp_soc.soc_rstn_synced_i' used to reset signal 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.u_dc_fifo_tx.i_cdc_fifo.i_dst.\\gen_sync[0].i_sync .reg_q[0]' (domain 'pulp_soc.per_clk_i') is generated from domain 'pulp_soc.soc_clk_i'"
+    },
+    {
+      "id": "14AB",
+      "rule": "Reset_sync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/common_cells/src/sync.sv                                                        28      10    Reset signal 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.reset_tx' used to reset signal 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_dc_fifo_tx.i_cdc_fifo.i_dst.\\gen_sync[0].i_sync .reg_q[0]' (domain 'pulp_soc.per_clk_i') is generated from domain 'pulp_soc.soc_clk_i'"
+    },
+    {
+      "id": "14AC",
+      "rule": "Reset_sync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/common_cells/src/sync.sv                                                        28      10    Reset signal 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.reset_rx' used to reset signal 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\gen_i2s[0].i_udma_i2s_wrap .i_udma_i2s_top.u_dc_fifo_rx.i_cdc_fifo.i_src.\\gen_sync[0].i_sync .reg_q[0]' (domain 'pulp_soc.per_clk_i') is generated from domain 'pulp_soc.soc_clk_i'"
+    },
+    {
+      "id": "14AD",
+      "rule": "Reset_sync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/common_cells/src/sync.sv                                                        28      10    Reset signal 'pulp_soc.soc_rstn_synced_i' used to reset signal 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.u_dc_fifo_rx.i_cdc_fifo.i_src.\\gen_sync[0].i_sync .reg_q[0]' (domain 'pulp_soc.per_clk_i') is generated from domain 'pulp_soc.soc_clk_i'"
+    },
+    {
+      "id": "14AE",
+      "rule": "Reset_sync02",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/udma_hyper/udma-hyperbus/src/read_clk_rwds.sv                                   84      10    Reset signal 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\hyper[0].i_udma_hyper_wrap .i_udma_hyper_top.udma_hyperbus_i.phy_i.i_read_clk_rwds.resetReadModule' used to reset signal 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\hyper[0].i_udma_hyper_wrap .i_udma_hyper_top.udma_hyperbus_i.phy_i.i_read_clk_rwds.read_in_valid' (domain 'pulp_soc.per_clk_i') is generated from domain 'pulp_soc.soc_clk_i'"
+    },
+    {
+      "id": "100",
+      "rule": "Setup_port01",
+      "severity": "Error",
+      "detail": "/home/xxypro/xyxue/Members/srpeng/kws_v3_batch_irq_20261110/build/cdc_soc_reset_domains_r1_20261116/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/pulp_soc.sv                                               18      2     Port coverage for top design unit 'pulp_soc' is: '1' (0.04 %) port(s) not fully constrained"
+    }
+  ]
+}
