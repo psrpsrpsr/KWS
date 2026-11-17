@@ -1,0 +1,86 @@
+{
+  "status": "PASS",
+  "output": "docs/overview/KWS_NPU静音门控研究总结_20261117_R1.docx",
+  "output_sha256": "d7a276d32aa3a3af14c13ccf6f590ebd1c4437548dabc66e5538dc92b49e4947",
+  "source_sha256": {
+    "docs/versioning/evidence/kws-silence-gate-fair-r2-20261116/test_matrix.json": "a3038b2b374465f685f308ea4cb2d693cf85f607271940bd1f44ad36f3d5c54a",
+    "docs/versioning/evidence/kws-silence-gate-fair-r2-20261116/exact_tail_test.json": "42da86a4ec56b633e5080c10a3e30b25b32aa5267480fd295c4cce3816308f63",
+    "docs/versioning/evidence/kws-silence-gate-fair-r2-20261116/logical_ledger.json": "29575f32230d90be1079db09500f4752e18006fc7bd97c95377d0d204eb2e2dd",
+    "docs/versioning/evidence/kws-silence-gate-fair-r2-20261116/snapshot_proof.json": "7bcc74c77d42622baccc6fb52a2a43b2f20ef66d3e482bab834371c2e36dfba1",
+    "docs/versioning/evidence/kws-silence-gate-fair-r2-20261116/closure.json": "be6e40eb524b9e0b7cdb5141e0f7adce4efa613a5afde7e76d146257b3ceeabd",
+    "docs/verification/kws_silence_gate_sw_r1_20261111/README.md": "9b7d06826e2b00f55b170a15c7f6e2ae7c78ea1d6b5e2b15cd3bfed2145e53da",
+    "docs/verification/kws_silence_gate_fair_r2_20261116/README.md": "095055e788d334521dd9b16694b6210b81e988edc11c367cd8dec6b5049b0874",
+    "docs/versioning/versions/kws-v3-20261028.md": "76bbc513fa7a5f7b79c051fa014828f70ac5b881ab2e4adeadb81f7c025d9cd3",
+    "docs/versioning/evidence/kws-silence-summary-r1-20261117/metric_clarification.json": "b705316a3b9de6726ebaa3a9fcb4ca6d388ed52a349abb8a5e50c2b00ee43b7c"
+  },
+  "expected_pages": 9,
+  "software_summary_only": true,
+  "no_training_or_hardware_changes": true,
+  "date": "2026-11-17",
+  "verified_pages": 9,
+  "visual_review": {
+    "all_pages_viewed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "no_clipping_overlap_missing_glyphs": true,
+    "no_blank_or_spill_pages": true,
+    "tables_and_notes_within_margins": true,
+    "title_black_without_border": true
+  },
+  "matrix_cell_verification": {
+    "status": "PASS",
+    "tables": 2,
+    "rows_each": 12,
+    "source": "frozen R2 test_matrix.json"
+  },
+  "renderer": {
+    "python": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1112-611-0_26.1112.611.0_x64__3k8sg7r9htsxt\\dependencies\\python\\python.exe",
+    "pdf_conversion": "Windows Word COM, read-only source, hidden instance",
+    "rasterizer": "packaged render_docx.py rasterize",
+    "poppler": "bundled primary runtime",
+    "final_directory": "build/kws_silence_summary_r1_20261117/render_v4",
+    "pdf_sha256": "ce4470b15b3284570b28b4873cf4f0dec203ebe5e4a9537c8a08901a8d68057e",
+    "page_png_sha256": {
+      "page-1.png": "833de0702a9965c8c74b37bec7b2f8e81796466e9c2112dcdf1cddf06eca8f36",
+      "page-2.png": "67ca59db057ba000887829acf76b1da2a229643bd09fef1c355548d82cfc13cb",
+      "page-3.png": "263295c4e21c4b6c227c792c83e4d93751048b9a90b6787cc3cb5d29deaebbc0",
+      "page-4.png": "ac46d41c064d663d4430182b299ef1df5e0bc05310e5c18639916d75b630e305",
+      "page-5.png": "679179cf89c790322d68989eeab9c47070922dba5080fb5c4d6f18bf8386ceee",
+      "page-6.png": "94fa81ce5029f2931e46b81db0c7b5c5cee5dd1312031faae3eac9ca8f93d140",
+      "page-7.png": "dbc82b40be0885217b3b47a47649f6c328a5fa2374b66e2a39ab29677c1692eb",
+      "page-8.png": "548f053c59955ff27405e992260ab8a56fad4ae2d412bdfe69d7d2f8dd628384",
+      "page-9.png": "7fac464f4a8bc15444000e54c5faa8814ea945ce3fded8b997f739461bda5845"
+    }
+  },
+  "prior_render_attempts": [
+    {
+      "directory": "render_v1",
+      "status": "Word COM timeout under restricted permissions; no successful page export"
+    },
+    {
+      "directory": "render_v2",
+      "status": "intermediate layout, 10 pages including blank page"
+    },
+    {
+      "directory": "render_v3",
+      "status": "intermediate layout, 11 pages with notes spilling"
+    },
+    {
+      "directory": "render_v4",
+      "status": "PASS, 9 pages visually checked"
+    }
+  ],
+  "new_inference_or_training_or_rtl_runs": false,
+  "source_scripts_sha256": {
+    "scripts/docs/build_kws_silence_summary_20261117.py": "15f27bf1d39a03faf8b83384e0e8b3ef00863c86bd22961ea0ecd730c5c015b7",
+    "scripts/docs/render_docx_word_windows.py": "47bef75edf61c22c9303270e56680520a5a8450db806082c19de8d2b44cb4272"
+  }
+}
