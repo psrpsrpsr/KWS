@@ -52,4 +52,6 @@ NPU仍为V3、VB31/VP31、N32/M4/R18/ACC24、ABI2、STR1 1.1。CSR、writer、FE
 
 ## 边界与恢复
 
+本轮已与主分支既有研究/文档历史合并，整合提交为 `93a0581`。主工作区1199项冻结输入逐字节匹配，42项保护与生成检查通过，原Word及删除/未跟踪状态保持，见[整合回执](../evidence/kws-v3-soc-merge-fullsoc-r1-20261117/integration_verification.json)。除前述四项，三个固件生成/等待overlay脚本和start.S/link.ld的旧CRLF或混合换行也仅规范为已测LF；Git无逻辑差异。新报告及release元数据以精确-text规则保留原始SHA，旧研究的原字节规则同时保留。
+
 详细功能见[总结报告](../../verification/kws_v3_soc_merge_fullsoc_r1_20261117/README.md)、[Word](../../overview/KWS_V3_SoC_merge_fullsoc_report_20261117_R1.docx)、[架构](../../architecture/kws_soc_clock_prune_r1.md)及[计划](../../plans/kws_v3_soc_merge_r1.md)。本轮没有新模型、VAD、跳帧、热切钟、SYS掉电/AON或电源保持方案；不推断物理面积/mW或CDC/RDC/STA签核。旧提交/标签/release保持，主工作区用户资料与并行研究提交保留，未推送Git远端。

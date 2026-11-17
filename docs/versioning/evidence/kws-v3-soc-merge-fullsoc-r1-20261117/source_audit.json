@@ -1,0 +1,88 @@
+{
+  "passed": true,
+  "scope": "Static preservation, generated bindings and build membership only",
+  "base_commit": "0dbc8d66a1456873b03065a434a0bb2a9f432746",
+  "protected_files": [
+    "generated/stream/kws_stream_caf1_schedule.svh",
+    "generated/stream/kws_stream_schedule.svh",
+    "generated/stream/kws_stream_vb31_schedule.svh",
+    "rtl/kws/compute/abi2_cim_dense_engine.sv",
+    "rtl/kws/compute/abi2_copy_engine.sv",
+    "rtl/kws/compute/abi2_desc_decode.sv",
+    "rtl/kws/compute/abi2_desc_to_runtime.sv",
+    "rtl/kws/compute/abi2_execute_fabric.sv",
+    "rtl/kws/compute/abi2_mac4_acc32.sv",
+    "rtl/kws/compute/abi2_model_mem.sv",
+    "rtl/kws/compute/abi2_nfu_engine.sv",
+    "rtl/kws/compute/abi2_output_math.sv",
+    "rtl/kws/compute/abi2_param_program_reader.sv",
+    "rtl/kws/compute/abi2_param_record_decode.sv",
+    "rtl/kws/compute/abi2_postop_lane.sv",
+    "rtl/kws/compute/abi2_program_preflight.sv",
+    "rtl/kws/compute/abi2_runtime_pkg.sv",
+    "rtl/kws/compute/abi2_shared_postop.sv",
+    "rtl/kws/compute/abi2_spad_commit.sv",
+    "rtl/kws/control/abi2_kws_csr.sv",
+    "rtl/kws/frontend/files.f",
+    "rtl/kws/frontend/kws_fe_continuous_frame_win.sv",
+    "rtl/kws/frontend/kws_fe_continuous_pcm_ring.sv",
+    "rtl/kws/frontend/kws_fe_continuous_top.sv",
+    "rtl/kws/frontend/kws_fe_energy_mac.sv",
+    "rtl/kws/frontend/kws_fe_fft512.sv",
+    "rtl/kws/frontend/kws_fe_fft_butterfly.sv",
+    "rtl/kws/frontend/kws_fe_hamming_table.svh",
+    "rtl/kws/frontend/kws_fe_log_frame.sv",
+    "rtl/kws/frontend/kws_fe_log_quant.sv",
+    "rtl/kws/frontend/kws_fe_log_table.svh",
+    "rtl/kws/frontend/kws_fe_mel_table.svh",
+    "rtl/kws/frontend/kws_fe_mul32.sv",
+    "rtl/kws/frontend/kws_fe_power_mel.sv",
+    "rtl/kws/frontend/kws_fe_rne_sat.sv",
+    "rtl/kws/frontend/kws_fe_shared_mul.sv",
+    "rtl/kws/frontend/kws_fe_sram_sp.sv",
+    "rtl/kws/frontend/kws_fe_twiddle_table.svh",
+    "rtl/kws/soc/kws_stream_result_writer.sv",
+    "spec/soc/kws_stream_soc_v1.json",
+    "sw/fullsoc/acceptance.c",
+    "sw/include/kws_stream_soc_v1.h"
+  ],
+  "manifests": {
+    "rtl": {
+      "groups": 54,
+      "sources": 644,
+      "missing": [],
+      "missing_includes": [],
+      "pruned_references": [],
+      "npu_tops": [
+        "../../rtl/kws/soc/abi2_kws_axi_top.sv"
+      ],
+      "existing_duplicate_sources": {}
+    },
+    "sim": {
+      "groups": 75,
+      "sources": 742,
+      "missing": [],
+      "missing_includes": [],
+      "pruned_references": [],
+      "npu_tops": [
+        "../../rtl/kws/soc/abi2_kws_axi_top.sv"
+      ],
+      "existing_duplicate_sources": {
+        "rtl/ibex/rtl/ibex_register_file_ff.sv": 2
+      }
+    }
+  },
+  "checks": [
+    {
+      "script": "tools/gen_kws_soc_abi.py",
+      "returncode": 0,
+      "output": "PASS STR1 bindings\n"
+    },
+    {
+      "script": "tools/build_kws_soc_manifests.py",
+      "returncode": 0,
+      "output": "rtl 644 merged V3 sources\nsim 742 merged V3 sources\n"
+    }
+  ],
+  "errors": []
+}

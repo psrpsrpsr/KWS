@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "installed_merge_commit": "93a058180f25bcb398dcf72fb0581364fd382eb2",
+  "prior_main_commit": "1c610aca3fc2734bee5b75860ef08b7cd6b746c7",
+  "frozen_source_files_matched": 1199,
+  "run_report_sha256": "f584a3b2fe5f42f564e1c6a2140d466461ef3996b74c1c21bc78a82677f0f96a",
+  "source_map_sha256": "f43968bbac36dc2cd9ea38c090b3b581dfe7b666f95fccdbe4fea80da8b5e9c6",
+  "only_line_ending_checkout_materialization": [
+    "rtl/kws/control/abi2_kws_csr.sv",
+    "rtl/kws/soc/kws_stream_result_writer.sv",
+    "spec/soc/kws_stream_soc_v1.json",
+    "sw/fullsoc/acceptance.c",
+    "scripts/fullsoc/axi_wait_overlay.py",
+    "scripts/fullsoc/build_firmware.py",
+    "scripts/fullsoc/build_firmware_c.py",
+    "sw/fullsoc/link.ld",
+    "sw/fullsoc/start.S"
+  ],
+  "user_working_tree_status_preserved": true,
+  "user_modified_file_hashes_preserved": {
+    "docs/overview/KWS_NPU\u67b6\u6784\u4e0eSoC\u8c03\u8bd5\u8fdb\u5ea6_20261103_R2.docx": "6c9863150ed272e24389916e4bef25c3537fda698b3034ef3cf9092b55322a73"
+  },
+  "old_directed_tag_unchanged": true,
+  "static_source_audit_passed": true,
+  "physical_signoff": false
+}
