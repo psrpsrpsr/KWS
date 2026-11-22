@@ -1,0 +1,111 @@
+{
+  "status": "PASS",
+  "package_root": "E:/24212020150/intern/achieve_memory/build/kws_silence_sw_to_rtl_r2_20261122/fresh_extract/kws_silence_sw_to_rtl_handoff_20261122",
+  "zip_sha256": "0fa198921eb56c4639d351e84782d5a43c544165e75ec4e19e910dc4c7432600",
+  "checks": [
+    {
+      "name": "verify",
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "scripts/package_kws_silence_sw_to_rtl_20261122.py",
+        "verify"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b3e3f4237debfff9d357345d17bc3fa833c2f2ee3d0b4ea18da77345d7a687d3"
+    },
+    {
+      "name": "restore",
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "scripts/package_kws_silence_sw_to_rtl_20261122.py",
+        "restore"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b0bb97925110604ba162662ad64e45c29eeaf16a5e87ce3861d6374d7a095d68"
+    },
+    {
+      "name": "qat_load",
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "model/hamming_qat_integer_with_source_1021/load_model.py"
+      ],
+      "exit_code": 0,
+      "log_sha256": "9b1f1ae2d8cecc95a4311a594fb0bcfd1e34a9ab9ed323d62785e720bed37895"
+    },
+    {
+      "name": "tests",
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "tools.test_kws_silence_stream",
+        "tools.test_kws_silence_policy",
+        "tools.test_kws_silence_fair",
+        "tools.test_kws_silence_cost",
+        "tools.test_kws_silence_fair_analysis",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "56ddcbbec876379c16abfacba4e831d1580b94fbf60864938d4466efeb98bab3"
+    }
+  ],
+  "no_training_optimizer_steps": true,
+  "no_new_RTL_or_EDA_runs": true,
+  "scope": "Handoff verification only; future fine-tuning and RTL implementation remain tasks.",
+  "tests_passed": 29,
+  "qat_load": {
+    "status": "PASS",
+    "parameters": 6380,
+    "causal_convolutions": 14,
+    "logits_shape": [
+      8,
+      12
+    ],
+    "training_steps": 0
+  },
+  "baseline_caches": [
+    {
+      "path": "build/kws_causal_fe_v1/calibration_r1/fixed_fe_features.npz",
+      "shape": [
+        960,
+        1,
+        40,
+        101
+      ],
+      "sha256": "7db6b9c616e5110e0a4e6d5207b1e9022922b3ce68178633e8be7c30e449e51f"
+    },
+    {
+      "path": "build/kws_causal_fe_v1/validation_cache_r1/fixed_fe_features.npz",
+      "shape": [
+        3093,
+        1,
+        40,
+        101
+      ],
+      "sha256": "bea5aa466281e855e24837cccdf2292d1b0ff04b73ad88afee5590d69fb1dc26"
+    },
+    {
+      "path": "build/kws_causal_fe_v1/test_cache_r1/fixed_fe_features.npz",
+      "shape": [
+        3081,
+        1,
+        40,
+        101
+      ],
+      "sha256": "b227c579135f59a95ecea2f464be69885470f7986d530bd9d085e204a1c8ad0b"
+    }
+  ],
+  "calibration_sha256": "1518d269ba4b27558849a26a44b105b83be37e75e1923ac74ecf3f8d1566402f",
+  "restored_created": 9704,
+  "restored_identical": 1302,
+  "rebuild_byte_identical": true,
+  "production_filelists_checked": 11,
+  "missing_filelist_sources": 0,
+  "review_training": "PASS",
+  "review_rtl": "PASS",
+  "new_goal": "primary template fine-tuning, fair optimality research, software-to-RTL implementation and verification"
+}

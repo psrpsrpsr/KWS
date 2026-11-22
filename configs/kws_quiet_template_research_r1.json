@@ -1,0 +1,11 @@
+{
+  "status": "research_plan_not_an_executable_training_config",
+  "goal": "compare_solutions_then_deliver_template_candidate_from_software_to_rtl",
+  "baseline": {"model": "VB31/VP31", "activation": "ReLU", "normalization": "BN", "channels": [8, 8, 16, 16], "numeric": "ABI2 W8A8", "frontend": "fixed integer Hamming"},
+  "primary_candidate": {"state": "precomputed_template", "retained_low_frames": 50, "r2_legacy_hold_parameter": 51, "hop_ms": 10},
+  "required_controls": ["always_on_original", "template_original", "template_finetuned", "freeze_same_tail", "freeze_about_one_second_same_training_budget", "legal_reset", "tail_and_gate_ablations"],
+  "training_to_implement": {"portable_entry": true, "differentiable_causal_history": true, "sliding_pool_frames": 101, "deploy_quant_boundaries": 69, "old_qat_boundaries_are_not_deploy_equivalence": 81, "bn_running_stats_initially_frozen": true, "refresh_template_with_model_changes": true, "suggested_lr_search": [0.000001, 0.000005, 0.00001, 0.00002], "suggested_seeds_min": 3, "choose_hyperparameters_on_validation_only": true},
+  "quality_budgets_to_define_before_selection": {"added_miss_budget": null, "negative_audio_event_rate_budget": null, "p95_latency_budget_ms": null, "p99_latency_budget_ms": null, "area_budget": null, "template_memory_budget_bytes": null},
+  "rtl_contract_to_define": ["source_frame_vs_nn_progress", "complete_feature_frame_acceptance", "tail_drain_and_safe_pause", "wake_preroll_and_restore_buffer", "state_ring_and_gap_atomic_restore", "generation_and_template_binding", "sleep_stop_abort_reset_priority", "result_record_and_startup_semantics"],
+  "not_executed_by_handoff_packaging": ["training", "RTL modifications", "new hardware simulation", "physical power signoff"]
+}

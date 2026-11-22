@@ -1,0 +1,1 @@
+{"result": "PASS", "parameters": 6380, "causal_convolutions": 14, "activation": "ReLU", "spatial_norm": "BN", "logits_shape": [8, 12]}

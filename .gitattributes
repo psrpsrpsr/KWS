@@ -43,3 +43,5 @@ docs/verification/kws_v3_soc_merge_fullsoc_r1_20261117/** -text whitespace=cr-at
 releases/kws-v3-soc-merge-fullsoc-r1-20261117/** -text whitespace=cr-at-eol
 # Preserve handoff selection and manifest bytes authenticated by the outer ZIP.
 releases/kws-silence-handoff-r1-20261122/** -text whitespace=cr-at-eol
+# Goal-oriented fine-tuning to RTL handoff uses exact original-byte manifests.
+releases/kws-silence-handoff-r2-20261122/** -text whitespace=cr-at-eol
