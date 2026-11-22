@@ -48,6 +48,7 @@ def make_ledger():
     fe = "rtl/kws/frontend/kws_fe_continuous_top.sv"
     mel = "rtl/kws/frontend/kws_fe_power_mel.sv"
     fifo = "rtl/kws/soc/kws_i2s_async_fifo.sv"
+    quiet_gate = "rtl/kws/stream/kws_quiet_frame_gate.sv"
     writer = "rtl/kws/soc/kws_stream_result_writer.sv"
     identity = "rtl/kws/soc/kws_soc_identity_csr.sv"
     dual = "rtl/kws/stream/kws_npu_stream_top.sv"
@@ -60,7 +61,13 @@ def make_ledger():
                      "kws_stream_state_store #(.ENTRIES(STREAM_TOTAL_ENTRIES)) u_state"):
         check(dual, fragment)
     top='rtl/kws/soc/abi2_kws_axi_top.sv'
-    check(top,'kws_npu_stream_top u_core')
+    check(top, "parameter bit QUIET_ENABLE = 1'b0")
+    check(top, 'kws_npu_stream_top #(.QUIET_ENABLE(QUIET_ENABLE)')
+    check(top, '.QUIET_FIFO_DEPTH(QUIET_FIFO_DEPTH)) u_core')
+    check(dual, 'kws_quiet_frame_gate #(.FIFO_DEPTH(QUIET_FIFO_DEPTH)) u_gate')
+    check(quiet_gate, 'logic [319:0] fifo_data_q [0:FIFO_DEPTH-1]')
+    check(quiet_gate, 'logic [31:0] fifo_frame_q [0:FIFO_DEPTH-1]')
+    check(quiet_gate, 'logic fifo_restore_q [0:FIFO_DEPTH-1]')
     for name in ('abi2_kws_dual_core','activation_spad_a8','abi2_descriptor_store','abi2_axi_dma'):
         if re.search(r'\b'+name+r'\s+(?:#\s*\(|\w+\s*\()',source(top)+'\n'+source(dual)):
             raise ValueError('Finite hierarchy reintroduced: '+name)
@@ -84,12 +91,13 @@ def make_ledger():
     check(scratch, "logic [DATA_W-1:0] mem [0:DEPTH-1]")
     check(fe, "kws_fe_sram_sp #(.ADDR_W(12),.DEPTH(512),.TAG_W(40)) scratch")
     check(mel, "logic [63:0] accum[0:39]")
-    check(fifo, "logic [64:0] mem [0:(1<<ADDR_BITS)-1]")
+    check(fifo, "logic [48:0] mem [0:(1<<ADDR_BITS)-1]")
     check(writer, "logic [255:0] fifo [0:DEPTH-1]")
     check(runtime, "(2 * int'(ABI2_KERNEL_CODE_K5)) + 1")
     check(abi, "ABI2_KERNEL_CODE_K5 = 2'h2")
     rows = (number(abi, "DESC_CIN_MAX") * 5 ** 2 + 30) // 16
     entries = number(rom, "STREAM_TOTAL_ENTRIES")
+    quiet_fifo_slots = number(top, "QUIET_FIFO_DEPTH")
     items = []
 
     def add(name, bits, formula, path, category):
@@ -110,8 +118,9 @@ def make_ledger():
     add("FE PCM ring", 1024*16, "1024 samples x 16 bits", pcm, "frontend")
     add("FE shared FFT scratch", 512*number(scratch,"DATA_W"), "512 words x 64 bits", scratch, "frontend")
     add("FE Mel accumulators", 40*64, "40 accumulators x 64 bits", mel, "frontend")
-    add("I2S asynchronous FIFO", (1<<number(fifo,"ADDR_BITS"))*65,
-        "512 slots x (32 data + 1 channel + 32 seq) bits", fifo, "soc_stream")
+    fifo_slots = 1 << number(fifo, "ADDR_BITS")
+    add("I2S asynchronous FIFO", fifo_slots * 49,
+        f"{fifo_slots} slots x (32 data + 1 channel + 16 seq) bits", fifo, "soc_stream")
     add("Logit record FIFO", (1<<number(writer,"FIFO_BITS"))*256,
         "32 records x 256 bits", writer, "soc_stream")
     check(identity,'logic [8191:0] weight_seen;')
@@ -126,6 +135,9 @@ def make_ledger():
             "items":items, "bytes_by_category":subtotal, "total_ram_array_bytes":sum(subtotal.values()),
             "separate_register_state":{"model_coverage_bitmap_bits":seen,
                 "gap_sum_and_work_bits":2*number(abi,"DESC_COUT_MAX")*32},
+            "optional_quiet_gate": {"frame_fifo_slots": quiet_fifo_slots,
+                "frame_fifo_payload_bits": quiet_fifo_slots * (320 + 32 + 1),
+                "assembly_payload_bits": 320},
             "external_l2_bytes_per_session":"128 descriptor + 64 control + 32 * ring_slots (no PCM L2 staging)",
             "exclusions":["external CIM Macro array", "SoC L2/CPU/cache/boot memories",
                           "constant ROMs and schedule logic", "ordinary packet/control/pipeline registers",

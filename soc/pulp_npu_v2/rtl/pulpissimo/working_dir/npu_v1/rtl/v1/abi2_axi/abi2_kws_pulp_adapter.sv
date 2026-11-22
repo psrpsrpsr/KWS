@@ -105,6 +105,30 @@ module abi2_kws_pulp_adapter #(
 );
 // SOC_CHANGE BEGIN F032_B002 | source lines 92-193 | annotated lines 97-198 | base lines 38-44
 // SOC_CHANGE NOTE F032_B002 | Wire CU/I2S to the NPU top and qualify native DMA addresses before SoC narrowing.
+`ifdef KWS_PULP_QUIET_ENABLE
+  localparam bit PULP_QUIET_ENABLE = 1'b1;
+  localparam bit PULP_QUIET_CONFIGURED =
+`ifdef KWS_STREAM_PROFILE_VQ01
+`ifdef KWS_STREAM_PROFILE_SELECTED
+`ifdef KWS_QUIET_TEMPLATE_SELECTED
+    1'b1;
+`else
+    1'b0;
+`endif
+`else
+    1'b0;
+`endif
+`else
+    1'b0;
+`endif
+  if (!PULP_QUIET_CONFIGURED) begin: g_invalid_quiet_build
+    initial $fatal(1, "KWS_PULP_QUIET_ENABLE requires the selected VQ01 schedule and quiet template");
+  end
+`else
+  localparam bit PULP_QUIET_ENABLE = 1'b0;
+  localparam bit PULP_QUIET_CONFIGURED = 1'b1;
+`endif
+
   // CU and PCM interfaces terminate only at the instantiated NPU top.
   logic top_cu_awvalid_o;
   logic [31:0] top_cu_awaddr_o;
@@ -165,8 +189,8 @@ module abi2_kws_pulp_adapter #(
   assign result_error_o = NPU_CU_ENABLE ? top_cu_result_error_o : '0;
   assign result_bytes_o = NPU_CU_ENABLE ? top_cu_result_bytes_o : '0;
   assign result_fault_addr_o = NPU_CU_ENABLE ? top_cu_result_fault_addr_o : '0;
-  assign backend_audio_ready_o = NPU_CU_ENABLE && NPU_AUDIO_TASK_ENABLE && top_cu_backend_audio_ready_o;
-  assign backend_audio_cap_o = (NPU_CU_ENABLE && NPU_AUDIO_TASK_ENABLE) ?
+  assign backend_audio_ready_o = PULP_QUIET_CONFIGURED && NPU_CU_ENABLE && NPU_AUDIO_TASK_ENABLE && top_cu_backend_audio_ready_o;
+  assign backend_audio_cap_o = (PULP_QUIET_CONFIGURED && NPU_CU_ENABLE && NPU_AUDIO_TASK_ENABLE) ?
       (top_cu_backend_audio_cap_o & (32'h1 |
        (NPU_I2S_STREAM_ENABLE ? kws_soc_pkg::AUDIO_CAP_STREAM : 32'b0))) : '0;
 
@@ -225,7 +249,11 @@ module abi2_kws_pulp_adapter #(
     .PER_CLK_GATING_ENABLE(PER_CLK_GATING_ENABLE),
     .PER_ATTR_CONFIG_VALID(PER_ATTR_CONFIG_VALID),
     .PER_CG_MASK(PER_CG_MASK),.PER_RESOURCE_MASK(PER_RESOURCE_MASK),
-    .UDMA_ACTIVE_SLOT_MASK(UDMA_ACTIVE_SLOT_MASK),.N_UDMA_PERIPHS(N_UDMA_PERIPHS)
+    .UDMA_ACTIVE_SLOT_MASK(UDMA_ACTIVE_SLOT_MASK),.N_UDMA_PERIPHS(N_UDMA_PERIPHS),
+`ifdef KWS_PULP_QUIET_ENABLE
+    .QUIET_ON_SUM(-14'sd2200),.QUIET_OFF_SUM(-14'sd2240),
+`endif
+    .QUIET_ENABLE(PULP_QUIET_ENABLE)
   ) i_npu (
     .cu_per_clk_ready_i(per_clk_ready_i),
     .cu_per_sleep_ok_o(per_sleep_ok_o),

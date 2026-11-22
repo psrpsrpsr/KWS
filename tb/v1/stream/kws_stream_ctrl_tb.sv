@@ -65,7 +65,9 @@ module kws_stream_ctrl_tb;
   logic [51:0] held_rd_value;
   logic [97:0] held_output_value;
   logic [103:0] held_done_value;
-  kws_stream_ctrl u_dut(.*);
+  kws_stream_ctrl u_dut(.quiet_restore_valid_i(1'b0),.quiet_restore_ready_o(),
+    .quiet_restore_frame_i('0),.quiet_restore_next_base_i('0),.quiet_generation_o(),
+    .quiet_fault_status_i(8'h00),.quiet_stop_partial_i(1'b0),.quiet_ingress_open_o(),.*);
   always #5 clk_i=~clk_i;
 
   assign preflight_ready_i=allow_pf_accept&&!pf_pending;

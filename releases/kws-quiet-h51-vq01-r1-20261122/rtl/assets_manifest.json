@@ -1,0 +1,2090 @@
+{
+  "format": "kws_ignored_build_assets",
+  "version": 1,
+  "revision": "kws-quiet-h51-vq01-r1-20261122-rtl",
+  "archive": "assets.zip",
+  "archive_sha256": "f0833c10c1508027713a49826fc858082a1e1d52a49c49221332065ba262a2de",
+  "restore_policy": "create missing files; identical files retained; conflicts rejected before writing",
+  "files": [
+    {
+      "path": "build/qh51_ctrl_bypass_20261122/01-xvlog.command.json",
+      "bytes": 785,
+      "sha256": "21289f030260ca3ab794a5fc1e6431e5d3402fd4735bf0760d6f22eedc47aa9f"
+    },
+    {
+      "path": "build/qh51_ctrl_bypass_20261122/01-xvlog.log",
+      "bytes": 1508,
+      "sha256": "2439a7ec4a26caaddd56e79343b94637306fd9d4b14d9280f12f246470f5264d"
+    },
+    {
+      "path": "build/qh51_ctrl_bypass_20261122/02-xelab.command.json",
+      "bytes": 684,
+      "sha256": "f0af13bcfb0b55a6bfb01601ecd69f1049f3c9e9e2f2152475c92ef683f3c122"
+    },
+    {
+      "path": "build/qh51_ctrl_bypass_20261122/02-xelab.log",
+      "bytes": 1267,
+      "sha256": "73500d33eb335b3f4be415d81cd58d370e56b1d649ec584328e309cf644ccb11"
+    },
+    {
+      "path": "build/qh51_ctrl_bypass_20261122/03-xsim.command.json",
+      "bytes": 941,
+      "sha256": "f984d9990f8e063043e03a16d961b5b43899a5532db1d1349a277419ac1955e6"
+    },
+    {
+      "path": "build/qh51_ctrl_bypass_20261122/03-xsim.log",
+      "bytes": 3191,
+      "sha256": "8145a3a2941efb94e67a7287f797ca9dbe7c3c9ba0ed2a495679841fc4c3a23c"
+    },
+    {
+      "path": "build/qh51_ctrl_bypass_20261122/report.json",
+      "bytes": 16458,
+      "sha256": "0eca36f87aeeebd46406a77d333be45cc2785fc7386966e68bc632d67e2ce3c6"
+    },
+    {
+      "path": "build/qh51_ctrl_bypass_20261122/sources.prj",
+      "bytes": 856,
+      "sha256": "55f6c3ddbea543677ed098071a3341b2410c3d43b6c89c78c812067a237c12fd"
+    },
+    {
+      "path": "build/qh51_ctrl_bypass_20261122/xelab.log",
+      "bytes": 818,
+      "sha256": "93f7a4fd22da592d03fb82093233f05e57aba772678db0cd16cb3b19bfe24315"
+    },
+    {
+      "path": "build/qh51_ctrl_bypass_20261122/xsim.log",
+      "bytes": 3605,
+      "sha256": "ac3e9cbda1415e2bfa05ba77b7ac7ba8df16384118a01afae2e02de3c4dcf1b6"
+    },
+    {
+      "path": "build/qh51_ctrl_bypass_20261122/xvlog.log",
+      "bytes": 1497,
+      "sha256": "d3213ae777151570886d46e3b1876ae2eac70a5a714f6d2840f23c208422fc55"
+    },
+    {
+      "path": "build/qh51_host_driver_20261123/CAF1.log",
+      "bytes": 34,
+      "sha256": "32bf28a9d6bc2e4cef0bb93b1dc8111262ca68c5fb8d4c5063376df266fcfd2a"
+    },
+    {
+      "path": "build/qh51_host_driver_20261123/VB31.log",
+      "bytes": 34,
+      "sha256": "32bf28a9d6bc2e4cef0bb93b1dc8111262ca68c5fb8d4c5063376df266fcfd2a"
+    },
+    {
+      "path": "build/qh51_host_driver_20261123/VQ01.log",
+      "bytes": 34,
+      "sha256": "32bf28a9d6bc2e4cef0bb93b1dc8111262ca68c5fb8d4c5063376df266fcfd2a"
+    },
+    {
+      "path": "build/qh51_host_driver_20261123/report.json",
+      "bytes": 1778,
+      "sha256": "3b04a1c720e3ed2df60d26e2777beb3ce0ad90288df63d8627c6f3e2bc1a9ed0"
+    },
+    {
+      "path": "build/qh51_layout_historical_20261122.json",
+      "bytes": 32184,
+      "sha256": "e3b8e5d38d8f037073f480d14de7375d8c60fadd3596809ee8b3a71955665c59"
+    },
+    {
+      "path": "build/qh51_protocol_ctrl_r1_20261123/01-xvlog.command.json",
+      "bytes": 806,
+      "sha256": "7951cbcf9721fd2006d74377bde9c098e6703a2f306746f55e0ebffc77edf9bf"
+    },
+    {
+      "path": "build/qh51_protocol_ctrl_r1_20261123/01-xvlog.log",
+      "bytes": 1543,
+      "sha256": "5a3e2e0f38918b6783048203c53801032f031a004a4ef71b17df151d977a9139"
+    },
+    {
+      "path": "build/qh51_protocol_ctrl_r1_20261123/02-xelab.command.json",
+      "bytes": 695,
+      "sha256": "b8ecf2382d8007fe3e0fd233c967ee5e88b314a86fd9bad904039d8f41911dbb"
+    },
+    {
+      "path": "build/qh51_protocol_ctrl_r1_20261123/02-xelab.log",
+      "bytes": 1279,
+      "sha256": "72b4387f1dba678b663facb5b30bb564fab8d552f313edcdf397246706389f33"
+    },
+    {
+      "path": "build/qh51_protocol_ctrl_r1_20261123/03-xsim.command.json",
+      "bytes": 960,
+      "sha256": "31913875a559625b8447e349536d138fd32e7a879a44086f0505563a642c72f5"
+    },
+    {
+      "path": "build/qh51_protocol_ctrl_r1_20261123/03-xsim.log",
+      "bytes": 3181,
+      "sha256": "36fff97c4953372192d51c3be7c07eca15406364f1c61ac6f3fa82bde35b54bc"
+    },
+    {
+      "path": "build/qh51_protocol_ctrl_r1_20261123/report.json",
+      "bytes": 16547,
+      "sha256": "e6dcc57d39a24157218f34c999fc0953d6354b3ab9417362dae17dab07432ff4"
+    },
+    {
+      "path": "build/qh51_protocol_ctrl_r1_20261123/sources.prj",
+      "bytes": 891,
+      "sha256": "78038343623cc9c3270df67406f289960a5248d4aff168252b492f68243ede2c"
+    },
+    {
+      "path": "build/qh51_protocol_ctrl_r1_20261123/xelab.log",
+      "bytes": 825,
+      "sha256": "c2b24a17f87350b12494c40f1d209aecfe92741049e56387548ac1a56cc952aa"
+    },
+    {
+      "path": "build/qh51_protocol_ctrl_r1_20261123/xsim.log",
+      "bytes": 3612,
+      "sha256": "f7f18b15a3072261030004a93853d6c08568a4b8ff3fded1220433897d560ab7"
+    },
+    {
+      "path": "build/qh51_protocol_ctrl_r1_20261123/xvlog.log",
+      "bytes": 1532,
+      "sha256": "975fc62f1f8d85c31313d46dd3bf881d871dc1484078ce337137e16d1b3d8291"
+    },
+    {
+      "path": "build/qh51_protocol_r1_20261123/01-xvlog.command.json",
+      "bytes": 927,
+      "sha256": "278427fc3fb126f282ca15e4e2238cac90a769ff1798e9d81814bc3f8ee41c44"
+    },
+    {
+      "path": "build/qh51_protocol_r1_20261123/01-xvlog.log",
+      "bytes": 5401,
+      "sha256": "39658cc07a2ee58c9614ae1199995b6dbf23dcb136e4030df3e5f5c6cd3b6f6d"
+    },
+    {
+      "path": "build/qh51_protocol_r1_20261123/02-xelab.command.json",
+      "bytes": 696,
+      "sha256": "2ed2a6e813129a197db9af38f5877b5fe49778a5e15081d65aec34c5a0e27605"
+    },
+    {
+      "path": "build/qh51_protocol_r1_20261123/02-xelab.log",
+      "bytes": 2191,
+      "sha256": "c3654d48c0fcf2a441d2235dadc2f4f0a922ca0954b4a956575de9754c52f0e9"
+    },
+    {
+      "path": "build/qh51_protocol_r1_20261123/03-xsim.command.json",
+      "bytes": 947,
+      "sha256": "6bc573cb855ab44849c383553b3c576106320ec9cf3012ac125885d75e1f82e8"
+    },
+    {
+      "path": "build/qh51_protocol_r1_20261123/03-xsim.log",
+      "bytes": 974,
+      "sha256": "7283e1c5c3e3aeba5d4838b6b9b9285dfd5b5fcab9af4d584e605e1990c48d82"
+    },
+    {
+      "path": "build/qh51_protocol_r1_20261123/report.json",
+      "bytes": 11550,
+      "sha256": "353d6208262c300b57b8f64d31ba92d2c3bd5ad5dbf9eb8e980302d832208367"
+    },
+    {
+      "path": "build/qh51_protocol_r1_20261123/sources.prj",
+      "bytes": 2849,
+      "sha256": "941776dc91e92e4a8e579c7c6deb7936679dfc976026e9e6d20581c28d00854d"
+    },
+    {
+      "path": "build/qh51_protocol_r1_20261123/xelab.log",
+      "bytes": 1725,
+      "sha256": "da278668e89f16eda765269e2d2e8306a1e6ef5674aa0680b46a4361389a836c"
+    },
+    {
+      "path": "build/qh51_protocol_r1_20261123/xsim.log",
+      "bytes": 1447,
+      "sha256": "5cc0cfae7af0184d4e8bd74a7ef36ae577d8a7858357d85fcbf1dd1bd617f546"
+    },
+    {
+      "path": "build/qh51_protocol_r1_20261123/xvlog.log",
+      "bytes": 5358,
+      "sha256": "e41fa389c2e7698282ed32bb12b20857e2d2799ef3a0020d7e282f081e921b05"
+    },
+    {
+      "path": "build/qh51_pulp_default_r1_20261122/01-xvlog.command.json",
+      "bytes": 941,
+      "sha256": "4432e954af39cb58981c40b534cdff675992fc424092db1fce49d61bf9017b38"
+    },
+    {
+      "path": "build/qh51_pulp_default_r1_20261122/01-xvlog.log",
+      "bytes": 13550,
+      "sha256": "71d109fdb74078230857f0b6f9a07f50bcafa738cec6f6c71d5f23bbad22b880"
+    },
+    {
+      "path": "build/qh51_pulp_default_r1_20261122/02-xelab.command.json",
+      "bytes": 724,
+      "sha256": "6f95f6945dd2d4d4c5ec7e80005d40cd56224c58acbc2d8f3b834e8bf306de86"
+    },
+    {
+      "path": "build/qh51_pulp_default_r1_20261122/02-xelab.log",
+      "bytes": 4307,
+      "sha256": "6ee26ee7c872cf34f7b21e2afaab188e98d61858851e5ad647be5cddf89d0a95"
+    },
+    {
+      "path": "build/qh51_pulp_default_r1_20261122/03-xsim.command.json",
+      "bytes": 970,
+      "sha256": "42cf7288f4126788a0b0aa0f7452a5e42d780fbb484905dc153a47ef47208f83"
+    },
+    {
+      "path": "build/qh51_pulp_default_r1_20261122/03-xsim.log",
+      "bytes": 1075,
+      "sha256": "e57d2d07381cfe8962bd40736bf039986fa6cc69a9ff49f36470270d05a95e02"
+    },
+    {
+      "path": "build/qh51_pulp_default_r1_20261122/report.json",
+      "bytes": 23264,
+      "sha256": "35c4fa3bc00917501d1b30c810b9207a3a97eb4e043203d2e1306493ca17892a"
+    },
+    {
+      "path": "build/qh51_pulp_default_r1_20261122/sources.prj",
+      "bytes": 7251,
+      "sha256": "7c81c39b3d130697941a73716efe69a3e4205720a86bb2ddfa60288af0909e99"
+    },
+    {
+      "path": "build/qh51_pulp_default_r1_20261122/xelab.log",
+      "bytes": 3788,
+      "sha256": "c88ff4c56d0482c3be4ae06a83aef70537ba299ba63785f5f475f0e84915a22f"
+    },
+    {
+      "path": "build/qh51_pulp_default_r1_20261122/xsim.log",
+      "bytes": 1574,
+      "sha256": "98576e9b370b01352e8ad8effd75c36ed3090252bce73a5851f2f3c53db4529d"
+    },
+    {
+      "path": "build/qh51_pulp_default_r1_20261122/xvlog.log",
+      "bytes": 13444,
+      "sha256": "b3a4dc4f2c3b209d5a7f0d038183c4ab1e7aa3a9a69dd626fd67ea9b24daaf7c"
+    },
+    {
+      "path": "build/qh51_pulp_missing_template_r1_20261122/01-xvlog.command.json",
+      "bytes": 1107,
+      "sha256": "1eef1573f193ffb83366e7f9f2b443aac852fa5094f03d733fe63b23de2d5f1c"
+    },
+    {
+      "path": "build/qh51_pulp_missing_template_r1_20261122/01-xvlog.log",
+      "bytes": 14050,
+      "sha256": "9cf4567eb37be2d70cbe91b31bfd0e2c689831e29f78ea6db212f2e8df75f069"
+    },
+    {
+      "path": "build/qh51_pulp_missing_template_r1_20261122/02-xelab.command.json",
+      "bytes": 729,
+      "sha256": "6bda51f1dcb7deae3681e3a93d0bbef6e7e192d547780d49cb238c27cbbb3994"
+    },
+    {
+      "path": "build/qh51_pulp_missing_template_r1_20261122/02-xelab.log",
+      "bytes": 4370,
+      "sha256": "7114812adc1caaf60cd291789e267d4d9ed7002823f8524d57ccfcbee9535852"
+    },
+    {
+      "path": "build/qh51_pulp_missing_template_r1_20261122/03-xsim.command.json",
+      "bytes": 995,
+      "sha256": "1c81004eeb6926bb9230f66ba9199c3f8ee5ecca799c14ebf16c77559328c778"
+    },
+    {
+      "path": "build/qh51_pulp_missing_template_r1_20261122/03-xsim.log",
+      "bytes": 1387,
+      "sha256": "40f443108b1b932cbd798ef497b5dbf8cae0fd0a0d43806f0a620eca2c28e915"
+    },
+    {
+      "path": "build/qh51_pulp_missing_template_r1_20261122/report.json",
+      "bytes": 22489,
+      "sha256": "09d7af2095df91689d40461481eeb0385e99e890c84929793eb74c10f6796822"
+    },
+    {
+      "path": "build/qh51_pulp_missing_template_r1_20261122/sources.prj",
+      "bytes": 7753,
+      "sha256": "79d1db6fe22e6ec293d6d0d1edc6e3901e5e680e972a035b54bc51d74c0f7641"
+    },
+    {
+      "path": "build/qh51_pulp_missing_template_r1_20261122/xelab.log",
+      "bytes": 3844,
+      "sha256": "3e7218d6eb1c4eb6663a8d64743fd3913fdd1f26d3a46da684c68c3b8dcf1c5c"
+    },
+    {
+      "path": "build/qh51_pulp_missing_template_r1_20261122/xsim.log",
+      "bytes": 1910,
+      "sha256": "935d3eac752d2ae7c7a712e1fa6e38654655e17d3ed278130dad50e42fadcdca"
+    },
+    {
+      "path": "build/qh51_pulp_missing_template_r1_20261122/xvlog.log",
+      "bytes": 13944,
+      "sha256": "dc2c21a5b9dd68c992b5c7973f6fabb508b1521c5457f5714571a61e0f1723e0"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/01-xvlog.command.json",
+      "bytes": 1129,
+      "sha256": "47b04dbca795828c1753d1554749da13af290f10ee73296f21aef17b10b0a220"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/01-xvlog.log",
+      "bytes": 13712,
+      "sha256": "3fe4a1a6d8f8f3072d27dba600e623ef1753afa1dc001ac76cd570da683b8557"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/02-xelab.command.json",
+      "bytes": 721,
+      "sha256": "df3d2187cada92b6b3e3d7912acb7d61226e564e572e1b84504394002d70f2bd"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/02-xelab.log",
+      "bytes": 4392,
+      "sha256": "8e75bd39bfccfb67d3ed38ca6c4d999ca7d9a23080dd7e11d5576b64df4b97a9"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/03-xsim.command.json",
+      "bytes": 976,
+      "sha256": "b33b5bf6be390916e24d94d375c6527569e065d0678b96f76988eec58e96a295"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/03-xsim.log",
+      "bytes": 1089,
+      "sha256": "696840baf849961fece9a26e1cf6795ed1ce6ba28bf70a2de7533b0b5e6c98c8"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/04-xelab.command.json",
+      "bytes": 683,
+      "sha256": "1e92d0fd358ff7ef27a867badf63d907b9f5aa3b38c82dc0bedb7ab01748f4f4"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/04-xelab.log",
+      "bytes": 1240,
+      "sha256": "2dbd29c2e071b6e5d9251c3e57329ac2d89cfe55c5ed18cbe0cb0822ab49d5db"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/05-xsim.command.json",
+      "bytes": 955,
+      "sha256": "8bbf90a49c732753fa1dbe3a73f368510a6200e16e202ebc6c200c6de205adb9"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/05-xsim.log",
+      "bytes": 950,
+      "sha256": "b7c43b0e7b2f12bfb7dd3427d19b81630d2304db289be49ead9e01c06ed716e1"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/06-xelab.command.json",
+      "bytes": 681,
+      "sha256": "d6dc101d7b13d6ba602bd4d67a5a63b103b9be6837f653b7685f6ae7e911e0ea"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/06-xelab.log",
+      "bytes": 1184,
+      "sha256": "fb3e1eafae9ebb2e1cd74ebfcf5e64f97f24d2437f7b3b67e762224031617d53"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/07-xsim.command.json",
+      "bytes": 954,
+      "sha256": "3b4f018f5a384ce352970828ba92acb4ef598060bb34827adb15c2e42589bbd9"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/07-xsim.log",
+      "bytes": 1065,
+      "sha256": "292f06ace8fc303ecd344a0aa325eaca5c74c43b23d4617cdc0cdcd429ec65fa"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/report.json",
+      "bytes": 27502,
+      "sha256": "1440295f0905cf5ed88dd747f761b6a108efed23920a82670cff9a6d9b12528f"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/sources.prj",
+      "bytes": 7416,
+      "sha256": "3d76d4f5f16e8ba5ee2c723d1723e39e2bbe938cdb698647e735c76b4f0820c1"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/xelab.log",
+      "bytes": 735,
+      "sha256": "aa3c9757cd7c14778c63ca3bb2b22be20cd4b727fedf7fb78daa6c91f131d0af"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/xsim.log",
+      "bytes": 1549,
+      "sha256": "9a99fcad53fe2ef94a01991acbf0e33fb7084dc7055604f979e8c8c11839f07f"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_final_20261122/xvlog.log",
+      "bytes": 13606,
+      "sha256": "bc396e3be86fa22aaf68da3ea1b4d569efd91c655e65f2f1b223d805bc7f6f7c"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r2_20261122/01-xvlog.command.json",
+      "bytes": 1119,
+      "sha256": "f9dca64f8f56c35890ae8c8698714a57c85ea23398273d9dea2b160d7d43c11e"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r2_20261122/01-xvlog.log",
+      "bytes": 13265,
+      "sha256": "0e5e70e12c005e99c6997dd94c52e0d482bdb3eef46e324005e6ef43396785a7"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r2_20261122/02-xelab.command.json",
+      "bytes": 718,
+      "sha256": "9da932f95613b698fa4a644d5620857766a6493667e89450b9a9164fc365c1b1"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r2_20261122/02-xelab.log",
+      "bytes": 754,
+      "sha256": "15f1192637c196aafb578c19f5ef427fe6476328a3eca663898bad889a59bbeb"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r2_20261122/report.json",
+      "bytes": 20715,
+      "sha256": "b03d328e08c47a995e3d52b3263e7ee4981210afeefd7e7ae18bf1bdbf5233bc"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r2_20261122/sources.prj",
+      "bytes": 7086,
+      "sha256": "ba6daaf4ed2504dd4378372892f49af36f6653d8fddefed929169a0de3b1a4ee"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r2_20261122/xelab.log",
+      "bytes": 746,
+      "sha256": "b45b2c387a6da6ecb9ab978b8a16c9ae87f5b71628e8ab6f4274eb758d29f32e"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r2_20261122/xvlog.log",
+      "bytes": 13161,
+      "sha256": "4adaa19a28ed7eebb0f9e370c48312e6fa4362e3878954d7f37db96fc3c340e9"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/01-xvlog.command.json",
+      "bytes": 1119,
+      "sha256": "49409d8d34b7721d132999a3ea2b91c409f2e7bf790f965bda32977a6bbb13cf"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/01-xvlog.log",
+      "bytes": 13544,
+      "sha256": "d24bd034d851f865803d39d6d1d5d0dfce31eb7675f21aec0e5eaa9149d4b03a"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/02-xelab.command.json",
+      "bytes": 719,
+      "sha256": "7695f4701083a04b16d6775ebf49d8968f2f0860c3b650c62d4a4e7a9bbab972"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/02-xelab.log",
+      "bytes": 4380,
+      "sha256": "075c8302eae5c5e9563a7d22788e7a85be7e2b53dbfcba18f70895c8a26e955c"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/03-xsim.command.json",
+      "bytes": 966,
+      "sha256": "1d696a9f2b990ed6017230171452823b5cb0ead114c879bf9f2b12ad49542cbf"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/03-xsim.log",
+      "bytes": 1080,
+      "sha256": "3a5843f90602158ee19c4d3845e3bf49ea89c7ba38316e55b954c5c96525e331"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/04-xelab.command.json",
+      "bytes": 680,
+      "sha256": "50c2842d71465f08712becde9fb65e230e49221ee4b3051be7d81e040cfe3fbc"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/04-xelab.log",
+      "bytes": 1237,
+      "sha256": "a3ee5d8086f258a31d5470977ea790728bdc165c32ec08bca697e79bb34bde76"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/05-xsim.command.json",
+      "bytes": 947,
+      "sha256": "1365b7b79e76c221a790b48eb32c8ab2b6415ac6502227c25300d4b990db10ab"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/05-xsim.log",
+      "bytes": 941,
+      "sha256": "659bfd7ee56b74f403874eaca9fa3df3f1075e4050609fed29e59c6ac57807a4"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/06-xelab.command.json",
+      "bytes": 678,
+      "sha256": "3fce0c0a88ec1d4f6e882ce4598ff2b8e638a17103d5bcb32553c382b6b9edca"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/06-xelab.log",
+      "bytes": 1181,
+      "sha256": "0ea11b9aaee51f652f4568febccb1afaac13351bc889363ed9bb7d3faf0f23ae"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/07-xsim.command.json",
+      "bytes": 947,
+      "sha256": "629c7bf5363268191cfe4bc75df0485f2ab5109d50df416ab495a0f0165f2f93"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/07-xsim.log",
+      "bytes": 1056,
+      "sha256": "87ee7d67cb19e8ac6782ff90e277ccb84912e5f4d535077618ec65a4137438fe"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/report.json",
+      "bytes": 27432,
+      "sha256": "4630b9c4356dc010e79b495b0389b3f9af08874560749c7e80df13ef9cb9178c"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/sources.prj",
+      "bytes": 7248,
+      "sha256": "2b531b6d0c633a8b79d17c408d4d031d75275f2c10276578918ee88bbac4f7cd"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/xelab.log",
+      "bytes": 735,
+      "sha256": "aa3c9757cd7c14778c63ca3bb2b22be20cd4b727fedf7fb78daa6c91f131d0af"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/xsim.log",
+      "bytes": 1531,
+      "sha256": "1082d05ea0c944a23791ce65a08e13de147fc513c8d42b22360a35bbf3d0e40a"
+    },
+    {
+      "path": "build/qh51_pulp_qualify_r3_20261122/xvlog.log",
+      "bytes": 13438,
+      "sha256": "832e0fa8dab3279850c7299ab4fc4f5e05e4220cfcbbf2faa085873496a9e30b"
+    },
+    {
+      "path": "build/qh51_ram_ledger_20261123.json",
+      "bytes": 6881,
+      "sha256": "7ef467f06c2a14d1c1db698a871a091306e716eabe1db3b244022d480b2f2f62"
+    },
+    {
+      "path": "build/qh51_release_meta_20261122/rtl_evidence.json",
+      "bytes": 1859,
+      "sha256": "8f9353d2bb83e51d794c8113a863a480fa124870719fdae9f4868272ec65a86e"
+    },
+    {
+      "path": "build/qh51_rtl_final_20261122/01-xvlog.command.json",
+      "bytes": 917,
+      "sha256": "2a8d67863ba518b6c764406a6a7f62b30fd72bc7d93b175aaa36955bb0e49112"
+    },
+    {
+      "path": "build/qh51_rtl_final_20261122/01-xvlog.log",
+      "bytes": 5418,
+      "sha256": "0223678eeb69177b4cce533c983aec04570d962970617b24e11711a4e17072b7"
+    },
+    {
+      "path": "build/qh51_rtl_final_20261122/02-xelab.command.json",
+      "bytes": 693,
+      "sha256": "f597ab05cd482cab7cfbdadd8ca6a99ce056b59b2ec89b7b5b803a4e51d6a7e0"
+    },
+    {
+      "path": "build/qh51_rtl_final_20261122/02-xelab.log",
+      "bytes": 2036,
+      "sha256": "4004906673fafcc1fbec2f8a373d184ae366ea4aa27fd9b7977697925d5a9460"
+    },
+    {
+      "path": "build/qh51_rtl_final_20261122/03-xsim.command.json",
+      "bytes": 939,
+      "sha256": "ace322b6de0784d2c388511835525a73d6595ad3a4e501aa7d4dba535b277d92"
+    },
+    {
+      "path": "build/qh51_rtl_final_20261122/03-xsim.log",
+      "bytes": 1063,
+      "sha256": "d32805803c5f6e276e7a7e5b74ece498b2403384eb6f80caaa5a96c14d7765ef"
+    },
+    {
+      "path": "build/qh51_rtl_final_20261122/report.json",
+      "bytes": 11623,
+      "sha256": "4d68f7d21f770ba0206087eb7b57913c576b9365a99fa235e69d8950fc4c10e2"
+    },
+    {
+      "path": "build/qh51_rtl_final_20261122/sources.prj",
+      "bytes": 2805,
+      "sha256": "8cd3ec778a05794c3e423cad416b0034ef1df43619f2dd880e4c9cda9ddb5ac7"
+    },
+    {
+      "path": "build/qh51_rtl_final_20261122/xelab.log",
+      "bytes": 1570,
+      "sha256": "ea902c58a23301f150ec7ce43d8aa612c5ce6c841e9edcc456f6e9a698700749"
+    },
+    {
+      "path": "build/qh51_rtl_final_20261122/xsim.log",
+      "bytes": 1531,
+      "sha256": "4180aaee73dc41134a785d71624aaf56e45a2febb18294653d2c718084b41ba8"
+    },
+    {
+      "path": "build/qh51_rtl_final_20261122/xvlog.log",
+      "bytes": 5374,
+      "sha256": "f6d70a46a75b3a224d6caa265cf700baf319d6471eaccadb3b2669895d64ed70"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/model/descriptors.mem",
+      "bytes": 2277,
+      "sha256": "79ad6950c38183dc8aabbf859de6269d234b280afb4e83f049b08bc396c923b4"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/model/lut.mem",
+      "bytes": 9216,
+      "sha256": "8e8ef406c1333d4eb428a8dffb5d8b75f12dc77b650d702aa37ea614243c2231"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/model/model_manifest.json",
+      "bytes": 2817,
+      "sha256": "5346505a60c41d2c2e655edd9c5c6be95dc265260311a8b2635c42ff6ec204c6"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/model/param_bank0.mem",
+      "bytes": 16896,
+      "sha256": "74f521a906251d5e5e6aeab1f3cde98b60086ebcf967cba4968c64fffc989368"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/model/param_bank1.mem",
+      "bytes": 16896,
+      "sha256": "59f32995fe8678ed457f3883f92ba8562e859bb1475ad98df588c0a49b7019db"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/model/param_bank2.mem",
+      "bytes": 16896,
+      "sha256": "2ede8cf9507e6d662b2054c1339c3ae4b394a2be922b9b5d8b327644ffd9b790"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/model/param_bank3.mem",
+      "bytes": 16896,
+      "sha256": "493bb5c65cac6d2e9888193ff2a143ab2b298e225b78063ba2e598787a0583cf"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/model/weight_bank0.mem",
+      "bytes": 4608,
+      "sha256": "45a3e35a017d59cc0d94c88bf76964343ff64256eec0ccbe1552a9a128a21300"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/model/weight_bank1.mem",
+      "bytes": 4608,
+      "sha256": "5f68e6c69b989d072c49d1fa0a5392dbbb8323b802fc61408a0077d9d3782c7e"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/model/weight_bank2.mem",
+      "bytes": 4608,
+      "sha256": "22b5582c02fbf6a04878185268e082457bcb8a125897de4737bc9678673dd628"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/model/weight_bank3.mem",
+      "bytes": 4608,
+      "sha256": "0658d5f830a1fa77878ef34fb513b6752eeaa1ba599cfb608e4a5e5458498d9b"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/quiet_activity.mem",
+      "bytes": 1668,
+      "sha256": "66f74808e8b8385aa730b3cf1c19f49f984580a646ee6b404b13d560768e5ef9"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/quiet_counts.mem",
+      "bytes": 50,
+      "sha256": "3939a74e360a3adfdcb0ef0c8e7fcf8708f898ddc81a433c13803f467d4348d9"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/quiet_fixture_manifest.json",
+      "bytes": 1024,
+      "sha256": "68db3026dc89a904a57989c776e3f5d652f8484fec57d18eedc741c63cac4ef6"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/quiet_gap.mem",
+      "bytes": 98240,
+      "sha256": "435aec97ab233376bd1361d626d04d0a285b48e8e0407a2b2770e7f855d041f3"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/quiet_input.mem",
+      "bytes": 66720,
+      "sha256": "3b087668fb5f6fe2948d9e83907aa7c1f67bae46886dc1752153eec8c1a8a238"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/quiet_logits.mem",
+      "bytes": 14736,
+      "sha256": "f3aa1e81d6c163e6f671ac5c50ce2f7e0f2800a2a515924adfda0541f060fe60"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/quiet_startup.mem",
+      "bytes": 1228,
+      "sha256": "8fdb5ed3de5df51ca5aa3372c40215b2e2eccc705418b8184e3b39a232e6ade7"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/quiet_windows.mem",
+      "bytes": 3070,
+      "sha256": "afe77c2f49dc2e79cdc5b31792721a1e375066d4be66bda8f034b3108c8823ff"
+    },
+    {
+      "path": "build/qh51_rtl_fixture_20261122/stream_schedule.json",
+      "bytes": 122665,
+      "sha256": "43c24e34f91ab5a3145a040c6e2560058b5138083b88d1fc2501f3f56e17b554"
+    },
+    {
+      "path": "build/qh51_rtl_run1_20261122/01-xvlog.command.json",
+      "bytes": 914,
+      "sha256": "d1b8b6d9f55e72c49713375415a699d07ad1ee87d80fff736ddef775a28af162"
+    },
+    {
+      "path": "build/qh51_rtl_run1_20261122/01-xvlog.log",
+      "bytes": 5395,
+      "sha256": "11970d5a5cfdcc416976af8a6b1b0450d68b091345c53f927a81af5d02c672e1"
+    },
+    {
+      "path": "build/qh51_rtl_run1_20261122/02-xelab.command.json",
+      "bytes": 691,
+      "sha256": "8f6bd1308bac6b0d2f7e0080b3fa75f33719c9af603c24eb88850c517ded0926"
+    },
+    {
+      "path": "build/qh51_rtl_run1_20261122/02-xelab.log",
+      "bytes": 2146,
+      "sha256": "0ea86aec565a8686fedfdfb9d83719340965c25b37e88cedf1bf0fec7dee9b37"
+    },
+    {
+      "path": "build/qh51_rtl_run1_20261122/03-xsim.command.json",
+      "bytes": 938,
+      "sha256": "0692c6680f1899be8e4ee804eb7728910ba73a34999b22411b5a57d6b500e714"
+    },
+    {
+      "path": "build/qh51_rtl_run1_20261122/03-xsim.log",
+      "bytes": 1126,
+      "sha256": "c19ef9a2c65eaaf733075e179067f1115cbb6fd889333c08a20a3e601efa04d2"
+    },
+    {
+      "path": "build/qh51_rtl_run1_20261122/report.json",
+      "bytes": 12617,
+      "sha256": "7c4097723fbbc7e017d20cefb6f63a2f38eaf4dee225c36927eb32aebc52f095"
+    },
+    {
+      "path": "build/qh51_rtl_run1_20261122/sources.prj",
+      "bytes": 2782,
+      "sha256": "23382f15bae4f75f9d43d1bbef8f48453f1b5d2e72360fc15b596269f83818c6"
+    },
+    {
+      "path": "build/qh51_rtl_run1_20261122/xelab.log",
+      "bytes": 1570,
+      "sha256": "ea902c58a23301f150ec7ce43d8aa612c5ce6c841e9edcc456f6e9a698700749"
+    },
+    {
+      "path": "build/qh51_rtl_run1_20261122/xsim.log",
+      "bytes": 1590,
+      "sha256": "51cca805dc0445e3fdbe2ec0573199b163ca4b58b4e43eb99ec71b44dc5d9b49"
+    },
+    {
+      "path": "build/qh51_rtl_run1_20261122/xvlog.log",
+      "bytes": 5351,
+      "sha256": "d630ee1bf7feb33f60edbf5e15b62f2146f1b113c06f14860ac4ca9e40cc1b55"
+    },
+    {
+      "path": "build/qh51_rtl_run2_20261122/01-xvlog.command.json",
+      "bytes": 914,
+      "sha256": "54ddabb4bda3040633d428e5e779e603b751249847ef7bccea81fbeca50eaa74"
+    },
+    {
+      "path": "build/qh51_rtl_run2_20261122/01-xvlog.log",
+      "bytes": 5395,
+      "sha256": "fab42f62c29f2cb03b494c49f9415a29a9730b82db21189cccdde1f0287e717d"
+    },
+    {
+      "path": "build/qh51_rtl_run2_20261122/02-xelab.command.json",
+      "bytes": 691,
+      "sha256": "a460e3112eb5bf57e4420108014c2b864ec3bb69485188b0a2a1e3fcc074d4e8"
+    },
+    {
+      "path": "build/qh51_rtl_run2_20261122/02-xelab.log",
+      "bytes": 2146,
+      "sha256": "2be8bd37330a36890198fb1113d35cd8372ae6bdd4362bfbd179c63c82cc5780"
+    },
+    {
+      "path": "build/qh51_rtl_run2_20261122/03-xsim.command.json",
+      "bytes": 937,
+      "sha256": "c5096617d3b19cf21d84b3362a2996a1b955d9bd8187c81cdd17c665c4dd804d"
+    },
+    {
+      "path": "build/qh51_rtl_run2_20261122/03-xsim.log",
+      "bytes": 1060,
+      "sha256": "072778857996ab60a3ecbdddc6eaee25e693b2b99e2ff78dec12b22c1a2edaf2"
+    },
+    {
+      "path": "build/qh51_rtl_run2_20261122/report.json",
+      "bytes": 11612,
+      "sha256": "99f83b9bc0199eac0154ae8998f15ba12f0d06d8664edfe555797879cb7e7a10"
+    },
+    {
+      "path": "build/qh51_rtl_run2_20261122/sources.prj",
+      "bytes": 2782,
+      "sha256": "9837f7deb251ec0fe0510f8130f1e9c2c78858ef4dc2bc36e237e4f015d2e0a5"
+    },
+    {
+      "path": "build/qh51_rtl_run2_20261122/xelab.log",
+      "bytes": 1570,
+      "sha256": "ea902c58a23301f150ec7ce43d8aa612c5ce6c841e9edcc456f6e9a698700749"
+    },
+    {
+      "path": "build/qh51_rtl_run2_20261122/xsim.log",
+      "bytes": 1525,
+      "sha256": "5e1373d3fa997112f4a6c26d1d1d20a5d46834dc2a3b77f5077206ca2e581c5b"
+    },
+    {
+      "path": "build/qh51_rtl_run2_20261122/xvlog.log",
+      "bytes": 5351,
+      "sha256": "0111b5d56af43baad025a8e826cee3b5b3cb11bf9895e353987673097a62b0e6"
+    },
+    {
+      "path": "build/qh51_soc_compile_20261122/01-xvlog.command.json",
+      "bytes": 923,
+      "sha256": "38e7cc9deab67d9227f361009bd196c56190ed2285b8976e9305aa112c1bbcec"
+    },
+    {
+      "path": "build/qh51_soc_compile_20261122/01-xvlog.log",
+      "bytes": 11625,
+      "sha256": "4e9e2f446307a4cb9f701525dcf0f2a507a3c595592055863f978168949c2585"
+    },
+    {
+      "path": "build/qh51_soc_compile_20261122/02-xelab.command.json",
+      "bytes": 681,
+      "sha256": "1ffb538f91fda66091fe03483ef02894e97b8ba9ecd06ec3b2895d00110894e7"
+    },
+    {
+      "path": "build/qh51_soc_compile_20261122/02-xelab.log",
+      "bytes": 3416,
+      "sha256": "e9a882c98d2c0e6c1cd044d45dbe412dae0ad28dc45e63bb16e095edccb39473"
+    },
+    {
+      "path": "build/qh51_soc_compile_20261122/report.json",
+      "bytes": 13204,
+      "sha256": "c17a24d955f3994da7b1470ca44667deb0dec3363baeb397c5949f8881b08038"
+    },
+    {
+      "path": "build/qh51_soc_compile_20261122/sources.prj",
+      "bytes": 6049,
+      "sha256": "426c8dbe593478318ed1379d70cba3332ff46914ba857a0f9c89033746d4992f"
+    },
+    {
+      "path": "build/qh51_soc_compile_20261122/xelab.log",
+      "bytes": 2929,
+      "sha256": "7631e5e3e55e8ef5c0ced008b1d96988d0bf919e22f9d4961393fbb326d37992"
+    },
+    {
+      "path": "build/qh51_soc_compile_20261122/xvlog.log",
+      "bytes": 11531,
+      "sha256": "766344f3bd3a110b8b1cd2de36d0089753395043bc04d73774441f2538ab4caf"
+    },
+    {
+      "path": "build/qh51_soc_qualify_inputs_20261122/files.f",
+      "bytes": 1965,
+      "sha256": "7d05e9e9c8bae430d7d231d5b1804b0365fd77f25caecb80c98444513de58d21"
+    },
+    {
+      "path": "build/qh51_soc_qualify_inputs_20261122/kws_pulp_quiet_default_structural_tb.f",
+      "bytes": 2211,
+      "sha256": "a7954550dbbe986215b374bb0557acad2984213da54af012d5091e3d0a1f8eb8"
+    },
+    {
+      "path": "build/qh51_soc_qualify_inputs_20261122/kws_pulp_quiet_default_structural_tb.sv",
+      "bytes": 986,
+      "sha256": "ce6c0513f0960e3f9cb9865accaec0740108a2d3d067eb6a7cf87afcea2783ba"
+    },
+    {
+      "path": "build/qh51_soc_qualify_inputs_20261122/kws_pulp_quiet_missing_template_tb.f",
+      "bytes": 2209,
+      "sha256": "1275614a1bef6f0d7e0b08a29f16cb41841db141d719e60456484b1414100095"
+    },
+    {
+      "path": "build/qh51_soc_qualify_inputs_20261122/kws_pulp_quiet_missing_template_tb.sv",
+      "bytes": 725,
+      "sha256": "815e27a00266ecf28081a738d456df9c96331d0ea191b429f5ddad753861eed6"
+    },
+    {
+      "path": "build/qh51_soc_qualify_inputs_20261122/kws_vq01_pulp_gated_structural_tb.sv",
+      "bytes": 1679,
+      "sha256": "ee2663960aaba12235eda5918512b31a84614bacaa592c2c5d1b94951067b041"
+    },
+    {
+      "path": "build/qh51_soc_qualify_inputs_20261122/kws_vq01_soc_gated_structural_tb.sv",
+      "bytes": 1021,
+      "sha256": "74d7847a29f267d1037803753f418ff530eb001b2563a7741868df67ffce6fc2"
+    },
+    {
+      "path": "build/qh51_soc_qualify_inputs_20261122/pulp_files.f",
+      "bytes": 2208,
+      "sha256": "5e52eb509ca02779281747a64902e606cd4d15967f4f3c285a2e67d9c51b33b9"
+    },
+    {
+      "path": "build/qh51_soc_qualify_inputs_20261122/reproduce.ps1",
+      "bytes": 1543,
+      "sha256": "4e0ec0e3686dd8323aa960f2640ac9a77b323c9fb293b3fa5d1e661ac0e172c5"
+    },
+    {
+      "path": "build/qh51_soc_qualify_inputs_20261122/reproduce_wrapper.ps1",
+      "bytes": 669,
+      "sha256": "5aeb7cbb86a7355b23401956b27c419e47bff883d0d6c1417e7f08444a0d0ca8"
+    },
+    {
+      "path": "build/qh51_soc_qualify_r1_20261122/01-xvlog.command.json",
+      "bytes": 937,
+      "sha256": "b360b060327d76bb837151cf3c92550bf99113fcadf5f24ff6361c9f73224d9f"
+    },
+    {
+      "path": "build/qh51_soc_qualify_r1_20261122/01-xvlog.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/qh51_soc_qualify_r1_20261122/report.json",
+      "bytes": 17951,
+      "sha256": "f890691c78307c84c508d6574cb82be0a0c04795e6bc052af731185f825c4179"
+    },
+    {
+      "path": "build/qh51_soc_qualify_r1_20261122/sources.prj",
+      "bytes": 6593,
+      "sha256": "0543a6b1ac8f5217b5b1d0c4a058067ff3b79775b263d6f7e18a46dd2cc9ea52"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r1_20261123/01-xvlog.command.json",
+      "bytes": 980,
+      "sha256": "27eb88311e0fdc8b51a44307b02a4cbfb54b352e8228c18ed2387a8293efb326"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r1_20261123/01-xvlog.log",
+      "bytes": 14111,
+      "sha256": "5720bc5100b014317336810b8ab6780586d5c1708c4456c7280dab5d20c48fac"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r1_20261123/02-xelab.command.json",
+      "bytes": 681,
+      "sha256": "db30add5f7f2084fbadb0f3067cf8e16d31d8887dd0b21e2cafffba0a8a0cb46"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r1_20261123/02-xelab.log",
+      "bytes": 4113,
+      "sha256": "d9b1e359fc24391181cf76c163aa23debf2dafe052a415c5ea5afb842bfb5685"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r1_20261123/03-xsim.command.json",
+      "bytes": 952,
+      "sha256": "1bf0db69bc911f378859af33279b880fde92b0316956d9155dfc1210d1bddc6a"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r1_20261123/03-xsim.log",
+      "bytes": 1670,
+      "sha256": "96dcef1d904403b45f9cfeb0a5766cf9db0b8cc500feb4be23b1dfe926d30d3b"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r1_20261123/report.json",
+      "bytes": 17809,
+      "sha256": "23baa9eff446c57856097bf283484f96da7e9b407484b2d2bdc58dc5d5da4856"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r1_20261123/sources.prj",
+      "bytes": 7417,
+      "sha256": "0a9d1b8cbb121c2fe1b9291ecc34b0d19a10a4c649cf1c9f5b6c5eae500e1e9a"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r1_20261123/xelab.log",
+      "bytes": 3507,
+      "sha256": "9c9df58220e5e4a355bb60b96d2c6034888a98d85ab334d2cd5e94d913816b6e"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r1_20261123/xsim.log",
+      "bytes": 2145,
+      "sha256": "7ae32326c288bb1b73b30df71d57af10bc993f7d6bf624ec8344a0adee6d76fd"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r1_20261123/xvlog.log",
+      "bytes": 13998,
+      "sha256": "f241d3b05579794d874607c8261b1c55ef7961b795de1b3a56dea94d2750077b"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r2_20261123/01-xvlog.command.json",
+      "bytes": 981,
+      "sha256": "dc0a2d0e82bb1ed79c88ed7389f1635eee0433f545b896109064c66dee4ed075"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r2_20261123/01-xvlog.log",
+      "bytes": 14111,
+      "sha256": "0abce232125a1da1174bc88b0be8142ca17024ac3702962982f0e94d284dc04a"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r2_20261123/02-xelab.command.json",
+      "bytes": 681,
+      "sha256": "450dd8b10a6e69dccde5881ac472f6a4aaf204b19a1ca41c60575c7ad551d3c2"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r2_20261123/02-xelab.log",
+      "bytes": 4113,
+      "sha256": "40e2418374b99ca99c52cacb949aa2980f2ef2216be93fb8c36e8a009eabfec1"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r2_20261123/03-xsim.command.json",
+      "bytes": 950,
+      "sha256": "a9c53da18fee75df59aba04d69882333aa4b5a77bb5f7eee86c53e40f08da8ef"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r2_20261123/03-xsim.log",
+      "bytes": 977,
+      "sha256": "154f4019ecae2e8ec5063c35a07bfe6182c4d27f9c831e4ebc6d0df0f8ed4c09"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r2_20261123/report.json",
+      "bytes": 16413,
+      "sha256": "efaadead04db87fcc48d13425ee724a8202084782bd364474012b410a04439ae"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r2_20261123/sources.prj",
+      "bytes": 7417,
+      "sha256": "958ddc8b63810b538a78f47b4e4fc2ac4549b2f92a503b0f7c50e826600d2642"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r2_20261123/xelab.log",
+      "bytes": 3507,
+      "sha256": "a237b8ddd748c49ba8135def10a168aa4f438d89e31bd245bd2d45c58cdf4803"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r2_20261123/xsim.log",
+      "bytes": 1181,
+      "sha256": "f30b600cfc50bb43b0d0ae1c15132d748a2b30725dfe761c7fc49541c88d1c12"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r2_20261123/xvlog.log",
+      "bytes": 13998,
+      "sha256": "bbe1c170ea6c728691242096697e85c43e4723a0b4327f35ea4d7c0c1f473209"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r3_20261123/01-xvlog.command.json",
+      "bytes": 981,
+      "sha256": "87d367bb8fc9ec21f7f15f4a8c68dc0fa7276f50d1e174b40a51552fd092051f"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r3_20261123/01-xvlog.log",
+      "bytes": 14111,
+      "sha256": "17b4725c31d65ee85e3c15843748e019264f46c2094884366543c399d5e9e9a6"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r3_20261123/02-xelab.command.json",
+      "bytes": 681,
+      "sha256": "b15ccb1d1de86ca1d259f47ca613c968ac51fff843661706ef77cfaeedac940f"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r3_20261123/02-xelab.log",
+      "bytes": 4113,
+      "sha256": "4b89c5ed25f18e9a5b528dd0112f288f69c4b53c29aec54c2231f3332eae9136"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r3_20261123/03-xsim.command.json",
+      "bytes": 952,
+      "sha256": "bd27fd77622066b615eef722d9a077b1c01b6d92e9d91c8b527b27c2a24afc24"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r3_20261123/03-xsim.log",
+      "bytes": 1099,
+      "sha256": "64fee79c33e8bc2fb4971c96a85e804cbeaf961ecb0d1eceabdcead9a1dce69b"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r3_20261123/report.json",
+      "bytes": 16139,
+      "sha256": "b692798fb6024c51b52a4eb01773505049c63e51569ffa587485eab1236db26b"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r3_20261123/sources.prj",
+      "bytes": 7417,
+      "sha256": "854768387f82fe70f471c63d3da09bb4d2ef3cd8bf81c44abd2c814558a31522"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r3_20261123/xelab.log",
+      "bytes": 3507,
+      "sha256": "dbbcf5f4930d92435968eba84eb1c71a25eb063b8064a1a29a3dc5bd362f53d7"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r3_20261123/xsim.log",
+      "bytes": 1577,
+      "sha256": "5dd49381c2bbbd17a8ef499aa5dc8d3b18c09a55c26c7a213b8e4f795b8e23a7"
+    },
+    {
+      "path": "build/qh51_soc_quiet_pcm_r3_20261123/xvlog.log",
+      "bytes": 13998,
+      "sha256": "df47ec1df379d47a0f614b17a319bdd4220c097d69d256e626461dfd08273ac2"
+    },
+    {
+      "path": "build/qh51_v3_checks_20261123/01.log",
+      "bytes": 29,
+      "sha256": "46d2b8993648da1b338bf35fd556e8e7a0ea47e0d094ac4cefcb6d048ee8ffb4"
+    },
+    {
+      "path": "build/qh51_v3_checks_20261123/02.log",
+      "bytes": 20,
+      "sha256": "f5095020d0a32fc9093e3cff2d923d8973262a5cf74c9c5e507a3cf8761f7bb2"
+    },
+    {
+      "path": "build/qh51_v3_checks_20261123/03.log",
+      "bytes": 54,
+      "sha256": "7dedb004e719bdb567d4ea41afcde1dc601282e887e473acb3b2420fb3cbea75"
+    },
+    {
+      "path": "build/qh51_v3_checks_20261123/04.log",
+      "bytes": 4029,
+      "sha256": "e7e7da91e9fdc20c39903e2bffbb8ceedecd76c2ed106443f5090ba110258333"
+    },
+    {
+      "path": "build/qh51_v3_checks_20261123/05.log",
+      "bytes": 753,
+      "sha256": "c362128369ed69d61ac4be8c01bc11abe44fa5be6eb21dcd1d61db5f5cb2d51a"
+    },
+    {
+      "path": "build/qh51_v3_checks_20261123/report.json",
+      "bytes": 59320,
+      "sha256": "0c2059a218d68e9d065e471d74d716c3a4ba53abdcdb130deb27b1bdea5f2c0a"
+    },
+    {
+      "path": "build/qh51_v3_checks_final_20261123/01.log",
+      "bytes": 29,
+      "sha256": "46d2b8993648da1b338bf35fd556e8e7a0ea47e0d094ac4cefcb6d048ee8ffb4"
+    },
+    {
+      "path": "build/qh51_v3_checks_final_20261123/02.log",
+      "bytes": 20,
+      "sha256": "f5095020d0a32fc9093e3cff2d923d8973262a5cf74c9c5e507a3cf8761f7bb2"
+    },
+    {
+      "path": "build/qh51_v3_checks_final_20261123/03.log",
+      "bytes": 54,
+      "sha256": "7dedb004e719bdb567d4ea41afcde1dc601282e887e473acb3b2420fb3cbea75"
+    },
+    {
+      "path": "build/qh51_v3_checks_final_20261123/04.log",
+      "bytes": 4029,
+      "sha256": "7d5b5425cd0c9e7b22f624fe087489c3bd68c997cc8307edecf90da709b0777b"
+    },
+    {
+      "path": "build/qh51_v3_checks_final_20261123/05.log",
+      "bytes": 191,
+      "sha256": "6e0fd67e47fd1a051b87c4f6132c3f4b8d99c2a51773ff0ab52ee5816d38f135"
+    },
+    {
+      "path": "build/qh51_v3_checks_final_20261123/06.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/qh51_v3_checks_final_20261123/07.log",
+      "bytes": 76,
+      "sha256": "f42a561849436764932bac86632159d634a6a8b7124e95906457107af1be5e22"
+    },
+    {
+      "path": "build/qh51_v3_checks_final_20261123/08.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/qh51_v3_checks_final_20261123/09.log",
+      "bytes": 34,
+      "sha256": "32bf28a9d6bc2e4cef0bb93b1dc8111262ca68c5fb8d4c5063376df266fcfd2a"
+    },
+    {
+      "path": "build/qh51_v3_checks_final_20261123/ram.json",
+      "bytes": 6881,
+      "sha256": "7ef467f06c2a14d1c1db698a871a091306e716eabe1db3b244022d480b2f2f62"
+    },
+    {
+      "path": "build/qh51_v3_checks_final_20261123/report.json",
+      "bytes": 60959,
+      "sha256": "6db7460fd2a4d7b8ad0ae0d7eb815a4d5f3ff0cd88467f8e7c06429f9a785734"
+    },
+    {
+      "path": "build/qh51_vb31_bypass_20261122/01-xvlog.command.json",
+      "bytes": 786,
+      "sha256": "5fd6c340a680565a9b1613428a0ba84c25dd868b664b39f893c068ded9a5db75"
+    },
+    {
+      "path": "build/qh51_vb31_bypass_20261122/01-xvlog.log",
+      "bytes": 6877,
+      "sha256": "1ded7d2b29be8cb4614dac367a25582d435d2a2b5c8c6e348213cd6c82e8d925"
+    },
+    {
+      "path": "build/qh51_vb31_bypass_20261122/02-xelab.command.json",
+      "bytes": 683,
+      "sha256": "45aa8bc5fc0051f438c098eaca119b1554f2d91caf54a9f0a5a3cac13a0e25ca"
+    },
+    {
+      "path": "build/qh51_vb31_bypass_20261122/02-xelab.log",
+      "bytes": 1919,
+      "sha256": "50e2d9f79590f586c116cd13ecfaac0e77e48fa9b990d32b720fa1abdb3db2ad"
+    },
+    {
+      "path": "build/qh51_vb31_bypass_20261122/03-xsim.command.json",
+      "bytes": 940,
+      "sha256": "b279beffcca3e4d3f345edd22acd2a8c62915df83536cd744042dd4ab072f3db"
+    },
+    {
+      "path": "build/qh51_vb31_bypass_20261122/03-xsim.log",
+      "bytes": 2444,
+      "sha256": "80ce2ef3263890ea14997ed8fff2849f664763798a7c86d816f16ec4e1870b17"
+    },
+    {
+      "path": "build/qh51_vb31_bypass_20261122/report.json",
+      "bytes": 19051,
+      "sha256": "582c9e16108ce89c4ec79822d2d748d214d45b4dc589bc3479f204613f9038a1"
+    },
+    {
+      "path": "build/qh51_vb31_bypass_20261122/sources.prj",
+      "bytes": 3562,
+      "sha256": "c0706082a5b098e85e9675eefcfb6bafea75ad50961d0fe2edaf9c67280ab8a5"
+    },
+    {
+      "path": "build/qh51_vb31_bypass_20261122/xelab.log",
+      "bytes": 1458,
+      "sha256": "77b6446a8ba76000637c28d871cbeb5a1b850aef17a889b8ad4b4aeade2e95e9"
+    },
+    {
+      "path": "build/qh51_vb31_bypass_20261122/xsim.log",
+      "bytes": 2896,
+      "sha256": "69b8ffef65a995fded5fdf4f372f0a8227f1b09b20b7e38c310d85150df50968"
+    },
+    {
+      "path": "build/qh51_vb31_bypass_20261122/xvlog.log",
+      "bytes": 6821,
+      "sha256": "0fefd39e13904ecd3f76558b5039c620bff09536d22e1b31f8e241374bc1eb5c"
+    },
+    {
+      "path": "build/qh51_vb31_final_20261122/01-xvlog.command.json",
+      "bytes": 782,
+      "sha256": "7df6ac042e2764fe5f7440e5659aad0821bf73ab07e5b3544d6d628c5e01e342"
+    },
+    {
+      "path": "build/qh51_vb31_final_20261122/01-xvlog.log",
+      "bytes": 6848,
+      "sha256": "a78787effe20c7c905bab41a9f8ea03cba0f03e7a03b5446c1326f3ab40211e8"
+    },
+    {
+      "path": "build/qh51_vb31_final_20261122/02-xelab.command.json",
+      "bytes": 682,
+      "sha256": "fedfefcfdee04cdc3bd413f2cd1d269c5bddfac5f07480d27a736f602788516e"
+    },
+    {
+      "path": "build/qh51_vb31_final_20261122/02-xelab.log",
+      "bytes": 1918,
+      "sha256": "f093e757307acb1b580d7f7c436a0fe0f29a786d4f0b9ba8c830e6dd4c86977b"
+    },
+    {
+      "path": "build/qh51_vb31_final_20261122/03-xsim.command.json",
+      "bytes": 937,
+      "sha256": "9d3ceb700ca6a0ddda0757a46f44aac31143cc4b3dcc311b8042c20db71ee5ad"
+    },
+    {
+      "path": "build/qh51_vb31_final_20261122/03-xsim.log",
+      "bytes": 2441,
+      "sha256": "fc4a8cf41e7e81452549a167677287e02efbf2fb4f7a8f9241c1c56770fe195a"
+    },
+    {
+      "path": "build/qh51_vb31_final_20261122/report.json",
+      "bytes": 19039,
+      "sha256": "e92e8af8d3b839e8996530c47169b7f2620f5ebe94d02e8f846e7c8e6e9a1257"
+    },
+    {
+      "path": "build/qh51_vb31_final_20261122/sources.prj",
+      "bytes": 3533,
+      "sha256": "5c95390041a91057a1335943b6f11921377b1a0108c46419eab6bc63ba077669"
+    },
+    {
+      "path": "build/qh51_vb31_final_20261122/xelab.log",
+      "bytes": 1458,
+      "sha256": "77b6446a8ba76000637c28d871cbeb5a1b850aef17a889b8ad4b4aeade2e95e9"
+    },
+    {
+      "path": "build/qh51_vb31_final_20261122/xsim.log",
+      "bytes": 2890,
+      "sha256": "f2c096acb28ea58841dfec719c1b173b28da738cc4c99f5dd06a6993d3c5186f"
+    },
+    {
+      "path": "build/qh51_vb31_final_20261122/xvlog.log",
+      "bytes": 6792,
+      "sha256": "56fbad784dff62ac4bdf91748a3ffc50588bafddfc097ce3cc0d609f35fd7106"
+    },
+    {
+      "path": "build/qhgap_base_2019_20261122/01-xvlog.command.json",
+      "bytes": 789,
+      "sha256": "35f277490d773428f89841b565f77e5d2c74bfa20964c15738bcb348d243d235"
+    },
+    {
+      "path": "build/qhgap_base_2019_20261122/01-xvlog.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/qhgap_base_2019_20261122/report.json",
+      "bytes": 13309,
+      "sha256": "95d530fce19858774d18768d2922a4a03333ea838245a4a6c3c6462ae7ecd1b2"
+    },
+    {
+      "path": "build/qhgap_base_2019_20261122/sources.prj",
+      "bytes": 733,
+      "sha256": "bad6b55c0f0aea3b3206aab62972863797ac2a723a72bb319436f65e455d4a86"
+    },
+    {
+      "path": "build/qhgap_base_20261122/01-xvlog.command.json",
+      "bytes": 780,
+      "sha256": "7508cc2d34dae2d0b10a596be259bba504dba2f6260588944b5ef5d7f2d877ae"
+    },
+    {
+      "path": "build/qhgap_base_20261122/01-xvlog.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/qhgap_base_20261122/report.json",
+      "bytes": 13291,
+      "sha256": "94c285887d04056488b42736e5057bb310a440498b5076122a3680d86f31c147"
+    },
+    {
+      "path": "build/qhgap_base_20261122/sources.prj",
+      "bytes": 703,
+      "sha256": "a2b803aab79693904527ca1f57017888c5d1d0881761d3c9b89543618d3b99fa"
+    },
+    {
+      "path": "build/qhgap_base_escalated_20261122/01-xvlog.command.json",
+      "bytes": 804,
+      "sha256": "4e2839cc33d7f1501288fed4e33e522b7a67457f3067d9a99b22520c49f8c8fd"
+    },
+    {
+      "path": "build/qhgap_base_escalated_20261122/01-xvlog.log",
+      "bytes": 1476,
+      "sha256": "3149e50aa2ca5013e31c7d2d609fbf2a12eca3018a314d674cdb17f006643f65"
+    },
+    {
+      "path": "build/qhgap_base_escalated_20261122/02-xelab.command.json",
+      "bytes": 694,
+      "sha256": "7f3494a88f899f58bf5695be302f47af2facebe0c59fdd67bba70a36027118bb"
+    },
+    {
+      "path": "build/qhgap_base_escalated_20261122/02-xelab.log",
+      "bytes": 1440,
+      "sha256": "04ba22ba2e4bf402a279c3ca0e419e5aa4ff68ba952df19b91dae492709026f1"
+    },
+    {
+      "path": "build/qhgap_base_escalated_20261122/03-xsim.command.json",
+      "bytes": 958,
+      "sha256": "5e2ecf12953c8e1c71e05e0d125d569bbd64c715286c9e2015e0d1257a6ad350"
+    },
+    {
+      "path": "build/qhgap_base_escalated_20261122/03-xsim.log",
+      "bytes": 940,
+      "sha256": "bf48fd1219621be69b6267ed850800a18df4b3294c54ad749761d00ff161d5c6"
+    },
+    {
+      "path": "build/qhgap_base_escalated_20261122/report.json",
+      "bytes": 16071,
+      "sha256": "c3c217ced8498a7f5898f1e60763c1661973d3a6e6238aadba64410b526c1e3b"
+    },
+    {
+      "path": "build/qhgap_base_escalated_20261122/sources.prj",
+      "bytes": 763,
+      "sha256": "e0c948a32b7f771f5e7c0c2e8fc2a6737a527ca424420d4c468742ace9461a33"
+    },
+    {
+      "path": "build/qhgap_base_escalated_20261122/xelab.log",
+      "bytes": 988,
+      "sha256": "08d804d818ea6d727ebf7ba7e5544d883522d3870507067aaafe5cdce689d0db"
+    },
+    {
+      "path": "build/qhgap_base_escalated_20261122/xsim.log",
+      "bytes": 1422,
+      "sha256": "4acbb26befdff912ea293e6780d71db53ea30f57455f4261e33012e150a27a81"
+    },
+    {
+      "path": "build/qhgap_base_escalated_20261122/xvlog.log",
+      "bytes": 1464,
+      "sha256": "f7d0ec216a42cdab98ec9ac313db4a4d0d8bf76ea7c80f254172e3a2e91b2191"
+    },
+    {
+      "path": "build/qhgap_fabric_unit_n64_20261122/01-xvlog.command.json",
+      "bytes": 807,
+      "sha256": "370940b120a0f91ceffdf69535fe4cc260c07106524befea151addea50ef80d1"
+    },
+    {
+      "path": "build/qhgap_fabric_unit_n64_20261122/01-xvlog.log",
+      "bytes": 6290,
+      "sha256": "0365afaffa2537efc981786bdd54a60e3e0a820dde58275be701814902d8d0e1"
+    },
+    {
+      "path": "build/qhgap_fabric_unit_n64_20261122/02-xelab.command.json",
+      "bytes": 703,
+      "sha256": "5d535d6ddbe1285fd8e36b1a01de49734841438954e1bf279a5f51989315a424"
+    },
+    {
+      "path": "build/qhgap_fabric_unit_n64_20261122/02-xelab.log",
+      "bytes": 1873,
+      "sha256": "c731cb59f693d63214bbf179b5fc1a9b94a0dfe765748d223b00c8560d189a1e"
+    },
+    {
+      "path": "build/qhgap_fabric_unit_n64_20261122/03-xsim.command.json",
+      "bytes": 964,
+      "sha256": "d00fb550622890c0ce296ba64c43e9b7649fb587216c644b1eeefb1a74365b39"
+    },
+    {
+      "path": "build/qhgap_fabric_unit_n64_20261122/03-xsim.log",
+      "bytes": 1152,
+      "sha256": "f2de991cf55b85569f8cfbb7d07d1f2c80128c10bba265410029d0a4223dc116"
+    },
+    {
+      "path": "build/qhgap_fabric_unit_n64_20261122/report.json",
+      "bytes": 18382,
+      "sha256": "244bf83126c61a8bbcde9b93f6d5e8f0cfcc3c400fbff5fc53014190cdcad19b"
+    },
+    {
+      "path": "build/qhgap_fabric_unit_n64_20261122/sources.prj",
+      "bytes": 3325,
+      "sha256": "b401dcd04e8e5cd4bb7ec1764ab417ce8e81e8e49096636da35acf099b3f6e2b"
+    },
+    {
+      "path": "build/qhgap_fabric_unit_n64_20261122/xelab.log",
+      "bytes": 1407,
+      "sha256": "1f6a1bc7f92ecde8d44b6cac31ddd8c5bf45f23f7703d381cb63a571818a74b4"
+    },
+    {
+      "path": "build/qhgap_fabric_unit_n64_20261122/xsim.log",
+      "bytes": 1634,
+      "sha256": "7fa56cae002ba3461fc4de5b14e047d557bf795935c594f39e79c0c942e45415"
+    },
+    {
+      "path": "build/qhgap_fabric_unit_n64_20261122/xvlog.log",
+      "bytes": 6240,
+      "sha256": "4e61acd6d7043259dd9bf2b38d229d1ba85f278c307bde2f5193d836d5a2813b"
+    },
+    {
+      "path": "build/qhgap_unit_20261122/01-xvlog.command.json",
+      "bytes": 771,
+      "sha256": "4fafdff64040138a8d6e894a30d3ecad91d08b65a5d2b406650ba391b42e91bc"
+    },
+    {
+      "path": "build/qhgap_unit_20261122/01-xvlog.log",
+      "bytes": 830,
+      "sha256": "a007dde529df345cc8dd17d4668b1d5759a3b5726a0b457bff23e478ce7e2a1d"
+    },
+    {
+      "path": "build/qhgap_unit_20261122/02-xelab.command.json",
+      "bytes": 698,
+      "sha256": "69fb17e261518fc058f197f6baeed633b329ffc7d6b64f104b761a340844d6e4"
+    },
+    {
+      "path": "build/qhgap_unit_20261122/02-xelab.log",
+      "bytes": 1193,
+      "sha256": "d015d88427ad4dda2a50b0bba55c0ad9b177b261021b8092a483bb07340abd62"
+    },
+    {
+      "path": "build/qhgap_unit_20261122/03-xsim.command.json",
+      "bytes": 933,
+      "sha256": "9ef0c2fabddfd12df3bc1d337ab2e23c44a7ab404918a64fb686576f2c377801"
+    },
+    {
+      "path": "build/qhgap_unit_20261122/03-xsim.log",
+      "bytes": 938,
+      "sha256": "a4c18ecfb7584ddf76cf757c86d360b5e27d13e969c25f0112212cf47d841a9a"
+    },
+    {
+      "path": "build/qhgap_unit_20261122/report.json",
+      "bytes": 15683,
+      "sha256": "02395dbde7a8932de5a99f9de3eca2d89699512fb405f1a8f2400756bd9af031"
+    },
+    {
+      "path": "build/qhgap_unit_20261122/sources.prj",
+      "bytes": 468,
+      "sha256": "d7d3bd4de5f67b0ba489a6f9b0518491eb53d8e2e37764f50b83540f456a90ab"
+    },
+    {
+      "path": "build/qhgap_unit_20261122/xelab.log",
+      "bytes": 746,
+      "sha256": "dafd178f6596c8ecd2f753a4e1f639e8674bef9d2ee35ae300e2a6dbc5f12ad3"
+    },
+    {
+      "path": "build/qhgap_unit_20261122/xsim.log",
+      "bytes": 1397,
+      "sha256": "c4431ccbede5ed1e3d761f33f16e6dc91af6b0f9af6c5720330e12c0859bf480"
+    },
+    {
+      "path": "build/qhgap_unit_20261122/xvlog.log",
+      "bytes": 824,
+      "sha256": "8ba2f410595c4aaccb9a91fc8ca722a107228b45225d20073d49aae80b8876a4"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r1/01-xvlog.command.json",
+      "bytes": 935,
+      "sha256": "ede32eb6fbf218bb973855e770e425b644682f8e972da599743574b85ac3a3ed"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r1/01-xvlog.log",
+      "bytes": 10116,
+      "sha256": "ed3d05474a5dea8c691423ae751af295f8211e5e51704e5b42c1fc955b6fd3de"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r1/02-xelab.command.json",
+      "bytes": 674,
+      "sha256": "56c7beb0f07451a5fc572b7b444c828e999fa0a4de34d714a4d4a75132471109"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r1/02-xelab.log",
+      "bytes": 2984,
+      "sha256": "6bae75b8a7c3b6d5e6c3d0342293b547f9a67580e5a4b6a1210b73b9c703253b"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r1/03-xsim.command.json",
+      "bytes": 914,
+      "sha256": "8c8733d2f22eea2e3f1da4afccbd97627e21d45db2d712b88a8cc7a0f7ae3dbf"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r1/03-xsim.log",
+      "bytes": 1159,
+      "sha256": "7d7a504031b25cc142a7c2351381dd6627766e5946b5d73cb37af2f13b730d1b"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r1/report.json",
+      "bytes": 15391,
+      "sha256": "a7d9e01fdcf1a251ad03a93b0e92b1fa26d3ce74376b9c4c8d70b9187d4bc8fd"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r1/sources.prj",
+      "bytes": 5034,
+      "sha256": "41c54ebb56509feef743d3c5893a70ff96662240bf4ab7dcd876100f61f321c1"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r1/xelab.log",
+      "bytes": 2515,
+      "sha256": "461fdfa3542828cd7d9032cf17348aa5ca312b31d84b0f166503c5ef60ff3142"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r1/xsim.log",
+      "bytes": 1599,
+      "sha256": "d85316cbd501a33c7409510fc65625144ceeaeeb67f517565aa65a94fcd4cabb"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r1/xvlog.log",
+      "bytes": 10030,
+      "sha256": "3a3ba053e382dfb520a3e6ff836a43898249197fd5e8babac17f92a6036f0d45"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r2/01-xvlog.command.json",
+      "bytes": 934,
+      "sha256": "aaded61348867f9c303b0966267b5e0de2438ab5d6b9f058b7b6488d3a7309d3"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r2/01-xvlog.log",
+      "bytes": 10116,
+      "sha256": "6fc1113ba54959704fbeab17548b0b398c1a1f90a215f20736f48fb063c5ba47"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r2/02-xelab.command.json",
+      "bytes": 673,
+      "sha256": "5ea88205a15e0326b995a090fd1fd70124677c5c305787afbf1df2153c54001c"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r2/02-xelab.log",
+      "bytes": 3095,
+      "sha256": "97fceb64f745925a768c072ae5fda51fdbd5c65afc7eaac77496ca6b198e2dcf"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r2/03-xsim.command.json",
+      "bytes": 914,
+      "sha256": "0d76196d2bc505eda7da1505c25b1a6ac87e5fa8c57bbd6dc5fa9651aad9c149"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r2/03-xsim.log",
+      "bytes": 1159,
+      "sha256": "f1c37a742f5fe327fe15d8f2676037548b90775bf582f69530f1ec31680801a7"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r2/report.json",
+      "bytes": 15389,
+      "sha256": "ffb76a0e0d32df93728e3e332fe10fa269617f3618459858d8559acb6d455925"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r2/sources.prj",
+      "bytes": 5034,
+      "sha256": "7db74a6763223142ed81c622d34adae50aea1cb323d5cd8ff512fd2ae299419f"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r2/xelab.log",
+      "bytes": 2515,
+      "sha256": "cf7469705d31b0786e51908e72451be61bf4146e3644fcc7abbe4fafbf14eb27"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r2/xsim.log",
+      "bytes": 1599,
+      "sha256": "687e10edeeeebbf342bc91b64b6986dd12fad554a08f07323df088c35abb2490"
+    },
+    {
+      "path": "build/qquiet_pcm_19_r2/xvlog.log",
+      "bytes": 10030,
+      "sha256": "07387b0dae08eaca524130a1f715482e07b2f1b666c1e86c5a548d3b9396c6e9"
+    },
+    {
+      "path": "build/quiet_gate_unit_synth_2019_20261122/synth_gate.tcl",
+      "bytes": 220,
+      "sha256": "491436f355b5d83d9c8ae1d630bef063310e833c840e93f4f2d4a4544109f945"
+    },
+    {
+      "path": "build/quiet_gate_unit_synth_2019_20261122/synth_unit.command.json",
+      "bytes": 717,
+      "sha256": "463a95b7db6022e7d9ed959565a0d85b4d8af3a5be03c8200992056186c9d19b"
+    },
+    {
+      "path": "build/quiet_gate_unit_synth_2019_20261122/synth_unit.log",
+      "bytes": 1489,
+      "sha256": "a18d18c9c5b8a3f3bc8268e7b0596270cf0c01c5425e0254ea19287e208fe399"
+    },
+    {
+      "path": "build/quiet_gate_unit_synth_2021_20261122/gate_utilization.rpt",
+      "bytes": 8054,
+      "sha256": "3bc0a6ab74303a28fe743a6e7549f778eb8ed62810ec084dd04dbd810eff874d"
+    },
+    {
+      "path": "build/quiet_gate_unit_synth_2021_20261122/synth_gate.tcl",
+      "bytes": 267,
+      "sha256": "09891edbc6eb94c50839de163f297684dc65f4e49981b307538e209c2a4bebf9"
+    },
+    {
+      "path": "build/quiet_gate_unit_synth_2021_20261122/synth_unit.command.json",
+      "bytes": 723,
+      "sha256": "a3f40cad7d72c94e384c461e830f9d32dc1be1b6c0f7a372b7696f6d3e56f43f"
+    },
+    {
+      "path": "build/quiet_gate_unit_synth_2021_20261122/synth_unit.log",
+      "bytes": 14513,
+      "sha256": "e89c56848f74a0dfb986037cc77e9aa78b2d8f93877cf9372887216482c689ae"
+    },
+    {
+      "path": "build/quiet_gate_unit_xsim2019_20261122/xelab.log",
+      "bytes": 600,
+      "sha256": "3470e239748be6ae85d03e79a4f81dc7787b888695dac93bb2e48f1d48d7802f"
+    },
+    {
+      "path": "build/quiet_gate_unit_xsim2019_20261122/xelab_unit.command.json",
+      "bytes": 619,
+      "sha256": "fc11b7dedeee8d5f9f639e190c352db6a4bb5df5a27634c7dd422ff8e6933106"
+    },
+    {
+      "path": "build/quiet_gate_unit_xsim2019_20261122/xelab_unit.log",
+      "bytes": 1149,
+      "sha256": "6943bdf40668cba660f2cc25a541f28cd9c4fd5594dab31c1abd2bf41aa5950a"
+    },
+    {
+      "path": "build/quiet_gate_unit_xsim2019_20261122/xsim.log",
+      "bytes": 1149,
+      "sha256": "9018a9d2ea19e11c3bbb73bbfc5d13d8441b190464887a9d686441d32f7baad9"
+    },
+    {
+      "path": "build/quiet_gate_unit_xsim2019_20261122/xsim_unit.command.json",
+      "bytes": 655,
+      "sha256": "0e88d466b8dda8f10f2b010477c9ec9f38ef6eabce1c56578d6551090b651f9f"
+    },
+    {
+      "path": "build/quiet_gate_unit_xsim2019_20261122/xsim_unit.log",
+      "bytes": 670,
+      "sha256": "a1d576fd91867672a3d29076e922b1bcc4f0613b2bbe5bffe517ec4c6571159f"
+    },
+    {
+      "path": "build/quiet_gate_unit_xsim2019_20261122/xvlog.log",
+      "bytes": 412,
+      "sha256": "85d7b8fc8c62848503daead4eb91d582e6ee4bb58de651b50bc7f7d228a7cfa2"
+    },
+    {
+      "path": "build/quiet_gate_unit_xsim2019_20261122/xvlog_unit.command.json",
+      "bytes": 721,
+      "sha256": "f6119ea562b056a516079bf373df346352dff0f2f64dbf601e6eab7555cc1ccc"
+    },
+    {
+      "path": "build/quiet_gate_unit_xsim2019_20261122/xvlog_unit.log",
+      "bytes": 416,
+      "sha256": "b26e5748997b83cf021b0cdc928741db5a14015a8e4ba190894daa3e9a648297"
+    },
+    {
+      "path": "build/quiet_gate_unit_xsim_20261122/compile.log",
+      "bytes": 416,
+      "sha256": "b26e5748997b83cf021b0cdc928741db5a14015a8e4ba190894daa3e9a648297"
+    },
+    {
+      "path": "build/quiet_gate_unit_xsim_20261122/elaborate.log",
+      "bytes": 1031,
+      "sha256": "2da18c4803dc01f8884774878516008c292212371a5af01dc1162be4ad7d59b9"
+    },
+    {
+      "path": "build/quiet_gate_unit_xsim_20261122/simulation.log",
+      "bytes": 534,
+      "sha256": "183df3f9e48df4b4a1470fef40e85c702fec10bbeb17f2d0320763591394c589"
+    },
+    {
+      "path": "build/quiet_gate_unit_xsim_20261122/xelab.log",
+      "bytes": 596,
+      "sha256": "fd535c2e314a17de26ff806ae5f78561f724c9f47e741dab2ba4f7f8f32e063f"
+    },
+    {
+      "path": "build/quiet_gate_unit_xsim_20261122/xsim.log",
+      "bytes": 1005,
+      "sha256": "666b01453f8643addeede5840110c42f71cf1af86468cb4519dc48a391f37134"
+    },
+    {
+      "path": "build/quiet_gate_unit_xsim_20261122/xvlog.log",
+      "bytes": 412,
+      "sha256": "85d7b8fc8c62848503daead4eb91d582e6ee4bb58de651b50bc7f7d228a7cfa2"
+    },
+    {
+      "path": "build/quiet_pcm_19_r3/01-xvlog.command.json",
+      "bytes": 1024,
+      "sha256": "dd0df42d6ebfc228ae6df5bb148633edc03552c7e1e106055ad1f8219510de55"
+    },
+    {
+      "path": "build/quiet_pcm_19_r3/01-xvlog.log",
+      "bytes": 4135,
+      "sha256": "ad78a5967130233662c5871995cde387563667538b224608b078e67a70e614cb"
+    },
+    {
+      "path": "build/quiet_pcm_19_r3/report.json",
+      "bytes": 15058,
+      "sha256": "09ace0ff59325dca50991cd2ae345fc2ff0667a8f69667199a652c9389fbac78"
+    },
+    {
+      "path": "build/quiet_pcm_19_r3/sources.prj",
+      "bytes": 4990,
+      "sha256": "aba62afa0ba4b8fda2958228444d2d93dff302464cea81e97311f030b368990c"
+    },
+    {
+      "path": "build/quiet_pcm_19_r4/01-xvlog.command.json",
+      "bytes": 976,
+      "sha256": "a2a5f5c3d42554c62c33b36648e826286a92bd939656c0f4182f5041ca43d2fb"
+    },
+    {
+      "path": "build/quiet_pcm_19_r4/01-xvlog.log",
+      "bytes": 10072,
+      "sha256": "ea7289200a741e13930f99c1d17f22ca7fe7143b981c53b0d5bd04c077e2cc0b"
+    },
+    {
+      "path": "build/quiet_pcm_19_r4/02-xelab.command.json",
+      "bytes": 673,
+      "sha256": "19311b71110d388b62181543e091ca17bfd11330c96a57ab354e420684b7f1e1"
+    },
+    {
+      "path": "build/quiet_pcm_19_r4/02-xelab.log",
+      "bytes": 2982,
+      "sha256": "46dc619e23fcd07a7318e2b8ae6c91d381e089b67c744fe31c58d451862dae8a"
+    },
+    {
+      "path": "build/quiet_pcm_19_r4/03-xsim.command.json",
+      "bytes": 909,
+      "sha256": "db8e4b277b81c18c7de89f928d192f9a76bd0882fbda41fd66dfa4902e6f3d78"
+    },
+    {
+      "path": "build/quiet_pcm_19_r4/03-xsim.log",
+      "bytes": 914,
+      "sha256": "5db31f1636904a6b02938f4dfe2acfef1ef8ef9ff3ae05833f3983700cdda054"
+    },
+    {
+      "path": "build/quiet_pcm_19_r4/report.json",
+      "bytes": 15361,
+      "sha256": "5fc654c27c402a0a6dc81a2ba170950016cce26a9bf64c827b6272e04490d22d"
+    },
+    {
+      "path": "build/quiet_pcm_19_r4/sources.prj",
+      "bytes": 4990,
+      "sha256": "327710081af837f47fcc91cb253a0be738d3400dae1d37e5416f4a4739f0b163"
+    },
+    {
+      "path": "build/quiet_pcm_19_r4/xelab.log",
+      "bytes": 2514,
+      "sha256": "2a2843bc136049c7e09fb84b23ea2f5810cdee2d4feb9641c985df31e2fdac64"
+    },
+    {
+      "path": "build/quiet_pcm_19_r4/xsim.log",
+      "bytes": 1349,
+      "sha256": "478828300b04b5cf5d6d3a5754b399e8d95018a981bd64b442feb0c67149f09f"
+    },
+    {
+      "path": "build/quiet_pcm_19_r4/xvlog.log",
+      "bytes": 9986,
+      "sha256": "e66550c0768d484010d6f0a10b6dd36c1d43a84cc421cfd8c71186339be040b8"
+    },
+    {
+      "path": "build/quiet_pcm_19_r5/01-xvlog.command.json",
+      "bytes": 975,
+      "sha256": "2a40126924491e26a6f7e71c3652cdbe1f4dccecc2a3c805f489373f2f8ae82b"
+    },
+    {
+      "path": "build/quiet_pcm_19_r5/01-xvlog.log",
+      "bytes": 10072,
+      "sha256": "5b0faa0bb350c802237b28ef1a7db05b226878e9e3231aaf28d74b691b233c54"
+    },
+    {
+      "path": "build/quiet_pcm_19_r5/02-xelab.command.json",
+      "bytes": 670,
+      "sha256": "d4e15c6d0bcd2f355518b677485801f21b8e1efb3c2d992f94d05bda1ad15571"
+    },
+    {
+      "path": "build/quiet_pcm_19_r5/02-xelab.log",
+      "bytes": 2982,
+      "sha256": "7d17a48130e2650fb3777617abdb04465b9982a73f42c0ad37cc739be2e5bbea"
+    },
+    {
+      "path": "build/quiet_pcm_19_r5/03-xsim.command.json",
+      "bytes": 910,
+      "sha256": "ca6b222b432c1b6cca08caf0cb3de31a325cd483f26b8872e9dd285da350c680"
+    },
+    {
+      "path": "build/quiet_pcm_19_r5/03-xsim.log",
+      "bytes": 914,
+      "sha256": "b9c1bddcb2f4a304f64b4dbc9e532e2c08e6fa1260a5cf5cfee0f96376944007"
+    },
+    {
+      "path": "build/quiet_pcm_19_r5/report.json",
+      "bytes": 15358,
+      "sha256": "1782fc7a4705af10d9f362659e649c8ddff0b749dbb0cc682f2c67e57cbc0085"
+    },
+    {
+      "path": "build/quiet_pcm_19_r5/sources.prj",
+      "bytes": 4990,
+      "sha256": "b0319a744fb034ec443fb23b8b783dabcbb2f180fc5134fbbde9ff26c49b5016"
+    },
+    {
+      "path": "build/quiet_pcm_19_r5/xelab.log",
+      "bytes": 2514,
+      "sha256": "4de7cf13e2a199bb20164499014775ebf021bea9068ba1fcb3ba5650e141fc59"
+    },
+    {
+      "path": "build/quiet_pcm_19_r5/xsim.log",
+      "bytes": 1350,
+      "sha256": "a29b5d69296b4bf3a7f1ea8ba5c2c104ae51a3695ef02a3aea190cb5fcf47ba3"
+    },
+    {
+      "path": "build/quiet_pcm_19_r5/xvlog.log",
+      "bytes": 9986,
+      "sha256": "bf3eb3fe4b21cdac66feb790ef9e80032e8a7479698dc979f5d410e30e35015c"
+    },
+    {
+      "path": "build/quiet_pcm_19_r6/01-xvlog.command.json",
+      "bytes": 976,
+      "sha256": "75612f86332c86539787ae8ecf614186462cfbc1208dc9af4529f88dd9612107"
+    },
+    {
+      "path": "build/quiet_pcm_19_r6/01-xvlog.log",
+      "bytes": 10072,
+      "sha256": "305952042d9bc65085432fdb3bc04e4c1c73e7ba8795d6d6c98480552a9327b9"
+    },
+    {
+      "path": "build/quiet_pcm_19_r6/02-xelab.command.json",
+      "bytes": 672,
+      "sha256": "a54d6a1894a1c852bd3a8d21a77572428f16ec5a5137ae2b9f612623281e5051"
+    },
+    {
+      "path": "build/quiet_pcm_19_r6/02-xelab.log",
+      "bytes": 3093,
+      "sha256": "1cbba71a8eee517de1223df243d42a532191aa13813124c176d57ecdbf585e72"
+    },
+    {
+      "path": "build/quiet_pcm_19_r6/03-xsim.command.json",
+      "bytes": 910,
+      "sha256": "3a6dbf2772af6a48375086fc475cfbf24c2702329abbf46349b374327c8700c6"
+    },
+    {
+      "path": "build/quiet_pcm_19_r6/03-xsim.log",
+      "bytes": 1329,
+      "sha256": "dc1689cbc17e0183944ccbe3d9d8314fd2f9d7d91c8f1d51d2f4e4ecfe8cae34"
+    },
+    {
+      "path": "build/quiet_pcm_19_r6/report.json",
+      "bytes": 14536,
+      "sha256": "66fc678463631709cc2b38e907b40dfacba122ca9735410b34a7dfcbc14c356f"
+    },
+    {
+      "path": "build/quiet_pcm_19_r6/sources.prj",
+      "bytes": 4990,
+      "sha256": "8f2289e73b0482c97113864e605b84c3bd50b304fec7956a3548697a318877ba"
+    },
+    {
+      "path": "build/quiet_pcm_19_r6/xelab.log",
+      "bytes": 2514,
+      "sha256": "de988751f61ffa2209c443149c1cf3cf6ee369534f39e488ed350685c94f125c"
+    },
+    {
+      "path": "build/quiet_pcm_19_r6/xsim.log",
+      "bytes": 1761,
+      "sha256": "d703884f956eb2e3b33a3963a44597b1a389cfe2da375bf366942cf4b155c1de"
+    },
+    {
+      "path": "build/quiet_pcm_19_r6/xvlog.log",
+      "bytes": 9986,
+      "sha256": "75138d501f5b45864ac305844bffca36688017931da1bbf68c32fd1abf96cc11"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/model/descriptors.mem",
+      "bytes": 2277,
+      "sha256": "79ad6950c38183dc8aabbf859de6269d234b280afb4e83f049b08bc396c923b4"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/model/lut.mem",
+      "bytes": 9216,
+      "sha256": "8e8ef406c1333d4eb428a8dffb5d8b75f12dc77b650d702aa37ea614243c2231"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/model/model_manifest.json",
+      "bytes": 2817,
+      "sha256": "5346505a60c41d2c2e655edd9c5c6be95dc265260311a8b2635c42ff6ec204c6"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/model/param_bank0.mem",
+      "bytes": 16896,
+      "sha256": "74f521a906251d5e5e6aeab1f3cde98b60086ebcf967cba4968c64fffc989368"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/model/param_bank1.mem",
+      "bytes": 16896,
+      "sha256": "59f32995fe8678ed457f3883f92ba8562e859bb1475ad98df588c0a49b7019db"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/model/param_bank2.mem",
+      "bytes": 16896,
+      "sha256": "2ede8cf9507e6d662b2054c1339c3ae4b394a2be922b9b5d8b327644ffd9b790"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/model/param_bank3.mem",
+      "bytes": 16896,
+      "sha256": "493bb5c65cac6d2e9888193ff2a143ab2b298e225b78063ba2e598787a0583cf"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/model/weight_bank0.mem",
+      "bytes": 4608,
+      "sha256": "45a3e35a017d59cc0d94c88bf76964343ff64256eec0ccbe1552a9a128a21300"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/model/weight_bank1.mem",
+      "bytes": 4608,
+      "sha256": "5f68e6c69b989d072c49d1fa0a5392dbbb8323b802fc61408a0077d9d3782c7e"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/model/weight_bank2.mem",
+      "bytes": 4608,
+      "sha256": "22b5582c02fbf6a04878185268e082457bcb8a125897de4737bc9678673dd628"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/model/weight_bank3.mem",
+      "bytes": 4608,
+      "sha256": "0658d5f830a1fa77878ef34fb513b6752eeaa1ba599cfb608e4a5e5458498d9b"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/quiet_pcm_counts.mem",
+      "bytes": 80,
+      "sha256": "83f233452304dd75ca7435d9b597095eee52d431cb4b326b4be6a64e8f868ecc"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/quiet_pcm_features.mem",
+      "bytes": 55200,
+      "sha256": "dd4fc49e4cdd8b13f556c6349255fa56e9ec94bb41efec37f54914a0d7be7282"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/quiet_pcm_logits.mem",
+      "bytes": 11376,
+      "sha256": "eb126f96479c9ce8ff26f4dd190c38a99c357a3d5ca518e5660cf1d98a36edc4"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/quiet_pcm_manifest.json",
+      "bytes": 2970,
+      "sha256": "7345e7dcac8a80ccacf51f9cc514ef1544df45d52576e3b801bc831bf1c53269"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/quiet_pcm_samples.mem",
+      "bytes": 332160,
+      "sha256": "d873dde94863d262d40ab28d2be94a9547e2c9014dbe20ad0791f692fd05f41f"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/quiet_pcm_startup.mem",
+      "bytes": 948,
+      "sha256": "39e691d219efdeba6dadb7fa6b0adf0049259b20771894e0597671dda6eccac7"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/quiet_pcm_windows.mem",
+      "bytes": 2370,
+      "sha256": "ee576a27c8bbd68808f0d61d2235b220e643cc88694cb2b117f86971518c204d"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r1_20261122/stream_schedule.json",
+      "bytes": 122665,
+      "sha256": "43c24e34f91ab5a3145a040c6e2560058b5138083b88d1fc2501f3f56e17b554"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/model/descriptors.mem",
+      "bytes": 2277,
+      "sha256": "79ad6950c38183dc8aabbf859de6269d234b280afb4e83f049b08bc396c923b4"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/model/lut.mem",
+      "bytes": 9216,
+      "sha256": "8e8ef406c1333d4eb428a8dffb5d8b75f12dc77b650d702aa37ea614243c2231"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/model/model_manifest.json",
+      "bytes": 2817,
+      "sha256": "5346505a60c41d2c2e655edd9c5c6be95dc265260311a8b2635c42ff6ec204c6"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/model/param_bank0.mem",
+      "bytes": 16896,
+      "sha256": "74f521a906251d5e5e6aeab1f3cde98b60086ebcf967cba4968c64fffc989368"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/model/param_bank1.mem",
+      "bytes": 16896,
+      "sha256": "59f32995fe8678ed457f3883f92ba8562e859bb1475ad98df588c0a49b7019db"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/model/param_bank2.mem",
+      "bytes": 16896,
+      "sha256": "2ede8cf9507e6d662b2054c1339c3ae4b394a2be922b9b5d8b327644ffd9b790"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/model/param_bank3.mem",
+      "bytes": 16896,
+      "sha256": "493bb5c65cac6d2e9888193ff2a143ab2b298e225b78063ba2e598787a0583cf"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/model/weight_bank0.mem",
+      "bytes": 4608,
+      "sha256": "45a3e35a017d59cc0d94c88bf76964343ff64256eec0ccbe1552a9a128a21300"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/model/weight_bank1.mem",
+      "bytes": 4608,
+      "sha256": "5f68e6c69b989d072c49d1fa0a5392dbbb8323b802fc61408a0077d9d3782c7e"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/model/weight_bank2.mem",
+      "bytes": 4608,
+      "sha256": "22b5582c02fbf6a04878185268e082457bcb8a125897de4737bc9678673dd628"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/model/weight_bank3.mem",
+      "bytes": 4608,
+      "sha256": "0658d5f830a1fa77878ef34fb513b6752eeaa1ba599cfb608e4a5e5458498d9b"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/quiet_pcm_counts.mem",
+      "bytes": 80,
+      "sha256": "888e27e35f518d9abca1330947c60352c7aaefbc510dd4c8e2ddc2b274c6e43b"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/quiet_pcm_features.mem",
+      "bytes": 55200,
+      "sha256": "b1c9dde99a56697370e626998d23e93f4347fb73293801ef5be4b51ab0e22e87"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/quiet_pcm_logits.mem",
+      "bytes": 10992,
+      "sha256": "260869351a191badad77a7225434820a70e1948c54e38185ebbbf9c71ba5d410"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/quiet_pcm_manifest.json",
+      "bytes": 3221,
+      "sha256": "8236f9eca4d477b616e590956e8723c919c0cf9860377fa45ea66ca631b61e95"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/quiet_pcm_samples.mem",
+      "bytes": 332160,
+      "sha256": "87f87ac6d1abbfd1a1722d499d47abb9c30d32949e427dd9cda1071da6cfb537"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/quiet_pcm_startup.mem",
+      "bytes": 916,
+      "sha256": "1c0280ef3b3feda2137694ad44f12f9bad5f723157b25b0237fec5ed090289c2"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/quiet_pcm_thresholds.mem",
+      "bytes": 12,
+      "sha256": "016bebe6af044a242e0a9f9a3175835b557751e82a4b2c0dc5b7ddaebcd1ae30"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/quiet_pcm_windows.mem",
+      "bytes": 2290,
+      "sha256": "66650719ae1c2cbac04169b660f26b394dc6cdc7ecc25885c9d2e958e8a3de67"
+    },
+    {
+      "path": "build/quiet_pcm_fixture_r3_20261122/stream_schedule.json",
+      "bytes": 122665,
+      "sha256": "43c24e34f91ab5a3145a040c6e2560058b5138083b88d1fc2501f3f56e17b554"
+    }
+  ]
+}

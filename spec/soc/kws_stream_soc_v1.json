@@ -1,6 +1,6 @@
 {
   "schema": "kws_stream_soc",
-  "revision": 6,
+  "revision": 7,
   "description": "ABI2 NPU integration; STR1 session wire ABI 1.1; internal I2S clocks default, explicit EXT_RX_P0 supported. Result publication IRQ extension: CSR bit1, shared FC IRQ16; wire/model ABI unchanged.",
   "constants": {
     "ABI_VERSION": 65537,
@@ -178,7 +178,8 @@
     "I2S clock configuration is explicitly supplied by the host; sample_rate is a declaration, not measured clock proof.",
     "Final mailbox result_bytes for STREAM is 0; detailed counters reside in control/status, ordinary task success remains 16.",
     "CAF1 publication: legacy MODEL_CLEAR, extended MODEL_BEGIN, all 8192 weight bytes / first 1700 parameter records / 3072 LUT bytes via existing portals, legacy MODEL_PUBLISH, eight declared SHA words (least-significant word first), extended MODEL_PUBLISH. Generation increments on successful extended publish. No SRAM digest computation is claimed.",
-    "V3 supports only STR1. Model loader covers 8192 weight bytes, MODEL_PARAMETER_RECORDS, and MODEL_LUT_BYTES; zero LUT requires no writes. Finite tasks and descriptor CSR accesses are rejected."
+    "V3 supports only STR1. Model loader covers 8192 weight bytes, MODEL_PARAMETER_RECORDS, and MODEL_LUT_BYTES; zero LUT requires no writes. Finite tasks and descriptor CSR accesses are rejected.",
+    "VQ01/PQ01 selects the frozen quiet-gating candidate identity at build time. The descriptor and publication rules remain those of STR1 1.1."
   ],
   "hashes": {
     "CAF1_IMAGE_SHA256": "471da8c85136cfe378605ca193ec355638417b87976414cd76b085f0c76af41f",
@@ -192,6 +193,14 @@
       "MODEL_LUT_BYTES": 3072,
       "MODEL_IMAGE_SHA256": "471da8c85136cfe378605ca193ec355638417b87976414cd76b085f0c76af41f",
       "MODEL_SCHEDULE_SHA256": "500423b0d59b9b02c6f51ecd397f355fbf75f3b6149d0c26a22d2eb67a612be0"
+    },
+    "vq01": {
+      "MODEL_ID": 1448161329,
+      "PROGRAM_ID": 1347498033,
+      "MODEL_PARAMETER_RECORDS": 880,
+      "MODEL_LUT_BYTES": 0,
+      "MODEL_IMAGE_SHA256": "c81c8decb9983364ef1d70c817dc068f4fe4d989061c252073ec94c8e5407cb7",
+      "MODEL_SCHEDULE_SHA256": "aa4f4ac31aefd92e71dfadc34f6930f0be236958e059fe7f9a9b518df32f7b38"
     },
     "vb31": {
       "MODEL_ID": 1447179057,

@@ -11,6 +11,8 @@ except ModuleNotFoundError:
 ROOT=Path(__file__).resolve().parents[1]
 CAF1_ROM = 'generated/stream/kws_stream_caf1_schedule.svh'
 VB31_ROM = 'generated/stream/kws_stream_vb31_schedule.svh'
+QUIET_TEMPLATE_ROM = 'generated/stream/kws_quiet_template_selected.svh'
+QUIET_TEMPLATE_MANIFEST = 'generated/stream/kws_quiet_template_selected.manifest.json'
 
 
 def default_fixture(*, pcm=False, legacy=False):
@@ -66,6 +68,44 @@ def validate_schedule_selection(fixture, selected_include, *, legacy=False):
                 image_sha256=schedule["source"]["image_sha256"], include_sha256=sha(selected_include))
 
 
+def validate_quiet_template_selection(fixture, include, manifest):
+    """Bind the chosen hardware template to the same authenticated schedule."""
+    from tools.kws_stream_common import read_json, require, CAUSAL_PROFILE
+
+    schedule = read_json(fixture / 'stream_schedule.json')
+    receipt = read_json(manifest)
+    binding = receipt['binding']
+    source = schedule['source']
+    require(schedule['profile'] == CAUSAL_PROFILE and receipt['status'] == 'PASS',
+            'quiet template requires a passed receipt and a causal schedule')
+    require(binding['schedule_sha256'] == schedule['schedule_sha256'] and
+            all(binding[key] == source[key] for key in
+                ('image_sha256', 'image_manifest_sha256', 'canonical_bundle_sha256',
+                 'canonical_manifest_sha256', 'model_id', 'program_id')),
+            'quiet template differs from the fixture image or schedule')
+    model = schedule['model']
+    constants = dict(QUIET_TEMPLATE_NEXT_FRAME=model['first_full_context_input_frame'] + 1,
+                     QUIET_TEMPLATE_STATE_WORDS=schedule['allocation']['entries_per_bank'],
+                     QUIET_TEMPLATE_GAP_WORDS=model['pool_channels'],
+                     QUIET_TEMPLATE_POINTERS=len(schedule['tensors']))
+    require(receipt['next_frame'] == constants['QUIET_TEMPLATE_NEXT_FRAME'] and
+            receipt['state_bytes'] == 4*constants['QUIET_TEMPLATE_STATE_WORDS'] and
+            receipt['gap_bytes'] == 4*constants['QUIET_TEMPLATE_GAP_WORDS'] and
+            receipt['next_pointer_words'] == constants['QUIET_TEMPLATE_POINTERS'],
+            'quiet template does not match the schedule state geometry')
+    include_sha = sha(include)
+    require(receipt['files_sha256']['kws_quiet_template.svh'] == include_sha,
+            'quiet template include digest differs from the template receipt')
+    contents = include.read_text(encoding='ascii')
+    for key, value in (('IMAGE', source['image_sha256']), ('SCHEDULE', schedule['schedule_sha256'])):
+        require(f"localparam logic [255:0] QUIET_TEMPLATE_{key}_SHA256 = 256'h{value};" in contents,
+                f'quiet template ROM {key} identity differs from the fixture')
+    require(all(f'localparam int {name} = {value};' in contents for name, value in constants.items()),
+            'quiet template ROM constants differ from the fixture')
+    return dict(schedule_sha256=binding['schedule_sha256'], image_sha256=binding['image_sha256'],
+                include_sha256=include_sha, manifest_sha256=sha(manifest), next_frame=receipt['next_frame'])
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--filelist',default='rtl/kws/stream/files.f')
@@ -77,6 +117,8 @@ def main():
                          help='Override the default VB31 generated ROM')
     profile.add_argument('--legacy-profile',action='store_true',
                          help='Explicit noncausal regression ROM and default fixture')
+    p.add_argument('--quiet-template-include',type=Path,
+                   help='Explicit quiet state ROM with adjacent template manifest.json')
     p.add_argument('--timeout',type=int,default=1800)
     p.add_argument('--out',type=Path,
                    help='New output directory; a short path avoids Windows snapshot path limits')
@@ -100,6 +142,26 @@ def main():
         pcm='kws_pcm_stream_tb' in args.top, legacy=args.legacy_profile))).resolve()
     selected=(ROOT/args.schedule_include).resolve() if args.schedule_include else None
     selection=validate_schedule_selection(fixture,selected,legacy=args.legacy_profile)
+    quiet_rom=(ROOT/args.quiet_template_include).resolve() if args.quiet_template_include else None
+    quiet_manifest=quiet_rom.with_name('manifest.json') if quiet_rom is not None else None
+    if any(flag.split('=', 1)[0] == 'KWS_QUIET_TEMPLATE_SELECTED' for flag in args.define):
+        p.error('use --quiet-template-include to select and authenticate a quiet template')
+    if any(flag.split('=', 1)[0] == 'KWS_STREAM_PROFILE_VQ01' for flag in args.define):
+        p.error('use --schedule-include to select and authenticate the VQ01 schedule')
+    quiet_selection=None
+    if quiet_rom is not None:
+        if selection is None or args.legacy_profile:
+            p.error('--quiet-template-include requires a causal fixture schedule')
+        quiet_selection=validate_quiet_template_selection(fixture,quiet_rom,quiet_manifest)
+    soc_schema=ROOT/'spec/soc/kws_stream_soc_v1.json'
+    soc_schema_bytes=None
+    candidate_profile=None
+    if selected is not None and soc_schema.is_file():
+        soc_schema_bytes=soc_schema.read_bytes()
+        candidate_profile=json.loads(soc_schema_bytes).get('model_profiles',{}).get('vq01')
+    select_candidate=(candidate_profile is not None and
+                      selection['image_sha256']==candidate_profile['MODEL_IMAGE_SHA256'] and
+                      selection['schedule_sha256']==candidate_profile['MODEL_SCHEDULE_SHA256'])
     hardware_schema=ROOT/'spec/hw/kws_macro_profiles.json'
     hardware=None
     if hardware_schema.is_file():
@@ -121,6 +183,10 @@ def main():
         chosen=snap/'generated/stream/kws_stream_selected_schedule.svh'
         chosen.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(selected,chosen)
+    if quiet_rom is not None:
+        (snap/QUIET_TEMPLATE_ROM).parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(quiet_rom,snap/QUIET_TEMPLATE_ROM)
+        shutil.copy2(quiet_manifest,snap/QUIET_TEMPLATE_MANIFEST)
     sources=[]
     include_dirs=[]
     for rel in args.include_dir:
@@ -137,6 +203,9 @@ def main():
         except OSError as exc:
             raise OSError('Cannot freeze source '+str(path)+' to '+str(target)+': '+str(exc)) from exc
         for inc in re.findall(r'`include\s+"([^"]+)"',path.read_text(encoding='utf-8-sig')):
+            if inc == QUIET_TEMPLATE_ROM:
+                # Conditional include has already been frozen when selected.
+                continue
             if inc == 'generated/stream/kws_stream_selected_schedule.svh':
                 # Conditional include exists only in an explicit profile build.
                 if selected is not None:
@@ -155,15 +224,24 @@ def main():
     freeze_files(ROOT,snap,[
         'scripts/run_kws_stream_rtl.py','scripts/kws_subprocess.py',
         'scripts/run_kws_stream_validation.py',(ROOT/args.filelist).resolve().relative_to(ROOT).as_posix()])
+    if select_candidate:
+        schema_rel=soc_schema.relative_to(ROOT).as_posix()
+        freeze_files(ROOT,snap,[schema_rel])
+        if (snap/schema_rel).read_bytes()!=soc_schema_bytes:
+            raise ValueError('VQ01 profile selection changed while freezing inputs')
     if args.scenarios:freeze_files(ROOT,snap,[(ROOT/args.scenarios).resolve().relative_to(ROOT).as_posix()])
     if fixture.is_dir(): shutil.copytree(fixture,out/'fixture')
     if selection != validate_schedule_selection(
             out/'fixture',snap/'generated/stream/kws_stream_selected_schedule.svh' if selected else None,
             legacy=args.legacy_profile):
         raise ValueError('schedule selection changed while freezing inputs')
+    if quiet_selection is not None and quiet_selection != validate_quiet_template_selection(
+            out/'fixture',snap/QUIET_TEMPLATE_ROM,snap/QUIET_TEMPLATE_MANIFEST):
+        raise ValueError('quiet template selection changed while freezing inputs')
     commands=[];report={'source_hashes':tree_hashes(snap),
         'fixture_hashes':tree_hashes(out/'fixture'),
-        'schedule_selection':selection,'macro_profile':args.macro_profile,'macro_configuration':hardware,
+        'schedule_selection':selection,'quiet_template_selection':quiet_selection,
+        'macro_profile':args.macro_profile,'macro_configuration':hardware,
         'macro_schema_sha256':sha(hardware_schema) if hardware else None,'seed':args.seed,'runs':[],'passed':False,
         'status':'running'}
     report_path=out/'report.json'
@@ -183,7 +261,11 @@ def main():
             defines=['-d','KWS_STREAM_PROFILE_LEGACY']
         if selection and selection['image_sha256']=='471da8c85136cfe378605ca193ec355638417b87976414cd76b085f0c76af41f':
             defines+=['-d','KWS_STREAM_PROFILE_CAF1']
+        if select_candidate:
+            defines+=['-d','KWS_STREAM_PROFILE_VQ01']
         defines += ['-d','KWS_MACRO_PROFILE_'+args.macro_profile.upper()]
+        if quiet_selection is not None:
+            defines+=['-d','KWS_QUIET_TEMPLATE_SELECTED']
         defines += [v for name in args.define for v in ('-d',name)]
         include_opts=[v for d in include_dirs for v in ('-i',str(snap/d.relative_to(ROOT)))]
         # Keep the source list out of Windows' 8191-character .bat command limit.

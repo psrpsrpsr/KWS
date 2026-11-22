@@ -21,7 +21,7 @@ from tools import w8a8_bundle_reader as reader
 from tools.kws_abi2_reference import PackedProgram, abi, _enum_name
 from tools.kws_stream_common import (DEFAULT_BUNDLE, DEFAULT_IMAGE, DEFAULT_MANIFEST,
     DEFAULT_LOWERING, DEFAULT_OUT, FORMAT, PROFILE, CAUSAL_PROFILE, PROFILES,
-    LEGACY_SCHEMA_SHA256, StreamError, canonical_bytes,
+    LEGACY_SCHEMA_SHA256, StreamError, V3_RTL_IMAGE_IDS, canonical_bytes,
     read_json, require, seal_schedule, sha256, write_json)
 
 
@@ -242,8 +242,8 @@ def _validate_rtl_schedule(schedule: dict) -> None:
             len(schedule["tensors"]) == 70,
             "unsupported fixed production RTL topology")
     causal = schedule["profile"] == CAUSAL_PROFILE
-    v3 = (schedule['source']['model_id'], schedule['source']['program_id']) == (0x56423331, 0x56503331)
-    require(not v3 or causal, 'VB31 requires full causal semantics')
+    v3 = (schedule["source"]["model_id"], schedule["source"]["program_id"]) in V3_RTL_IMAGE_IDS
+    require(not v3 or causal, "V3 BN/ReLU images require full causal semantics")
     fixed_model = dict(decision_lag=0 if causal else 58, output_tensor_id=69,
         first_decision_input_frame=100 if causal else 158,
         first_full_context_input_frame=216, gap_sum_bits=32, gap_min_signed_bits=15,

@@ -8,7 +8,8 @@
 // common-shift INT64 reduction is performed without an intermediate A8 loss.
 // COPY remains a dedicated overlap-safe engine and is selected by the top.
 module abi2_nfu_engine #(
-  parameter bit STREAM_SUPPORT = 1'b0
+  parameter bit STREAM_SUPPORT = 1'b0,
+  parameter bit QUIET_RESTORE_SUPPORT = 1'b0
 ) (
   input  logic                                      clk_i,
   input  logic                                      rst_ni,
@@ -20,6 +21,12 @@ module abi2_nfu_engine #(
   output logic                                      cmd_ready_o,
   input  abi2_runtime_pkg::abi2_op_command_t        cmd_i,
   input  abi2_runtime_pkg::abi2_stream_context_t    stream_context_i = '0,
+
+  // The producer presents all 32 channel sums after the state SRAM commits.
+  input  logic                                      quiet_gap_restore_valid_i = 1'b0,
+  output logic                                      quiet_gap_restore_ready_o,
+  input  logic [31:0][31:0]                         quiet_gap_restore_sum_i = '0,
+  input  logic [31:0]                               quiet_gap_restore_generation_i = '0,
 
   output logic                                      packet_valid_o,
   input  logic                                      packet_ready_i,
@@ -67,6 +74,7 @@ module abi2_nfu_engine #(
   localparam int unsigned MAX_DW_WEIGHT_BYTES =
       DESC_CIN_MAX * ABI2_KERNEL_MAX * ABI2_KERNEL_MAX;
   localparam int unsigned WEIGHT_LINE_BYTES = 16;
+  localparam int unsigned QUIET_GAP_CHANNELS = 32;
   // Retain complete physical lines, including an unaligned first/last line.
   // ceil((800 + maximum 15-byte prefix) / 16) = 51 lines.
   localparam int unsigned DW_WEIGHT_CACHE_ROWS =
@@ -122,6 +130,7 @@ module abi2_nfu_engine #(
   logic gap_valid_q;
   logic [31:0] gap_generation_q;
   abi2_channel_t gap_channels_q;
+  logic quiet_gap_restore_fire;
   abi2_engine_completion_t completion_q;
   // One synchronous read/write port; no reset on the memory array or read
   // data. Every command completes its preload before any DW cache read.
@@ -485,7 +494,10 @@ module abi2_nfu_engine #(
           (acc_candidate_q[lane][32] != acc_candidate_q[lane][31]);
   end
 
-  assign cmd_ready_o = rst_ni && !cancel_c && (state_q == ST_IDLE);
+  assign quiet_gap_restore_ready_o = STREAM_SUPPORT && QUIET_RESTORE_SUPPORT &&
+      rst_ni && !cancel_c && (state_q == ST_IDLE);
+  assign quiet_gap_restore_fire = quiet_gap_restore_valid_i && quiet_gap_restore_ready_o;
+  assign cmd_ready_o = rst_ni && !cancel_c && (state_q == ST_IDLE) && !quiet_gap_restore_fire;
   assign packet_valid_o = rst_ni && !cancel_c && (state_q == ST_EMIT);
   assign completion_valid_o = rst_ni && !cancel_c &&
                               (state_q == ST_COMPLETE);
@@ -629,6 +641,14 @@ module abi2_nfu_engine #(
       // ST_ACC_COMMIT has already consumed its response. The default above
       // cancels this internal token directly, without a second SPAD drain.
       // Candidate data needs no flush clear: the next RSP overwrites it all.
+    end else if (quiet_gap_restore_fire) begin
+      // Commit values and authorizing metadata together, with cancellation
+      // taking priority over the load on this edge.
+      for (channel = 0; channel < QUIET_GAP_CHANNELS; channel = channel + 1)
+        gap_sum_q[channel] <= $signed(quiet_gap_restore_sum_i[channel]);
+      gap_valid_q <= 1'b1;
+      gap_generation_q <= quiet_gap_restore_generation_i;
+      gap_channels_q <= abi2_channel_t'(QUIET_GAP_CHANNELS);
     end else begin
       unique case (state_q)
         ST_IDLE: begin

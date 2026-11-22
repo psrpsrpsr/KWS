@@ -31,6 +31,7 @@ try:
     import gen_npu_image_v2 as image_packer
     import kws_npu_abi2 as abi
     import w8a8_bundle_reader as bundle_reader
+    from kws_stream_common import V3_RTL_IMAGE_IDS
 except ModuleNotFoundError as exc:  # pragma: no cover - installation failure
     raise RuntimeError(
         "W8A8 fixture exporter dependencies are missing; generate ABI-2 bindings first"
@@ -259,8 +260,8 @@ def build_fixture(
     v3 = golden_meta.get('deployment_profile') == 'causal_bn_relu_881616_v1'
     node_count = 69 if v3 else GRAPH_NODE_COUNT
     pre_lut_count = 0 if v3 else PRE_LUT_COUNT
-    _require(not v3 or (validated['header']['model_id'], validated['header']['program_id']) ==
-             (0x56423331, 0x56503331), 'V3 fixture image identity mismatch')
+    _require(not v3 or (validated['header']['model_id'], validated['header']['program_id'])
+             in V3_RTL_IMAGE_IDS, 'V3 fixture image identity mismatch')
     _require(
         type(sample_index) is int and 0 <= sample_index < golden_meta["num_samples"],
         "sample index is outside the golden bundle",

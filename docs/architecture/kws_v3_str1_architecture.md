@@ -1,5 +1,7 @@
 # KWS V3：STR1 持续监听架构与集成契约
 
+2026-11-22：加入 VQ01/PQ01 静音模板实验构建。音频采集及 FE 持续运行，后端在 50 个低活动帧收尾后可暂停 NN 更新，检测到活动帧后从绑定模型的只读模板恢复状态 SRAM、环指针和 GAP。真实源帧号随输出发布，休眠会形成窗口编号间隔。仅显式构建可开启该路径，生产默认仍为 VB31/VP31 连续运行。见 [实现、准确率和验收边界](../verification/kws_quiet_h51_vq01_r1_20261122/README.md)。
+
 2026-11-22：I2S 异步 FIFO 的载荷收窄为 49 位。每个槽保存会话号低 16 位、声道 1 位和原始音频槽 32 位。完整 32 位编号继续用于 I2S 状态和 STR1 结束记录。见 [FIFO 标签缩宽版本记录](../versioning/versions/kws-str1-fifo49-r1-20261122.md)。
 
 2026-11-17：合并后最终源完成Linux Questa六组真实CPU及48k门控开关对照，共9会话、705条记录；batch10/timeout/尾批/压力和WFI保持。启动sanity暴露的级联JTAG仲裁零时间循环已修复，并通过2220项参考差分。见[总结报告](../verification/kws_v3_soc_merge_fullsoc_r1_20261117/README.md)及[最终版本记录](../versioning/versions/kws-v3-soc-merge-fullsoc-r1-20261117.md)；物理CDC/STA/功耗仍未签核。

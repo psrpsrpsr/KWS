@@ -2,6 +2,11 @@
 `include "tb/v1/models/abi2_cim_macro_model.sv"
 module kws_soc_top_tb;
   import kws_soc_pkg::*;
+`ifdef KWS_SOC_TOP_QUIET_TEST
+  localparam bit QUIET_TEST = 1'b1;
+`else
+  localparam bit QUIET_TEST = 1'b0;
+`endif
   logic clk_i;
   logic rst_ni;
   logic flush_i;
@@ -149,7 +154,8 @@ module kws_soc_top_tb;
   logic i2s_active_i;
   logic i2s_fault_i;
   logic i2s_attached_o;
-  abi2_kws_axi_top u_dut(
+  abi2_kws_axi_top #(.QUIET_ENABLE(QUIET_TEST), .QUIET_ON_SUM(-14'sd2200),
+                    .QUIET_OFF_SUM(-14'sd2240)) u_dut(
     .clk_i(clk_i),
     .rst_ni(rst_ni),
     .flush_i(flush_i),
@@ -326,8 +332,12 @@ module kws_soc_top_tb;
   logic [63:0] memory[0:8191];
   logic [31:0] weight0[512],weight1[512],weight2[512],weight3[512];
   logic [127:0] param0[512],param1[512],param2[512],param3[512];
-  logic [7:0] lut[3072],features[12000],gold_logits[2400];
-  logic [15:0] pcm_mem[48000];
+  logic [7:0] lut[3072],features[16384],gold_logits[3072];
+  logic [15:0] pcm_mem[65536];
+  logic [31:0] quiet_counts[8],quiet_windows[256];
+  logic [7:0] quiet_startup[256];
+  logic signed [15:0] quiet_thresholds[2];
+  int unsigned peak_skips=0,peak_restores=0;
   string fixture,mempath;
   logic aw_active=0,ar_active=0;
   logic [31:0] wa_q,ra_q;
@@ -345,6 +355,10 @@ module kws_soc_top_tb;
   assign cu_arready_i=rst_ni&&!cu_rvalid_i&&cycles%4==0;
   always @(posedge clk_i) if(rst_ni)begin
     cycles<=cycles+1;
+    if(QUIET_TEST)begin
+      if(u_dut.u_core.quiet_skipped_frames_o>peak_skips)peak_skips<=u_dut.u_core.quiet_skipped_frames_o;
+      if(u_dut.u_core.quiet_restores_o>peak_restores)peak_restores<=u_dut.u_core.quiet_restores_o;
+    end
     if(m_axi_awvalid&&m_axi_awready)begin
       if(m_axi_awaddr[63:32]!=0||m_axi_awaddr<64'h1c010000||m_axi_awaddr>=64'h1c020000||m_axi_awsize!=3||m_axi_awburst!=1)
         $fatal(1,"illegal AW %h",m_axi_awaddr);
@@ -530,9 +544,26 @@ module kws_soc_top_tb;
     if($value$plusargs("SAMPLES=%d",sample_count))begin end
     if($value$plusargs("MIXED=%d",mixed))begin end
     if($value$plusargs("CANCEL=%d",cancel_mode))begin end
-    mempath=$sformatf("%s/pcm_fixture/pcm.mem",fixture);$readmemh(mempath,pcm_mem);
-    mempath=$sformatf("%s/pcm_fixture/feature.mem",fixture);$readmemh(mempath,features);
-    mempath=$sformatf("%s/pcm_fixture/logits.mem",fixture);$readmemh(mempath,gold_logits);
+    if(QUIET_TEST)begin
+      if(cancel_mode!=0)$fatal(1,"quiet PCM fixture requires a complete session");
+      mempath=$sformatf("%s/quiet_pcm_counts.mem",fixture);$readmemh(mempath,quiet_counts);
+      mempath=$sformatf("%s/quiet_pcm_thresholds.mem",fixture);$readmemh(mempath,quiet_thresholds);
+      if(quiet_thresholds[0]!==-16'sd2200||quiet_thresholds[1]!==-16'sd2240||
+         (^quiet_counts[0])===1'bx||(^quiet_counts[1])===1'bx||(^quiet_counts[3])===1'bx||
+         quiet_counts[0]==0||quiet_counts[0]>$size(pcm_mem)||
+         quiet_counts[1]==0||quiet_counts[1]>$size(features)/40||
+         quiet_counts[3]==0||quiet_counts[3]>$size(quiet_windows))$fatal(1,"invalid quiet PCM fixture");
+      sample_count=quiet_counts[0];
+      mempath=$sformatf("%s/quiet_pcm_samples.mem",fixture);$readmemh(mempath,pcm_mem,0,sample_count-1);
+      mempath=$sformatf("%s/quiet_pcm_features.mem",fixture);$readmemh(mempath,features,0,quiet_counts[1]*40-1);
+      mempath=$sformatf("%s/quiet_pcm_logits.mem",fixture);$readmemh(mempath,gold_logits,0,quiet_counts[3]*12-1);
+      mempath=$sformatf("%s/quiet_pcm_windows.mem",fixture);$readmemh(mempath,quiet_windows,0,quiet_counts[3]-1);
+      mempath=$sformatf("%s/quiet_pcm_startup.mem",fixture);$readmemh(mempath,quiet_startup,0,quiet_counts[3]-1);
+    end else begin
+      mempath=$sformatf("%s/pcm_fixture/pcm.mem",fixture);$readmemh(mempath,pcm_mem);
+      mempath=$sformatf("%s/pcm_fixture/feature.mem",fixture);$readmemh(mempath,features);
+      mempath=$sformatf("%s/pcm_fixture/logits.mem",fixture);$readmemh(mempath,gold_logits);
+    end
     repeat(5)@(negedge clk_i);rst_ni=1;
     read32(CSR_VERSION,rd32);check(rd32==ABI_VERSION,"STR1 ABI");
     load_model();
@@ -543,7 +574,7 @@ module kws_soc_top_tb;
     cu_task_generation_i=1;cu_task_flags_i=0;submit();consume(ERR_DESCRIPTOR);
     memory[0]={ABI_VERSION,DESC_MAGIC};memory[1]={32'd0,DESC_BYTES};memory[2]={PROGRAM_ID,MODEL_ID};
     memory[3]={SAMPLE_RATE,32'd1};memory[4]=0;
-    memory[5]=64'h1c011000;memory[6]={32'h1c010080,32'd16};memory[7]={32'(sample_count),32'd0};
+    memory[5]=64'h1c011000;memory[6]={32'h1c010080,QUIET_TEST?32'd256:32'd16};memory[7]={32'(sample_count),32'd0};
     memory[8]=0;
     memory[16]={32'd12,32'd1};memory[17]=0;
     cu_task_seq_i=12;cu_task_id_i=32;cu_task_generation_i=1;
@@ -583,14 +614,22 @@ module kws_soc_top_tb;
     else check(memory[19][31:0]<sample_count,"cancel stopped PCM consumption");
     check(memory[18][63:32]==(cancel_mode==0?STATUS_STOPPED:(cancel_mode==3?STATUS_FAILED:STATUS_ABORTED)),"final status");
     decision_count=memory[18][31:0];
+    if(QUIET_TEST)begin
+      check(feature_bytes==quiet_counts[1]*40,"quiet FE feature coverage");
+      check(decision_count==quiet_counts[3],"quiet decision count");
+      check(peak_skips==quiet_counts[4]&&peak_restores==quiet_counts[5],"quiet sleep/restore coverage");
+    end
     if(sample_count>=16416)check(decision_count>0,"real PCM produced logits");
     for(integer n=0;n<decision_count;n++)begin
       check(memory[512+4*n]=={32'd1,32'd12},"record generation/sequence");
+      if(QUIET_TEST)
+        check(memory[513+4*n]=={24'd0,quiet_startup[n],quiet_windows[n]},"quiet record window/startup");
       for(integer b=0;b<12;b++)check(memory[514+4*n+b/8][(b%8)*8+:8]===gold_logits[n*12+b],"golden logits");
     end
     if(cancel_mode==0)check(feature_bytes>0,"real FE numerical checks");
 
 
+    if(QUIET_TEST)$display("SOC_QUIET skips=%0d restores=%0d thresholds=-2200/-2240",peak_skips,peak_restores);
     $display("kws_soc_top_tb PASS samples=%0d cancel=%0d feature_bytes=%0d decisions=%0d checks=%0d cycles=%0d",sample_count,cancel_mode,feature_bytes,decision_count,checks,cycles);$finish;
   end
   initial begin #300000000;$fatal(1,"watchdog task=%d session=%d resource=%d fe=%d core=%d slots=%d count=%d sample=%d err=%h",u_dut.task_state_q,u_dut.u_session.state_q,u_dut.u_session.u_resource.step_q,u_dut.u_session.fe_phase,u_dut.backend_phase_i,u_dut.u_session.fmt_slots,source_count,u_dut.stream_samples,u_dut.stream_error);end

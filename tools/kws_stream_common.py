@@ -27,6 +27,12 @@ class StreamError(ValueError):
     """A stream input, state transition or companion contract is invalid."""
 
 
+# The fine-tuned profile uses the same V3 BN/ReLU, zero-LUT hardware topology.
+# Selecting its ROM and identity is explicit; VB31 remains the default.
+QUIET_RTL_IMAGE_IDS = (0x56513031, 0x50513031)  # VQ01/PQ01
+V3_RTL_IMAGE_IDS = frozenset({(0x56423331, 0x56503331), QUIET_RTL_IMAGE_IDS})
+
+
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise StreamError(message)

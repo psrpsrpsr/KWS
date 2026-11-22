@@ -13,7 +13,11 @@ module abi2_kws_axi_top #(
   parameter logic [31:0] PER_CG_MASK = 32'hffff_ffff,
   parameter logic [15:0] PER_RESOURCE_MASK = 16'hffff,
   parameter logic [31:0] UDMA_ACTIVE_SLOT_MASK = 32'hffff_ffff,
-  parameter integer N_UDMA_PERIPHS = 32
+  parameter integer N_UDMA_PERIPHS = 32,
+  parameter bit QUIET_ENABLE = 1'b0,
+  parameter logic signed [13:0] QUIET_ON_SUM = -14'sd4776,
+  parameter logic signed [13:0] QUIET_OFF_SUM = -14'sd4816,
+  parameter integer QUIET_FIFO_DEPTH = 4
 ) (
   input  logic                                      clk_i,
   input  logic                                      rst_ni,
@@ -545,7 +549,8 @@ module abi2_kws_axi_top #(
   );
 
   // V3 has one streaming core: no finite activation SPAD, descriptor RAM or finite DMA.
-  kws_npu_stream_top u_core (
+  kws_npu_stream_top #(.QUIET_ENABLE(QUIET_ENABLE),.QUIET_ON_SUM(QUIET_ON_SUM),
+    .QUIET_OFF_SUM(QUIET_OFF_SUM),.QUIET_FIFO_DEPTH(QUIET_FIFO_DEPTH)) u_core (
     .clk_i(clk_i),
     .rst_ni(rst_ni),
     .flush_i(safe_flush),

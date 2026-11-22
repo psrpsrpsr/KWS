@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // Fixed production schedule. One frame and one node in flight; frame input
 // and results have independent framing. STOP drops the unsupported tail.
-module kws_stream_ctrl (
+module kws_stream_ctrl #(parameter bit QUIET_RESTORE_SUPPORT=1'b0) (
   input logic clk_i,rst_ni,flush_i,
   input logic start_valid_i,output logic start_ready_o,
   input logic [31:0] session_id_i,input logic model_ready_i,
@@ -33,7 +33,15 @@ module kws_stream_ctrl (
   input logic [3:0][7:0] io_rd_data_i,input logic io_rd_error_i,
   input logic memory_pending_i,
   output logic [31:0] trace_frame_o,output logic [6:0] trace_node_o,
-  output logic trace_frame_commit_o
+  output logic trace_frame_commit_o,
+  input logic quiet_restore_valid_i=1'b0,
+  output logic quiet_restore_ready_o,
+  input logic [31:0] quiet_restore_frame_i='0,
+  input logic [69:0][12:0] quiet_restore_next_base_i='0,
+  output logic [31:0] quiet_generation_o,
+  input logic [7:0] quiet_fault_status_i=8'h00,
+  input logic quiet_stop_partial_i=1'b0,
+  output logic quiet_ingress_open_o
 );
   import kws_npu_abi2_pkg::*;
   import abi2_runtime_pkg::*;
@@ -48,9 +56,14 @@ module kws_stream_ctrl (
   logic [1:0] result_group_q;
   logic [127:0] result_q;
   logic [31:0] generation_q,frame_q,frame_cycles_q;
+  logic [31:0] source_frame_q,next_source_frame_q;
+  logic source_resync_q;
+  logic source_ok;
   logic [6:0] node_q;
   logic [12:0] next_base_q [0:STREAM_TENSOR_COUNT-1];
   logic stop_q,abort_q;
+  logic abort_pending;
+  logic [7:0] abort_status;
   abi2_decoded_descriptor_t decoded;
   logic decoded_valid;
   logic [7:0] decoded_error;
@@ -118,12 +131,25 @@ module kws_stream_ctrl (
   assign cmd_valid_o=rst_ni&&!flush_i&&(state_q==NODE_CMD);
   assign retire_ready_o=(state_q==NODE_WAIT)||(state_q==DRAIN);
   assign cancel_o=state_q==CANCEL_PULSE;
-  assign input_ready_o=rst_ni&&!flush_i&&!stop_q&&!abort_q&&!abort_i&&!stop_i&&
-    ((state_q==FRAME_WAIT)||(state_q==FRAME_RX));
+  assign abort_status=QUIET_RESTORE_SUPPORT&&quiet_fault_status_i!=8'h00 ? quiet_fault_status_i : 8'h02;
+  assign abort_pending=abort_q||abort_i||(QUIET_RESTORE_SUPPORT&&quiet_fault_status_i!=8'h00);
+  // The active range begins only after preflight approval and ends before cancel/drain.
+  assign quiet_ingress_open_o=QUIET_RESTORE_SUPPORT&&rst_ni&&!flush_i&&!abort_pending&&
+    !stop_i&&!stop_q&&(state_q>=FRAME_WAIT)&&(state_q<=FRAME_COMMIT);
+  assign input_ready_o=rst_ni&&!flush_i&&!stop_q&&!abort_pending&&!stop_i&&
+    ((state_q==FRAME_WAIT)||(state_q==FRAME_RX))&&!(QUIET_RESTORE_SUPPORT&&quiet_restore_valid_i);
+  assign quiet_restore_ready_o=quiet_ingress_open_o&&
+    (state_q==FRAME_WAIT)&&execute_quiescent_i&&!execute_busy_i&&
+    !preflight_busy_i&&!memory_pending_i;
+  assign quiet_generation_o=generation_q;
+  assign source_ok=QUIET_RESTORE_SUPPORT ?
+    ((beat_q!=0) ? (input_frame_i==source_frame_q) :
+       (source_resync_q ? (input_frame_i>next_source_frame_q) : (input_frame_i==next_source_frame_q))) :
+    (input_frame_i==frame_q);
   assign output_valid_o=rst_ni&&!flush_i&&((state_q==RESULT_LOW)||(state_q==RESULT_HIGH));
   assign output_data_o=(state_q==RESULT_HIGH)?result_q[127:64]:result_q[63:0];
   assign output_last_o=state_q==RESULT_HIGH;
-  assign output_window_end_o=frame_q-STREAM_LAG;
+  assign output_window_end_o=(QUIET_RESTORE_SUPPORT ? source_frame_q : frame_q)-STREAM_LAG;
   assign output_startup_context_o=frame_q<32'(STREAM_FIRST_FULL_CONTEXT_INPUT_FRAME);
   assign io_wr_valid_o=rst_ni&&!flush_i&&(state_q==INPUT_WRITE);
   assign io_wr_lanes_o=4'b0001;
@@ -144,6 +170,7 @@ module kws_stream_ctrl (
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if(!rst_ni) begin
       state_q<=IDLE;generation_q<=0;session_id_o<=0;frame_q<=0;node_q<=0;
+      source_frame_q<=0;next_source_frame_q<=0;source_resync_q<=0;
       beat_q<=0;input_element_q<=0;result_group_q<=0;result_q<=0;
       stop_q<=0;abort_q<=0;status_o<=0;frames_committed_o<=0;decisions_o<=0;
       max_frame_cycles_o<=0;frame_cycles_q<=0;cmd_o<='0;context_o<='0;trace_frame_commit_o<=0;
@@ -158,6 +185,7 @@ module kws_stream_ctrl (
       case(state_q)
         IDLE: if(start_valid_i&&start_ready_o) begin
           session_id_o<=session_id_i;generation_q<=generation_q+1;frame_q<=0;node_q<=0;
+          source_frame_q<=0;next_source_frame_q<=0;source_resync_q<=0;
           frames_committed_o<=0;decisions_o<=0;max_frame_cycles_o<=0;frame_cycles_q<=0;
           stop_q<=0;abort_q<=0;status_o<=0;beat_q<=0;result_q<=0;
           for(integer t=0;t<STREAM_TENSOR_COUNT;t=t+1) next_base_q[t]<=13'(stream_tensor_base(t));
@@ -166,20 +194,30 @@ module kws_stream_ctrl (
         end
         PREFLIGHT_START: if(preflight_ready_i) state_q<=PREFLIGHT_WAIT;
         PREFLIGHT_WAIT: begin
-          if(abort_q||abort_i) fail(8'h02);
+          if(abort_pending) fail(abort_status);
           else if(preflight_result_valid_i) begin
             if(!preflight_approved_i) fail(8'h03);else state_q<=FRAME_WAIT;
           end
         end
         FRAME_WAIT,FRAME_RX: begin
-          if(abort_q||abort_i) fail(8'h02);
+          if(abort_pending) fail(abort_status);
           else if(stop_q||stop_i) begin
-            if(state_q==FRAME_RX) fail(8'h04);else state_q<=DONE;
+            if(state_q==FRAME_RX||(QUIET_RESTORE_SUPPORT&&quiet_stop_partial_i))
+              fail(8'h04);
+            else state_q<=DONE;
+          end else if(quiet_restore_valid_i&&quiet_restore_ready_o) begin
+            frame_q<=quiet_restore_frame_i;
+            source_resync_q<=1'b1;
+            for(integer t=0;t<STREAM_TENSOR_COUNT;t=t+1) next_base_q[t]<=quiet_restore_next_base_i[t];
           end else if(input_valid_i&&input_ready_o) begin
-            if(input_frame_i!=frame_q||input_last_i!=(beat_q==4)) fail(8'h04);
+            if(!source_ok||input_last_i!=(beat_q==4)) fail(8'h04);
             else begin
               for(integer b=0;b<8;b=b+1) frame_data_q[int'(beat_q)*8+b]<=input_data_i[b*8+:8];
-              if(beat_q==0) frame_cycles_q<=0;
+              if(beat_q==0) begin
+                frame_cycles_q<=0;
+                source_frame_q<=input_frame_i;
+                source_resync_q<=0;
+              end
               if(beat_q==4) begin beat_q<=0;input_element_q<=0;state_q<=INPUT_WRITE;end
               else begin beat_q<=beat_q+1;state_q<=FRAME_RX;end
             end
@@ -188,14 +226,14 @@ module kws_stream_ctrl (
         INPUT_WRITE: if(io_wr_ready_i) state_q<=INPUT_ACK;
         INPUT_ACK: if(io_wr_commit_i||io_wr_error_i) begin
           if(io_wr_error_i) fail(8'h05);
-          else if(abort_q||abort_i) fail(8'h02);
+          else if(abort_pending) fail(abort_status);
           else if(input_element_q==39) begin
             next_base_q[0]<=advance_base(0);
             node_q<=0;state_q<=NODE_PREP;
           end else begin input_element_q<=input_element_q+1;state_q<=INPUT_WRITE;end
         end
         NODE_PREP: begin
-          if(abort_q||abort_i) fail(8'h02);
+          if(abort_pending) fail(abort_status);
           else if(!decoded_valid) fail(8'h06);
           else if(frame_q<32'(stream_node_lag(int'(node_q))) ||
                   (int'(node_q)==STREAM_FC_STEP&&frame_q<32'(STREAM_FIRST_DECISION_INPUT_FRAME))) begin
@@ -205,7 +243,7 @@ module kws_stream_ctrl (
         end
         NODE_CMD: if(cmd_ready_i) state_q<=NODE_WAIT;
         NODE_WAIT: begin
-          if(abort_q||abort_i) fail(8'h02);
+          if(abort_pending) fail(abort_status);
           else if(retire_valid_i) begin
             if(retire_i.error_class!=ABI2_RUNTIME_ERROR_NONE || retire_i.descriptor_index!=node_q || retire_i.op_tag!=node_q ||
                retire_i.job_id!=session_id_o[15:0] || retire_i.produced_count!=cmd_o.descriptor.expected_output_count) fail(8'h07);
@@ -219,7 +257,7 @@ module kws_stream_ctrl (
         RESULT_READ: if(io_rd_ready_i) state_q<=RESULT_WAIT;
         RESULT_WAIT: if(io_rd_valid_i) begin
           if(io_rd_error_i) fail(8'h05);
-          else if(abort_q||abort_i) fail(8'h02);
+          else if(abort_pending) fail(abort_status);
           else begin
             result_q[int'(result_group_q)*32+:32]<=io_rd_data_i;
             if(result_group_q==2) state_q<=RESULT_LOW;
@@ -231,11 +269,12 @@ module kws_stream_ctrl (
         FRAME_COMMIT: begin
           // All node writes (and any published result packet) have retired.
           // Count this complete frame even when cancel arrives at the boundary.
-          if(frame_q==32'hffffffff) fail(8'h08);
+          if((QUIET_RESTORE_SUPPORT ? source_frame_q : frame_q)==32'hffffffff || frame_q==32'hffffffff) fail(8'h08);
           else begin
             frames_committed_o<=frames_committed_o+1;frame_q<=frame_q+1;trace_frame_commit_o<=1;
+            next_source_frame_q<=source_frame_q+1;
             if(frame_cycles_q>max_frame_cycles_o) max_frame_cycles_o<=frame_cycles_q;
-            if(abort_q||abort_i) fail(8'h02);else state_q<=FRAME_WAIT;
+            if(abort_pending) fail(abort_status);else state_q<=FRAME_WAIT;
           end
         end
         CANCEL_PULSE: state_q<=DRAIN;

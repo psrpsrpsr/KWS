@@ -18,4 +18,5 @@ rtl/kws/compute/abi2_copy_engine.sv
 rtl/kws/compute/abi2_execute_fabric.sv
 rtl/kws/stream/kws_stream_state_store.sv
 rtl/kws/stream/kws_stream_ctrl.sv
+rtl/kws/stream/kws_quiet_frame_gate.sv
 rtl/kws/stream/kws_npu_stream_top.sv

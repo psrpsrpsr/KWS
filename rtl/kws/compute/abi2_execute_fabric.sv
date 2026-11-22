@@ -11,7 +11,8 @@
 // identity and value counts at both boundaries, and only then returns one
 // completion to the sequencer.
 module abi2_execute_fabric #(
-  parameter bit STREAM_SUPPORT = 1'b0
+  parameter bit STREAM_SUPPORT = 1'b0,
+  parameter bit QUIET_RESTORE_SUPPORT = 1'b0
 ) (
   input  logic                                      clk_i,
   input  logic                                      rst_ni,
@@ -25,6 +26,12 @@ module abi2_execute_fabric #(
   output logic                                      cmd_ready_o,
   input  abi2_runtime_pkg::abi2_op_command_t        cmd_i,
   input  abi2_runtime_pkg::abi2_stream_context_t    stream_context_i = '0,
+
+  // Restore the complete VB31 streaming GAP state between commands.
+  input  logic                                      quiet_gap_restore_valid_i = 1'b0,
+  output logic                                      quiet_gap_restore_ready_o,
+  input  logic [31:0][31:0]                         quiet_gap_restore_sum_i = '0,
+  input  logic [31:0]                               quiet_gap_restore_generation_i = '0,
 
   output logic                                      retire_valid_o,
   input  logic                                      retire_ready_i,
@@ -282,6 +289,8 @@ module abi2_execute_fabric #(
   logic active_failure_c;
   abi2_runtime_error_class_e active_failure_class_c;
   logic [7:0] active_failure_detail_c;
+  logic quiet_gap_restore_request;
+  logic nfu_quiet_gap_restore_ready;
 
   always_comb begin
     unique case (cmd_i.descriptor.opcode)
@@ -314,11 +323,15 @@ module abi2_execute_fabric #(
   assign children_quiet_c = !nfu_busy && !cim_busy && !copy_busy_c &&
                             !postop_busy && !commit_busy;
   assign launch_clean_c = children_quiet_c && resources_quiet_c;
+  assign quiet_gap_restore_request = STREAM_SUPPORT && QUIET_RESTORE_SUPPORT &&
+      quiet_gap_restore_valid_i;
+  assign quiet_gap_restore_ready_o = STREAM_SUPPORT && QUIET_RESTORE_SUPPORT &&
+      quiescent_o && !child_flush_c && nfu_quiet_gap_restore_ready;
 
   always_comb begin
     cmd_ready_o = 1'b0;
     if (rst_ni && !flush_i && !abort_i && (state_q == ST_IDLE) &&
-        launch_clean_c) begin
+        launch_clean_c && !quiet_gap_restore_request) begin
       unique case (incoming_route_c)
         ROUTE_NFU:  cmd_ready_o = nfu_cmd_ready && postop_cmd_ready;
         ROUTE_CIM:  cmd_ready_o = cim_cmd_ready && postop_cmd_ready;
@@ -588,11 +601,18 @@ module abi2_execute_fabric #(
                        (state_q == ST_IDLE) && launch_clean_c;
   assign busy_o = (state_q != ST_IDLE) || !launch_clean_c;
 
-  abi2_nfu_engine #(.STREAM_SUPPORT(STREAM_SUPPORT)) u_nfu (
+  abi2_nfu_engine #(
+    .STREAM_SUPPORT(STREAM_SUPPORT),
+    .QUIET_RESTORE_SUPPORT(QUIET_RESTORE_SUPPORT)
+  ) u_nfu (
     .clk_i(clk_i), .rst_ni(rst_ni), .flush_i(child_flush_c),
     .hard_flush_i(flush_i),
     .cmd_valid_i(nfu_cmd_valid), .cmd_ready_o(nfu_cmd_ready), .cmd_i(cmd_i),
     .stream_context_i(stream_context_i),
+    .quiet_gap_restore_valid_i(quiet_gap_restore_request && quiescent_o && !child_flush_c),
+    .quiet_gap_restore_ready_o(nfu_quiet_gap_restore_ready),
+    .quiet_gap_restore_sum_i(quiet_gap_restore_sum_i),
+    .quiet_gap_restore_generation_i(quiet_gap_restore_generation_i),
     .packet_valid_o(nfu_packet_valid), .packet_ready_i(nfu_packet_ready),
     .packet_o(nfu_packet), .resadd_branch0_o(nfu_resadd_branch0),
     .resadd_branch1_o(nfu_resadd_branch1),

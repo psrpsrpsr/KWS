@@ -94,7 +94,8 @@ module kws_npu_stream_tb;
     integer fd;
     begin fd=$fopen(path,"r");if(fd==0)$fatal(1,"missing fixture %s",path);$fclose(fd);end
   endtask
-  kws_npu_stream_top u_dut(.*);
+  kws_npu_stream_top u_dut(.quiet_override_i(1'b0),.quiet_activity_i(2'd0),
+    .quiet_sleeping_o(),.quiet_skipped_frames_o(),.quiet_restores_o(),.quiet_restore_max_cycles_o(),.*);
   abi2_cim_macro_model u_macro_model (
     .clk_i(clk_i),.rst_ni(rst_ni),.cim_en_i(macro_cim_en_o),
     .cim_row_addr_i(macro_cim_row_addr_o),.xin_i(macro_xin_o),

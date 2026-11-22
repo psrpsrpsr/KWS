@@ -2,7 +2,7 @@
 // ABI2 NPU integration; STR1_SESSION_ABI_VERSION is the session wire version.
 // ABI_VERSION is a retained compatibility name, not the model ABI.
 package kws_soc_pkg;
-  localparam logic [255:0] SCHEMA_SHA256 = 256'hd02401ddefdcb3809d4105b627c7e742c86930279597529acafbb180d8e5ada8;
+  localparam logic [255:0] SCHEMA_SHA256 = 256'h2adb57b47bc3836625196fc6d2aa69c452e0892d6f8e3a55722bc64d9bcac72f;
   localparam logic [31:0] ABI_VERSION = 32'h00010001;
   localparam logic [31:0] TASK_FLAG_STREAM = 32'h00000001;
   localparam logic [31:0] AUDIO_CAP_STREAM = 32'h00000002;
@@ -163,6 +163,13 @@ package kws_soc_pkg;
   localparam logic [31:0] MODEL_LUT_BYTES = 32'h00000c00;
   localparam logic [255:0] MODEL_IMAGE_SHA256 = 256'h471da8c85136cfe378605ca193ec355638417b87976414cd76b085f0c76af41f;
   localparam logic [255:0] MODEL_SCHEDULE_SHA256 = 256'h500423b0d59b9b02c6f51ecd397f355fbf75f3b6149d0c26a22d2eb67a612be0;
+`elsif KWS_STREAM_PROFILE_VQ01
+  localparam logic [31:0] MODEL_ID = 32'h56513031;
+  localparam logic [31:0] PROGRAM_ID = 32'h50513031;
+  localparam logic [31:0] MODEL_PARAMETER_RECORDS = 32'h00000370;
+  localparam logic [31:0] MODEL_LUT_BYTES = 32'h00000000;
+  localparam logic [255:0] MODEL_IMAGE_SHA256 = 256'hc81c8decb9983364ef1d70c817dc068f4fe4d989061c252073ec94c8e5407cb7;
+  localparam logic [255:0] MODEL_SCHEDULE_SHA256 = 256'haa4f4ac31aefd92e71dfadc34f6930f0be236958e059fe7f9a9b518df32f7b38;
 `else
   localparam logic [31:0] MODEL_ID = 32'h56423331;
   localparam logic [31:0] PROGRAM_ID = 32'h56503331;

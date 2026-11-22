@@ -24,6 +24,7 @@ rtl/kws/compute/abi2_execute_fabric.sv
 rtl/v1/abi2/abi2_kws_job_controller.sv
 rtl/v1/abi2/abi2_kws_core.sv
 rtl/kws/stream/kws_stream_state_store.sv
+rtl/kws/stream/kws_quiet_frame_gate.sv
 rtl/kws/stream/kws_stream_ctrl.sv
 rtl/kws/stream/kws_npu_stream_top.sv
 rtl/kws/frontend/kws_fe_mul32.sv

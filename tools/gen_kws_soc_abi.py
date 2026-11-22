@@ -30,10 +30,15 @@ def outputs(root=ROOT):
         sv.append(f"  localparam logic [255:0] {name} = 256'h{value};")
         c.append(f'#define KWS_{name} "{value}"')
     if 'model_profiles' in spec:
-        sv.append('`ifdef KWS_STREAM_PROFILE_CAF1')
-        c.append('#ifdef KWS_MODEL_CAF1')
-        for index,key in enumerate(('caf1','vb31')):
-            if index:sv.append('`else');c.append('#else')
+        for key, sv_branch, c_branch in (
+            ('caf1', '`ifdef KWS_STREAM_PROFILE_CAF1', '#ifdef KWS_MODEL_CAF1'),
+            ('vq01', '`elsif KWS_STREAM_PROFILE_VQ01', '#elif defined(KWS_MODEL_VQ01)'),
+            ('vb31', '`else', '#else'),
+        ):
+            if key == 'vq01' and key not in spec['model_profiles']:
+                continue
+            sv.append(sv_branch)
+            c.append(c_branch)
             for name,value in spec['model_profiles'][key].items():
                 if isinstance(value,int):
                     sv.append(f"  localparam logic [31:0] {name} = 32'h{value:08x};")

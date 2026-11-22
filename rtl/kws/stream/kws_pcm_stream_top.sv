@@ -3,7 +3,12 @@
 // STOP drains complete real frontend frames before stopping the NPU. ABORT
 // cancels computation, but consumes a frontend packet already being published;
 // the NPU itself owns completion of any two-beat logits packeto'w's already offered.
-module kws_pcm_stream_top (
+module kws_pcm_stream_top #(
+  parameter bit QUIET_ENABLE=1'b0,
+  parameter logic signed [13:0] QUIET_ON_SUM=-14'sd4776,
+  parameter logic signed [13:0] QUIET_OFF_SUM=-14'sd4816,
+  parameter integer QUIET_FIFO_DEPTH=4
+) (
   input logic clk_i,rst_ni,flush_i,
   input logic start_valid_i,output logic start_ready_o,input logic [31:0] session_id_i,
   input logic model_ready_i,input logic [255:0] model_image_sha256_i,
@@ -232,7 +237,8 @@ module kws_pcm_stream_top (
     .done_valid_o(fe_done_valid),.done_ready_i(fe_done_ready),.done_status_o(fe_status),
     .done_session_id_o(fe_session),.frames_emitted_o(fe_emitted),.pcm_level_o(fe_pcm_level)
   );
-  kws_npu_stream_top u_npu (
+  kws_npu_stream_top #(.QUIET_ENABLE(QUIET_ENABLE),.QUIET_ON_SUM(QUIET_ON_SUM),
+    .QUIET_OFF_SUM(QUIET_OFF_SUM),.QUIET_FIFO_DEPTH(QUIET_FIFO_DEPTH)) u_npu (
     .clk_i(clk_i),.rst_ni(rst_ni),.flush_i(flush_i),
     .start_valid_i(npu_start_valid),.start_ready_o(npu_start_ready),.session_id_i(session_q),
     .model_ready_i(model_ready_q),.model_image_sha256_i(model_sha_q),

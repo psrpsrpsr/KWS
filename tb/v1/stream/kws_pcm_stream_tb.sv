@@ -4,6 +4,20 @@ module kws_pcm_stream_tb;
   import kws_npu_abi2_pkg::*;
   import abi2_runtime_pkg::*;
   `include "rtl/kws/stream/kws_stream_profile.svh"
+`ifdef KWS_QUIET_PCM_TEST
+  localparam bit QUIET_TEST = 1'b1;
+`else
+  localparam bit QUIET_TEST = 1'b0;
+`endif
+`ifdef KWS_QUIET_PCM_TIGHT_SUMS
+  localparam logic signed [13:0] QUIET_TEST_ON_SUM = -14'sd2200;
+  localparam logic signed [13:0] QUIET_TEST_OFF_SUM = -14'sd2240;
+  localparam bit QUIET_THRESHOLDS_REQUIRED = 1'b1;
+`else
+  localparam logic signed [13:0] QUIET_TEST_ON_SUM = -14'sd4776;
+  localparam logic signed [13:0] QUIET_TEST_OFF_SUM = -14'sd4816;
+  localparam bit QUIET_THRESHOLDS_REQUIRED = 1'b0;
+`endif
   logic clk_i,rst_ni,flush_i;
   logic start_valid_i;
   logic start_ready_o;
@@ -74,6 +88,11 @@ module kws_pcm_stream_tb;
   logic [7:0] lut_mem[3072],input_mem[14400],logit_mem[4320],column_data[2000000];
   logic [127:0] column_meta[25000];
   logic [31:0] counts[4],pcm_counts[4];
+  logic [31:0] quiet_counts[8],quiet_windows[360];
+  logic [7:0] quiet_startup[360];
+  logic signed [15:0] quiet_thresholds[2];
+  logic [31:0] quiet_skipped,quiet_restores,quiet_restore_cycles;
+  bit quiet_counters_captured;
   logic pcm_valid_i,pcm_ready_o;
   logic [15:0] pcm_i,pcm_mem[64000];
   logic [5:0] npu_phase_o;
@@ -106,7 +125,8 @@ module kws_pcm_stream_tb;
     integer fd;
     begin fd=$fopen(path,"r");if(fd==0)$fatal(1,"missing fixture %s",path);$fclose(fd);end
   endtask
-  kws_pcm_stream_top u_dut(.*);
+  kws_pcm_stream_top #(.QUIET_ENABLE(QUIET_TEST), .QUIET_ON_SUM(QUIET_TEST_ON_SUM),
+    .QUIET_OFF_SUM(QUIET_TEST_OFF_SUM)) u_dut(.*);
   abi2_cim_macro_model u_macro_model (
     .clk_i(clk_i),.rst_ni(rst_ni),.cim_en_i(macro_cim_en_o),
     .cim_row_addr_i(macro_cim_row_addr_o),.xin_i(macro_xin_o),
@@ -132,6 +152,14 @@ module kws_pcm_stream_tb;
         $fatal(1,"held result payload changed");
       held_output=output_valid_o&&!output_ready_i&&!flush_i;
       held_payload={output_data_o,output_last_o,output_window_end_o,output_startup_context_o};
+      // The PCM wrapper acknowledges child completion before exposing its
+      // terminal status. Take the child counters on that internal handshake.
+      if(QUIET_TEST&&score_enable&&u_dut.npu_done_fire) begin
+        quiet_skipped=u_dut.u_npu.quiet_skipped_frames_o;
+        quiet_restores=u_dut.u_npu.quiet_restores_o;
+        quiet_restore_cycles=u_dut.u_npu.quiet_restore_max_cycles_o;
+        quiet_counters_captured=1;
+      end
       if(pcm_valid_i&&pcm_ready_o)begin
         if(forbid_pcm_accept)$fatal(1,"PCM accepted after STOP boundary");
         pcm_accepts=pcm_accepts+1;
@@ -144,13 +172,16 @@ module kws_pcm_stream_tb;
       end
       if(pcm_valid_i&&!pcm_ready_o)pcm_stalls=pcm_stalls+1;
       if(trace_feature_valid_o&&trace_feature_ready_o&&!trace_feature_to_npu_o)discarded_beats=discarded_beats+1;
-      if(score_enable&&trace_feature_to_npu_o) begin
+      if(score_enable&&(QUIET_TEST ? trace_feature_valid_o&&trace_feature_ready_o :
+           trace_feature_to_npu_o)) begin
         if(trace_feature_frame_o!==32'(feature_beats/5)||trace_feature_beat_o!==(3'(feature_beats%5))||
            trace_feature_last_o!==(feature_beats%5==4)||trace_feature_session_o!==session_id_i)
           $fatal(1,"actual FE handoff metadata mismatch beat=%0d",feature_beats);
         for(b=0;b<8;b=b+1)
           if(trace_feature_data_o[b*8+:8]!==input_mem[feature_beats*8+b])$fatal(1,"actual FE bytes mismatch beat=%0d lane=%0d",feature_beats,b);
         if(trace_feature_last_o) begin
+          if(QUIET_TEST&&trace_feature_frame_o[5:0]==6'd63)
+            $display("QUIET_PCM FE frame=%0d cycles=%0d",trace_feature_frame_o,cycles);
           if(trace_feature_frame_o==STREAM_FIRST_DECISION_INPUT_FRAME)first_feature_cycle=cycles;
           if(feature_last_cycle!=0&&cycles-feature_last_cycle>max_feature_interval)max_feature_interval=cycles-feature_last_cycle;
           feature_last_cycle=cycles;
@@ -164,7 +195,7 @@ module kws_pcm_stream_tb;
       if(output_valid_o&&!output_ready_i) output_stalls=output_stalls+1;
       if(done_valid_o&&status_o!=scored_status_expect&&score_enable)
         $fatal(1,"unexpected terminal status=%02x expected=%02x phase=%0d frame=%0d node=%0d",status_o,scored_status_expect,phase_o,trace_frame_o,trace_node_o);
-      if(score_enable&&u_dut.u_npu.u_execute.nfu_packet_valid&&u_dut.u_npu.u_execute.nfu_packet_ready&&trace_node_o==67) begin
+      if(score_enable&&!QUIET_TEST&&u_dut.u_npu.u_execute.nfu_packet_valid&&u_dut.u_npu.u_execute.nfu_packet_ready&&trace_node_o==67) begin
         for(b=0;b<4;b=b+1) if(u_dut.u_npu.u_execute.nfu_packet.lane_valid[b]) begin
           idx=(int'(trace_frame_o)-STREAM_LAG)*32+int'(u_dut.u_npu.u_execute.nfu_packet.oc[b]);
           if((^{trace_frame_o,u_dut.u_npu.u_execute.nfu_packet.oc[b]})===1'bx ||
@@ -175,7 +206,7 @@ module kws_pcm_stream_tb;
           gap_seen[idx]=1;checked_gap=checked_gap+1;
         end
       end
-      if(score_enable&&trace_write_o) begin
+      if(score_enable&&!QUIET_TEST&&trace_write_o) begin
         d=int'(trace_node_o);
         if((^{trace_frame_o,trace_node_o,trace_lanes_o})===1'bx||trace_frame_o>=counts[2]||d>=69)
           $fatal(1,"trace identity/lane bounds");
@@ -211,9 +242,12 @@ module kws_pcm_stream_tb;
             if(first_full_context_cycle<0)first_full_context_cycle=cycles;
           end
         end
-        if(output_last_o!==(output_beats%2==1)||output_window_end_o!==32'(STREAM_WINDOW-1+d)||output_startup_context_o!==(d<STREAM_FIRST_FULL_CONTEXT_INPUT_FRAME-STREAM_FIRST_DECISION_INPUT_FRAME))
-          $fatal(1,"output metadata mismatch beat=%0d end=%0d",output_beats,output_window_end_o);
         if(d>=int'(counts[3])) $fatal(1,"extra result");
+        if(output_last_o!==(output_beats%2==1)||
+           output_window_end_o!==(QUIET_TEST ? quiet_windows[d] : 32'(STREAM_WINDOW-1+d))||
+           output_startup_context_o!==(QUIET_TEST ? quiet_startup[d][0] :
+             (d<STREAM_FIRST_FULL_CONTEXT_INPUT_FRAME-STREAM_FIRST_DECISION_INPUT_FRAME)))
+          $fatal(1,"output metadata mismatch beat=%0d end=%0d",output_beats,output_window_end_o);
         for(b=0;b<8;b=b+1) begin
           idx=(output_beats%2)*8+b;expected_byte=(idx<12)?logit_mem[d*12+idx]:8'h00;
           if(output_data_o[b*8+:8]!==expected_byte) $fatal(1,"LOGIT mismatch decision=%0d byte=%0d",d,idx);
@@ -406,6 +440,69 @@ module kws_pcm_stream_tb;
       finish_score(samples,frames,begin_cycle);
     end
   endtask
+  task automatic run_quiet_pcm;
+    integer wake_result,threshold_file;
+    begin
+      mempath=$sformatf("%s/quiet_pcm_thresholds.mem",fixture);
+      threshold_file=$fopen(mempath,"r");
+      if(threshold_file!=0) begin
+        $fclose(threshold_file);
+        $readmemh(mempath,quiet_thresholds);
+        if(quiet_thresholds[0]!==16'(QUIET_TEST_ON_SUM)||quiet_thresholds[1]!==16'(QUIET_TEST_OFF_SUM))
+          $fatal(1,"quiet PCM threshold mismatch fixture=%0d/%0d selected=%0d/%0d",
+            quiet_thresholds[0],quiet_thresholds[1],QUIET_TEST_ON_SUM,QUIET_TEST_OFF_SUM);
+      end else if(QUIET_THRESHOLDS_REQUIRED)$fatal(1,"missing quiet PCM threshold fixture");
+      $display("QUIET_PCM thresholds on_sum=%0d off_sum=%0d",QUIET_TEST_ON_SUM,QUIET_TEST_OFF_SUM);
+      mempath=$sformatf("%s/quiet_pcm_counts.mem",fixture);check_file(mempath);$readmemh(mempath,quiet_counts);
+      for(integer i=0;i<$size(quiet_counts);i=i+1)
+        if((^quiet_counts[i])===1'bx)$fatal(1,"invalid quiet PCM count %0d",i);
+      if(quiet_counts[0]==0||quiet_counts[0]>$size(pcm_mem)||
+         quiet_counts[1]>$size(input_mem)/40||quiet_counts[3]>$size(quiet_windows)||
+         quiet_counts[1]!=quiet_counts[2]+quiet_counts[4]||
+         quiet_counts[3]!=quiet_counts[2]-STREAM_FIRST_DECISION_INPUT_FRAME||
+         quiet_counts[5]!=1||quiet_counts[6]!=267||quiet_counts[7]<=quiet_counts[6])
+        $fatal(1,"quiet PCM counts");
+      counts[1]=0;
+      counts[3]=quiet_counts[3];
+      mempath=$sformatf("%s/quiet_pcm_samples.mem",fixture);check_file(mempath);$readmemh(mempath,pcm_mem,0,quiet_counts[0]-1);
+      mempath=$sformatf("%s/quiet_pcm_features.mem",fixture);check_file(mempath);$readmemh(mempath,input_mem,0,quiet_counts[1]*40-1);
+      mempath=$sformatf("%s/quiet_pcm_windows.mem",fixture);check_file(mempath);$readmemh(mempath,quiet_windows,0,quiet_counts[3]-1);
+      mempath=$sformatf("%s/quiet_pcm_startup.mem",fixture);check_file(mempath);$readmemh(mempath,quiet_startup,0,quiet_counts[3]-1);
+      mempath=$sformatf("%s/quiet_pcm_logits.mem",fixture);check_file(mempath);$readmemh(mempath,logit_mem,0,quiet_counts[3]*12-1);
+      for(integer i=0;i<int'(quiet_counts[0]);i=i+1)
+        if((^pcm_mem[i])===1'bx)$fatal(1,"invalid PCM sample %0d",i);
+      for(integer i=0;i<int'(quiet_counts[1])*40;i=i+1)
+        if((^input_mem[i])===1'bx)$fatal(1,"invalid feature byte %0d",i);
+      for(integer i=0;i<int'(quiet_counts[3])*12;i=i+1)
+        if((^logit_mem[i])===1'bx)$fatal(1,"invalid logit byte %0d",i);
+      wake_result=int'(quiet_counts[6])-STREAM_FIRST_DECISION_INPUT_FRAME;
+      for(integer i=0;i<int'(quiet_counts[3]);i=i+1) begin
+        if((^quiet_windows[i])===1'bx||quiet_startup[i]>1||(^quiet_startup[i])===1'bx||
+           quiet_windows[i]!==32'(STREAM_FIRST_DECISION_INPUT_FRAME+i+
+                            ((i>=wake_result)?int'(quiet_counts[4]):0)))
+          $fatal(1,"invalid sparse window %0d",i);
+      end
+      if(quiet_windows[wake_result]!==quiet_counts[7]||quiet_startup[wake_result]!==0)
+        $fatal(1,"quiet PCM fixture omits the wake decision");
+      quiet_counters_captured=0;quiet_skipped=0;quiet_restores=0;quiet_restore_cycles=0;
+      prepare_score(0);start_session();
+      send_pcm(quiet_counts[0]);
+      @(negedge clk_i);stop_i=1;@(negedge clk_i);stop_i=0;
+      wait(done_valid_o);@(negedge clk_i);
+      if(session_pcm_samples!=quiet_counts[0]||feature_beats!=5*quiet_counts[1]||
+         fe_frames_emitted_o!==quiet_counts[1]||frames_committed_o!==quiet_counts[2]||
+         output_beats!=2*quiet_counts[3]||decisions_o!==quiet_counts[3]||output_stalls==0||
+         !quiet_counters_captured||quiet_skipped!==quiet_counts[4]||
+         quiet_restores!==quiet_counts[5]||quiet_restore_cycles==0)
+        $fatal(1,"quiet PCM coverage samples=%0d FE=%0d committed=%0d decisions=%0d skipped=%0d restores=%0d",
+          session_pcm_samples,fe_frames_emitted_o,frames_committed_o,decisions_o,quiet_skipped,quiet_restores);
+      consume_done(0);
+      score_enable=0;
+      $display("kws_pcm_stream_tb PASS quiet=1 samples=%0d FE=%0d committed=%0d decisions=%0d skipped=%0d restores=%0d first_skip=%0d wake=%0d restore_cycles=%0d output_stalls=%0d cycles=%0d on_sum=%0d off_sum=%0d",
+        session_pcm_samples,quiet_counts[1],quiet_counts[2],quiet_counts[3],quiet_counts[4],quiet_counts[5],
+        quiet_counts[6],quiet_counts[7],quiet_restore_cycles,output_stalls,cycles,QUIET_TEST_ON_SUM,QUIET_TEST_OFF_SUM);
+    end
+  endtask
   task automatic run_pcm_realtime;
     integer begin_cycle,accepted_before,sample_epoch,arm_cycles,sampling_cycles;
     integer sample_deadline,next_deadline,sample_wait;
@@ -574,6 +671,10 @@ module kws_pcm_stream_tb;
     if(mode<0||mode>3)$fatal(1,"unsupported PCM mode %0d",mode);
     clock_half_period=(mode==3)?20:5;
     repeat(5)@(negedge clk_i);rst_ni=1;load_model();
+    if(QUIET_TEST)begin
+      run_quiet_pcm();
+      $finish;
+    end
     load_pcm_fixture();
     if(mode==3)begin
       run_pcm_realtime();

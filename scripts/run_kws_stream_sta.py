@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.kws_subprocess import run_logged, ProcessTreeCleanupError
+from scripts.run_kws_stream_rtl import QUIET_TEMPLATE_ROM
 RUNNER = "scripts/run_kws_stream_sta.py"
 TCL = "scripts/run_kws_stream_sta.tcl"
 DEFAULTS = {
@@ -83,6 +84,8 @@ def collect(root, filelist, top, selected_include=None):
         if re.search(r'`include\s+(?!")\S', body):
             raise ValueError("nonliteral include cannot be frozen: " + name)
         for include in re.findall(r'`include\s+"([^"]+)"', body):
+            if include == QUIET_TEMPLATE_ROM:
+                continue  # The default STA build leaves the quiet-template define unset.
             if include == "generated/stream/kws_stream_selected_schedule.svh":
                 if selected_include is not None:
                     capture(include)

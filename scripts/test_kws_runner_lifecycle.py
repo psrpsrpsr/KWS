@@ -12,6 +12,7 @@ from scripts import run_kws_causal_feature_validation as campaign
 from scripts import run_kws_stream_rtl as stream
 from scripts import run_kws_stream_sta as sta
 from scripts.kws_subprocess import ProcessTreeCleanupError, tree_hashes
+from tools.kws_stream_common import CAUSAL_PROFILE
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -157,6 +158,55 @@ class RunnerLifecycleTests(unittest.TestCase):
         report = json.loads(report_path.read_text())
         self.assertIn("vendor/include/inner.svh", report["source_hashes"])
         self.assertIn(str(report_path.parent/"source/vendor/include"), commands[0])
+
+    def test_stream_quiet_template_binding_and_snapshot(self):
+        root = self.stream_root()
+        template = root/"quiet.svh"
+        manifest = root/"manifest.json"
+        binding = dict(image_sha256="1"*64, image_manifest_sha256="2"*64,
+                       canonical_bundle_sha256="3"*64, canonical_manifest_sha256="4"*64,
+                       model_id=1, program_id=2, schedule_sha256="5"*64)
+        (root/"fixture/stream_schedule.json").write_text(json.dumps(dict(
+            profile=CAUSAL_PROFILE, source=binding, schedule_sha256=binding["schedule_sha256"],
+            model=dict(first_full_context_input_frame=216, pool_channels=1),
+            allocation=dict(entries_per_bank=2), tensors=[{}])))
+        template.write_text(
+            f"localparam logic [255:0] QUIET_TEMPLATE_IMAGE_SHA256 = 256'h{binding['image_sha256']};\n"
+            f"localparam logic [255:0] QUIET_TEMPLATE_SCHEDULE_SHA256 = 256'h{binding['schedule_sha256']};\n"
+            "localparam int QUIET_TEMPLATE_NEXT_FRAME = 217;\n"
+            "localparam int QUIET_TEMPLATE_STATE_WORDS = 2;\n"
+            "localparam int QUIET_TEMPLATE_GAP_WORDS = 1;\n"
+            "localparam int QUIET_TEMPLATE_POINTERS = 1;\n")
+        manifest.write_text(json.dumps(dict(status="PASS", binding=binding, next_frame=217,
+            state_bytes=8, gap_bytes=4, next_pointer_words=1,
+            files_sha256={"kws_quiet_template.svh":stream.sha(template)})))
+        (root/"schedule.svh").write_text("mock schedule\n")
+        schema = root/"spec/soc/kws_stream_soc_v1.json"
+        schema.parent.mkdir(parents=True)
+        schema.write_text(json.dumps({"model_profiles":{"vq01":{
+            "MODEL_IMAGE_SHA256":binding["image_sha256"], "MODEL_SCHEDULE_SHA256":binding["schedule_sha256"]}}}))
+        (root/"tb/mock.sv").write_text(
+            f'`ifdef KWS_QUIET_TEMPLATE_SELECTED\n`include "{stream.QUIET_TEMPLATE_ROM}"\n`endif\n'
+            'module mock; endmodule\n')
+        argv = ["runner", "--filelist", "tb/files.f", "--top", "mock", "--fixture", "fixture",
+                "--xsim-bin", "unused", "--compile-only", "--schedule-include", "schedule.svh",
+                "--quiet-template-include", "quiet.svh"]
+        with patch.object(stream, "ROOT", root), patch.object(sys, "argv", argv), \
+             patch.object(stream, "validate_schedule_selection", return_value=binding), \
+             patch.object(stream, "run_logged", return_value=subprocess.CompletedProcess([], 0, "")) as execute:
+            self.assertEqual(stream.main(), 0)
+        self.assertEqual(execute.call_count, 2)
+        report_path = next((root/"build").glob("*/report.json"))
+        report = json.loads(report_path.read_text())
+        self.assertEqual(report["quiet_template_selection"]["image_sha256"], binding["image_sha256"])
+        self.assertEqual(report["source_hashes"][stream.QUIET_TEMPLATE_ROM], stream.sha(template))
+        self.assertEqual(report["source_hashes"][stream.QUIET_TEMPLATE_MANIFEST], stream.sha(manifest))
+        self.assertIn("KWS_QUIET_TEMPLATE_SELECTED", report["commands"][0])
+        self.assertIn("KWS_STREAM_PROFILE_VQ01", report["commands"][0])
+        self.assertEqual(report["source_hashes"][schema.relative_to(root).as_posix()], stream.sha(schema))
+        template.write_text("changed")
+        with self.assertRaisesRegex(ValueError, "include digest"):
+            stream.validate_quiet_template_selection(report_path.parent/"fixture", template, manifest)
 
     def test_stream_cleanup_failure_stops_before_elaboration(self):
         code, report, calls, _ = self.run_stream(ProcessTreeCleanupError("not cleaned"))

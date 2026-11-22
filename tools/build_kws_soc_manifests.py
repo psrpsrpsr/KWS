@@ -97,7 +97,7 @@ def main():
             else:
                 path.write_text(content, encoding='utf-8', newline='\n')
         print(kind, sum(len(g['files']) for g in groups), 'merged V3 sources')
-    archive = SOC / 'filelists_v3_soc_merge_r1.zip'
+    archive = SOC / 'filelists_v3_quiet_gate_r1.zip'
     names = ['rtl.json', 'rtl.sources.txt', 'sim.json', 'sim.sources.txt']
     if args.check:
         with zipfile.ZipFile(archive) as bundle:
@@ -107,7 +107,7 @@ def main():
     else:
         with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as bundle:
             for name in names:
-                info = zipfile.ZipInfo(name, date_time=(2026, 11, 16, 0, 0, 0))
+                info = zipfile.ZipInfo(name, date_time=(2026, 11, 22, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
                 bundle.writestr(info, (SOC / name).read_bytes())
 
