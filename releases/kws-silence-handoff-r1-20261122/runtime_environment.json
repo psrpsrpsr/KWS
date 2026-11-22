@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-22",
+  "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "packages": {
+    "numpy": "2.4.2",
+    "torch": "2.10.0+cpu",
+    "soundfile": "0.13.1",
+    "matplotlib": "3.10.8",
+    "python-docx": "1.2.0"
+  },
+  "note": "Recorded handoff verification environment; libraries are not bundled or installed by this package."
+}

@@ -1,0 +1,45 @@
+{
+  "format": "kws_silence_software_research_release_v1",
+  "version": "kws-silence-gate-sw-r1-20261111",
+  "software_only": true,
+  "model_unchanged": true,
+  "parts": [
+    {
+      "path": "part-01",
+      "files": 870,
+      "archive_sha256": "58c4b862f024b6674bbe29390f76f00e6f06c8c2cc53218b97e9c42453d2b1ff",
+      "archive_bytes": 13419473,
+      "raw_bytes": 31454431
+    },
+    {
+      "path": "part-02",
+      "files": 702,
+      "archive_sha256": "f33088075e885624d412885ae4596b53f35e501a97393fd0524771bb36b6584c",
+      "archive_bytes": 27617487,
+      "raw_bytes": 30025129
+    },
+    {
+      "path": "part-03",
+      "files": 1105,
+      "archive_sha256": "b1fef8011cfa1abaa603edf3b50c85d3f9aa3bf1a474d8828d78054d23d4c032",
+      "archive_bytes": 18403263,
+      "raw_bytes": 30923857
+    },
+    {
+      "path": "part-04",
+      "files": 1170,
+      "archive_sha256": "4ef2f066c5bf7b41e35476707ddce260dca8bfa87404c82e94998de6d8f6c4ee",
+      "archive_bytes": 21739091,
+      "raw_bytes": 31447661
+    },
+    {
+      "path": "part-05",
+      "files": 162,
+      "archive_sha256": "54475b365a1db6bc9ce9fc5b01a1b31fd944baf61a1fc5b66e1ceb84a1675077",
+      "archive_bytes": 3411689,
+      "raw_bytes": 4174771
+    }
+  ],
+  "total_files": 4009,
+  "total_raw_bytes": 128025849
+}

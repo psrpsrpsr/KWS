@@ -1,0 +1,34 @@
+test_legal_reset_restarts_the_classifier_window (tools.test_kws_silence_stream.SilenceStreamTests.test_legal_reset_restarts_the_classifier_window) ... ok
+test_rail_input_freeze_and_template_recovery (tools.test_kws_silence_stream.SilenceStreamTests.test_rail_input_freeze_and_template_recovery) ... ok
+test_real_frozen_fixture_matches_image (tools.test_kws_silence_stream.SilenceStreamTests.test_real_frozen_fixture_matches_image) ... ok
+test_sleep_does_not_republish_a_cached_keyword (tools.test_kws_silence_stream.SilenceStreamTests.test_sleep_does_not_republish_a_cached_keyword) ... ok
+test_zero_input_is_valid_numeric_case_not_assumed_silent_state (tools.test_kws_silence_stream.SilenceStreamTests.test_zero_input_is_valid_numeric_case_not_assumed_silent_state) ... ok
+test_gate_is_causal_with_identical_prefix (tools.test_kws_silence_policy.QuietPolicyTests.test_gate_is_causal_with_identical_prefix) ... ok
+test_hysteresis_and_same_frame_wake (tools.test_kws_silence_policy.QuietPolicyTests.test_hysteresis_and_same_frame_wake) ... ok
+test_sleep_never_reissues_cached_keyword (tools.test_kws_silence_policy.QuietPolicyTests.test_sleep_never_reissues_cached_keyword) ... ok
+test_stream_uses_one_continuous_pcm_timeline (tools.test_kws_silence_policy.QuietPolicyTests.test_stream_uses_one_continuous_pcm_timeline) ... ok
+test_a_window_excludes_b_start_when_truncated (tools.test_kws_silence_fair.FairPolicyTests.test_a_window_excludes_b_start_when_truncated) ... ok
+test_counts_keep_wake_restore_and_sleep_separate (tools.test_kws_silence_fair.FairPolicyTests.test_counts_keep_wake_restore_and_sleep_separate) ... ok
+test_gate_uses_only_prefix (tools.test_kws_silence_fair.FairPolicyTests.test_gate_uses_only_prefix) ... ok
+test_hold0_sleeps_on_first_low_and_wakes_on_same_frame (tools.test_kws_silence_fair.FairPolicyTests.test_hold0_sleeps_on_first_low_and_wakes_on_same_frame) ... ok
+test_hysteresis_band_restarts_low_count_and_cannot_wake (tools.test_kws_silence_fair.FairPolicyTests.test_hysteresis_band_restarts_low_count_and_cannot_wake) ... ok
+test_positive_holds_exactly_match_r1 (tools.test_kws_silence_fair.FairPolicyTests.test_positive_holds_exactly_match_r1) ... ok
+test_relative_background_rule_is_frozen_and_prefix_only (tools.test_kws_silence_fair.FairPolicyTests.test_relative_background_rule_is_frozen_and_prefix_only) ... ok
+test_tail_first_detection_is_distinct_from_during_clip (tools.test_kws_silence_fair.FairPolicyTests.test_tail_first_detection_is_distinct_from_during_clip) ... ok
+test_freeze_compressed_time_matches_one_cold_start_despite_wall_gaps (tools.test_kws_silence_cost.SilenceCostTests.test_freeze_compressed_time_matches_one_cold_start_despite_wall_gaps) ... ok
+test_macro_counts_match_existing_v3_acceptance_contract (tools.test_kws_silence_cost.SilenceCostTests.test_macro_counts_match_existing_v3_acceptance_contract) ... ok
+test_no_activity_means_no_saved_nn_traffic_and_copy_separate (tools.test_kws_silence_cost.SilenceCostTests.test_no_activity_means_no_saved_nn_traffic_and_copy_separate) ... ok
+test_repeated_reset_deducts_fc_and_startup_reads_each_run (tools.test_kws_silence_cost.SilenceCostTests.test_repeated_reset_deducts_fc_and_startup_reads_each_run) ... ok
+test_snapshot_roundtrip_preserves_next_integer_frame_and_identity (tools.test_kws_silence_cost.SilenceCostTests.test_snapshot_roundtrip_preserves_next_integer_frame_and_identity) ... ok
+test_startup_tensor_read_write_matches_instrumented_packed_stream (tools.test_kws_silence_cost.SilenceCostTests.test_startup_tensor_read_write_matches_instrumented_packed_stream) ... ok
+test_startup_traffic_excludes_missing_history_and_fc (tools.test_kws_silence_cost.SilenceCostTests.test_startup_traffic_excludes_missing_history_and_fc) ... ok
+test_template_runs_from_snapshot_without_217_runtime_updates (tools.test_kws_silence_cost.SilenceCostTests.test_template_runs_from_snapshot_without_217_runtime_updates) ... ok
+test_multiword_branch_name_is_unambiguous (tools.test_kws_silence_fair_analysis.FairAnalysisTests.test_multiword_branch_name_is_unambiguous) ... ok
+test_no_net_cancellation_of_added_miss (tools.test_kws_silence_fair_analysis.FairAnalysisTests.test_no_net_cancellation_of_added_miss) ... ok
+test_strict_casewise_rule_rejects_offsetting_wrong_events (tools.test_kws_silence_fair_analysis.FairAnalysisTests.test_strict_casewise_rule_rejects_offsetting_wrong_events) ... ok
+test_unchanged_outputs_pass_both_descriptive_rules (tools.test_kws_silence_fair_analysis.FairAnalysisTests.test_unchanged_outputs_pass_both_descriptive_rules) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 83.174s
+
+OK

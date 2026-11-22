@@ -1,0 +1,64 @@
+{
+  "status": "PASS",
+  "fresh_root": "E:/24212020150/intern/achieve_memory/build/kws_silence_handoff_r1_20261122/fresh_extract/kws_silence_handoff_20261122",
+  "zip_sha256": "dda9cc695cc2bb1f2f47b3ced8268c203cd80bd9543451b3b191b7765de03204",
+  "package_files": 322,
+  "checks": [
+    {
+      "name": "verify",
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "scripts/package_kws_silence_handoff_20261122.py",
+        "verify"
+      ],
+      "exit_code": 0,
+      "log_sha256": "66d5df758907c9bd03b73c7c0d45d20a803636fa2649365be9f49021dbaca453"
+    },
+    {
+      "name": "restore",
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "scripts/package_kws_silence_handoff_20261122.py",
+        "restore"
+      ],
+      "exit_code": 0,
+      "log_sha256": "912b9273be73d4c9eecd078e911aa600bf2d9ed0fbedbdeb92e7419c0152cd32"
+    },
+    {
+      "name": "tests",
+      "command": [
+        "E:\\miniconda\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "tools.test_kws_silence_stream",
+        "tools.test_kws_silence_policy",
+        "tools.test_kws_silence_fair",
+        "tools.test_kws_silence_cost",
+        "tools.test_kws_silence_fair_analysis",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "ab248a81944770ab7822b090df46647a72f61ff0b7ce5e0355edcd429aab6fbc"
+    }
+  ],
+  "software_only": true,
+  "no_training_or_rtl_changes": true,
+  "no_full_corpus_inference_rerun": true,
+  "tests_passed": 29,
+  "restored_created": 8763,
+  "restored_identical": 767,
+  "rebuild_byte_identical": true,
+  "rebuild_zip_sha256": "dda9cc695cc2bb1f2f47b3ced8268c203cd80bd9543451b3b191b7765de03204",
+  "independent_scope_review": "PASS: core dependencies, ABI, FE, 93 fixtures, 26 archive parts, exclusions and historical reference override checked",
+  "package_code_sha256": "e4d59f74d0ec01dbdcb81581cb998da7e22b1f27bd509393225aab0bc23a3e3b",
+  "git_rebuild_with_preserved_text_bytes": {
+    "status": "PASS",
+    "original_byte_snapshots": 12,
+    "zip_sha256": "dda9cc695cc2bb1f2f47b3ced8268c203cd80bd9543451b3b191b7765de03204",
+    "helper": "scripts/rebuild_kws_silence_handoff_20261122.py",
+    "old_releases_modified": false
+  }
+}

@@ -41,3 +41,5 @@ releases/kws-silence-gate-fair-r2-20261116/** -text whitespace=cr-at-eol
 # Preserve the exact bytes of hash-bound SoC merge reports and release metadata.
 docs/verification/kws_v3_soc_merge_fullsoc_r1_20261117/** -text whitespace=cr-at-eol
 releases/kws-v3-soc-merge-fullsoc-r1-20261117/** -text whitespace=cr-at-eol
+# Preserve handoff selection and manifest bytes authenticated by the outer ZIP.
+releases/kws-silence-handoff-r1-20261122/** -text whitespace=cr-at-eol

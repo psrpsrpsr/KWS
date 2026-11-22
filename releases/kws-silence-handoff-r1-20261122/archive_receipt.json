@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "archive": "E:/24212020150/intern/achieve_memory/output/delivery/kws-silence-handoff-r1-20261122.zip",
+  "files_in_zip": 322,
+  "bytes": 530235172,
+  "sha256": "dda9cc695cc2bb1f2f47b3ced8268c203cd80bd9543451b3b191b7765de03204",
+  "payload_manifest_sha256": "42bade08f88b6e1a7e42bb41733d3920345f05af055cdcd938cf0e3bd4d374f4",
+  "payload_bytes": 551097442,
+  "no_new_inference_or_training": true
+}

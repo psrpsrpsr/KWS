@@ -1,0 +1,77 @@
+{
+  "format": "kws_handoff_git_source_byte_overrides_v1",
+  "files": [
+    {
+      "source": "docs/architecture/kws_rtl_layout_r1.md",
+      "snapshot": "releases/kws-silence-handoff-r1-20261122/source_bytes/docs/architecture/kws_rtl_layout_r1.md",
+      "sha256": "33ac010ee0027afcb3043c99257f265bd8154d569a89354b589bfc5b676bfcfb",
+      "reason": "Original byte identity differs from historical Git newline normalization; old release remains unchanged."
+    },
+    {
+      "source": "releases/kws-silence-gate-sw-r1-20261111/index.json",
+      "snapshot": "releases/kws-silence-handoff-r1-20261122/source_bytes/releases/kws-silence-gate-sw-r1-20261111/index.json",
+      "sha256": "931195bcb35b40256ae9a5c036f7fc62fe74fcd70c8a98b5a16ea4676a6efcf1",
+      "reason": "Original byte identity differs from historical Git newline normalization; old release remains unchanged."
+    },
+    {
+      "source": "releases/kws-silence-gate-sw-r1-20261111/part-01/asset_selection.json",
+      "snapshot": "releases/kws-silence-handoff-r1-20261122/source_bytes/releases/kws-silence-gate-sw-r1-20261111/part-01/asset_selection.json",
+      "sha256": "2581503b2a948ba81096dc4cb4ea67c22d36e7cef1cb52103c5ad6a174f7f3d3",
+      "reason": "Original byte identity differs from historical Git newline normalization; old release remains unchanged."
+    },
+    {
+      "source": "releases/kws-silence-gate-sw-r1-20261111/part-01/assets_manifest.json",
+      "snapshot": "releases/kws-silence-handoff-r1-20261122/source_bytes/releases/kws-silence-gate-sw-r1-20261111/part-01/assets_manifest.json",
+      "sha256": "eb79987b73c11ef0f24ee1666ee42c5bf7a8c36b939182c98cc9781495f3baf5",
+      "reason": "Original byte identity differs from historical Git newline normalization; old release remains unchanged."
+    },
+    {
+      "source": "releases/kws-silence-gate-sw-r1-20261111/part-02/asset_selection.json",
+      "snapshot": "releases/kws-silence-handoff-r1-20261122/source_bytes/releases/kws-silence-gate-sw-r1-20261111/part-02/asset_selection.json",
+      "sha256": "02df9cd46ef5bc2a7bc5331851a172bbea1d505334550b69cbf4419857a804be",
+      "reason": "Original byte identity differs from historical Git newline normalization; old release remains unchanged."
+    },
+    {
+      "source": "releases/kws-silence-gate-sw-r1-20261111/part-02/assets_manifest.json",
+      "snapshot": "releases/kws-silence-handoff-r1-20261122/source_bytes/releases/kws-silence-gate-sw-r1-20261111/part-02/assets_manifest.json",
+      "sha256": "cb9385c53e0cbd58b982165f6e6c99d3f2d7bcb6d0969d5a6aa862efc4169a3b",
+      "reason": "Original byte identity differs from historical Git newline normalization; old release remains unchanged."
+    },
+    {
+      "source": "releases/kws-silence-gate-sw-r1-20261111/part-03/asset_selection.json",
+      "snapshot": "releases/kws-silence-handoff-r1-20261122/source_bytes/releases/kws-silence-gate-sw-r1-20261111/part-03/asset_selection.json",
+      "sha256": "0e067ee81a617f989cb987fb4d719d3e114f13ea69b63af7d8cf406d227a5392",
+      "reason": "Original byte identity differs from historical Git newline normalization; old release remains unchanged."
+    },
+    {
+      "source": "releases/kws-silence-gate-sw-r1-20261111/part-03/assets_manifest.json",
+      "snapshot": "releases/kws-silence-handoff-r1-20261122/source_bytes/releases/kws-silence-gate-sw-r1-20261111/part-03/assets_manifest.json",
+      "sha256": "05605cd8a7ac5832d55c952877513f9a6afe363f2250adec87cfc3227ba2dc4b",
+      "reason": "Original byte identity differs from historical Git newline normalization; old release remains unchanged."
+    },
+    {
+      "source": "releases/kws-silence-gate-sw-r1-20261111/part-04/asset_selection.json",
+      "snapshot": "releases/kws-silence-handoff-r1-20261122/source_bytes/releases/kws-silence-gate-sw-r1-20261111/part-04/asset_selection.json",
+      "sha256": "95b52ee5e0aa5a45565643789335c2539c7be2bcc593773cef56b71d95ac83fb",
+      "reason": "Original byte identity differs from historical Git newline normalization; old release remains unchanged."
+    },
+    {
+      "source": "releases/kws-silence-gate-sw-r1-20261111/part-04/assets_manifest.json",
+      "snapshot": "releases/kws-silence-handoff-r1-20261122/source_bytes/releases/kws-silence-gate-sw-r1-20261111/part-04/assets_manifest.json",
+      "sha256": "8da91345db8357939294766621246c770a594398f0633373e6d4d238618a4315",
+      "reason": "Original byte identity differs from historical Git newline normalization; old release remains unchanged."
+    },
+    {
+      "source": "releases/kws-silence-gate-sw-r1-20261111/part-05/asset_selection.json",
+      "snapshot": "releases/kws-silence-handoff-r1-20261122/source_bytes/releases/kws-silence-gate-sw-r1-20261111/part-05/asset_selection.json",
+      "sha256": "f886588969f4718cef18ae6559811cb704367e52677f02c49e4b59a5e034736d",
+      "reason": "Original byte identity differs from historical Git newline normalization; old release remains unchanged."
+    },
+    {
+      "source": "releases/kws-silence-gate-sw-r1-20261111/part-05/assets_manifest.json",
+      "snapshot": "releases/kws-silence-handoff-r1-20261122/source_bytes/releases/kws-silence-gate-sw-r1-20261111/part-05/assets_manifest.json",
+      "sha256": "6c31aceadabba12772e37c016215004a87f04409f4bd07e959f2c9d8c765995f",
+      "reason": "Original byte identity differs from historical Git newline normalization; old release remains unchanged."
+    }
+  ]
+}
