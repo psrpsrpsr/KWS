@@ -191,7 +191,7 @@ module abi2_kws_axi_top #(
   input  logic                                      cu_soc_fault_i,
 
   // v2 / I2S数据：PCM、channel、seq及valid/ready属于i2s_clk_i源时钟域。
-  // 每次握手原子接收65位{seq, channel, data}；跨域FIFO由NPU内部提供，adapter不新增FIFO。
+  // 输入握手携带完整32位seq，NPU内部FIFO保存{seq[15:0], channel, data}。
   input  logic                                      i2s_clk_i,
   input  logic [31:0]                               i2s_data_i,
   input  logic                                      i2s_channel_i,

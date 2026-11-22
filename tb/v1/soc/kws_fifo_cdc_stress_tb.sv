@@ -7,12 +7,12 @@ module kws_fifo_cdc_stress_tb #(parameter integer ADDR_BITS=9, SEED=1);
   initial forever begin #(sh); if(src_run)src=~src; end
   initial begin #1; forever begin #(dh); if(dst_run)dst=~dst; end end
   logic sv=0,sr,dv,dr=0,empty,attached;
-  logic [64:0] sd=0,dd,expected[$],taken,held;
+  logic [48:0] sd=0,dd,expected[$],taken,held;
   bit drive=0,consume=0,randomize_io=0,stalled=0;
   integer sent=0,received=0,total_sent=0,total_received=0,epoch=0;
   integer full_cycles=0,empty_cycles=0,stall_cycles=0;
   bit source_held=0;
-  logic [64:0] source_data;
+  logic [48:0] source_data;
   logic [ADDR_BITS:0] prev_w=0,prev_r=0,prev_wg=0,prev_rg=0;
   bit prev_wh=0,prev_rh=0;
   logic [31:0] rng_s=SEED+1,rng_d=SEED+77;
@@ -26,7 +26,7 @@ module kws_fifo_cdc_stress_tb #(parameter integer ADDR_BITS=9, SEED=1);
     rng_s=step(rng_s);
     if(!source_held) begin
       sv=rst&&drive&&(!randomize_io||rng_s[0]||rng_s[3]);
-      sd={rng_s[0],step(rng_s)^32'(epoch),rng_s^32'(sent)};
+      sd={16'(step(rng_s)^32'(epoch)),rng_s[0],rng_s^32'(sent)};
     end
   end
   always @(negedge dst) begin

@@ -4,16 +4,16 @@ module kws_fifo_cdc_boundary_tb;
   always #7 if(src_run)src=~src;
   always #11 if(dst_run)dst=~dst;
   logic sv=0,sr,dv,dr=0,empty,attached;
-  logic [64:0] sd=0,dd;
-  logic [64:0] expected[$];
-  logic [64:0] taken;
+  logic [48:0] sd=0,dd;
+  logic [48:0] expected[$];
+  logic [48:0] taken;
   integer sent=0,received=0,epoch=0;
   bit drive=0,consume=0,stalled=0;
-  logic [64:0] stalled_data;
+  logic [48:0] stalled_data;
   kws_i2s_async_fifo #(.ADDR_BITS(3)) dut(.rst_ni(rst),.src_clk_i(src),.dst_clk_i(dst),
     .src_data_i(sd),.src_valid_i(sv),.src_ready_o(sr),.dst_data_o(dd),
     .dst_valid_o(dv),.dst_ready_i(dr),.dst_empty_o(empty),.attached_o(attached));
-  always @(negedge src)begin sv=rst&&drive;sd={1'b0,32'(epoch),32'(sent)};end
+  always @(negedge src)begin sv=rst&&drive;sd={16'(epoch),1'b0,32'(sent)};end
   always @(negedge dst)dr=rst&&consume;
   always @(posedge src)if(rst&&sv&&sr)begin expected.push_back(sd);sent++;end
   always @(posedge dst)begin

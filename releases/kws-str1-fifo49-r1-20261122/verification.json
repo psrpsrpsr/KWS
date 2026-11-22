@@ -1,0 +1,26 @@
+{
+  "verified": true,
+  "files": 163,
+  "archive_sha256": "93965b5af9f94f5c2d94dc654fa2cd4df1e0b057b5a92ef003070f60ca46cc3f",
+  "job_ids": [
+    313234,
+    313235
+  ],
+  "directed_passed": true,
+  "fifo_passed": true,
+  "guard_passed": true,
+  "markers": [
+    "# str1_i2s_external_tb PASS checks=30",
+    "# STR1_I2S_SEQ_WRAP_PASS full_first=0000ffff full_second=00010000 low_second=0000",
+    "# str1_i2s_device_tb PASS checks=21 final_words=8 seq=65536",
+    "# str1_i2s_device_tb PASS checks=19 final_words=8 seq=2",
+    "# FIFO_CDC_BOUNDARY_PASS sent=105 received=105",
+    "# FIFO_TAG_WRAP_PASS pre=1234ffff post=12350000 old_session_rejected=1",
+    "# kws_soc_io_tb PASS low_samples=32 high_samples=8 descriptor_checks=11 source_stalls=56",
+    "# kws_soc_resource_tb PASS claims=8 starts=4 stops=7 releases=3",
+    "# soc_str1_mailbox_tb PASS accepted=5 rejected=17",
+    "# str1_lifecycle_tb PASS checks=122 source_count=0000000100000001 terminal_sessions=10",
+    "# KWS_STR1_SEQ_PAYLOAD_PASS width=49 nonempty_bypass_blocked=1 empty_start_accepted=1",
+    "# PCM_VALID_GUARD_PASS"
+  ]
+}

@@ -40,15 +40,15 @@ module str1_lifecycle_tb;
   endtask
 
   logic fmt_begin=0,fmt_valid=0,fmt_ready,pcm_valid,fmt_fault,fmt_idle;
-  logic [64:0] fmt_data=0;
+  logic [48:0] fmt_data=0;
   logic [15:0] pcm;
   logic [63:0] slots,samples;
   kws_pcm_format_adapter u_fmt(.clk_i(clk),.rst_ni(rst),.begin_i(fmt_begin),.drain_i(1'b0),
-    .expected_seq_i(32'hffffffff),.channel_i(1'b0),.high_half_i(1'b0),
+    .expected_seq_i(16'hffff),.channel_i(1'b0),.high_half_i(1'b0),
     .valid_i(fmt_valid),.ready_o(fmt_ready),.data_i(fmt_data),.pcm_valid_o(pcm_valid),
     .pcm_ready_i(1'b1),.pcm_o(pcm),.fault_o(fmt_fault),.slots_o(slots),.samples_o(samples),.idle_o(fmt_idle));
   task automatic format_slot(input logic channel,input logic [31:0] word);
-    @(negedge clk);fmt_valid=1;fmt_data={32'hffffffff,channel,word};
+    @(negedge clk);fmt_valid=1;fmt_data={16'hffff,channel,word};
     do @(posedge clk);while(!fmt_ready);
     @(negedge clk);fmt_valid=0;
   endtask
@@ -88,6 +88,8 @@ module str1_lifecycle_tb;
         else begin
           check(qb==4&&qs[31:0]==32'hffffffff,"full NPU-owned 32-byte control write");
           if(qd[63:32]!=STATUS_RUNNING)begin
+            check(qd[(CTRL_I2S_SEQ-CTRL_PRODUCER)*8+:32]===32'hffffffff,
+                  "software control record preserves all 32 bits of I2S sequence");
             final_writes++;published_final<=qd[255:0];
             rp<=inject_final_error?2'b10:2'b00;
           end

@@ -1,5 +1,7 @@
 # KWS V3：STR1 持续监听架构与集成契约
 
+2026-11-22：I2S 异步 FIFO 的载荷收窄为 49 位。每个槽保存会话号低 16 位、声道 1 位和原始音频槽 32 位。完整 32 位编号继续用于 I2S 状态和 STR1 结束记录。见 [FIFO 标签缩宽版本记录](../versioning/versions/kws-str1-fifo49-r1-20261122.md)。
+
 2026-11-17：合并后最终源完成Linux Questa六组真实CPU及48k门控开关对照，共9会话、705条记录；batch10/timeout/尾批/压力和WFI保持。启动sanity暴露的级联JTAG仲裁零时间循环已修复，并通过2220项参考差分。见[总结报告](../verification/kws_v3_soc_merge_fullsoc_r1_20261117/README.md)及[最终版本记录](../versioning/versions/kws-v3-soc-merge-fullsoc-r1-20261117.md)；物理CDC/STA/功耗仍未签核。
 
 2026-11-16：当前 V3 合并 SYS-I2S、PER 根门控、外设裁剪和 SoC JTAG 诊断，保留批量十条通知等现有契约。见[合并架构](kws_soc_clock_prune_r1.md)及[本轮实际验收状态](../versioning/versions/kws-v3-soc-merge-r1-20261116.md)；历史整机 PASS 不代替新源回归。
@@ -121,10 +123,10 @@ control 最终写失败时不能相信部分写入的计数；主机驱动以 ma
 | DW cache 816 + CIM cache 128 | 944 |
 | 因果历史/state | 9676 |
 | 固定 FE PCM/FFT/Mel | 6464 |
-| I2S FIFO + result FIFO | 5184 |
-| 合计 | **66300** |
+| I2S FIFO 3136 + result FIFO 1024 | 4160 |
+| 合计 | **65276** |
 
-相对 V2 140252 B，减少73952 B（52.7%）。这是声明的 RAM 数组容量，排除外部 CIM 阵列、SoC L2、
+相对 V2 140252 B，减少74976 B（53.5%）。这是声明的 RAM 数组容量，排除外部 CIM 阵列、SoC L2、
 CPU/cache、ROM、普通控制寄存器，以及物理 SRAM/BRAM padding/ECC。另有9073 bit装载覆盖状态，
 其中零 LUT 的占位 bit 可被综合优化，不能把逻辑账本当作物理面积。
 外部每会话至少需128+64+32×ring_slots字节，不需整段 PCM 的 L2 暂存。

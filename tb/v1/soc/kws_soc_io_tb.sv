@@ -4,10 +4,12 @@ module kws_soc_io_tb;
   logic clk=0,src_clk=0,src_enable=0,rst=0;
   always #5 clk=~clk;
   always #7 if(src_enable) src_clk=~src_clk;
-  logic [64:0] src_data,dst_data;
+  logic [48:0] src_data,dst_data;
   logic src_valid=0,src_ready,dst_valid,dst_ready,empty,attached;
   logic begin_session=0,drain=0,channel=0,high=0,allow=0;
-  logic [31:0] seq=44;
+  localparam logic [31:0] PRE_WRAP_SEQ=32'h1234ffff;
+  localparam logic [31:0] POST_WRAP_SEQ=32'h12350000;
+  logic [31:0] seq=PRE_WRAP_SEQ;
   logic [63:0] slots,samples;
   logic pcm_valid,pcm_ready,fault,idle;
   logic [15:0] pcm;
@@ -22,7 +24,7 @@ module kws_soc_io_tb;
     .dst_valid_o(dst_valid),.dst_ready_i(dst_ready),.dst_empty_o(empty),.attached_o(attached));
   kws_pcm_format_adapter u_format(
     .clk_i(clk),.rst_ni(rst),.begin_i(begin_session),.drain_i(drain),
-    .expected_seq_i(seq),.channel_i(channel),.high_half_i(high),
+    .expected_seq_i(seq[15:0]),.channel_i(channel),.high_half_i(high),
     .valid_i(dst_valid),.ready_o(dst_ready),.data_i(dst_data),
     .pcm_valid_o(pcm_valid),.pcm_ready_i(pcm_ready),.pcm_o(pcm),
     .fault_o(fault),.slots_o(slots),.samples_o(samples),.idle_o(idle));
@@ -41,9 +43,9 @@ module kws_soc_io_tb;
     end
   end
   always @(posedge src_clk) if(rst&&src_valid&&!src_ready) stalls<=stalls+1;
-  task automatic send(input integer i,input logic [31:0] generation);
+  task automatic send(input integer i,input logic [31:0] session_seq);
     @(negedge src_clk);
-    src_data={generation,1'(i%2),16'(500+i/2),16'(200+i/2)};src_valid=1;
+    src_data={session_seq[15:0],1'(i%2),16'(500+i/2),16'(200+i/2)};src_valid=1;
     do @(posedge src_clk);while(!src_ready);
     @(negedge src_clk);src_valid=0;
   endtask
@@ -98,7 +100,7 @@ module kws_soc_io_tb;
     if(!attached||src_ready)$fatal(1,"attached must not depend on a running source clock");
     begin_session=1;@(negedge clk);begin_session=0;src_enable=1;
     fork
-      begin for(integer i=0;i<64;i++)send(i,44);end
+      begin for(integer i=0;i<64;i++)send(i,PRE_WRAP_SEQ);end
       begin repeat(100)@(negedge clk);allow=1;end
     join
     // Empty alone may precede visibility of the final right-slot Gray pointer.
@@ -106,13 +108,14 @@ module kws_soc_io_tb;
     if(fault||received!=32||slots!=64||stalls==0)$fatal(1,"FIFO/PCM coverage failed");
     @(negedge src_clk);src_enable=0;
     repeat(12)@(negedge clk);if(!attached||!empty)$fatal(1,"source stop drain failed");
-    seq=45;high=1;base_value=500;received=0;begin_session=1;
+    seq=POST_WRAP_SEQ;high=1;base_value=500;received=0;begin_session=1;
     @(negedge clk);begin_session=0;src_enable=1;
-    for(integer i=0;i<16;i++)send(i,45);
+    for(integer i=0;i<16;i++)send(i,POST_WRAP_SEQ);
     wait(slots==16&&samples==8&&empty&&idle);@(negedge clk);
-    if(fault||received!=8)$fatal(1,"high-half extraction failed");
-    send(0,46);wait(fault);@(negedge clk);
-    if(samples!=8)$fatal(1,"foreign generation reached PCM");
+    if(fault||received!=8)$fatal(1,"wrapped tag or high-half extraction failed");
+    send(0,PRE_WRAP_SEQ);wait(fault);@(negedge clk);
+    if(samples!=8||pcm_valid)$fatal(1,"old session slot reached PCM");
+    $display("FIFO_TAG_WRAP_PASS pre=%h post=%h old_session_rejected=1",PRE_WRAP_SEQ,POST_WRAP_SEQ);
     $display("kws_soc_io_tb PASS low_samples=32 high_samples=8 descriptor_checks=11 source_stalls=%0d",stalls);$finish;
   end
   initial begin #1000000;$fatal(1,"IO watchdog");end

@@ -54,7 +54,7 @@ module tb_i2s_per_root_path;
   logic stream_fault,idle,supported,stop_ack,fault,attached,empty,dst_valid;
   logic [31:0] src_data,src_seq;
   logic [63:0] words,source_count;
-  logic [64:0] dst_data,expected[0:16383];
+  logic [48:0] dst_data,expected[0:16383];
   logic dst_allow=1,dst_ready;
   logic [15:0] pcm_mem[0:8191];
   integer accepted=0,received=0,session_accepted=0,expected_seq=0;
@@ -66,7 +66,8 @@ module tb_i2s_per_root_path;
 
   integer per_edges=0,pointer_preserve_checks=0;
   logic src_stalled=0,dst_stalled=0;
-  logic [64:0] held_src,held_dst;
+  logic [64:0] held_src;
+  logic [48:0] held_dst;
   string fixture;
   assign dst_ready=dst_allow;
   always @(posedge per_clk) if(rst_n)per_edges++;
@@ -81,9 +82,9 @@ module tb_i2s_per_root_path;
     .stream_channel_o(channel),.stream_active_o(active),.stream_fault_o(stream_fault),
     .idle_o(idle),.supported_o(supported),.stop_ack_o(stop_ack),.fault_o(fault),
     .serial_word_count_o(words),.source_count_o(source_count));
-  // Exact 65-bit production packing from kws_soc_stream_session.u_fifo.
+  // Production FIFO packing uses only the low 16 bits of the source sequence.
   kws_i2s_async_fifo u_fifo(.rst_ni(rst_n),.src_clk_i(src_clk),.dst_clk_i(sys_clk),
-    .src_data_i({src_seq,channel,src_data}),.src_valid_i(src_valid),.src_ready_o(src_ready),
+    .src_data_i({src_seq[15:0],channel,src_data}),.src_valid_i(src_valid),.src_ready_o(src_ready),
     .dst_data_o(dst_data),.dst_valid_o(dst_valid),.dst_ready_i(dst_ready),
     .dst_empty_o(empty),.attached_o(attached));
 
@@ -106,7 +107,7 @@ module tb_i2s_per_root_path;
         if(src_data!==(channel?32'habcd1234:{16'd0,pcm_mem[session_accepted/2]}))
           $fatal(1,"source serial data mismatch index=%0d data=%h",session_accepted,src_data);
         if(accepted>=16384)$fatal(1,"scoreboard capacity exhausted");
-        expected[accepted]={src_seq,channel,src_data};accepted++;session_accepted++;
+        expected[accepted]={src_seq[15:0],channel,src_data};accepted++;session_accepted++;
       end
     end else src_stalled=0;
   end

@@ -27,7 +27,7 @@ try:
    assert 'FIFO_STRESS_PASS' in text,name
    report['runs'].append({'case':name,'passed':True,'summary':next(x for x in text.splitlines() if 'FIFO_STRESS_PASS' in x)})
  # Independently corrupt payload and advance read pointer without handshake.
- for name,old,new in [('payload','assign dst_data_o=mem[rbin[ADDR_BITS-1:0]];','assign dst_data_o=mem[rbin[ADDR_BITS-1:0]] ^ 65\'d1;'),('read_pointer','(dst_valid_o&&dst_ready_i)','(dst_valid_o)')]:
+ for name,old,new in [('payload','assign dst_data_o=mem[rbin[ADDR_BITS-1:0]];','assign dst_data_o=mem[rbin[ADDR_BITS-1:0]] ^ 49\'d1;'),('read_pointer','(dst_valid_o&&dst_ready_i)','(dst_valid_o)')]:
   text=rtl.read_text();assert old in text
   mutant=out/f'mutant_{name}.sv';mutant.write_text(text.replace(old,new))
   run(['vlog','-64','-sv',str(mutant),str(tb)],'compile_mutant_'+name)

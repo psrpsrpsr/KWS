@@ -61,7 +61,7 @@ module kws_soc_stream_session #(parameter integer I2S_PER_ID=3) (
   logic [7:0] fe_status;
   logic fe_started_q;
   logic fifo_valid,fifo_ready,fifo_empty,fmt_ready,fmt_valid,fmt_fault,fmt_idle;
-  logic [64:0] fifo_data;
+  logic [48:0] fifo_data;
   logic [15:0] pcm;
   logic [63:0] fmt_slots,fmt_samples;
   logic [3:0] quiet_q;
@@ -105,11 +105,13 @@ module kws_soc_stream_session #(parameter integer I2S_PER_ID=3) (
     if(!rst_ni)quiet_q<=0;
     else if(!stopped||i2s_active_i||!fifo_empty||!fmt_idle||fmt_slots!=source_count)quiet_q<=0;
     else if(quiet_q!=15)quiet_q<=quiet_q+1'b1;
+  // The FIFO uses the low 16 bits to check which I2S session produced a slot.
+  // Software status still receives the full source_seq through the result writer.
   kws_i2s_async_fifo u_fifo(.rst_ni,.src_clk_i(i2s_clk_i),.dst_clk_i(clk_i),
-    .src_data_i({i2s_seq_i,i2s_channel_i,i2s_data_i}),.src_valid_i(i2s_valid_i),.src_ready_o(i2s_ready_o),
+    .src_data_i({i2s_seq_i[15:0],i2s_channel_i,i2s_data_i}),.src_valid_i(i2s_valid_i),.src_ready_o(i2s_ready_o),
     .dst_data_o(fifo_data),.dst_valid_o(fifo_valid),.dst_ready_i(fifo_ready),.dst_empty_o(fifo_empty),.attached_o(i2s_attached_o));
   kws_pcm_format_adapter u_format(.clk_i,.rst_ni,.begin_i(state_q==RBEGIN),.drain_i(discard_pcm),
-    .expected_seq_i(source_seq),.channel_i(channel),.high_half_i(high_half),
+    .expected_seq_i(source_seq[15:0]),.channel_i(channel),.high_half_i(high_half),
     .valid_i(fifo_valid&&feed_slots),.ready_o(fmt_ready),.data_i(fifo_data),
     .pcm_valid_o(fmt_valid),.pcm_ready_i(discard_pcm||fe_pcm_ready),.pcm_o(pcm),
     .fault_o(fmt_fault),.slots_o(fmt_slots),.samples_o(fmt_samples),.idle_o(fmt_idle));

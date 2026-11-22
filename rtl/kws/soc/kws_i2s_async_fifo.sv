@@ -3,16 +3,16 @@
 // sessions retire through the FIFO and never reset pointers at STOP/ABORT.
 module kws_i2s_async_fifo #(parameter integer ADDR_BITS=9) (
   input logic rst_ni, src_clk_i, dst_clk_i,
-  input logic [64:0] src_data_i,
+  input logic [48:0] src_data_i,
   input logic src_valid_i,
   output logic src_ready_o,
-  output logic [64:0] dst_data_o,
+  output logic [48:0] dst_data_o,
   output logic dst_valid_o,
   input logic dst_ready_i,
   output logic dst_empty_o, attached_o
 );
   localparam integer P=ADDR_BITS+1;
-  logic [64:0] mem [0:(1<<ADDR_BITS)-1];
+  logic [48:0] mem [0:(1<<ADDR_BITS)-1];
   logic [P-1:0] wbin,rbin,wgray,rgray,wnext,rnext,wgnext,rgnext;
   (* ASYNC_REG="TRUE" *) logic [P-1:0] rgray_s1,rgray_s2,wgray_d1,wgray_d2;
   (* ASYNC_REG="TRUE" *) logic [1:0] src_reset_q,dst_reset_q;
