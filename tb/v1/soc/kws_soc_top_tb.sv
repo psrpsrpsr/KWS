@@ -621,10 +621,13 @@ module kws_soc_top_tb;
     end
     if(sample_count>=16416)check(decision_count>0,"real PCM produced logits");
     for(integer n=0;n<decision_count;n++)begin
-      check(memory[512+4*n]=={32'd1,32'd12},"record generation/sequence");
-      if(QUIET_TEST)
-        check(memory[513+4*n]=={24'd0,quiet_startup[n],quiet_windows[n]},"quiet record window/startup");
-      for(integer b=0;b<12;b++)check(memory[514+4*n+b/8][(b%8)*8+:8]===gold_logits[n*12+b],"golden logits");
+      check(memory[16]=={32'd12,32'd1},"control generation/sequence");
+      if(QUIET_TEST)begin
+        check(!quiet_windows[n][31]&&quiet_startup[n]<=1,"quiet fixture fits compact metadata");
+        check(memory[513+2*n][63:32]=={quiet_startup[n][0],quiet_windows[n][30:0]},"quiet record window/startup");
+      end else
+        check(memory[513+2*n][63:32]=={1'(n<116),31'(100+n)},"dense record window/startup");
+      for(integer b=0;b<12;b++)check(memory[512+2*n+b/8][(b%8)*8+:8]===gold_logits[n*12+b],"golden logits");
     end
     if(cancel_mode==0)check(feature_bytes>0,"real FE numerical checks");
 

@@ -116,7 +116,7 @@ int kws_stream_submit(struct kws_stream_session *s, const struct kws_stream_host
     TRY(rd(&h->mailbox, KWS_MB_AUDIO_VERSION, &v));
     if (v != KWS_STR1_SESSION_ABI_VERSION) { rc = KWS_HOST_UNSUPPORTED; goto out; }
     TRY(rd(&h->mailbox, KWS_MB_CAP, &v));
-    if ((v & 5) != 5) { rc = KWS_HOST_UNSUPPORTED; goto out; }
+    if (!(v & KWS_MB_CAP_AUTONOMOUS)) { rc = KWS_HOST_UNSUPPORTED; goto out; }
     TRY(rd(&h->mailbox, KWS_MB_AUDIO_CAP, &v));
     if (!(v & KWS_AUDIO_CAP_STREAM)) { rc = KWS_HOST_UNSUPPORTED; goto out; }
     TRY(rd(&h->mailbox, KWS_MB_DIAGNOSTIC, &v));
@@ -174,7 +174,7 @@ static int identity_locked(struct kws_stream_session *s, uint32_t *status) {
 }
 
 int kws_stream_pop(struct kws_stream_session *s, struct kws_stream_record *record) {
-    uint32_t words[8], producer, consumer, addr, i, status, generation, seq;
+    uint32_t words[4], producer, consumer, addr, i, status, generation, seq, meta;
     const struct kws_stream_host *h;
     int rc;
     if (!record) return KWS_HOST_ARGUMENT;
@@ -191,13 +191,15 @@ int kws_stream_pop(struct kws_stream_session *s, struct kws_stream_record *recor
     if (producer == consumer) { rc = KWS_HOST_OK; goto out; }
     h->barrier(h->context, KWS_HOST_ACQUIRE);
     addr = s->config.ring_address + (consumer & (s->config.ring_slots - 1)) * KWS_RECORD_BYTES;
-    for (i = 0; i < 8; ++i) TRY(mr(h, addr + 4*i, &words[i]));
-    if (words[0] != s->task_sequence || words[1] != s->config.generation ||
-        (words[3] & ~UINT32_C(1)) || words[7]) { rc = KWS_HOST_PROTOCOL; goto out; }
-    record->task_sequence = words[0]; record->generation = words[1];
-    record->window_end = words[2]; record->flags = words[3];
+    for (i = 0; i < KWS_RECORD_BYTES/4; ++i) TRY(mr(h, addr + 4*i, &words[i]));
+    /* Compact records carry no per-slot identity. The live mailbox ticket and
+     * immutable control identity above own every published slot in this ring. */
+    record->task_sequence = seq; record->generation = generation;
+    meta = words[KWS_RECORD_META/4];
+    record->window_end = meta & KWS_RECORD_FRAME_MASK;
+    record->flags = (meta & KWS_RECORD_STARTUP_MASK) ? 1u : 0u;
     for (i = 0; i < 12; ++i) {
-        unsigned byte = (words[4+i/4] >> (8*(i%4))) & 255u;
+        unsigned byte = (words[KWS_RECORD_LOGITS/4+i/4] >> (8*(i%4))) & 255u;
         record->logits[i] = (int8_t)(byte < 128 ? (int)byte : (int)byte - 256);
     }
     /* Record reads must finish before storage becomes reusable by NPU. */

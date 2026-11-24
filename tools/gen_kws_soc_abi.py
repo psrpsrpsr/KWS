@@ -65,7 +65,8 @@ def main():
                 raise SystemExit(f'stale binding: {name}')
         else:
             path.parent.mkdir(parents=True,exist_ok=True)
-            path.write_text(text,encoding='utf-8',newline='\n')
+            with path.open('w',encoding='utf-8',newline='\n') as stream:
+                stream.write(text)
     print('PASS STR1 bindings' if args.check else 'Generated STR1 bindings')
 
 if __name__=='__main__': main()

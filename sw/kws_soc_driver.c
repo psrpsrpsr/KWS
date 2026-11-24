@@ -23,6 +23,7 @@ int kws_stream_descriptor(uint32_t words[32], uint32_t address,
     re = (uint64_t)c->ring_address + (uint64_t)c->ring_slots * KWS_RECORD_BYTES;
     ce = (uint64_t)c->control_address + KWS_CONTROL_BYTES;
     de = (uint64_t)address + KWS_DESC_BYTES;
+    /* Compact 16-byte slots retain the original 32-byte ring-base contract. */
     if (!c->generation || c->ring_slots < 2 || (c->ring_slots & (c->ring_slots - 1)) ||
         (c->ring_address & 31) || (c->control_address & 63) || (address & 15) ||
         (address & 4095) + KWS_DESC_BYTES > 4096 || c->pcm_format > KWS_PCM_S16_HIGH ||
@@ -50,6 +51,9 @@ int kws_model_load(const struct kws_reg_io *io, const struct kws_model_image *m,
     uint32_t status;
     if(!io || !m || !generation || !io->write32 || !io->read32 || (KWS_MODEL_LUT_BYTES && !m->lut))return -1;
     for(b=0;b<4;b++)if(!m->weight_bank[b] || !m->parameter_bank[b])return -1;
+    /* Reject an old session profile before any model or publication writes. */
+    if(io->read32(io->context,KWS_CSR_VERSION,&status) ||
+       status!=KWS_STR1_SESSION_ABI_VERSION)return -3;
 #define WRITE(a,v) do { if(io->write32(io->context,(a),(v)))return -2; } while(0)
     WRITE(0x800,1); WRITE(KWS_CSR_MODEL_CONTROL,KWS_CSR_MODEL_BEGIN);
     WRITE(0x808,KWS_MODEL_ID); WRITE(0x80c,2); WRITE(0x810,KWS_MODEL_PARAMETER_RECORDS); WRITE(0x814,KWS_MODEL_LUT_BYTES); WRITE(0x828,15);

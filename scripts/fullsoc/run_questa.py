@@ -23,8 +23,9 @@ ROOT = Path(__file__).resolve().parents[2]
 EXCLUDED_DEFINES = ["CV32E40P_TRACE_EXECUTION", "TRACE_EXECUTION"]
 VALIDATION_FILES = ["scripts/fullsoc/" + name for name in (
     "run_questa.py", "questa_integrity.py", "build_testbench.py", "build_firmware.py",
-    "build_firmware_c.py", "rv32.py", "axi_wait_overlay.py")
+    "build_firmware_c.py", "rv32.py", "axi_wait_overlay.py", "check_uart_csv.py", "summarize_coverage.py")
 ] + ["tb/v1/soc/fullsoc/stream_monitors.svh", "tb/v1/soc/fullsoc/per_gate_monitors.svh",
+     "tb/v1/soc/fullsoc/uart_csv_monitor.svh", "tb/v1/soc/fullsoc/functional_coverage.svh",
      MACRO_MODEL, "soc/pulp_npu_v2/sim.json"]
 
 
@@ -35,11 +36,11 @@ def parse_arguments():
     parser.add_argument("--reuse-library")
     for name, default in (("samples", 20000), ("stop-after", 0), ("timeout", 7200),
                           ("sessions", 1), ("consumer-delay", 0), ("irq-batch", 10),
-                          ("irq-timeout", 1228800), ("ring-slots", 32)):
+                          ("irq-timeout", 1228800), ("ring-slots", 32), ("boots", 1)):
         parser.add_argument("--" + name, type=int, default=default)
     parser.add_argument("--gcc")
     for name in ("quiesce-bypassed-fll", "bus-waits", "reject-first", "overflow-first",
-                 "polling", "dynamic-clock", "disable-per-gating", "per-i2s"):
+                 "polling", "dynamic-clock", "disable-per-gating", "per-i2s", "uart-csv", "coverage"):
         parser.add_argument("--" + name, action="store_true")
     return parser.parse_args()
 
@@ -102,7 +103,7 @@ def main():
         "jtag_initialization": "legacy fastboot; no new diagnostic DBG_INIT",
     }
     for key in ("overflow_first", "reject_first", "bus_waits", "sessions", "consumer_delay",
-                "samples", "stop_after", "irq_batch", "irq_timeout", "ring_slots"):
+                "samples", "stop_after", "irq_batch", "irq_timeout", "ring_slots", "boots", "uart_csv", "coverage"):
         report[key] = getattr(args, key)
     source_hashes, fixture_hashes, identity, tool_identity = None, None, None, None
     overlays, run_inputs = {"bus_waits": False}, {}
@@ -134,6 +135,8 @@ def main():
     try:
         if (args.reject_first or args.overflow_first or args.polling) and not args.gcc:
             raise ValueError("Reject/recovery/polling test requires C firmware")
+        if args.uart_csv and (not args.gcc or args.dynamic_clock or args.polling or not args.disable_per_gating):
+            raise ValueError("UART acceptance requires IRQ C firmware, fixed clock and the always-on PER comparison configuration")
         if args.bus_waits and args.reuse_library:
             raise ValueError("Bus wait overlay requires fresh compile")
         source_hashes = freeze_project(source)
@@ -163,6 +166,13 @@ def main():
             "driver_sha256": file_sha256(source / "scripts/fullsoc/run_questa.py"),
             "identity_helper_sha256": file_sha256(source / "scripts/fullsoc/questa_integrity.py")}
         report["tool_identity"] = tool_identity
+        if args.coverage:
+            executable = shutil.which("vcover")
+            if executable is None:
+                raise ValueError("Questa vcover executable not found")
+            tool_identity["vcover"] = {"path": str(Path(executable).resolve()),
+                                        "executable_sha256": file_sha256(executable),
+                                        "version_output": run(["vcover", "-version"], "version_vcover")}
         overlay_file = None
         if args.bus_waits:
             from axi_wait_overlay import insert_waits
@@ -230,16 +240,18 @@ def main():
         if args.gcc:
             firmware_command += ["--gcc", args.gcc, "--irq-batch", str(args.irq_batch),
                                  "--irq-timeout", str(args.irq_timeout), "--ring-slots", str(args.ring_slots)]
+            if args.uart_csv:
+                firmware_command += ["--uart-csv"]
         for option in ("reject_first", "overflow_first", "polling"):
             if getattr(args, option):
                 firmware_command += ["--" + option.replace("_", "-")]
         run(firmware_command, "firmware")
         tb_command = [sys.executable, str(source / "scripts/fullsoc/build_testbench.py"),
             "--out", str(out), "--samples", str(args.samples), "--sessions",
-            str(args.sessions + int(args.reject_first) + int(args.overflow_first))]
+            str(args.sessions + int(args.reject_first) + int(args.overflow_first)), "--boots", str(args.boots)]
         if args.gcc and not args.polling:
             tb_command += ["--require-irq"]
-        for option in ("dynamic_clock", "disable_per_gating", "per_i2s"):
+        for option in ("dynamic_clock", "disable_per_gating", "per_i2s", "uart_csv", "coverage"):
             if getattr(args, option):
                 tb_command += ["--" + option.replace("_", "-")]
         run(tb_command, "testbench")
@@ -256,14 +268,33 @@ def main():
             report["clock_model"] = "external pad bypass; unused behavioral FLL RET inputs held in retention"
             for fll in ("soc", "per"):
                 do += "force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_" + fll + "/RET 1; "
+        sim_options = ["-coverage"] if args.coverage else []
+        if args.coverage:
+            do += "coverage save -onexit run.ucdb; "
         do += "run -all; quit -code 0"
-        text = run(["vsim", "-64", "-c", "-t", "1ps", "-onfinish", "exit",
+        text = run(["vsim", "-64", "-c", "-t", "1ps", "-onfinish", "exit"] + sim_options + [
             "work.tb_kws_fullsoc_stream", "+BOOTMODE=fastboot",
             "+BINARY_SREC_PATH=" + str(out / "firmware.srec"), "+FIXTURE=" + str(fixture), "-do", do], "run", args.timeout)
         report["acceptance"] = evaluate_run_log(text, require_irq=bool(args.gcc and not args.polling),
                                                 require_bus_waits=args.bus_waits)
         report["axi_wait_cycles"] = report["acceptance"]["axi_wait_cycles"]
-        report["passed"] = report["acceptance"]["passed"]
+        if not report["acceptance"]["passed"]:
+            raise RuntimeError("CPU/IRQ/SoC acceptance did not pass")
+        if args.uart_csv:
+            from check_uart_csv import verify
+            report["uart"] = verify(out / "uart_rx.hex", fixture / "pcm_fixture/logits.mem", text,
+                                    args.sessions + int(args.reject_first) + int(args.overflow_first),
+                                    args.boots, args.reject_first)
+        if args.coverage:
+            from summarize_coverage import native_hits, observed_hits
+            hits = observed_hits(text)
+            report["functional_coverage"] = {"hits": hits,
+                "observer_sha256": file_sha256(source / "tb/v1/soc/fullsoc/functional_coverage.svh"),
+                "ucdb_sha256": file_sha256(out / "run.ucdb")}
+            native = run(["vcover", "report", "-details", "run.ucdb"], "ucdb_report")
+            if native_hits(native) != hits:
+                raise RuntimeError("Native UCDB bin counts disagree with the simulation witnesses")
+        report["passed"] = True
     except Exception as error:
         report["error"] = str(error)
         print(str(error), flush=True)
@@ -289,7 +320,7 @@ def main():
             if report["cache_ready"] and (out / "work").is_dir():
                 report["compiled_library_sha256"] = tree_hashes(out / "work", ignore_locks=True)
             report["artifact_sha256"] = {path.name: file_sha256(path) for path in out.iterdir()
-                if path.is_file() and path.suffix in (".sv", ".srec", ".elf", ".h", ".log")}
+                if path.is_file() and path.suffix in (".sv", ".srec", ".elf", ".h", ".log", ".ucdb", ".hex")}
         except Exception as error:
             report["passed"] = False
             report["cache_ready"] = False

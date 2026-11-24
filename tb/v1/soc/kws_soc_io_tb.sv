@@ -85,6 +85,7 @@ module kws_soc_io_tb;
     end
     desc[DESC_W_I2S_CLKCFG*32+:32]=32'h30000000;
     desc[DESC_W_VERSION*32+:32]=32'h00010000;check_error(ERR_DESCRIPTOR);
+    desc[DESC_W_VERSION*32+:32]=32'h00010001;check_error(ERR_DESCRIPTOR);
     desc[DESC_W_VERSION*32+:32]=STR1_SESSION_ABI_VERSION;
     desc[DESC_W_I2S_CLKCFG*32+:32]=0;
     desc[DESC_W_RING_HI*32+:32]=1;check_error(ERR_ADDRESS);desc[DESC_W_RING_HI*32+:32]=0;

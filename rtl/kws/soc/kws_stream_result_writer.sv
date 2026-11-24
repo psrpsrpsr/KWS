@@ -27,6 +27,8 @@ module kws_stream_result_writer #(parameter integer FIFO_BITS=5, POLL_CYCLES=250
 );
   import kws_soc_pkg::*;
   localparam integer DEPTH=1<<FIFO_BITS;
+  localparam integer RECORD_BITS=RECORD_BYTES*8;
+  localparam integer RECORD_BEATS=RECORD_BYTES/8;
   typedef enum logic [3:0] {IDLE,INIT_REQ,INIT_WAIT,INIT_PUB,INIT_ACK,RUN,
     POLL_REQ,POLL_WAIT,DATA_REQ,DATA_WAIT,PUBLISH_REQ,PUBLISH_WAIT,
     FINAL_REQ,FINAL_WAIT,DONE} state_t;
@@ -34,14 +36,14 @@ module kws_stream_result_writer #(parameter integer FIFO_BITS=5, POLL_CYCLES=250
   logic [63:0] ring_q,control_q,low_q;
   logic [31:0] slots_q,generation_q,seq_q,consumer_q,error_q,poll_q,window_q;
   logic half_q,startup_q,finish_q,stop_q,full_poll_q;
-  logic [255:0] fifo [0:DEPTH-1];
+  logic [RECORD_BITS-1:0] fifo [0:DEPTH-1];
   logic [FIFO_BITS-1:0] wr_q,rd_q;
   logic [FIFO_BITS:0] count_q;
   logic push,pop,clear_queue,bad_packet;
   logic [31:0] distance;
   logic [31:0] incoming_error;
   logic [255:0] final_q;
-  logic [255:0] record;
+  logic [RECORD_BITS-1:0] record;
   assign idle_o=state_q==IDLE;
   assign begin_ready_o=rst_ni&&idle_o;
   assign done_valid_o=rst_ni&&state_q==DONE;
@@ -51,7 +53,9 @@ module kws_stream_result_writer #(parameter integer FIFO_BITS=5, POLL_CYCLES=250
   assign error_o=error_q;
   assign logits_ready_o=rst_ni&&state_q!=IDLE&&!terminal_sealed_o;
   assign distance=producer_o-consumer_q;
-  assign bad_packet=(!half_q&&logits_last_i)||(half_q&&
+  // ABI 1.2 stores startup in the metadata MSB. Reject an out-of-range
+  // source frame before accepting it into the result FIFO; never truncate.
+  assign bad_packet=window_end_i[31]||(!half_q&&logits_last_i)||(half_q&&
     (!logits_last_i||window_end_i!=window_q||startup_i!=startup_q||logits_data_i[63:32]!=0));
   always_comb begin
     // Final publication is the terminal snapshot point. Cancellation after
@@ -70,7 +74,7 @@ module kws_stream_result_writer #(parameter integer FIFO_BITS=5, POLL_CYCLES=250
   // Conservative occupancy based on the periodically refreshed consumer.
   assign result_pressure_o=result_published_o && (distance+32'd1 >= (slots_q>4 ? slots_q-4 : 1));
   assign clear_queue=state_q==RUN&&error_q!=0;
-  assign record={32'b0,logits_data_i[31:0],low_q,{31'b0,startup_q},window_q,generation_q,seq_q};
+  assign record={startup_q,window_q[30:0],logits_data_i[31:0],low_q};
   always_comb begin
     req_valid_o=0;req_write_o=0;req_addr_o=0;req_beats_o=1;req_data_o=0;req_strb_o=0;
     rsp_ready_o=0;
@@ -86,8 +90,8 @@ module kws_stream_result_writer #(parameter integer FIFO_BITS=5, POLL_CYCLES=250
       POLL_REQ: begin req_valid_o=1;req_addr_o=control_q+64'(CTRL_CONSUMER);end
       DATA_REQ: begin
         req_valid_o=1;req_write_o=1;
-        req_addr_o=ring_q+({32'b0,(producer_o&(slots_q-32'd1))}<<5);
-        req_beats_o=4;req_data_o[255:0]=fifo[rd_q];req_strb_o[31:0]=32'hffffffff;
+        req_addr_o=ring_q+({32'b0,(producer_o&(slots_q-32'd1))}<<$clog2(RECORD_BYTES));
+        req_beats_o=5'(RECORD_BEATS);req_data_o[RECORD_BITS-1:0]=fifo[rd_q];req_strb_o[RECORD_BYTES-1:0]='1;
       end
       PUBLISH_REQ: begin
         req_valid_o=1;req_write_o=1;req_addr_o=control_q+64'(CTRL_PRODUCER);

@@ -563,11 +563,10 @@ module soc_str1_system_tb;
     integer slot;
     while(consumed_records<memory[18][31:0])begin
       slot=consumed_records%16;
-      check(memory[512+4*slot]=={32'd1,expected_seq},"record generation and mailbox sequence");
-      check(memory[513+4*slot][31:0]==100+consumed_records,"exact window-end tag");
-      check(memory[513+4*slot][63:32]==(consumed_records<116?32'd1:32'd0),"startup-context flag");
-      check(memory[515+4*slot][63:32]==0,"reserved record word zero");
-      for(integer b=0;b<12;b++)check(memory[514+4*slot+b/8][(b%8)*8+:8]===gold_logits[consumed_records*12+b],"golden logits");
+      check(memory[16]=={expected_seq,32'd1},"control generation and mailbox sequence");
+      check(memory[513+2*slot][62:32]==100+consumed_records,"exact window-end tag");
+      check(memory[513+2*slot][63]==(consumed_records<116),"startup-context flag");
+      for(integer b=0;b<12;b++)check(memory[512+2*slot+b/8][(b%8)*8+:8]===gold_logits[consumed_records*12+b],"golden logits");
       consumed_records++;
       memory[17][31:0]=consumed_records;
     end

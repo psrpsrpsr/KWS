@@ -95,7 +95,7 @@ module str1_lifecycle_tb;
           end
         end
       end else begin
-        check(qa>=64'h1c011000&&qa<64'h1c011100&&qb==4,"bounded record address");
+        check(qa>=64'h1c011000&&qa<64'h1c011080&&qb==2&&qs==128'hffff,"bounded compact record address/strobes");
         record_writes++;
       end
     end

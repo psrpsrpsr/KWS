@@ -50,6 +50,7 @@ def make_ledger():
     fifo = "rtl/kws/soc/kws_i2s_async_fifo.sv"
     quiet_gate = "rtl/kws/stream/kws_quiet_frame_gate.sv"
     writer = "rtl/kws/soc/kws_stream_result_writer.sv"
+    soc_abi = "generated/soc/kws_soc_pkg.sv"
     identity = "rtl/kws/soc/kws_soc_identity_csr.sv"
     dual = "rtl/kws/stream/kws_npu_stream_top.sv"
     runtime = "rtl/kws/compute/abi2_runtime_pkg.sv"
@@ -92,7 +93,8 @@ def make_ledger():
     check(fe, "kws_fe_sram_sp #(.ADDR_W(12),.DEPTH(512),.TAG_W(40)) scratch")
     check(mel, "logic [63:0] accum[0:39]")
     check(fifo, "logic [48:0] mem [0:(1<<ADDR_BITS)-1]")
-    check(writer, "logic [255:0] fifo [0:DEPTH-1]")
+    check(writer, "localparam integer RECORD_BITS=RECORD_BYTES*8;")
+    check(writer, "logic [RECORD_BITS-1:0] fifo [0:DEPTH-1]")
     check(runtime, "(2 * int'(ABI2_KERNEL_CODE_K5)) + 1")
     check(abi, "ABI2_KERNEL_CODE_K5 = 2'h2")
     rows = (number(abi, "DESC_CIN_MAX") * 5 ** 2 + 30) // 16
@@ -121,8 +123,13 @@ def make_ledger():
     fifo_slots = 1 << number(fifo, "ADDR_BITS")
     add("I2S asynchronous FIFO", fifo_slots * 49,
         f"{fifo_slots} slots x (32 data + 1 channel + 16 seq) bits", fifo, "soc_stream")
-    add("Logit record FIFO", (1<<number(writer,"FIFO_BITS"))*256,
-        "32 records x 256 bits", writer, "soc_stream")
+    result_slots = 1 << number(writer, "FIFO_BITS")
+    width = re.search(r"\bRECORD_BYTES\s*=\s*32'h([0-9a-fA-F]+);", source(soc_abi))
+    if not width:
+        raise ValueError("STR1 record width not found in generated bindings")
+    record_bytes = int(width[1], 16)
+    add("Logit record FIFO", result_slots * record_bytes * 8,
+        f"{result_slots} records x {record_bytes * 8} bits", writer, "soc_stream")
     check(identity,'logic [8191:0] weight_seen;')
     check(identity,'logic [STREAM_PARAMETER_RECORDS-1:0] parameter_seen;')
     check(identity,'logic [(STREAM_LUT_BYTES>0?STREAM_LUT_BYTES:1)-1:0] lut_seen;')
@@ -138,7 +145,7 @@ def make_ledger():
             "optional_quiet_gate": {"frame_fifo_slots": quiet_fifo_slots,
                 "frame_fifo_payload_bits": quiet_fifo_slots * (320 + 32 + 1),
                 "assembly_payload_bits": 320},
-            "external_l2_bytes_per_session":"128 descriptor + 64 control + 32 * ring_slots (no PCM L2 staging)",
+            "external_l2_bytes_per_session":f"128 descriptor + 64 control + {record_bytes} * ring_slots (no PCM L2 staging)",
             "exclusions":["external CIM Macro array", "SoC L2/CPU/cache/boot memories",
                           "constant ROMs and schedule logic", "ordinary packet/control/pipeline registers",
                           "SRAM macro/FPGA BRAM padding, ECC and physical mapping overhead"],

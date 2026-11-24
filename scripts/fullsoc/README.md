@@ -121,8 +121,10 @@ the ring is still full; the internal result FIFO does not guarantee an extra
 grace period. Ring capacity and software service deadlines must be sized together.
 
 C code begins at `0x1c008000`, stack at `0x1c00fff0`; descriptor/control/progress
-start at `0x1c010000`, `0x1c010080`, `0x1c010100`, ring at `0x1c011000`, fixture
-write table at `0x1c020000`. The linker rejects overlap with the stack and BSS
+start at `0x1c010000`, `0x1c010080`, `0x1c010100`, and the result ring starts
+at `0x1c011000`. ABI 1.2 uses four words per result and 512 bytes for the
+default 32 slots. UART adds 1,280 bytes of independent TX staging starting at
+`0x1c018000`. The fixture write table starts at `0x1c020000`. The linker rejects overlap with the stack and BSS
 requiring initialization. Fastboot loads code and fixture data; CPU MMIO performs
 the actual NPU setup. This does not test board Flash/ROM startup or a vendor BSP.
 
@@ -169,9 +171,8 @@ artifact hashes. Legacy reports without this identity are rejected. Bus-wait
 overlays require fresh compilation. Preserve every failed/cancelled directory.
 The final six-case acceptance used a fresh library for every run.
 
-`compare_soc_merge_runs.py` authenticates a 48k SYS-I2S pair using identical SREC,
-fixture and CPU eight-word record checks. It explicitly does not claim an
-independent actual-payload dump. Supply the original transfer manifest and exact
+`compare_soc_merge_runs.py` authenticates the historical ABI 1.1 48k SYS-I2S pair using identical
+SREC, fixture and CPU eight-word record checks. Supply the original transfer manifest and exact
 patch manifest with `--source-manifest` and `--source-patch-manifest` when checking
 the upload provenance; `--expected-result-irqs 20` asserts the nominal batch10
 count. `run_arbiter_protocol_questa.py` preserves and compares the old/new arbiter
@@ -181,6 +182,36 @@ under both cancellation configurations; its baseline must be explicitly supplied
 fix: five request sources, debug code window boundaries, writes, unaligned
 access, original RAM/ROM access and three cycles of downstream backpressure.
 Run it inside a compute job initialized with the same EDA environment.
+
+## Compact records, UART and functional coverage
+
+`run_str1_compact.py --simulator questa --out OUT` runs the independent writer,
+descriptor and lifecycle tests. The USB-to-UART terminal setting for the
+firmware is 115200 baud, 8N1. Use `--uart-csv --disable-per-gating --gcc GCC`
+for a fixed-clock UART pin run. The passive receiver decodes every byte at the
+TX pad. The checker matches the header, class columns and all twelve scores at
+every frame to the frozen golden. The limit is 74 bytes per data row including
+CRLF. The test tracks DMA retirement and the queue high-water mark.
+
+`submit_str1_campaign.py` takes the compact UART smoke's passing report, the
+three frozen fixtures and a unique LSF prefix. Its cases cover cold boot,
+hardware reset, session restart, recorded audio and gaps, batch 1 and 10, the
+9/10/11 boundaries, timeout, pressure, ring full, STOP, gate on/off, and bad
+descriptor recovery with AXI waits. Each run saves a native `run.ucdb` and a
+text report. Use `summarize_coverage.py --out OUT --merge REPORT ...` in the
+Questa environment to combine compatible passing UCDBs and to list witnesses
+for the required bins across configurations.
+
+```text
+python3 scripts/fullsoc/submit_str1_campaign.py --prefix PREFIX --gcc GCC --real REAL --gap GAP --edge EDGE --uart-smoke-report UART_REPORT.json
+python3 scripts/fullsoc/check_str1_campaign.py --campaign build/PREFIX_campaign.json --coverage-summary COVERAGE/coverage.json --out build/PREFIX_acceptance.json
+```
+
+The final check compares the 9/10/11 notification boundaries, byte-identical
+batch-1 and batch-10 TX captures, and the gate-on/off pair. It verifies restart
+and reset identities, recovery and the frozen coverage evidence. To recheck a
+completed UART capture against its published hashes, run
+`check_uart_csv.py --report RUN/report.json --out UART_REPORT.json`.
 
 Run results are documented in the version record once acceptance completes;
 this README does not itself certify a successful end-to-end run.

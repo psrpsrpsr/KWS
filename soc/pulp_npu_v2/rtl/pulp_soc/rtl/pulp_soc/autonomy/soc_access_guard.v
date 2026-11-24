@@ -43,7 +43,7 @@ module soc_access_guard #(
   localparam PER_I2S = 3 + PULP_N_I2C;
   reg [1:0] state_current, state_next;
   reg permission, is_ram, is_rom, is_debug_code, is_resource, is_manager, owner_match, stop_operation, status_operation;
-  reg autonomy_lock, global_control;
+  reg autonomy_lock, global_control, cpu_ram_subword;
   reg [3:0] resource_id, reason;
   reg [15:0] resource_mask;
   reg [31:0] request_addr, request_data, response_data_o;
@@ -72,6 +72,18 @@ module soc_access_guard #(
   // target配置I2C删除、I2S启用，逻辑资源号独立于PER_ID。
   always @(*) begin
     is_ram = s_add_i >= 32'h1c000000 && s_add_i < 32'h1c090000;
+    // CV32E40P data OBI retains byte address bits and has already rotated
+    // write data/BE into their word lanes. Permit only normal CPU RAM byte
+    // lanes and the naturally aligned upper halfword; do not relax MMIO,
+    // instruction/debug/uDMA/NPU sources, or malformed nonzero-offset BEs.
+    cpu_ram_subword = 1'b0;
+    if (SOURCE_ID == 0 && is_ram) begin
+      case ({s_add_i[1:0], s_be_i})
+        6'b01_0010, 6'b10_0100, 6'b10_1100, 6'b11_1000:
+          cpu_ram_subword = 1'b1;
+        default: ;
+      endcase
+    end
     is_rom = s_add_i >= 32'h1a000000 && s_add_i < 32'h1a040000;
     // CPU debug entry also uses its instruction port (SOURCE_ID=3).
     // riscv-dbg dm_mem: WhereTo is the 64-bit word at 0x300 (jump + zero);
@@ -114,7 +126,7 @@ module soc_access_guard #(
       s_wdata_i == 32'h00000040) ||
       (resource_id == 4 && s_add_i[6:0] == 7'h48 && s_wdata_i == 32'h00000001));
     permission = 1'b0; reason = 4'd1;
-    if (s_add_i[1:0] != 0) reason = 4'd2;
+    if (s_add_i[1:0] != 0 && !cpu_ram_subword) reason = 4'd2;
     else if (is_ram) begin permission = SOURCE_ID != 3 || s_wen_i; reason = permission ? 0 : 4'd3; end
     else if (is_rom && s_wen_i) begin permission = 1'b1; reason = 0; end
     else if (SOURCE_ID == 3 && is_debug_code && s_wen_i) begin permission = 1'b1; reason = 0; end
@@ -180,7 +192,11 @@ module soc_access_guard #(
       fault_sticky_o <= 0; fault_address_o <= 0; fault_cause_o <= 0;
     end else begin
       if (s_req_i && s_gnt_o) begin
-        request_addr <= s_add_i; request_data <= s_wdata_i; request_read <= s_wen_i; request_be <= s_be_i;
+        // RAM sees a word address; the CPU LSU retains the original load
+        // offset for extraction/sign extension. BE and write data must not
+        // be rotated again here. Fault reporting below keeps the byte address.
+        request_addr <= cpu_ram_subword ? {s_add_i[31:2], 2'b00} : s_add_i;
+        request_data <= s_wdata_i; request_read <= s_wen_i; request_be <= s_be_i;
         held_resource <= resource_mask; response_data_o <= 0; response_error_o <= !permission;
         if (!permission) begin
           fault_sticky_o <= 1'b1;

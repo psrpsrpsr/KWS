@@ -104,8 +104,8 @@ module kws_soc_writer_tb;
     for(integer i=0;i<5;i++)send_record(i);
     wait(producer==5);@(negedge clk);
     for(integer i=0;i<5;i++)begin
-      if(memory[512+4*i]!=={generation,seq}||memory[513+4*i]!=={31'b0,1'(i<3),32'(100+i)}||
-         memory[514+4*i]!==64'h0706050403020100+64'(i)||memory[515+4*i]!==64'h000000000b0a0908)
+      if(memory[512+2*i]!==64'h0706050403020100+64'(i)||
+         memory[513+2*i]!=={1'(i<3),31'(100+i),32'h0b0a0908})
         $fatal(1,"record content %0d",i);
     end
     memory[17]={32'd1,32'd5};wait(stop_req);@(negedge clk);finish=1;

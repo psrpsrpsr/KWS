@@ -5,6 +5,9 @@
 #include <stdint.h>
 #include "kws_stream_soc_v1.h"
 #include "fixture_config.h"
+#ifdef FIXTURE_UART_CSV
+#include "str1_uart_csv.h"
+#endif
 #define NPU 0x10000000u
 #define MB 0x1a107800u
 #define RM 0x1a107000u
@@ -19,6 +22,46 @@ __attribute__((noreturn)) static void fail(uint32_t code,uint32_t got,uint32_t w
  wr(0x1a1040a0,0x80000000u|code);for(;;)__asm__ volatile("nop");
 }
 static void check(uint32_t a,uint32_t want,uint32_t code){uint32_t got=rd(a);if(got!=want)fail(code,got,want);}
+#ifdef FIXTURE_UART_CSV
+#define UART_L2_BUFFER 0x1c018000u
+#define UART_WAIT_BOUND 1048576u
+static void uart_poll(str1_uart_csv *uart){
+ int rc=str1_uart_csv_poll(uart);
+ if(rc<0)fail(80,(uint32_t)rc,0);
+}
+static void uart_wait_for_slots(str1_uart_csv *uart,unsigned count){
+ for(uint32_t n=0;n<UART_WAIT_BOUND;n++){
+  if(str1_uart_csv_free_slots(uart)>=count)return;
+  uart_poll(uart);
+ }
+ fail(81,str1_uart_csv_free_slots(uart),count);
+}
+static void uart_begin_test(str1_uart_csv *uart,uint32_t seq){
+ uart_wait_for_slots(uart,2);
+ int rc=str1_uart_csv_begin(uart,seq,rd(CTRL+KWS_CTRL_GENERATION));
+ if(rc!=STR1_UART_CSV_OK)fail(82,(uint32_t)rc,0);
+}
+static void uart_enqueue_result(str1_uart_csv *uart,const uint32_t words[4],uint32_t meta){
+ int8_t scores[STR1_UART_CSV_CLASSES];
+ for(unsigned j=0;j<STR1_UART_CSV_CLASSES;j++){
+  unsigned byte=(words[KWS_RECORD_LOGITS/4+j/4]>>(8*(j%4)))&255u;
+  scores[j]=(int8_t)(byte<128u?(int)byte:(int)byte-256);
+ }
+ uart_wait_for_slots(uart,1);
+ int rc=str1_uart_csv_try_record(uart,meta&KWS_RECORD_FRAME_MASK,!!(meta&KWS_RECORD_STARTUP_MASK),scores);
+ if(rc!=STR1_UART_CSV_OK)fail(83,(uint32_t)rc,0);
+}
+static void uart_flush_test(str1_uart_csv *uart){
+ int rc=str1_uart_csv_finish(uart);
+ if(rc<0)fail(84,(uint32_t)rc,0);
+ for(uint32_t n=0;n<UART_WAIT_BOUND && uart->state!=STR1_UART_CSV_CLOSED;n++)uart_poll(uart);
+ if(uart->state!=STR1_UART_CSV_CLOSED || uart->records_retired!=uart->records_queued ||
+    uart->bytes_retired!=uart->bytes_queued)fail(85,uart->state,STR1_UART_CSV_CLOSED);
+ wr(PROGRESS+60,uart->high_water);
+ wr(PROGRESS+64,uart->bytes_retired);
+ wr(PROGRESS+68,uart->actual_baud);
+}
+#endif
 /* Keep the ISR short: acknowledge notification sources, then return to the
  * foreground ring drain. Records/producer are the authoritative work queue.
  * No BSS is needed: counters live in the acceptance progress block. */
@@ -89,8 +132,22 @@ static void prepare_i2s(void){
 }
 int main(void){
  wr(PROGRESS,1);check(NPU+KWS_CSR_HW_PROFILE,2,1);check(NPU+KWS_CSR_PRODUCT_VERSION,0x30000,2);
+ check(NPU+KWS_CSR_VERSION,KWS_STR1_SESSION_ABI_VERSION,75);
+ check(MB+KWS_MB_AUDIO_VERSION,KWS_STR1_SESSION_ABI_VERSION,76);
+ if(!(rd(MB+KWS_MB_CAP)&KWS_MB_CAP_AUTONOMOUS))fail(77,rd(MB+KWS_MB_CAP),KWS_MB_CAP_AUTONOMOUS);
+#ifdef FIXTURE_UART_CSV
+ str1_uart_csv uart;
+ static const str1_uart_csv_config uart_config={12288000u,STR1_UART_CSV_DEFAULT_ERROR_PPM,
+   (uint8_t *)UART_L2_BUFFER,UART_L2_BUFFER,STR1_UART_CSV_MAX_SLOTS*STR1_UART_CSV_SLOT_BYTES,
+   STR1_UART_CSV_MAX_SLOTS};
+ int uart_init_result=str1_uart_csv_init(&uart,&uart_config);
+ if(uart_init_result!=STR1_UART_CSV_OK)fail(86,(uint32_t)uart_init_result,0);
+ uart_wait_for_slots(&uart,2);
+#endif
  table(0,FIXTURE_LOAD_END);wr(PROGRESS,2);check(NPU+KWS_CSR_GENERATION,1,3);
  wr(RM+0x400,8);while(!(rd(RM+0x40c)&8)){}while(!(rd(RM+KWS_RM_SUPPORTED)&16)){}
+ /* The mailbox advertises available audio only after I2S support is live. */
+ if(!(rd(MB+KWS_MB_AUDIO_CAP)&KWS_AUDIO_CAP_STREAM))fail(78,rd(MB+KWS_MB_AUDIO_CAP),KWS_AUDIO_CAP_STREAM);
  wr(NPU+KWS_CSR_IRQ_BATCH,FIXTURE_IRQ_BATCH);
  wr(NPU+KWS_CSR_IRQ_TIMEOUT,FIXTURE_IRQ_TIMEOUT);
  if(!FIXTURE_POLLING)irq_init();
@@ -101,6 +158,7 @@ int main(void){
   wr(0x1c010000+4*KWS_DESC_W_RING_SLOTS,FIXTURE_RING_SLOTS);wr(CTRL+KWS_CTRL_TASK_SEQ,seq);
   if(overflow)wr(0x1c010000+4*KWS_DESC_W_SAMPLE_LIMIT,0);
   if(FIXTURE_REJECT_FIRST && seq==1)wr(0x1c010000,0); /* intentionally bad descriptor magic */
+  if(!(rd(MB+KWS_MB_DIAGNOSTIC)&KWS_MB_DIAG_AUDIO_READY))fail(79,rd(MB+KWS_MB_DIAGNOSTIC),KWS_MB_DIAG_AUDIO_READY);
   wr(MB+KWS_MB_COMMAND,1);
   if(FIXTURE_REJECT_FIRST && seq==1){
    while(!(rd(MB+KWS_MB_STATUS)&2))await_work(0,1);
@@ -112,8 +170,14 @@ int main(void){
    wr(PROGRESS+36,KWS_ERR_DESCRIPTOR);wr(PROGRESS+32,seq);continue;
   }
   check(MB+KWS_MB_SEQUENCE,seq,6);wr(PROGRESS,3);
+#ifdef FIXTURE_UART_CSV
+  uart_begin_test(&uart,seq);
+#endif
   uint32_t consumed=0,stop_sent=0;const uint32_t *gold=(const uint32_t *)FIXTURE_GOLD;
   for(;;){
+#ifdef FIXTURE_UART_CSV
+   uart_poll(&uart);
+#endif
    uint32_t producer=rd(CTRL+KWS_CTRL_PRODUCER);fence();
    if(consumed==producer){
     if(rd(MB+KWS_MB_STATUS)&2){
@@ -121,13 +185,20 @@ int main(void){
       * completion, just as the assembly acceptance program does. */
      fence();if(rd(CTRL+KWS_CTRL_PRODUCER)==consumed)break;
     }
+#ifdef FIXTURE_UART_CSV
+    if(uart.count || uart.dma_active)continue;
+#endif
     await_work(consumed,0);continue;
    }
    if(producer-consumed>FIXTURE_RING_SLOTS || consumed>=FIXTURE_RECORDS)fail(62,producer,consumed);
-   uint32_t rec=RING+(consumed&(FIXTURE_RING_SLOTS-1))*32;
-   check(rec,seq,10);check(rec+4,1,11);check(rec+8,100+consumed,12);
-   check(rec+12,consumed<116?1:0,13);check(rec+28,0,14);
-   for(uint32_t j=0;j<3;j++)check(rec+16+4*j,gold[consumed*3+j],20+j);
+   check(MB+KWS_MB_SEQUENCE,seq,10);
+   check(CTRL+KWS_CTRL_GENERATION,1,11);check(CTRL+KWS_CTRL_TASK_SEQ,seq,14);
+   uint32_t rec=RING+(consumed&(FIXTURE_RING_SLOTS-1))*KWS_RECORD_BYTES,words[4];
+   for(uint32_t j=0;j<4;j++)words[j]=rd(rec+4*j);
+   uint32_t meta=words[KWS_RECORD_META/4];
+   if((meta&KWS_RECORD_FRAME_MASK)!=100+consumed)fail(12,meta&KWS_RECORD_FRAME_MASK,100+consumed);
+   if(!!(meta&KWS_RECORD_STARTUP_MASK)!=(consumed<116))fail(13,!!(meta&KWS_RECORD_STARTUP_MASK),consumed<116);
+   for(uint32_t j=0;j<3;j++)if(words[KWS_RECORD_LOGITS/4+j]!=gold[consumed*3+j])fail(20+j,words[KWS_RECORD_LOGITS/4+j],gold[consumed*3+j]);
    if((FIXTURE_DELAY || overflow) && consumed==8){
     /* Deliberately withhold consumer until the ring-full terminal response.
      * Normal slow-consumer sessions use a bounded delay below ring capacity. */
@@ -144,7 +215,11 @@ int main(void){
     if(delayed_producer-consumed<2)fail(63,delayed_producer-consumed,2);
     if(overflow && delayed_producer-consumed!=FIXTURE_RING_SLOTS)fail(64,delayed_producer-consumed,FIXTURE_RING_SLOTS);
    }
-   consumed++;wr(CTRL+KWS_CTRL_CONSUMER,consumed);wr(PROGRESS+4,consumed);
+   /* Release the copied and checked record before making its slot reusable. */
+   fence();consumed++;wr(CTRL+KWS_CTRL_CONSUMER,consumed);wr(PROGRESS+4,consumed);
+#ifdef FIXTURE_UART_CSV
+   uart_enqueue_result(&uart,words,meta);
+#endif
    if(!overflow && FIXTURE_STOP_AFTER && consumed==FIXTURE_STOP_AFTER){
     wr(CTRL+KWS_CTRL_STOP,1);stop_sent=1;wr(PROGRESS,4);
    }
@@ -168,6 +243,9 @@ int main(void){
   if(overflow)wr(PROGRESS+36,expected_error);
   wr(PROGRESS+32,seq);
  }
+#ifdef FIXTURE_UART_CSV
+ uart_flush_test(&uart);
+#endif
  if(!FIXTURE_POLLING){
   if(!rd(PROGRESS+44)||!rd(PROGRESS+48)||!rd(PROGRESS+52)||!rd(PROGRESS+56))fail(72,rd(PROGRESS+44),1);
   __asm__ volatile("csrci mstatus,8":::"memory");

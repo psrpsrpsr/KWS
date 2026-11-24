@@ -14,7 +14,8 @@ struct mock {
     uint32_t mb[32], rm[256], mem[1024];
     int locked, read_fail, start_reply_error, ack_reply_error, reject_start, resource_stall;
     unsigned starts, aborts, acks, release, acquire, writes, control_owned_writes;
-    uint32_t pending_resource;
+    unsigned ring_reads, last_ring_release, consumer_writes;
+    uint32_t pending_resource, memory_read_fail_at;
 };
 static struct mock m;
 static struct kws_stream_host host;
@@ -86,6 +87,11 @@ static int rm_write(void *v, uint32_t offset, uint32_t value) {
 }
 static int read_mem(void *v, uint32_t address, uint32_t *value) {
     struct mock *p=v; assert(p->locked);
+    if (address==p->memory_read_fail_at) return -1;
+    if (address>=RING && address<RING+cfg.ring_slots*KWS_RECORD_BYTES) {
+        assert(p->acquire);
+        ++p->ring_reads; p->last_ring_release=p->release;
+    }
     *value=*mem_ptr(address); return 0;
 }
 static int write_mem(void *v, uint32_t address, uint32_t value) {
@@ -93,6 +99,11 @@ static int write_mem(void *v, uint32_t address, uint32_t value) {
     if (p->mb[KWS_MB_STATUS/4]&KWS_MB_STATUS_ACTIVE) {
         if (address>=CTRL+16 && address<CTRL+64) ++p->control_owned_writes;
         assert(address==CTRL+KWS_CTRL_CONSUMER || address==CTRL+KWS_CTRL_STOP);
+    }
+    if ((p->mb[KWS_MB_STATUS/4] & (KWS_MB_STATUS_ACTIVE | KWS_MB_STATUS_COMPLETION)) &&
+        address==CTRL+KWS_CTRL_CONSUMER && value!=*mem_ptr(address)) {
+        assert(p->ring_reads>=4 && p->release>p->last_ring_release);
+        ++p->consumer_writes;
     }
     *mem_ptr(address)=value; return 0;
 }
@@ -102,7 +113,8 @@ static void initialize(void) {
     host.resources.context=&m; host.resources.read32=rm_read; host.resources.write32=rm_write;
     host.context=&m; host.read_l2=read_mem; host.write_l2=write_mem; host.barrier=barrier;
     host.try_lock=lock; host.unlock=unlock; host.shared_l2_uncached_or_coherent=1;
-    m.mb[KWS_MB_AUDIO_VERSION/4]=KWS_ABI_VERSION; m.mb[KWS_MB_CAP/4]=5;
+    m.mb[KWS_MB_AUDIO_VERSION/4]=KWS_ABI_VERSION;
+    m.mb[KWS_MB_CAP/4]=KWS_MB_CAP_AUTONOMOUS; /* STR1-only has no finite backend bit. */
     m.mb[KWS_MB_AUDIO_CAP/4]=KWS_AUDIO_CAP_STREAM;
     /* Finite backend_ready bit4 deliberately zero: STR1 must still start. */
     m.mb[KWS_MB_DIAGNOSTIC/4]=KWS_MB_DIAG_AUDIO_READY;
@@ -113,8 +125,9 @@ static void initialize(void) {
 }
 static void publish(struct kws_stream_session *s, uint32_t number) {
     uint32_t *p=mem_ptr(RING+(number&(cfg.ring_slots-1))*KWS_RECORD_BYTES);
-    p[0]=s->task_sequence; p[1]=cfg.generation; p[2]=number+101u; p[3]=number==0;
-    p[4]=0x7f00ff80; p[5]=0x04030201; p[6]=0xfcfdfeff; p[7]=0;
+    (void)s;
+    p[0]=0x7f00ff80; p[1]=0x04030201; p[2]=0xfcfdfeff;
+    p[3]=((number+101u)&UINT32_C(0x7fffffff)) | (number==0?UINT32_C(0x80000000):0);
     *mem_ptr(CTRL+KWS_CTRL_PRODUCER)=number+1u;
 }
 static void complete(struct kws_stream_session *s, uint32_t error, uint32_t status) {
@@ -140,6 +153,7 @@ static void normal_flow(void) {
     CHECK(kws_stream_pop(&s,&r)==0);
     publish(&s,0);
     CHECK(kws_stream_pop(&s,&r)==1 && r.window_end==101 && r.flags==1);
+    CHECK(r.task_sequence==s.task_sequence && r.generation==cfg.generation && m.ring_reads==4);
     CHECK(r.logits[0]==-128 && r.logits[1]==-1 && r.logits[2]==0 && r.logits[3]==127);
     CHECK(r.logits[8]==-1 && r.logits[11]==-4 && s.consumer==1);
     CHECK(kws_stream_stop(&s)==0 && *mem_ptr(CTRL+KWS_CTRL_STOP)==1);
@@ -154,6 +168,8 @@ static void normal_flow(void) {
     /* RELEASE left owner=0; prepare reclaims, then offers the next task. */
     CHECK(kws_stream_prepare_i2s(&host,5)==0 && m.rm[KWS_RM_CPU_SEQUENCE/4]==4);
     CHECK(kws_stream_submit(&s,&host,DESC,100,&cfg)==0 && s.task_sequence==2);
+    /* Reusing a ring does not publish its old physical bytes in a new task. */
+    CHECK(kws_stream_pop(&s,&r)==0 && s.consumer==0 && m.ring_reads==8);
     CHECK(kws_stream_abort(&s)==0 && m.aborts==1);
     complete(&s,KWS_MB_ERR_ABORTED,KWS_STATUS_ABORTED);
     *mem_ptr(CTRL+KWS_CTRL_ERROR)=KWS_ERR_ABORTED;
@@ -170,6 +186,10 @@ static void validation_and_ownership(void) {
     cfg.ring_slots=3; CHECK(kws_stream_submit(&s,&host,DESC,1,&cfg)==KWS_HOST_ARGUMENT);
     cfg.ring_slots=4; m.mb[KWS_MB_AUDIO_CAP/4]=1;
     CHECK(kws_stream_submit(&s,&host,DESC,1,&cfg)==KWS_HOST_UNSUPPORTED && !m.starts);
+    m.mb[KWS_MB_AUDIO_CAP/4]=KWS_AUDIO_CAP_STREAM;
+    m.mb[KWS_MB_AUDIO_VERSION/4]=UINT32_C(0x00010001);
+    CHECK(kws_stream_submit(&s,&host,DESC,1,&cfg)==KWS_HOST_UNSUPPORTED && !m.starts);
+    m.mb[KWS_MB_AUDIO_VERSION/4]=KWS_STR1_SESSION_ABI_VERSION;
     m.mb[KWS_MB_AUDIO_CAP/4]=2; m.mb[KWS_MB_DIAGNOSTIC/4]=0;
     CHECK(kws_stream_submit(&s,&host,DESC,1,&cfg)==KWS_HOST_BUSY && !m.starts);
     m.mb[KWS_MB_DIAGNOSTIC/4]=KWS_MB_DIAG_AUDIO_READY;
@@ -177,9 +197,12 @@ static void validation_and_ownership(void) {
     CHECK(kws_stream_submit(&s,&host,DESC,1,&cfg)==KWS_HOST_BUSY && !m.acks);
     m.mb[KWS_MB_STATUS/4]=0;
     CHECK(kws_stream_submit(&s,&host,DESC,1,&cfg)==0);
-    publish(&s,0); *mem_ptr(RING)=s.task_sequence+1;
+    publish(&s,0); *mem_ptr(CTRL+KWS_CTRL_GENERATION)=cfg.generation+1;
     CHECK(kws_stream_pop(&s,&r)==KWS_HOST_PROTOCOL && s.consumer==0);
-    *mem_ptr(RING)=s.task_sequence; *mem_ptr(CTRL+KWS_CTRL_PRODUCER)=5;
+    *mem_ptr(CTRL+KWS_CTRL_GENERATION)=cfg.generation;
+    *mem_ptr(CTRL+KWS_CTRL_TASK_SEQ)=s.task_sequence+1;
+    CHECK(kws_stream_pop(&s,&r)==KWS_HOST_PROTOCOL && s.consumer==0);
+    *mem_ptr(CTRL+KWS_CTRL_TASK_SEQ)=s.task_sequence; *mem_ptr(CTRL+KWS_CTRL_PRODUCER)=5;
     CHECK(kws_stream_pop(&s,&r)==KWS_HOST_PROTOCOL && s.consumer==0);
     *mem_ptr(CTRL+KWS_CTRL_PRODUCER)=1;
     CHECK(kws_stream_pop(&s,&r)==1);
@@ -205,6 +228,27 @@ static void validation_and_ownership(void) {
     CHECK(kws_stream_poll(&s,&c)==1);
     CHECK(kws_stream_ack(&s)==KWS_HOST_BUSY);
     CHECK(kws_stream_discard_and_ack(&s)==0 && s.phase==KWS_SESSION_IDLE);
+}
+static void compact_record_boundaries(void) {
+    struct kws_stream_session s={0}; struct kws_stream_record r;
+    static const int8_t expected[12]={-128,-1,0,127,1,2,3,4,-1,-2,-3,-4};
+    initialize();
+    CHECK(KWS_RECORD_BYTES==16 && KWS_RECORD_LOGITS==0 && KWS_RECORD_META==12);
+    CHECK(KWS_STR1_SESSION_ABI_VERSION==UINT32_C(0x00010002));
+    CHECK(kws_stream_prepare_i2s(&host,5)==0);
+    CHECK(kws_stream_submit(&s,&host,DESC,1,&cfg)==0);
+    publish(&s,0); *mem_ptr(RING+12)=UINT32_C(0xffffffff);
+    m.memory_read_fail_at=RING+12;
+    CHECK(kws_stream_pop(&s,&r)==KWS_HOST_IO && s.consumer==0 && !m.consumer_writes);
+    CHECK(m.ring_reads==3);
+    m.memory_read_fail_at=0;
+    CHECK(kws_stream_pop(&s,&r)==1 && r.window_end==UINT32_C(0x7fffffff) && r.flags==1);
+    CHECK(!memcmp(r.logits,expected,sizeof(expected)) && m.ring_reads==7);
+    publish(&s,1); *mem_ptr(RING+16+12)=0;
+    CHECK(kws_stream_pop(&s,&r)==1 && r.window_end==0 && r.flags==0);
+    publish(&s,2); *mem_ptr(RING+32+12)=UINT32_C(0x80000000);
+    CHECK(kws_stream_pop(&s,&r)==1 && r.window_end==0 && r.flags==1);
+    CHECK(m.consumer_writes==3);
 }
 static void ambiguous_start_and_wrap(void) {
     struct kws_stream_session s={0}; struct kws_stream_record r; struct kws_stream_completion c;
@@ -245,7 +289,8 @@ static void resource_failures(void) {
     CHECK(!m.locked);
 }
 int main(void) {
-    normal_flow(); validation_and_ownership(); ambiguous_start_and_wrap(); resource_failures();
+    normal_flow(); validation_and_ownership(); compact_record_boundaries();
+    ambiguous_start_and_wrap(); resource_failures();
     printf("PASS STR1 host driver: %u checks\n",checks);
     return 0;
 }

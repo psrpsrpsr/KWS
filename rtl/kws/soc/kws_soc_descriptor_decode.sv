@@ -30,7 +30,7 @@ module kws_soc_descriptor_decode (
   assign i2s_clkcfg_o=words[DESC_W_I2S_CLKCFG];
   assign pcm_high_o=words[DESC_W_PCM_FORMAT]==PCM_S16_HIGH;
   assign channel_o=words[DESC_W_CHANNEL][0];
-  assign ring_end={1'b0,ring_addr_o}+({33'b0,ring_slots_o}<<5);
+  assign ring_end={1'b0,ring_addr_o}+({33'b0,ring_slots_o}<<$clog2(RECORD_BYTES));
   assign control_end={1'b0,control_addr_o}+65'd64;
   assign descriptor_end={1'b0,descriptor_addr_i}+65'd128;
   assign clkcfg_bad = (i2s_clkcfg_o & I2S_CLKCFG_ZERO_MASK)!=0 ||

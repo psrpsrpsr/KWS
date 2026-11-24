@@ -3,8 +3,6 @@
 Do not use a PIPE with Windows .bat launchers: a surviving grandchild can keep
 the pipe open after subprocess.run kills only the launcher on timeout.
 """
-from __future__ import annotations
-
 from datetime import datetime, timezone
 import hashlib
 import json

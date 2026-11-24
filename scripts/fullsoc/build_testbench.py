@@ -2,7 +2,11 @@
 from pathlib import Path
 import re,argparse
 R=Path(__file__).resolve().parents[2]
-p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--samples',type=int,default=20000);p.add_argument('--sessions',type=int,default=1);p.add_argument('--require-irq',action='store_true');p.add_argument('--dynamic-clock',action='store_true');p.add_argument('--disable-per-gating',action='store_true');p.add_argument('--per-i2s',action='store_true');a=p.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
+p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--samples',type=int,default=20000);p.add_argument('--sessions',type=int,default=1);p.add_argument('--require-irq',action='store_true');p.add_argument('--dynamic-clock',action='store_true');p.add_argument('--disable-per-gating',action='store_true');p.add_argument('--per-i2s',action='store_true')
+p.add_argument('--uart-csv',action='store_true');p.add_argument('--coverage',action='store_true');p.add_argument('--boots',type=int,default=1)
+a=p.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
+if a.boots not in (1,2) or (a.boots>1 and a.dynamic_clock):
+ raise ValueError('Use one or two boots, with a fixed clock for reboot tests')
 tb=(R/'soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_pulp_simple.sv').read_text(encoding='utf-8').replace('module tb_pulp_simple;','module tb_kws_fullsoc_stream;')
 def replace_once(text, before, after):
  if text.count(before)!=1:raise RuntimeError('TB template anchor count: '+repr(before))
@@ -14,6 +18,10 @@ tb=replace_once(tb,'  pulpissimo #(\n',"  pulpissimo #(\n    .I2S_USE_SOC_CLK(1'
 tb=tb.replace('`timescale 1ns/100ps','`timescale 1ns/1ps')
 tb=tb.replace('localparam time REF_CLK_PERIOD = 30517ns;','localparam realtime REF_CLK_PERIOD = 81.380208333ns; // simulation 12.288 MHz')
 tb=tb.replace("assign w_pad_clk_byp_en = 1'b0;", "assign w_pad_clk_byp_en = 1'b1;")
+if a.uart_csv:
+ # The passive byte receiver owns UART logging. The stock VIP prints partial
+ # lines into the shared transcript, where it can interleave CPU progress.
+ tb=replace_once(tb,"s_uart_rx_en = 1'b1;","s_uart_rx_en = 1'b0;")
 
 if a.dynamic_clock:
  # Reference bypass feeds SYS and peripheral generation together. Preserve the
@@ -52,14 +60,26 @@ mp={'clk_i':'npu_soc_clk_o','rst_ni':'npu_soc_rst_no'}
 for n in ['cim_en','cim_row_addr','xin','wsignd_cfg','reuse_count_cfg','global_rw_en','global_rw_mode','global_row_addr','global_wdata','global_bwen']:mp[n+'_i']='npu_macro_'+n+'_o'
 for n in ['compute_ready','acc_out','acc_valid','global_ready','global_done','err_valid','err_code']:mp[n+'_o']='npu_macro_'+n+'_i'
 model='\nabi2_cim_macro_model macro_model(\n'+',\n'.join('.'+k+'('+v+')' for k,v in mp.items())+'\n);\n'
-tb=tb.replace('    $stop;','''    if(exit_code != 0 || cpu_stage != 5 || cpu_records < 2 || cpu_error != 0)
+tb=replace_once(tb,'    // Assert hard reset','''    for (int boot=1;boot<=%d;boot++) begin
+    $display("FULLSOC_BOOT %%0d",boot);
+    boot_started_at=$realtime;
+    cpu_stage=0;cpu_records=0;cpu_error=0;cpu_sessions=0;cpu_slots=0;cpu_samples=0;
+    per_closed_sys_cycles=0;per_closed_words=0;per_closed_irq_acks=0;
+%s
+    // Assert hard reset'''%(a.boots,'    irq_ack_count=0;sleep_cycles=0;irq_count=0;wfi_count=0;result_irq_count=0;terminal_irq_count=0;' if a.require_irq else ''))
+tb=replace_once(tb,'    $stop;','''    if(exit_code != 0 || cpu_stage != 5 || cpu_records < 1 || cpu_error != 0)
       $fatal(1,"FULLSOC_STREAM_CPU_FAIL stage=%0d records=%0d error=%0d",cpu_stage,cpu_records,cpu_error);
     if(i_dut.i_soc_domain.i_pulp_soc.i_soc_interconnect_wrap.task_active || npu_busy_o || !i_dut.i_soc_domain.i_pulp_soc.i_soc_interconnect_wrap.dma_idle || !i_dut.i_soc_domain.i_pulp_soc.i_soc_interconnect_wrap.control_idle)
       $fatal(1,"FULLSOC_STREAM_NOT_IDLE");
     if(cpu_slots != serial_slots || cpu_samples < 16000)$fatal(1,"CPU final count mismatch");
     $display("FULLSOC_STREAM_CPU_PASS stage=%0d records=%0d samples=%0d serial_slots=%0d",cpu_stage,cpu_records,cpu_samples,serial_slots);
+    end
     $finish;''')
 tb=tb.replace('    $display("FULLSOC_STREAM_CPU_PASS', '    check_per_gate();\n    $display("FULLSOC_STREAM_CPU_PASS')
+if a.uart_csv:
+ tb=tb.replace('    check_per_gate();', '    check_per_gate();\n    check_uart_capture();')
+if a.coverage:
+ tb=replace_once(tb,'    $finish;', '    report_coverage();\n    $finish;')
 if a.dynamic_clock:
  tb=tb.replace('    $display("FULLSOC_STREAM_CPU_PASS', '    if(clock_changes!=6)$fatal(1,"clock changes not exercised");\n    $display("FULLSOC_STREAM_CPU_PASS')
 # Upstream preload indexes past the queue and treats an X as a sentinel.
@@ -68,15 +88,22 @@ tb=tb.replace('stimuli_start_offset > $size(stimuli) || stimuli[stimuli_start_of
 extra=(R/'tb/v1/soc/fullsoc/stream_monitors.svh').read_text(encoding='utf-8')
 per_mon=(R/'tb/v1/soc/fullsoc/per_gate_monitors.svh').read_text(encoding='utf-8')
 per_mon=per_mon.replace('EXPECT_GATE=1', 'EXPECT_GATE=%d'%gate_enabled).replace('EXPECT_IRQ=1', 'EXPECT_IRQ=%d'%a.require_irq)
-extra=replace_once(extra,'  `undef SOC',per_mon+'\n  `undef SOC')
+uart_mon=(R/'tb/v1/soc/fullsoc/uart_csv_monitor.svh').read_text(encoding='utf-8') if a.uart_csv else '  wire uart_receiving=0;\n  wire [31:0] uart_bytes=0;\n'
+coverage_mon=(R/'tb/v1/soc/fullsoc/functional_coverage.svh').read_text(encoding='utf-8') if a.coverage else ''
 # Serial input is 16 kHz; retain 1 s startup/drain margin beyond the audio.
-watchdog_ms=(a.samples*a.sessions*1000+15999)//16000+1000
+watchdog_ms=((a.samples*a.sessions*1000+15999)//16000+1000)*a.boots
 extra=extra.replace('#2s;', '#%dms;'%watchdog_ms)
-extra=extra.replace('integer cpu_stage=0', 'integer cpu_sessions=0;\n  integer cpu_stage=0')
+extra=replace_once(extra,'if($realtime>=100ms','if($realtime-boot_started_at>=100ms')
+extra=extra.replace('integer cpu_stage=0', 'integer cpu_sessions=0;\n  realtime boot_started_at=0;\n  integer cpu_stage=0')
 extra=extra.replace("32'h1c010100:begin","32'h1c010120:begin cpu_sessions=`SOC.s_lint_fc_data_bus.wdata;$display(\"CPU_SESSION_DONE %0d\",cpu_sessions);end\n        32'h1c010100:begin")
 extra=extra.replace("32'h1c010100:begin","32'h1c010128:$display(\"CPU_DELAY_BACKLOG %0d\",`SOC.s_lint_fc_data_bus.wdata-8);\n        32'h1c010100:begin")
 extra=extra.replace("32'h1c010100:begin","32'h1c010124:$display(\"CPU_EXPECTED_RECOVERY_ERROR %h\",`SOC.s_lint_fc_data_bus.wdata);\n        32'h1c010100:begin")
 tb=tb.replace('cpu_stage != 5 ||', 'cpu_sessions != %d || cpu_stage != 5 ||'%a.sessions)
+if a.uart_csv:
+ extra=extra.replace("32'h1c010100:begin", """32'h1c01013c:uart_queue_peak=`SOC.s_lint_fc_data_bus.wdata;
+        32'h1c010140:uart_dma_bytes=`SOC.s_lint_fc_data_bus.wdata;
+        32'h1c010144:uart_actual_baud=`SOC.s_lint_fc_data_bus.wdata;
+        32'h1c010100:begin""")
 if a.require_irq:
  extra=extra.replace('integer cpu_stage=0','longint irq_ack_count=0,sleep_cycles=0; integer irq_count=0,wfi_count=0,result_irq_count=0,terminal_irq_count=0;\n  integer cpu_stage=0')
  extra=extra.replace('if(npu_soc_rst_no && w_pad_clk_byp_en', 'if(npu_soc_rst_no)begin\n      if(`SOC.fc_subsystem_i.core_irq_ack)irq_ack_count++;\n      if(`SOC.fc_subsystem_i.FC_CORE.FC_CORE_i.core_sleep_o)sleep_cycles++;\n    end\n    if(npu_soc_rst_no && w_pad_clk_byp_en')
@@ -84,6 +111,8 @@ if a.require_irq:
  tb=tb.replace('    $display("FULLSOC_STREAM_CPU_PASS', '    if(irq_ack_count==0 || sleep_cycles==0 || irq_count==0 || wfi_count==0 || result_irq_count==0 || terminal_irq_count==0)$fatal(1,"FULLSOC_IRQ_NOT_EXERCISED");\n    $display("FULLSOC_IRQ_PASS ack=%0d handlers=%0d wfi=%0d sleeping_cycles=%0d result_irqs=%0d terminal_irqs=%0d",irq_ack_count,irq_count,wfi_count,sleep_cycles,result_irq_count,terminal_irq_count);\n    $display("FULLSOC_STREAM_CPU_PASS')
 
 decls, body = extra.split('  assign w_pad_io[4]=pad_sd;', 1)
-tb=tb.replace('  // DUT Connection Signals',decls+'\n  // DUT Connection Signals')
+tb=replace_once(tb,'  // DUT Connection Signals',decls+'\n  // DUT Connection Signals')
+tb=replace_once(tb,'  initial begin: load_and_run_binary',
+                '\n'.join((per_mon,uart_mon,coverage_mon,'  initial begin: load_and_run_binary')))
 tb=tb.replace('endmodule',model+'  assign w_pad_io[4]=pad_sd;'+body+'\nendmodule')
 (out/'tb_kws_fullsoc_stream.sv').write_text(tb,encoding='utf-8')
