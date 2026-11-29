@@ -1,8 +1,14 @@
 # KWS 版本变更总账
 
 总账说明每次改动的目的与范围；Git commit/tag提供实际代码差异和恢复锚点。
-最后更新：2026-11-24。当前数字实现为产品 V3，默认 VB31/N32M4/STR1-only，使用 STR1 会话 ABI 1.2。
+最后更新：2026-11-29。当前数字实现为产品 V3，默认 VB31/N32M4/STR1-only，使用 STR1 会话 ABI 1.2。
 2026-11-17 的 SoC 合并版本通过 Linux Questa 六组真实 CPU 回归和 48k 门控开关对照，保持批量十条等契约。该证据对应当时的构建。物理 CDC、STA 和功耗仍待验收。
+
+## 2026-11-29 — 并行验证推进 R1：代码与交叉覆盖、合并态 CDC、活跃期变频及零延时门级后仿
+
+- 在独立分支 `codex/kws-parallel-verif-r1` 零修改生产 RTL，完成 Questa 44 模块原生代码覆盖率（`-cover sbcef`）、非侵入式 `bind` SVA（含负向变异自检）及 `str1_crv_cross_tb`（90/90 多维交叉 bin 100% 命中，34,758 项检查）。
+- 完成合并版 `pulp_soc` 与 49-bit FIFO 的 SpyGlass CDC 扫描（确认 NPU/I2S 跨域归零，定位 V4 JTAG 诊断与 UART 共 193 条待清零项）、整机输出活跃期 6 次动态变频（49 条记录、3 次环回绕）及 `abi2_kws_axi_top` OOC 综合与首轮纯引脚零延时门级后仿（11,446 项检查零 X 态）。
+- 记录 5 项新发现问题（`abi2_execute_fabric` 同拍报错死锁、`flush_i` 失效非对称、JTAG/UART 跨复位域、`kws_i2s_async_fifo` 组合读退化 2.5 万 FF、头文件函数稀释覆盖分母）。见[实测报告](../verification/kws_parallel_verif_20261129/README.md)与[版本记录](versions/kws-parallel-verif-r1-20261129.md)。
 
 ## 2026-11-24 — STR1 紧凑记录、UART 与整机功能覆盖 R1
 

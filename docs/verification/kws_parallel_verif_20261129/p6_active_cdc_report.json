@@ -1,0 +1,181 @@
+{
+  "passed": true,
+  "samples": 24000,
+  "commands": [
+    {
+      "name": "vmap_c",
+      "argv": [
+        "vmap",
+        "-c"
+      ],
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 0.043,
+      "log": "01_vmap_c.log",
+      "log_sha256": "55cfab7a171bf7055e939f3c067f44cc24cff752c3ffca1ebecc2ee6ae03dcfc"
+    },
+    {
+      "name": "vmap_work",
+      "argv": [
+        "vmap",
+        "work",
+        "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p6_active_cdc_r3/work"
+      ],
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 0.052,
+      "log": "02_vmap_work.log",
+      "log_sha256": "0ce8f011d811842f8d2deadd77e99cf0322917b3f826898f220bf34a90ef5a07"
+    },
+    {
+      "name": "vmap_uvm",
+      "argv": [
+        "vmap",
+        "mtiUvm",
+        "/share/apps/EDAs/mentor/questa/questasim2021.4_2p/questasim/uvm-1.2"
+      ],
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 0.046,
+      "log": "03_vmap_uvm.log",
+      "log_sha256": "53b9c2562eaa8697f2874af186816deb54baa7bdc9813180f96ce48b29a3fbe2"
+    },
+    {
+      "name": "build_firmware_c",
+      "argv": [
+        "/usr/bin/python3",
+        "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/scripts/fullsoc/build_firmware_c.py",
+        "--fixture",
+        "/share/home/xxypro/xyxue/Members/srpeng/kws_v3_soc_merge_20261116_r1/build/fixtures/synthetic",
+        "--out",
+        "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p6_active_cdc_r3",
+        "--samples",
+        "24000",
+        "--sessions",
+        "1",
+        "--gcc",
+        "/home/xxypro/xyxue/Members/srpeng/kws_toolchains_20261108/xpack-riscv-none-embed-gcc-10.2.0-1.2/bin/riscv-none-embed-gcc",
+        "--irq-batch",
+        "10",
+        "--ring-slots",
+        "16"
+      ],
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 0.324,
+      "log": "04_build_firmware_c.log",
+      "log_sha256": "49509511be97a6eadb96d524e545d10243e415c4c2ab3118e5a7a473a001a0ed"
+    },
+    {
+      "name": "build_tb",
+      "argv": [
+        "/usr/bin/python3",
+        "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/scripts/fullsoc/build_testbench.py",
+        "--out",
+        "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p6_active_cdc_r3",
+        "--samples",
+        "24000",
+        "--sessions",
+        "1",
+        "--require-irq",
+        "--dynamic-clock"
+      ],
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 0.044,
+      "log": "05_build_tb.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile_tb",
+      "argv": [
+        "vlog",
+        "-64",
+        "-sv",
+        "-mfcu",
+        "-work",
+        "work",
+        "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/tb/v1/models/abi2_cim_macro_model.sv",
+        "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p6_active_cdc_r3/tb_kws_fullsoc_stream.sv"
+      ],
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 0.141,
+      "log": "06_compile_tb.log",
+      "log_sha256": "bc49d9164f7866be05089bd390249fad8e221f13161971513d9c46c4328ef015"
+    },
+    {
+      "name": "simulate_active_cdc",
+      "argv": [
+        "vsim",
+        "-64",
+        "-c",
+        "-t",
+        "1ps",
+        "-onfinish",
+        "exit",
+        "work.tb_kws_fullsoc_stream",
+        "+BOOTMODE=fastboot",
+        "+BINARY_SREC_PATH=/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p6_active_cdc_r3/firmware.srec",
+        "+FIXTURE=/share/home/xxypro/xyxue/Members/srpeng/kws_v3_soc_merge_20261116_r1/build/fixtures/synthetic",
+        "-do",
+        "onerror {quit -code 1}; onbreak {quit -code 2}; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_soc/RET 1; force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_per/RET 1; run -all; quit -code 0"
+      ],
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 869.926,
+      "log": "07_simulate_active_cdc.log",
+      "log_sha256": "0921b986a436f46318955b7268832a1fe099265f4af5d6aa7b53f769968108f8"
+    }
+  ],
+  "clock_switches_during_active_output": [
+    {
+      "index": 1,
+      "records_at_switch": 10,
+      "half_ns": 31.25,
+      "time_raw": 1214879540.0
+    },
+    {
+      "index": 2,
+      "records_at_switch": 20,
+      "half_ns": 47.619048,
+      "time_raw": 1259879549.0
+    },
+    {
+      "index": 3,
+      "records_at_switch": 20,
+      "half_ns": 37.037037,
+      "time_raw": 1304879583.0
+    },
+    {
+      "index": 4,
+      "records_at_switch": 20,
+      "half_ns": 40.690104,
+      "time_raw": 1349879623.0
+    },
+    {
+      "index": 5,
+      "records_at_switch": 30,
+      "half_ns": 31.25,
+      "time_raw": 1394879667.0
+    },
+    {
+      "index": 6,
+      "records_at_switch": 30,
+      "half_ns": 47.619048,
+      "time_raw": 1439879676.0
+    }
+  ],
+  "reused_work": "/home/xxypro/xyxue/Members/srpeng/kws_v3_soc_merge_20261116_r1/str1_compact_uart_cov_20261123_r1/fullsoc_r9/build/str1_cov_r9_gate_on/work",
+  "patched_tb_sha256": "a8034b0027ddda85dc75c355b04d1ca00b7439cdbd058a829570a533ffca0470",
+  "records_verified": 49,
+  "samples_verified": 24000,
+  "irq_summary": {
+    "ack": 5,
+    "handlers": 5,
+    "wfi": 5,
+    "sleeping_cycles": 18477640,
+    "result_irqs": 5,
+    "terminal_irqs": 1
+  }
+}

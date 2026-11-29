@@ -1,0 +1,298 @@
+{
+  "schema_identities": {
+    "abi2_schema_sha256": "a42ce535663699895b324ba24a35d9a6fe212e72b58b3fa4bae2bbc101c2995b",
+    "abi2_revision": 8,
+    "str1_schema_sha256": "f7ad00f4c5bb03e93fd308012465a017d91adaaa32a7787352c76c28d6cb3fcd",
+    "str1_abi_version": "0x10002",
+    "str1_record_bytes": 16
+  },
+  "requirement_count": 8,
+  "all_files_present": true,
+  "error_code_traceability": {
+    "ERR_ABORTED": {
+      "value": 264,
+      "in_generated_pkg": true,
+      "exercised_in_tb": true
+    },
+    "ERR_ADDRESS": {
+      "value": 257,
+      "in_generated_pkg": true,
+      "exercised_in_tb": true
+    },
+    "ERR_AXI": {
+      "value": 261,
+      "in_generated_pkg": true,
+      "exercised_in_tb": true
+    },
+    "ERR_CORE": {
+      "value": 265,
+      "in_generated_pkg": true,
+      "exercised_in_tb": true
+    },
+    "ERR_DESCRIPTOR": {
+      "value": 256,
+      "in_generated_pkg": true,
+      "exercised_in_tb": true
+    },
+    "ERR_FORMAT": {
+      "value": 258,
+      "in_generated_pkg": true,
+      "exercised_in_tb": true
+    },
+    "ERR_IDENTITY": {
+      "value": 259,
+      "in_generated_pkg": true,
+      "exercised_in_tb": true
+    },
+    "ERR_NONE": {
+      "value": 0,
+      "in_generated_pkg": true,
+      "exercised_in_tb": true
+    },
+    "ERR_PCM": {
+      "value": 262,
+      "in_generated_pkg": true,
+      "exercised_in_tb": true
+    },
+    "ERR_PROTOCOL": {
+      "value": 266,
+      "in_generated_pkg": true,
+      "exercised_in_tb": true
+    },
+    "ERR_RESOURCE": {
+      "value": 263,
+      "in_generated_pkg": true,
+      "exercised_in_tb": true
+    },
+    "ERR_RING_FULL": {
+      "value": 260,
+      "in_generated_pkg": true,
+      "exercised_in_tb": true
+    }
+  },
+  "untested_error_codes": [],
+  "requirements": [
+    {
+      "req_id": "V3-ABI2-NUM-01",
+      "category": "Numeric & Causal Streaming",
+      "description": "69-op W8A8 signed RNE/saturation, causal lag=0, first output n=100, full history n=216",
+      "rtl_files": [
+        "rtl/kws/stream/kws_stream_ctrl.sv",
+        "rtl/kws/compute/abi2_shared_postop.sv"
+      ],
+      "testbenches": [
+        "tb/v1/stream/kws_npu_stream_tb.sv",
+        "tb/v1/stream/kws_pcm_stream_tb.sv"
+      ],
+      "sva_or_checkers": [
+        "tb/v1/stream/kws_pcm_stream_tb.sv"
+      ],
+      "status": "VERIFIED_RTL",
+      "rtl_sha256": {
+        "rtl/kws/stream/kws_stream_ctrl.sv": "b92e1536b95bb9c2abec66ea6bc4611ab548a8510998b29a00c2e7e8b1b86b8e",
+        "rtl/kws/compute/abi2_shared_postop.sv": "3287d08d4d66e5e7c2abeae0c200311ee531cca59705acf621734d381f6b4e29"
+      },
+      "tb_sha256": {
+        "tb/v1/stream/kws_npu_stream_tb.sv": "d6088614bc3e1fa77442ec124d25207b974d225397c3d1ad2b334c86bfec1b31",
+        "tb/v1/stream/kws_pcm_stream_tb.sv": "b0000a4c9eff76d772fb3c7be4b4f8a7675d8d9cc956c8bceabf00e06cf460c8"
+      },
+      "checker_sha256": {
+        "tb/v1/stream/kws_pcm_stream_tb.sv": "b0000a4c9eff76d772fb3c7be4b4f8a7675d8d9cc956c8bceabf00e06cf460c8"
+      }
+    },
+    {
+      "req_id": "V3-ABI2-MACRO-02",
+      "category": "N32/M4 Macro & Error Handling",
+      "description": "N32/M4/R18 width profile, K<=32 preflight, and macro_err_valid_i fault propagation",
+      "rtl_files": [
+        "rtl/kws/compute/abi2_cim_dense_engine.sv",
+        "rtl/kws/soc/kws_soc_stream_session.sv"
+      ],
+      "testbenches": [
+        "tb/v1/soc/str1_crv_cross_tb.sv"
+      ],
+      "sva_or_checkers": [
+        "tb/v1/soc/str1_crv_cross_tb.sv"
+      ],
+      "status": "VERIFIED_RTL_BEHAVIORAL_MACRO",
+      "rtl_sha256": {
+        "rtl/kws/compute/abi2_cim_dense_engine.sv": "ee47a2e98fafd2c650f3a15865f3af027cce0481d1adbdc3bb5fdd7cae089fd9",
+        "rtl/kws/soc/kws_soc_stream_session.sv": "c5973dce02141dabee879601bd80db299acf50848ccd7ee58b89b03e9e3b6aa3"
+      },
+      "tb_sha256": {
+        "tb/v1/soc/str1_crv_cross_tb.sv": "b971d735ba586fa08629a2c04928b49e13ae77bf09bdc934ce7c5d8dd2e174f4"
+      },
+      "checker_sha256": {
+        "tb/v1/soc/str1_crv_cross_tb.sv": "b971d735ba586fa08629a2c04928b49e13ae77bf09bdc934ce7c5d8dd2e174f4"
+      }
+    },
+    {
+      "req_id": "V3-STR1-COMPACT-03",
+      "category": "STR1 ABI 1.2 Ring Protocol",
+      "description": "16-byte compact record (12B A8 logits + 4B startup/31-bit window_end), producer published strictly after record B=OKAY",
+      "rtl_files": [
+        "rtl/kws/soc/kws_stream_result_writer.sv",
+        "rtl/kws/soc/kws_soc_descriptor_decode.sv"
+      ],
+      "testbenches": [
+        "tb/v1/soc/str1_compact_tb.sv",
+        "tb/v1/soc/str1_crv_cross_tb.sv"
+      ],
+      "sva_or_checkers": [
+        "tb/v1/soc/sva/kws_str1_sva_binds.sv"
+      ],
+      "status": "VERIFIED_RTL",
+      "rtl_sha256": {
+        "rtl/kws/soc/kws_stream_result_writer.sv": "1d2709422b76f95a568b9b34205ccfb4d67b8bba33d4cfbd7813a0641681348e",
+        "rtl/kws/soc/kws_soc_descriptor_decode.sv": "a8ca787b27c8d7467dab678cef69bc2a88b594f601f6d2a81de0c622ccfff598"
+      },
+      "tb_sha256": {
+        "tb/v1/soc/str1_compact_tb.sv": "23e825c46acc24df1d7bedf39836402e535ba62c67f099f45756305ebbdbdbaa",
+        "tb/v1/soc/str1_crv_cross_tb.sv": "b971d735ba586fa08629a2c04928b49e13ae77bf09bdc934ce7c5d8dd2e174f4"
+      },
+      "checker_sha256": {
+        "tb/v1/soc/sva/kws_str1_sva_binds.sv": "30a5b69a9a17af1fcf499d2d3e167f7304ba0ede6ae5c2e5dde656a6fac8f3b9"
+      }
+    },
+    {
+      "req_id": "V3-STR1-FAULT-CROSS-04",
+      "category": "STR1 Bus Faults & Cancellation",
+      "description": "All-stage AXI RRESP/BRESP/RID/BID/RLAST faults crossed with backpressure, ABORT, quiesce, and ERR_RING_FULL (0x104)",
+      "rtl_files": [
+        "rtl/kws/soc/kws_stream_result_writer.sv",
+        "rtl/kws/soc/kws_soc_axi_transfer.sv"
+      ],
+      "testbenches": [
+        "tb/v1/soc/str1_crv_cross_tb.sv",
+        "tb/v1/soc/str1_compact_tb.sv"
+      ],
+      "sva_or_checkers": [
+        "tb/v1/soc/sva/kws_str1_sva_binds.sv"
+      ],
+      "status": "VERIFIED_RTL",
+      "rtl_sha256": {
+        "rtl/kws/soc/kws_stream_result_writer.sv": "1d2709422b76f95a568b9b34205ccfb4d67b8bba33d4cfbd7813a0641681348e",
+        "rtl/kws/soc/kws_soc_axi_transfer.sv": "c7d91475457fb741b781592c1cc6b7f6f797eba55cbcba8a9b63e1f956a17d5a"
+      },
+      "tb_sha256": {
+        "tb/v1/soc/str1_crv_cross_tb.sv": "b971d735ba586fa08629a2c04928b49e13ae77bf09bdc934ce7c5d8dd2e174f4",
+        "tb/v1/soc/str1_compact_tb.sv": "23e825c46acc24df1d7bedf39836402e535ba62c67f099f45756305ebbdbdbaa"
+      },
+      "checker_sha256": {
+        "tb/v1/soc/sva/kws_str1_sva_binds.sv": "30a5b69a9a17af1fcf499d2d3e167f7304ba0ede6ae5c2e5dde656a6fac8f3b9"
+      }
+    },
+    {
+      "req_id": "V3-MODEL-GEN-05",
+      "category": "Model Portal & Generation Isolation",
+      "description": "Full weight/param/LUT coverage check, corrupt publish SLVERR rejection, generation rollover, finite aperture SLVERR",
+      "rtl_files": [
+        "rtl/kws/soc/abi2_kws_axi_top.sv",
+        "rtl/kws/soc/kws_soc_identity_csr.sv"
+      ],
+      "testbenches": [
+        "tb/v1/soc/str1_crv_cross_tb.sv",
+        "tb/v1/soc/kws_soc_top_tb.sv"
+      ],
+      "sva_or_checkers": [
+        "tb/v1/soc/str1_crv_cross_tb.sv"
+      ],
+      "status": "VERIFIED_RTL",
+      "rtl_sha256": {
+        "rtl/kws/soc/abi2_kws_axi_top.sv": "181c5e5c40a31c86c7903f01609353a3944fa2618f0f1b16134f929acfe6061f",
+        "rtl/kws/soc/kws_soc_identity_csr.sv": "040a9acfcd6c52b591c1638a7f2f19362609a16afc70ce967207e6de472accd1"
+      },
+      "tb_sha256": {
+        "tb/v1/soc/str1_crv_cross_tb.sv": "b971d735ba586fa08629a2c04928b49e13ae77bf09bdc934ce7c5d8dd2e174f4",
+        "tb/v1/soc/kws_soc_top_tb.sv": "48c8c6b627171f7a65115f302e5a0b4935615ba1b14c400c78456529cfb97e63"
+      },
+      "checker_sha256": {
+        "tb/v1/soc/str1_crv_cross_tb.sv": "b971d735ba586fa08629a2c04928b49e13ae77bf09bdc934ce7c5d8dd2e174f4"
+      }
+    },
+    {
+      "req_id": "V3-FIFO49-CDC-06",
+      "category": "I2S 49-bit Async FIFO & Format",
+      "description": "49-bit {seq[15:0], channel, slot[31:0]} Gray-coded CDC FIFO, valid guard, 64-bit slot/sample accounting",
+      "rtl_files": [
+        "rtl/kws/soc/kws_i2s_async_fifo.sv",
+        "rtl/kws/soc/kws_pcm_format_adapter.sv"
+      ],
+      "testbenches": [
+        "tb/v1/soc/kws_fifo_cdc_stress_tb.sv",
+        "tb/v1/soc/str1_lifecycle_tb.sv"
+      ],
+      "sva_or_checkers": [
+        "tb/v1/soc/sva/kws_str1_sva_binds.sv"
+      ],
+      "status": "VERIFIED_RTL_DYNAMIC_AND_FIFO_STATIC",
+      "rtl_sha256": {
+        "rtl/kws/soc/kws_i2s_async_fifo.sv": "9daf683baa34bc26fea3f47e9bf78ec5a4ca90d7dc8b8fa28c0d11f007f4d87f",
+        "rtl/kws/soc/kws_pcm_format_adapter.sv": "6d91de8ee1b931dc3f4c8ce3edc5b1fa8ac93f53cd3a32ab33227b51d63abdf9"
+      },
+      "tb_sha256": {
+        "tb/v1/soc/kws_fifo_cdc_stress_tb.sv": "304a8fa4023d40d05eef13b0e7c28d045d8041833aaaaf6da4d396908f2b9e24",
+        "tb/v1/soc/str1_lifecycle_tb.sv": "643c5c002c34a5a8a56ef96d0e63c5108a485b42a335a696419cf9e9265a3f2a"
+      },
+      "checker_sha256": {
+        "tb/v1/soc/sva/kws_str1_sva_binds.sv": "30a5b69a9a17af1fcf499d2d3e167f7304ba0ede6ae5c2e5dde656a6fac8f3b9"
+      }
+    },
+    {
+      "req_id": "V3-PER-GATE-IRQ-07",
+      "category": "PER Root Clock Gating & Batch IRQ16",
+      "description": "SYS-I2S operation while PER root clock is CLOSED, CU WAIT_PER wake handshake, batch-10/timeout/tail/pressure IRQ16 + CPU WFI",
+      "rtl_files": [
+        "rtl/kws/soc/kws_soc_ctrl_master.sv",
+        "rtl/kws/control/abi2_kws_csr.sv"
+      ],
+      "testbenches": [
+        "tb/v1/soc/str1_crv_cross_tb.sv",
+        "tb/v1/soc/merge_r1/tb_per_gate_protocol.sv"
+      ],
+      "sva_or_checkers": [
+        "tb/v1/soc/sva/kws_str1_sva_binds.sv"
+      ],
+      "status": "VERIFIED_RTL",
+      "rtl_sha256": {
+        "rtl/kws/soc/kws_soc_ctrl_master.sv": "46d967779bceec4aed495f948576bbe974b5806f13e50946060ea2eafce1e13c",
+        "rtl/kws/control/abi2_kws_csr.sv": "b69404b3fe12a4ec49980e15fa68736a503053f2810e7cdd7164af11da85e6de"
+      },
+      "tb_sha256": {
+        "tb/v1/soc/str1_crv_cross_tb.sv": "b971d735ba586fa08629a2c04928b49e13ae77bf09bdc934ce7c5d8dd2e174f4",
+        "tb/v1/soc/merge_r1/tb_per_gate_protocol.sv": "a0da7e78aa3a1c8e317a01192e249cbdca7434452e9f159ddc08da6af730c4f7"
+      },
+      "checker_sha256": {
+        "tb/v1/soc/sva/kws_str1_sva_binds.sv": "30a5b69a9a17af1fcf499d2d3e167f7304ba0ede6ae5c2e5dde656a6fac8f3b9"
+      }
+    },
+    {
+      "req_id": "V3-QUIET-GATE-08",
+      "category": "Opt-in Quiet Template Gate & Restore",
+      "description": "Hysteresis threshold chatter, 50-frame tail countdown, sleep skip, 4839-cycle atomic SRAM+GAP restore",
+      "rtl_files": [
+        "rtl/kws/stream/kws_quiet_frame_gate.sv",
+        "rtl/kws/stream/kws_npu_stream_top.sv"
+      ],
+      "testbenches": [
+        "tb/v1/soc/str1_crv_cross_tb.sv",
+        "tb/v1/stream/kws_quiet_h51_stream_tb.sv"
+      ],
+      "sva_or_checkers": [
+        "tb/v1/soc/sva/kws_str1_sva_binds.sv"
+      ],
+      "status": "VERIFIED_RTL_MECHANISM_AWAITING_FINAL_MODEL",
+      "rtl_sha256": {
+        "rtl/kws/stream/kws_quiet_frame_gate.sv": "e735c2a364ad4382e6fbfb69795f6be4cb03643cd85fa26f185c5277e1b6b767",
+        "rtl/kws/stream/kws_npu_stream_top.sv": "249088e4c6b19894aeaa68de0a24bc144b7fc5eb92b3bd76b5588064b3eccd60"
+      },
+      "tb_sha256": {
+        "tb/v1/soc/str1_crv_cross_tb.sv": "b971d735ba586fa08629a2c04928b49e13ae77bf09bdc934ce7c5d8dd2e174f4",
+        "tb/v1/stream/kws_quiet_h51_stream_tb.sv": "cd0035d13266c59303e6ecedb71e5962dc1a82965b318055fcbae995b88f0114"
+      },
+      "checker_sha256": {
+        "tb/v1/soc/sva/kws_str1_sva_binds.sv": "30a5b69a9a17af1fcf499d2d3e167f7304ba0ede6ae5c2e5dde656a6fac8f3b9"
+      }
+    }
+  ]
+}

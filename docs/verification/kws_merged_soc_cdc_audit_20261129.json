@@ -1,0 +1,1839 @@
+{
+  "fifo49_cdc_verify": {
+    "error_count": 6,
+    "warning_count": 2,
+    "by_rule": {
+      "Ac_unsync02": 4,
+      "Reset_sync02": 2
+    },
+    "errors": [
+      {
+        "id": "18",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "kws_i2s_async_fifo.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/fifo49/sources/rtl/kws/soc/kws_i2s_async_fifo.sv",
+        "line": 9,
+        "message": "Unsynchronized Crossing: destination primary output kws_i2s_async_fifo.dst_data_o[48:0], clocked by kws_i2s_async_fifo.dst_clk_i, source flop kws_i2s_async_fifo.mem[1:0][48:0], clocked by kws_i2s_async_fifo.src_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "16",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "kws_i2s_async_fifo.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/fifo49/sources/rtl/kws/soc/kws_i2s_async_fifo.sv",
+        "line": 41,
+        "message": "Unsynchronized Crossing: destination flop kws_i2s_async_fifo.rgray_s1[9:0], clocked by kws_i2s_async_fifo.src_clk_i, source flop kws_i2s_async_fifo.rgray[9:0], clocked by kws_i2s_async_fifo.dst_clk_i. Reason: Sync reset used in multi-flop synchronizer [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "15",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "kws_i2s_async_fifo.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/fifo49/sources/rtl/kws/soc/kws_i2s_async_fifo.sv",
+        "line": 44,
+        "message": "Unsynchronized Crossing: destination flop kws_i2s_async_fifo.mem[1:0][48:0], clocked by kws_i2s_async_fifo.src_clk_i, source primary input kws_i2s_async_fifo.rst_ni, clocked by kws_i2s_async_fifo.dst_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "17",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "kws_i2s_async_fifo.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/fifo49/sources/rtl/kws/soc/kws_i2s_async_fifo.sv",
+        "line": 51,
+        "message": "Unsynchronized Crossing: destination flop kws_i2s_async_fifo.wgray_d1[9:0], clocked by kws_i2s_async_fifo.dst_clk_i, source flop kws_i2s_async_fifo.wgray[9:0], clocked by kws_i2s_async_fifo.src_clk_i. Reason: Sync reset used in multi-flop synchronizer [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "22",
+        "rule": "Reset_sync02",
+        "severity": "Error",
+        "file": "kws_i2s_async_fifo.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/fifo49/sources/rtl/kws/soc/kws_i2s_async_fifo.sv",
+        "line": 24,
+        "message": "Reset signal 'kws_i2s_async_fifo.rst_ni' used to reset signal 'kws_i2s_async_fifo.src_reset_q[0]' (domain 'kws_i2s_async_fifo.src_clk_i') is generated from domain 'kws_i2s_async_fifo.dst_clk_i'"
+      },
+      {
+        "id": "23",
+        "rule": "Reset_sync02",
+        "severity": "Error",
+        "file": "kws_i2s_async_fifo.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/fifo49/sources/rtl/kws/soc/kws_i2s_async_fifo.sv",
+        "line": 26,
+        "message": "Reset signal 'kws_i2s_async_fifo.rst_ni' used to reset signal 'kws_i2s_async_fifo.dst_reset_q[0]' (domain 'kws_i2s_async_fifo.dst_clk_i') is generated from domain 'kws_i2s_async_fifo.src_clk_i'"
+      }
+    ]
+  },
+  "merged_pulp_soc_cdc_verify_struct": {
+    "error_count": 193,
+    "warning_count": 143,
+    "by_rule": {
+      "Ac_glitch03": 6,
+      "Ac_unsync01": 32,
+      "Ac_unsync02": 150,
+      "Reset_sync02": 5
+    },
+    "by_module": {
+      "jtag_diag_transport.v": 107,
+      "soc_debug_controller.v": 23,
+      "soc_access_guard.v": 11,
+      "soc_resource_mgr.v": 10,
+      "soc_resource_apb.v": 7,
+      "udma_ctrl.sv": 6,
+      "udma_uart_top.sv": 6,
+      "cdc_2phase_clearable.sv": 5,
+      "adbg_lint_biu.sv": 3,
+      "dm_csrs.sv": 3,
+      "spill_register_flushable.sv": 3,
+      "soc_debug_per_guard.v": 2,
+      "sync.sv": 2,
+      "tcdm_arbiter_2x1.sv": 2,
+      "dm_sba.sv": 1,
+      "dmi_jtag_tap.sv": 1,
+      "prim_subreg.sv": 1
+    },
+    "errors": [
+      {
+        "id": "A1F",
+        "rule": "Ac_glitch03",
+        "severity": "Error",
+        "file": "udma_uart_top.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/udma_uart/rtl/udma_uart_top.sv",
+        "line": 200,
+        "message": "Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.per_empty_sync[0]' clocked by 'pulp_soc.soc_clk_i' can glitch (10 source(s), 1 domain(s)). Reason :'Source reconverges'"
+      },
+      {
+        "id": "A1D",
+        "rule": "Ac_glitch03",
+        "severity": "Error",
+        "file": "udma_uart_top.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/udma_uart/rtl/udma_uart_top.sv",
+        "line": 201,
+        "message": "Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.per_stopped_sync[0]' clocked by 'pulp_soc.soc_clk_i' can glitch (16 source(s), 1 domain(s)). Reason :'Source reconverges'"
+      },
+      {
+        "id": "A16",
+        "rule": "Ac_glitch03",
+        "severity": "Error",
+        "file": "udma_uart_top.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/udma_uart/rtl/udma_uart_top.sv",
+        "line": 202,
+        "message": "Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.event_idle_sync[0]' clocked by 'pulp_soc.soc_clk_i' can glitch (13 source(s), 1 domain(s)). Reason :'Source reconverges'"
+      },
+      {
+        "id": "A21",
+        "rule": "Ac_glitch03",
+        "severity": "Error",
+        "file": "udma_uart_top.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/udma_uart/rtl/udma_uart_top.sv",
+        "line": 211,
+        "message": "Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.stop_sync[0]' clocked by 'pulp_soc.per_clk_i' can glitch (3 source(s), 1 domain(s)). Reason :'Sources from same domain in fanin'"
+      },
+      {
+        "id": "A20",
+        "rule": "Ac_glitch03",
+        "severity": "Error",
+        "file": "udma_uart_top.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/udma_uart/rtl/udma_uart_top.sv",
+        "line": 212,
+        "message": "Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.tx_fifo_empty_sync[0]' clocked by 'pulp_soc.per_clk_i' can glitch (2 source(s), 1 domain(s)). Reason :'Sources from same domain in fanin'"
+      },
+      {
+        "id": "A0F",
+        "rule": "Ac_glitch03",
+        "severity": "Error",
+        "file": "udma_uart_top.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/udma_uart/rtl/udma_uart_top.sv",
+        "line": 433,
+        "message": "Destination flop 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.r_status_sync[0][1:0]' clocked by 'pulp_soc.soc_clk_i' can glitch (1 source(s), 1 domain(s)). Reason :'Sources from same domain in fanin'"
+      },
+      {
+        "id": "299",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "adbg_lint_biu.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/adv_dbg_if/rtl/adbg_lint_biu.sv",
+        "line": 346,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.rdy_sync, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1AD",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "soc_access_guard.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_access_guard.v",
+        "line": 199,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_source_guard_4.request_read, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1A9",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "soc_access_guard.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_access_guard.v",
+        "line": 200,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_source_guard_4.response_error_o, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "19B",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "soc_access_guard.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_access_guard.v",
+        "line": 202,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_source_guard_4.fault_sticky_o, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "213",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "soc_resource_apb.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_apb.v",
+        "line": 227,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_apb.fault_enable, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "20E",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "soc_resource_apb.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_apb.v",
+        "line": 228,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_apb.fault_pending, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1F0",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "soc_resource_mgr.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v",
+        "line": 106,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.state_current, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "472",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 222,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_init_ack_meta, clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.init_ack, clocked by pulp_soc.soc_clk_i. Reason: Sync reset used in multi-flop synchronizer [Total Sources: 2 (Number of source domains: 1)]"
+      },
+      {
+        "id": "470",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 223,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_init_ack_sync, clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "46F",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 224,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_ack_meta, clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.ack, clocked by pulp_soc.soc_clk_i. Reason: Sync reset used in multi-flop synchronizer [Total Sources: 2 (Number of source domains: 1)]"
+      },
+      {
+        "id": "46D",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 225,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_ack_sync, clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "492",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 259,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.flag_local_reply, clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "48C",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 318,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_init_req_o, clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "48B",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 343,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.flag_init_wait_clear, clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "48A",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 344,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.flag_init_ready, clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "481",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 362,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.flag_request_reset, clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "489",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 365,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_req_o, clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "483",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 378,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.flag_slot, clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "482",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 381,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.flag_timed_out, clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "47E",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 400,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.flag_snapshot_valid, clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "478",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 403,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.flag_snapshot_stale, clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "47B",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 407,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.flag_trace_valid, clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "475",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 410,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.flag_trace_stale, clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "322",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 373,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.ack, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_diag_transport.reg_init_req_o, clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not accepted: crossing source is the same as source of qualifier [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "304",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 395,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.last_bus_read, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_diag_transport.reg_init_req_o, clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not accepted: crossing source is the same as source of qualifier [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2F8",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 396,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.last_bus_valid, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_diag_transport.reg_init_req_o, clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not accepted: crossing source is the same as source of qualifier [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2FC",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 397,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.last_bus_completed, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "300",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 398,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.last_bus_error, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2F0",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 472,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.trace_armed, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 6 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2D4",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 475,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.trace_trigger_valid, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 6 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2B2",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "soc_debug_per_guard.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_per_guard.v",
+        "line": 52,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_per_guard.reject_pending, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2AE",
+        "rule": "Ac_unsync01",
+        "severity": "Error",
+        "file": "soc_debug_per_guard.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_per_guard.v",
+        "line": 53,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_per_guard.pass_pending, clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "29E",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "adbg_lint_biu.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/adv_dbg_if/rtl/adbg_lint_biu.sv",
+        "line": 339,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.data_out_reg[31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "293",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "adbg_lint_biu.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/adv_dbg_if/rtl/adbg_lint_biu.sv",
+        "line": 359,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.lint_fsm_state[1:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "229",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "cdc_2phase_clearable.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/common_cells/src/cdc_2phase_clearable.sv",
+        "line": 243,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_resp.i_src.data_src_q[data][31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_resp.i_cdc_reset_ctrlr.i_cdc_reset_ctrlr_half_b.i_state_transition_cdc_src.data_src_q[1:0], clocked by pulp_soc.jtag_tck_i. Reason: Gating logic not accepted: source drives MUX select input [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "22B",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "cdc_2phase_clearable.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/common_cells/src/cdc_2phase_clearable.sv",
+        "line": 243,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_resp.i_src.data_src_q[resp][1:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_resp.i_cdc_reset_ctrlr.i_cdc_reset_ctrlr_half_b.i_state_transition_cdc_src.data_src_q[1:0], clocked by pulp_soc.jtag_tck_i. Reason: Gating logic not accepted: source drives MUX select input [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "359",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "cdc_2phase_clearable.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/common_cells/src/cdc_2phase_clearable.sv",
+        "line": 243,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_req.i_src.data_src_q[addr][6:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_req.i_cdc_reset_ctrlr.i_cdc_reset_ctrlr_half_b.i_state_transition_cdc_src.data_src_q[1:0], clocked by pulp_soc.soc_clk_i. Reason: Gating logic not accepted: source drives MUX select input [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "35B",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "cdc_2phase_clearable.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/common_cells/src/cdc_2phase_clearable.sv",
+        "line": 243,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_req.i_src.data_src_q[op][1:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_req.i_cdc_reset_ctrlr.i_cdc_reset_ctrlr_half_b.i_state_transition_cdc_src.data_src_q[1:0], clocked by pulp_soc.soc_clk_i. Reason: Gating logic not accepted: source drives MUX select input [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "35D",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "cdc_2phase_clearable.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/common_cells/src/cdc_2phase_clearable.sv",
+        "line": 243,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_req.i_src.data_src_q[data][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_dmi_jtag.i_dmi_cdc.i_cdc_req.i_cdc_reset_ctrlr.i_cdc_reset_ctrlr_half_b.i_state_transition_cdc_src.data_src_q[1:0], clocked by pulp_soc.soc_clk_i. Reason: Gating logic not accepted: source drives MUX select input [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "179",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "spill_register_flushable.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/common_cells/src/spill_register_flushable.sv",
+        "line": 47,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_axi_lite_to_apb.\\gen_resp_spill.i_write_resp_spill .spill_register_flushable_i.\\gen_spill_reg.a_data_q [1], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "180",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "spill_register_flushable.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/common_cells/src/spill_register_flushable.sv",
+        "line": 47,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_axi_lite_to_apb.\\gen_resp_spill.i_read_resp_spill .spill_register_flushable_i.\\gen_spill_reg.a_data_q [data][31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 7 (Number of source domains: 2)]"
+      },
+      {
+        "id": "186",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "spill_register_flushable.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/common_cells/src/spill_register_flushable.sv",
+        "line": 47,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_axi_lite_to_apb.\\gen_resp_spill.i_read_resp_spill .spill_register_flushable_i.\\gen_spill_reg.a_data_q [resp][1], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2A6",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "tcdm_arbiter_2x1.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/components/tcdm_arbiter_2x1.sv",
+        "line": 120,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.jtag_lint_arbiter_i.offset_fsm_cs[2:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2AA",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "tcdm_arbiter_2x1.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/components/tcdm_arbiter_2x1.sv",
+        "line": 120,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_arbiter.offset_fsm_cs[2:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1BE",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_access_guard.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_access_guard.v",
+        "line": 186,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_source_guard_4.state_current[1:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1B9",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_access_guard.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_access_guard.v",
+        "line": 198,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_source_guard_4.request_addr[31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1A4",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_access_guard.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_access_guard.v",
+        "line": 199,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_source_guard_4.request_be[3:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1B5",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_access_guard.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_access_guard.v",
+        "line": 199,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_source_guard_4.request_data[31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "19F",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_access_guard.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_access_guard.v",
+        "line": 200,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_source_guard_4.held_resource[15:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1B1",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_access_guard.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_access_guard.v",
+        "line": 200,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_source_guard_4.response_data_o[31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "191",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_access_guard.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_access_guard.v",
+        "line": 203,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_source_guard_4.fault_cause_o[3:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "196",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_access_guard.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_access_guard.v",
+        "line": 203,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_source_guard_4.fault_address_o[31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1FA",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_resource_apb.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_apb.v",
+        "line": 229,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_apb.npu_index[7:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1F5",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_resource_apb.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_apb.v",
+        "line": 230,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_apb.cpu_index[7:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1FF",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_resource_apb.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_apb.v",
+        "line": 236,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_apb.first_fault_reason[3:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "204",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_resource_apb.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_apb.v",
+        "line": 236,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_apb.first_fault_source[2:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "209",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_resource_apb.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_apb.v",
+        "line": 236,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_apb.first_fault_addr[31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1E6",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_resource_mgr.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v",
+        "line": 116,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.cpu_owned_o_reg[15:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1D2",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_resource_mgr.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v",
+        "line": 117,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.fault_mask_o_reg[15:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1C3",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_resource_mgr.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v",
+        "line": 119,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.npu_result_o_reg[2:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1C8",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_resource_mgr.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v",
+        "line": 120,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.cpu_result_o_reg[2:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1E1",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_resource_mgr.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v",
+        "line": 123,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.npu_owned_o_reg[15:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1DC",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_resource_mgr.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v",
+        "line": 124,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.reserved_o_reg[15:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1EB",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_resource_mgr.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v",
+        "line": 125,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.authorized_o_reg[15:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1CD",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_resource_mgr.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v",
+        "line": 129,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.wait_count[31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "1D7",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_resource_mgr.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/autonomy/soc_resource_mgr.v",
+        "line": 129,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_soc_interconnect_wrap.i_resource_mgr.freeze_o_reg[15:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "493",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 260,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_local_reply[99:0], clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "494",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 260,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_local_reply[112:104], clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "495",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 260,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_local_reply[117], clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "496",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 260,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_local_reply[119], clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "497",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 260,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_local_reply[122:121], clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "498",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 260,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_local_reply[124], clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "499",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 260,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_local_reply[127:126], clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "490",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 345,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_command_reply[99:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "488",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 350,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_req_op_o[7:0], clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "487",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 351,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_req_seq_o[31:0], clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "486",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 352,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_req_addr_o[31:0], clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "485",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 353,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_req_data_o[31:0], clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "484",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 354,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_req_attr_o[7:0], clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "491",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 359,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_command_reply[111:104], clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "47F",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 367,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.cnt_late[31:0], clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "480",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 384,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.cnt_wait[31:0], clocked by pulp_soc.jtag_tck_i, source primary input pulp_soc.soc_rstn_synced_i, clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 1 (Number of source domains: 1)]"
+      },
+      {
+        "id": "43A",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 420,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_snapshot_words[0][0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "43D",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 420,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_snapshot_words[7][1:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "440",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 420,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_snapshot_words[6][4:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "443",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 420,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_snapshot_words[5:1][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[191:32], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "446",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 420,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_snapshot_words[15:8][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[511:256], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "449",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 420,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_snapshot_words[7][4], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "44C",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 420,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_snapshot_words[7][9:6], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "371",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[0][0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "374",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[7][1:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "377",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[16][2:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "37A",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[21][2:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "37D",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[26][2:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "380",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[31][2:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "383",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[36][2:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "386",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[41][2:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "389",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[46][2:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "38C",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[51][2:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "38F",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[56][2:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "392",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[61][2:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "395",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[66][2:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "398",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[71][2:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "39B",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[76][2:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "39E",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[81][2:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3A1",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[86][2:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3A4",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[6][4:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3A7",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[5:1][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[191:32], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3AA",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[15:8][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[511:256], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3AD",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[20:17][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[671:544], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3B0",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[25:22][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[831:704], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3B3",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[30:27][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[991:864], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3B6",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[35:32][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[1151:1024], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3B9",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[40:37][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[1311:1184], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3BC",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[45:42][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[1471:1344], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3BF",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[50:47][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[1631:1504], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3C2",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[55:52][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[1791:1664], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3C5",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[60:57][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[1951:1824], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3C8",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[65:62][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[2111:1984], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3CB",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[70:67][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[2271:2144], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3CE",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[75:72][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[2431:2304], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3D1",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[80:77][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[2591:2464], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3D4",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[85:82][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_payload[2751:2624], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3D7",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[87][31:0], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3DA",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[7][4], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3DD",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[7][9:6], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3E0",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[16][9:8], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3E3",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[21][9:8], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3E6",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[26][9:8], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3E9",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[31][9:8], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3EC",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[36][9:8], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3EF",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[41][9:8], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3F2",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[46][9:8], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3F5",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[51][9:8], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3F8",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[56][9:8], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3FB",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[61][9:8], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "3FE",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[66][9:8], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "401",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[71][9:8], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "404",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[76][9:8], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "407",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[81][9:8], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "40A",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[86][9:8], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "40D",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[16][31:16], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "410",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[21][31:16], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "413",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[26][31:16], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "416",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[31][31:16], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "419",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[36][31:16], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "41C",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[41][31:16], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "41F",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[46][31:16], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "422",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[51][31:16], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "425",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[56][31:16], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "428",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[61][31:16], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "42B",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[66][31:16], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "42E",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[71][31:16], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "431",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[76][31:16], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "434",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[81][31:16], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "437",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 428,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_diag_transport.reg_trace_words[86][31:16], clocked by pulp_soc.jtag_tck_i, source flop pulp_soc.i_debug_controller.response_seq[31:0], clocked by pulp_soc.soc_clk_i. Reason: Qualifier not found [Total Sources: 3 (Number of source domains: 1)]"
+      },
+      {
+        "id": "31E",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 323,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.state_current[2:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_diag_transport.reg_init_req_o, clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not accepted: crossing source is the same as source of qualifier [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "315",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 352,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.response_status[3:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "311",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 353,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.response_data[31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "30D",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 356,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.response_payload[136], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_diag_transport.reg_init_req_o, clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not accepted: crossing source is the same as source of qualifier [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "308",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 394,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.last_bus_address[31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_diag_transport.reg_init_req_o, clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not accepted: crossing source is the same as source of qualifier [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2F4",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 399,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.last_bus_wait[31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_diag_transport.reg_init_req_o, clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not accepted: crossing source is the same as source of qualifier [Total Sources: 4 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2C8",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 469,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.previous_status[8], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_diag_transport.reg_init_req_o, clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not accepted: crossing source is the same as source of qualifier [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2CE",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 476,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.trace_trigger_index[3:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 6 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2E0",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 481,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.event_seq[31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 6 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2DA",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 482,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.drop_count[31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 6 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2B8",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 490,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.trace_records[15:0][98:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 6 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2BE",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 490,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.trace_records[15:0][105:104], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 6 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2C3",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 490,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.trace_records[15:0][159:112], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2E5",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 491,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.trace_head[3:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_diag_transport.reg_init_req_o, clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not accepted: crossing source is the same as source of qualifier [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "2EA",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 493,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_debug_controller.trace_count[4:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_diag_transport.reg_init_req_o, clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not accepted: crossing source is the same as source of qualifier [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "173",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "prim_subreg.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/register_interface/vendor/lowrisc_opentitan/src/prim_subreg.sv",
+        "line": 58,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_soc_ctrl.i_regs.u_jtagreg_confreg_in.q[7:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.jtag_tap_top_i.confreg.reg_bit0.r_dataout, clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 8 (Number of source domains: 1)]"
+      },
+      {
+        "id": "264",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "dm_csrs.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/riscv-dbg/src/dm_csrs.sv",
+        "line": 628,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_dm_top.i_dm_csrs.sbcs_q[sberror][14:12], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "280",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "dm_csrs.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/riscv-dbg/src/dm_csrs.sv",
+        "line": 629,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_dm_top.i_dm_csrs.sbaddr_q[31:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Gating logic not accepted: only sources drive MUX data inputs; atleast one destination domain signal should drive a MUX data input [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "279",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "dm_csrs.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/riscv-dbg/src/dm_csrs.sv",
+        "line": 630,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_dm_top.i_dm_csrs.sbdata_q[63:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier merges with another source with non-deterministic enable condition before gating logic [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "28E",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "dm_sba.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/riscv-dbg/src/dm_sba.sv",
+        "line": 196,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.i_dm_top.i_dm_sba.state_q[2:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "146",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "udma_ctrl.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/udma_core/rtl/common/udma_ctrl.sv",
+        "line": 136,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_udma_ctrl.r_cg[1:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "14B",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "udma_ctrl.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/udma_core/rtl/common/udma_ctrl.sv",
+        "line": 136,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_udma_ctrl.r_cg[3], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "141",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "udma_ctrl.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/udma_core/rtl/common/udma_ctrl.sv",
+        "line": 138,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_udma_ctrl.r_rst[3:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "13C",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "udma_ctrl.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/udma_core/rtl/common/udma_ctrl.sv",
+        "line": 144,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_udma_ctrl.r_cmp_evt[3:0][7:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "137",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "udma_ctrl.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/udma_core/rtl/common/udma_ctrl.sv",
+        "line": 147,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_udma_ctrl.r_l2_dest[10:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "132",
+        "rule": "Ac_unsync02",
+        "severity": "Error",
+        "file": "udma_ctrl.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/udma_core/rtl/common/udma_ctrl.sv",
+        "line": 149,
+        "message": "Unsynchronized Crossing: destination flop pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.i_udmacore.u_udma_ctrl.r_l2_src[10:0], clocked by pulp_soc.soc_clk_i, source flop pulp_soc.i_lint_jtag.dbg_module_i.i_dbg_lint.lint_biu_i.addr_reg[31:0], clocked by pulp_soc.jtag_tck_i. Reason: Qualifier not found [Total Sources: 5 (Number of source domains: 1)]"
+      },
+      {
+        "id": "A01",
+        "rule": "Reset_sync02",
+        "severity": "Error",
+        "file": "sync.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/common_cells/src/sync.sv",
+        "line": 28,
+        "message": "Reset signal 'pulp_soc.soc_rstn_synced_i' used to reset signal 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.u_dc_fifo_tx.i_cdc_fifo.i_dst.\\gen_sync[0].i_sync .reg_q[0]' (domain 'pulp_soc.per_clk_i') is generated from domain 'pulp_soc.soc_clk_i'"
+      },
+      {
+        "id": "A03",
+        "rule": "Reset_sync02",
+        "severity": "Error",
+        "file": "sync.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/common_cells/src/sync.sv",
+        "line": 28,
+        "message": "Reset signal 'pulp_soc.soc_rstn_synced_i' used to reset signal 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.u_dc_fifo_rx.i_cdc_fifo.i_src.\\gen_sync[0].i_sync .reg_q[0]' (domain 'pulp_soc.per_clk_i') is generated from domain 'pulp_soc.soc_clk_i'"
+      },
+      {
+        "id": "A02",
+        "rule": "Reset_sync02",
+        "severity": "Error",
+        "file": "jtag_diag_transport.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+        "line": 205,
+        "message": "Reset signal 'pulp_soc.soc_rstn_synced_i' used to reset signal 'pulp_soc.i_diag_transport.reg_reset_release' (domain 'pulp_soc.jtag_tck_i') is generated from domain 'pulp_soc.soc_clk_i'"
+      },
+      {
+        "id": "A05",
+        "rule": "Reset_sync02",
+        "severity": "Error",
+        "file": "soc_debug_controller.v",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+        "line": 240,
+        "message": "Reset signal 'pulp_soc.jtag_trst_ni' used to reset signal 'pulp_soc.i_debug_controller.init_ack' (domain 'pulp_soc.soc_clk_i') is generated from domain 'pulp_soc.jtag_tck_i'"
+      },
+      {
+        "id": "A04",
+        "rule": "Reset_sync02",
+        "severity": "Error",
+        "file": "dmi_jtag_tap.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/out_p2_cdc_rdc_r2/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/riscv-dbg/src/dmi_jtag_tap.sv",
+        "line": 104,
+        "message": "Reset signal 'pulp_soc.jtag_trst_ni' used to reset signal 'pulp_soc.i_dmi_jtag.i_dmi_jtag_tap.jtag_ir_shift_q[0]' (domain 'pulp_soc.jtag_tck_i') is generated from domain 'pulp_soc.soc_clk_i'"
+      }
+    ]
+  },
+  "nov16_baseline_comparison": {
+    "nov16_error_count": 148,
+    "merged_v3_error_count": 193,
+    "delta": 45
+  }
+}
