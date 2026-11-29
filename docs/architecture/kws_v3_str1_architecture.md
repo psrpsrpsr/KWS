@@ -1,5 +1,8 @@
 # KWS V3：STR1 持续监听架构与集成契约
 
+2026-11-29，固件在提交 KWS 会话前配置 UART TX pad mux，RUN 中发送时才申请 UART 叶时钟。在已关闭的 PER 上执行 CPU 读、连续两次发送、CLOSING 期间发起读和从 Flash 启动后打印均已通过整机验证。见[验收报告](../versioning/versions/kws-flash-uart-wake-r1-20261129.md)。
+
+
 2026-11-23：当前工作版本采用 STR1 会话 ABI 1.2（`0x00010002`）。每条 L2 记录缩为
 16 B：12 个原始 signed INT8 logits，加独立 startup 位和 31 位源窗口末帧号。
 默认 32 槽结果环为 512 B，CPU 每条读取四个 32 位字；会话身份由 control 与当前 mailbox

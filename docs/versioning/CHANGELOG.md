@@ -1,8 +1,13 @@
 # KWS 版本变更总账
 
 总账说明每次改动的目的与范围；Git commit/tag提供实际代码差异和恢复锚点。
-最后更新：2026-11-24。当前数字实现为产品 V3，默认 VB31/N32M4/STR1-only，使用 STR1 会话 ABI 1.2。
+最后更新：2026-11-29。当前数字实现为产品 V3，默认 VB31/N32M4/STR1-only，使用 STR1 会话 ABI 1.2。
 2026-11-17 的 SoC 合并版本通过 Linux Questa 六组真实 CPU 回归和 48k 门控开关对照，保持批量十条等契约。该证据对应当时的构建。物理 CDC、STA 和功耗仍待验收。
+
+
+## 2026-11-29 — Flash 冷启动与 UART 唤醒 PER 整机验收
+
+F1–F3、P1–P4 及 Flash-P2 全部通过。修复 RUN 期间重复写 UART TX pad mux 引发的访问保护故障。见[逐项结果与修复记录](versions/kws-flash-uart-wake-r1-20261129.md)。
 
 ## 2026-11-24 — STR1 紧凑记录、UART 与整机功能覆盖 R1
 

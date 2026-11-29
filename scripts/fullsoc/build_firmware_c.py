@@ -3,16 +3,16 @@ import argparse,json,subprocess,sys,hashlib
 from pathlib import Path
 R=Path(__file__).resolve().parents[2]
 p=argparse.ArgumentParser();p.add_argument('--fixture',required=True);p.add_argument('--out',required=True);p.add_argument('--samples',type=int,default=20000);p.add_argument('--sessions',type=int,default=1);p.add_argument('--consumer-delay',type=int,default=0);p.add_argument('--stop-after',type=int,default=0);p.add_argument('--gcc',required=True);p.add_argument('--march',default='rv32imc',help='RISC-V compiler ISA string; use rv32imc_zicsr with newer GCC');p.add_argument('--reject-first',action='store_true');p.add_argument('--overflow-first',action='store_true');p.add_argument('--polling',action='store_true',help='C regression only: disable IRQ/WFI');p.add_argument('--irq-batch',type=int,default=10);p.add_argument('--irq-timeout',type=int,default=1228800);p.add_argument('--ring-slots',type=int,default=32)
-p.add_argument('--uart-csv',action='store_true');a=p.parse_args()
+p.add_argument('--uart-csv',action='store_true');p.add_argument('--flash',action='store_true');p.add_argument('--wake-pattern',type=int,default=0);a=p.parse_args()
 if not (1 <= a.irq_batch < a.ring_slots and a.ring_slots in (16,32,64) and 0 <= a.irq_timeout < 2**32):raise ValueError('invalid batch/ring/timeout')
 if a.overflow_first and a.samples<24000:raise ValueError('overflow-first requires at least 24000 samples of fixture budget')
 if a.stop_after < 0 or a.stop_after > (a.samples-224)//160+1-100:raise ValueError('STOP must fit the fixture')
 o=Path(a.out).resolve();o.mkdir(parents=True,exist_ok=True)
-subprocess.check_call([sys.executable,str(R/'scripts/fullsoc/build_firmware.py'),'--fixture',a.fixture,'--out',str(o),'--samples',str(a.samples),'--sessions',str(a.sessions),'--stop-after',str(a.stop_after)])
+subprocess.check_call([sys.executable,str(R/'scripts/fullsoc/build_firmware.py'),'--fixture',a.fixture,'--out',str(o),'--samples',str(a.samples),'--sessions',str(a.sessions),'--stop-after',str(a.stop_after)]+(['--flash'] if a.flash else []))
 m=json.loads((o/'firmware.json').read_text());data=[s for s in (o/'firmware.srec').read_text().splitlines() if s.startswith('S3') and int(s[4:12],16)>=0x1c020000]
 if m['session_abi_version']!=0x00010002 or m['record_bytes']!=16:raise ValueError('C acceptance requires compact STR1 1.2 bindings')
 # The assembly builder publishes only data-table boundaries, not C instructions.
-(o/'fixture_config.h').write_text('\n'.join('#define FIXTURE_%s %du'%(k,v) for k,v in dict(LOAD_END=m['load_end'],WRITES=m['writes'],GOLD=m['gold_address'],SAMPLES=a.samples,RECORDS=(a.samples-224)//160+1-100,SESSIONS=a.sessions,DELAY=a.consumer_delay,STOP_AFTER=a.stop_after,REJECT_FIRST=int(a.reject_first),OVERFLOW_FIRST=int(a.overflow_first),POLLING=int(a.polling),IRQ_BATCH=a.irq_batch,IRQ_TIMEOUT=a.irq_timeout,RING_SLOTS=a.ring_slots).items())+'\n')
+(o/'fixture_config.h').write_text('\n'.join('#define FIXTURE_%s %du'%(k,v) for k,v in dict(WAKE_PATTERN=a.wake_pattern,LOAD_END=m['load_end'],WRITES=m['writes'],GOLD=m['gold_address'],SAMPLES=a.samples,RECORDS=(a.samples-224)//160+1-100,SESSIONS=a.sessions,DELAY=a.consumer_delay,STOP_AFTER=a.stop_after,REJECT_FIRST=int(a.reject_first),OVERFLOW_FIRST=int(a.overflow_first),POLLING=int(a.polling),IRQ_BATCH=a.irq_batch,IRQ_TIMEOUT=a.irq_timeout,RING_SLOTS=a.ring_slots).items())+'\n')
 gcc=str(Path(a.gcc).resolve());tool_suffix='.exe' if gcc.lower().endswith('.exe') else ''
 tool_stem=gcc[:-4] if tool_suffix else gcc
 if not tool_stem.endswith('gcc'):raise ValueError('--gcc must name the cross GCC executable')

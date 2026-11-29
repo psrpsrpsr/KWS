@@ -171,6 +171,14 @@ static void push(str1_uart_csv *uart, const char *line, size_t n, int record)
     if (uart->count > uart->high_water) uart->high_water = uart->count;
 }
 
+int str1_uart_csv_configure_pad(void)
+{
+    if ((read32(PAD0_MUX) & 63u) == 57u) return STR1_UART_CSV_OK;
+    write32(PAD0_MUX, 57u);
+    return (read32(PAD0_MUX) & 63u) == 57u ?
+        STR1_UART_CSV_OK : STR1_UART_CSV_HW_FAULT;
+}
+
 int str1_uart_csv_init(str1_uart_csv *uart,
                        const str1_uart_csv_config *config)
 {
@@ -224,9 +232,8 @@ int str1_uart_csv_init(str1_uart_csv *uart,
      */
     result = owner_status();
     if (result != STR1_UART_CSV_OK) return fail(uart, result);
-    write32(PAD0_MUX, 57u);
-    if ((read32(PAD0_MUX) & 63u) != 57u)
-        return fail(uart, STR1_UART_CSV_HW_FAULT);
+    result = str1_uart_csv_configure_pad();
+    if (result != STR1_UART_CSV_OK) return fail(uart, result);
     write32(RM_CG_SET, 1u);
     return STR1_UART_CSV_OK;
 }

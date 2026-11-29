@@ -23,10 +23,10 @@ ROOT = Path(__file__).resolve().parents[2]
 EXCLUDED_DEFINES = ["CV32E40P_TRACE_EXECUTION", "TRACE_EXECUTION"]
 VALIDATION_FILES = ["scripts/fullsoc/" + name for name in (
     "run_questa.py", "questa_integrity.py", "build_testbench.py", "build_firmware.py",
-    "build_firmware_c.py", "rv32.py", "axi_wait_overlay.py", "check_uart_csv.py", "summarize_coverage.py")
+    "build_firmware_c.py", "rv32.py", "build_flash_smoke.py", "flash_kws_image.py", "axi_wait_overlay.py", "check_uart_csv.py", "summarize_coverage.py")
 ] + ["tb/v1/soc/fullsoc/stream_monitors.svh", "tb/v1/soc/fullsoc/per_gate_monitors.svh",
      "tb/v1/soc/fullsoc/uart_csv_monitor.svh", "tb/v1/soc/fullsoc/functional_coverage.svh",
-     MACRO_MODEL, "soc/pulp_npu_v2/sim.json"]
+     "tb/v1/soc/fullsoc/uart_wake_mon.svh", "tb/v1/soc/fullsoc/flash_kws_mon.svh", "tb/v1/soc/fullsoc/kws_boot_spi_flash.sv", MACRO_MODEL, "soc/pulp_npu_v2/sim.json"]
 
 
 def parse_arguments():
@@ -39,8 +39,9 @@ def parse_arguments():
                           ("irq-timeout", 1228800), ("ring-slots", 32), ("boots", 1)):
         parser.add_argument("--" + name, type=int, default=default)
     parser.add_argument("--gcc")
+    parser.add_argument("--wake-pattern",type=int,choices=range(1,5))
     for name in ("quiesce-bypassed-fll", "bus-waits", "reject-first", "overflow-first",
-                 "polling", "dynamic-clock", "disable-per-gating", "per-i2s", "uart-csv", "coverage"):
+                 "polling", "dynamic-clock", "disable-per-gating", "per-i2s", "uart-csv", "coverage", "flash"):
         parser.add_argument("--" + name, action="store_true")
     return parser.parse_args()
 
@@ -100,7 +101,7 @@ def main():
         "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
         "excluded_defines": EXCLUDED_DEFINES, "arguments": vars(args),
         "frozen_source": str(source), "frozen_fixture": str(fixture),
-        "jtag_initialization": "legacy fastboot; no new diagnostic DBG_INIT",
+        "jtag_initialization": "idle during ROM boot" if args.flash else "legacy fastboot; no new diagnostic DBG_INIT",
     }
     for key in ("overflow_first", "reject_first", "bus_waits", "sessions", "consumer_delay",
                 "samples", "stop_after", "irq_batch", "irq_timeout", "ring_slots", "boots", "uart_csv", "coverage"):
@@ -135,7 +136,7 @@ def main():
     try:
         if (args.reject_first or args.overflow_first or args.polling) and not args.gcc:
             raise ValueError("Reject/recovery/polling test requires C firmware")
-        if args.uart_csv and (not args.gcc or args.dynamic_clock or args.polling or not args.disable_per_gating):
+        if args.uart_csv and (not args.gcc or args.dynamic_clock or args.polling or not (args.disable_per_gating or args.wake_pattern)):
             raise ValueError("UART acceptance requires IRQ C firmware, fixed clock and the always-on PER comparison configuration")
         if args.bus_waits and args.reuse_library:
             raise ValueError("Bus wait overlay requires fresh compile")
@@ -245,6 +246,10 @@ def main():
         for option in ("reject_first", "overflow_first", "polling"):
             if getattr(args, option):
                 firmware_command += ["--" + option.replace("_", "-")]
+        if args.wake_pattern:
+            firmware_command += ["--wake-pattern",str(args.wake_pattern)]
+        if args.flash:
+            firmware_command.append("--flash")
         run(firmware_command, "firmware")
         tb_command = [sys.executable, str(source / "scripts/fullsoc/build_testbench.py"),
             "--out", str(out), "--samples", str(args.samples), "--sessions",
@@ -254,17 +259,23 @@ def main():
         for option in ("dynamic_clock", "disable_per_gating", "per_i2s", "uart_csv", "coverage"):
             if getattr(args, option):
                 tb_command += ["--" + option.replace("_", "-")]
+        if args.wake_pattern:
+            tb_command += ["--wake-pattern",str(args.wake_pattern)]
+        if args.flash:
+            from flash_kws_image import build
+            report["flash"] = image = build(out)
+            tb_command += ["--flash-bytes",str(image["bytes"]),"--flash-payload",str(image["payload_bytes"])]
         run(tb_command, "testbench")
-        run(["vlog", "-64", "-sv", "-mfcu", "-work", "work", str(source / MACRO_MODEL),
+        run(["vlog", "-64", "-sv", "-mfcu", "-work", "work", str(source / "tb/v1/soc/fullsoc/kws_boot_spi_flash.sv"), str(source / MACRO_MODEL),
              str(out / "tb_kws_fullsoc_stream.sv")], "tb_compile")
-        for filename in ("tb_kws_fullsoc_stream.sv", "firmware.srec", "firmware.json", "fixture_config.h"):
+        for filename in ("flash.hex", "flash_load.map", "flash.json", "tb_kws_fullsoc_stream.sv", "firmware.srec", "firmware.json", "fixture_config.h"):
             if (out / filename).is_file():
                 run_inputs[filename] = file_sha256(out / filename)
         if overlay_file:
             run_inputs[overlay_file.relative_to(out).as_posix()] = file_sha256(overlay_file)
         report["execution_input_sha256"] = run_inputs
         do = "onerror {quit -code 1}; onbreak {quit -code 2}; "
-        if args.quiesce_bypassed_fll:
+        if args.quiesce_bypassed_fll and not args.flash:
             report["clock_model"] = "external pad bypass; unused behavioral FLL RET inputs held in retention"
             for fll in ("soc", "per"):
                 do += "force -freeze /tb_kws_fullsoc_stream/i_dut/i_clock_gen/i_fll_" + fll + "/RET 1; "
@@ -273,14 +284,27 @@ def main():
             do += "coverage save -onexit run.ucdb; "
         do += "run -all; quit -code 0"
         text = run(["vsim", "-64", "-c", "-t", "1ps", "-onfinish", "exit"] + sim_options + [
-            "work.tb_kws_fullsoc_stream", "+BOOTMODE=fastboot",
+            "work.tb_kws_fullsoc_stream", ("+FLASH="+str(out/"flash.hex") if args.flash else "+BOOTMODE=fastboot"),
             "+BINARY_SREC_PATH=" + str(out / "firmware.srec"), "+FIXTURE=" + str(fixture), "-do", do], "run", args.timeout)
-        report["acceptance"] = evaluate_run_log(text, require_irq=bool(args.gcc and not args.polling),
+        report["acceptance"] = evaluate_run_log(text, flash_boot=args.flash, require_irq=bool(args.gcc and not args.polling),
                                                 require_bus_waits=args.bus_waits)
         report["axi_wait_cycles"] = report["acceptance"]["axi_wait_cycles"]
         if not report["acceptance"]["passed"]:
             raise RuntimeError("CPU/IRQ/SoC acceptance did not pass")
-        if args.uart_csv:
+        if args.uart_csv and args.wake_pattern:
+            from check_uart_csv import HEADER
+            raw=bytes(int(b,16) for b in (out/"uart_rx.hex").read_text().split())
+            gold=bytes(int(b,16) for b in (fixture/"pcm_fixture/logits.mem").read_text().split())
+            lines=[]
+            for start in ([0,20] if args.wake_pattern==3 else [0]):
+                lines.extend([b"BEGIN,1,1",HEADER])
+                for i in range(start,start+10):
+                    scores=[v if v<128 else v-256 for v in gold[i*12:i*12+12]]
+                    lines.append(",".join(map(str,[100+i,1]+scores)).encode())
+            if raw != b"".join(row+b"\r\n" for row in lines):
+                raise ValueError("wake burst differs from independent PCM golden")
+            report["uart_wake_bytes"]=len(raw)
+        elif args.uart_csv:
             from check_uart_csv import verify
             report["uart"] = verify(out / "uart_rx.hex", fixture / "pcm_fixture/logits.mem", text,
                                     args.sessions + int(args.reject_first) + int(args.overflow_first),

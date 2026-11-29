@@ -236,6 +236,11 @@ static void validation_tests(void)
         ppm = (uint32_t)(((uint64_t)delta*1000000u+target-1u)/target);
         CHECK(uart.divider == periods - 1u && uart.error_ppm == ppm);
     }
+    reset_hw(); c = config(16u);
+    CHECK(str1_uart_csv_configure_pad()==STR1_UART_CSV_OK);
+    CHECK(hw.writes==1 && hw.cg_value==0);
+    CHECK(str1_uart_csv_init(&uart,&c)==STR1_UART_CSV_OK);
+    CHECK(hw.writes==2 && hw.cg_value==1);
     reset_hw(); c = config(16u); hw.owner = 2u;
     CHECK(str1_uart_csv_init(&uart, &c) == STR1_UART_CSV_NO_OWNERSHIP);
     CHECK(hw.writes == 0u);
