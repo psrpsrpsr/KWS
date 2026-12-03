@@ -308,7 +308,8 @@ module abi2_cim_dense_engine #(
   // compute_ready is a launch qualification, not an indication that may be
   // sampled one cycle before cim_en.  Qualifying the pulse in the same cycle
   // is required when the Macro temporarily removes its compute window.
-  assign macro_cim_en_o = !cancel_c && (state_q == ST_COMPUTE_READY) &&
+  assign macro_cim_en_o = !cancel_c && !macro_err_valid_i &&
+                          (state_q == ST_COMPUTE_READY) &&
                           macro_compute_ready_i;
   assign macro_cim_row_addr_o = 5'd0;
   assign macro_xin_o = xin_q;
@@ -316,7 +317,8 @@ module abi2_cim_dense_engine #(
   // The launch cycle itself produces the sole result; there are no reuse
   // cycles in this correctness-first engine.
   assign macro_reuse_count_cfg_o = 8'd0;
-  assign macro_global_rw_en_o = !cancel_c && (state_q == ST_PROG_PULSE);
+  assign macro_global_rw_en_o = !cancel_c && !macro_err_valid_i &&
+                                (state_q == ST_PROG_PULSE);
   assign macro_global_rw_mode_o = 1'b1;
   assign macro_global_row_addr_o = program_row_q;
   // Macro byte write enables are active-low.  Programming all bytes also

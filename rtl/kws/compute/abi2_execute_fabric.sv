@@ -816,12 +816,12 @@ module abi2_execute_fabric #(
 
       if (macro_global_done_i || macro_err_valid_i)
         macro_program_outstanding_q <= 1'b0;
-      if (macro_global_rw_en_o)
+      else if (macro_global_rw_en_o)
         macro_program_outstanding_q <= 1'b1;
 
       if (macro_acc_valid_i || macro_err_valid_i)
         macro_compute_outstanding_q <= 1'b0;
-      if (macro_cim_en_o)
+      else if (macro_cim_en_o)
         macro_compute_outstanding_q <= 1'b1;
     end
   end

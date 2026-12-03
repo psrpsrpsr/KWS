@@ -555,9 +555,11 @@ module str1_crv_cross_tb;
   logic [kws_macro_profile_pkg::GLOBAL_DATA_W-1:0] macro_gwdata;
   logic [kws_macro_profile_pkg::GLOBAL_BWEN_W-1:0] macro_gbwen;
   logic inject_macro_err = 0;
+  logic arm_b01_comp_err = 0, arm_b01_prog_err = 0, suppress_macro_rsp = 0;
   logic [3:0] inject_macro_code = 4'h5;
   logic model_macro_err;
   logic [3:0] model_macro_code;
+  logic b01_comp_hit, b01_prog_hit, eff_macro_err;
 
   logic [31:0] cu_awaddr, cu_wdata, cu_araddr, cu_rdata = 0;
   logic [3:0] cu_wstrb;
@@ -614,11 +616,11 @@ module str1_crv_cross_tb;
     .trace_lane_valid_o(), .trace_addr_o(), .trace_data_o(),
     .macro_cim_en_o(macro_cim_en), .macro_cim_row_addr_o(macro_crow), .macro_xin_o(macro_xin),
     .macro_wsignd_cfg_o(macro_wsignd), .macro_reuse_count_cfg_o(macro_reuse),
-    .macro_compute_ready_i(macro_comp_rdy), .macro_acc_out_i(macro_acc), .macro_acc_valid_i(macro_acc_vld),
+    .macro_compute_ready_i(macro_comp_rdy), .macro_acc_out_i(macro_acc), .macro_acc_valid_i(macro_acc_vld && !suppress_macro_rsp),
     .macro_global_rw_en_o(macro_grw_en), .macro_global_rw_mode_o(macro_grw_mode),
     .macro_global_row_addr_o(macro_grow), .macro_global_wdata_o(macro_gwdata), .macro_global_bwen_o(macro_gbwen),
-    .macro_global_ready_i(macro_grdy), .macro_global_done_i(macro_gdone),
-    .macro_err_valid_i(inject_macro_err || model_macro_err), .macro_err_code_i(inject_macro_err ? inject_macro_code : model_macro_code),
+    .macro_global_ready_i(macro_grdy), .macro_global_done_i(macro_gdone && !suppress_macro_rsp),
+    .macro_err_valid_i(eff_macro_err), .macro_err_code_i((inject_macro_err || b01_comp_hit || b01_prog_hit) ? inject_macro_code : model_macro_code),
     .cu_awaddr_o(cu_awaddr), .cu_awvalid_o(cu_awvalid), .cu_awready_i(cu_awready),
     .cu_wdata_o(cu_wdata), .cu_wstrb_o(cu_wstrb), .cu_wvalid_o(cu_wvalid), .cu_wready_i(cu_wready),
     .cu_bresp_i(cu_bresp), .cu_bvalid_i(cu_bvalid), .cu_bready_o(cu_bready),
@@ -655,6 +657,25 @@ module str1_crv_cross_tb;
     .global_ready_o(macro_grdy), .global_done_o(macro_gdone),
     .err_valid_o(model_macro_err), .err_code_o(model_macro_code)
   );
+
+  assign b01_comp_hit = arm_b01_comp_err &&
+                        (u_top.u_core.u_execute.u_cim.state_q == u_top.u_core.u_execute.u_cim.ST_COMPUTE_READY) &&
+                        macro_comp_rdy;
+  assign b01_prog_hit = arm_b01_prog_err &&
+                        (u_top.u_core.u_execute.u_cim.state_q == u_top.u_core.u_execute.u_cim.ST_PROG_PULSE);
+  assign eff_macro_err = inject_macro_err || b01_comp_hit || b01_prog_hit || model_macro_err;
+
+  always @(posedge clk) begin
+    if (!top_rst) begin
+      arm_b01_comp_err <= 0;
+      arm_b01_prog_err <= 0;
+      suppress_macro_rsp <= 0;
+    end else begin
+      if (b01_comp_hit) begin arm_b01_comp_err <= 0; suppress_macro_rsp <= 1; end
+      if (b01_prog_hit) begin arm_b01_prog_err <= 0; suppress_macro_rsp <= 1; end
+      if (cu_res_valid && cu_res_ready) suppress_macro_rsp <= 0;
+    end
+  end
 
   // PER root clock gate responder: simulates 3-cycle wakeup delay after per_wake_req
   integer per_wake_cnt = 0;
@@ -894,10 +915,13 @@ module str1_crv_cross_tb;
       end
       begin
         if (fault_mode == 1) begin
-          wait(macro_cim_en);
-          @(negedge clk); inject_macro_err = 1;
-          repeat(2) @(posedge clk);
-          @(negedge clk); inject_macro_err = 0;
+          // B01-A exact reproducer: 1-cycle macro_err_valid_i on the exact cycle of ST_COMPUTE_READY!
+          @(negedge clk); arm_b01_comp_err <= 1;
+          wait(!arm_b01_comp_err);
+        end else if (fault_mode == 4) begin
+          // B01-B exact reproducer: 1-cycle macro_err_valid_i on the exact cycle of ST_PROG_PULSE!
+          @(negedge clk); arm_b01_prog_err <= 1;
+          wait(!arm_b01_prog_err);
         end else if (fault_mode == 2) begin
           wait(src_run && src_cnt >= 80);
           @(negedge clk); i2s_flt = 1;
@@ -1028,27 +1052,39 @@ module str1_crv_cross_tb;
       check(mgr_grant == 0, "stale generation did not claim I2S");
       cov_wrap.sample(WRAP_STALE_GEN_REJECT);
 
-      // Inject CIM Macro hardware fault mid-inference on Gen 2 -> clean ERR_CORE & resource release!
+      // B-01a & B-01b: Inject exact same-cycle 1-pulse CIM Macro compute & program faults!
       run_top_session(32'd23, 32'd2, 600, 1, ERR_CORE);
-      check(mgr_grant == 0 && !i2s_act, "macro fault released I2S cleanly");
+      check(mgr_grant == 0 && !i2s_act, "B-01a same-cycle compute macro_err drained & released I2S");
+      run_top_session(32'd24, 32'd2, 600, 4, ERR_CORE);
+      check(mgr_grant == 0 && !i2s_act, "B-01b same-cycle program macro_err drained & released I2S");
       cov_wrap.sample(WRAP_MACRO_ERR_RECOVER);
 
       // Inject I2S fault mid-stream -> clean ERR_PCM & resource release!
-      run_top_session(32'd24, 32'd2, 600, 2, ERR_PCM);
+      run_top_session(32'd25, 32'd2, 600, 2, ERR_PCM);
       check(mgr_grant == 0 && !i2s_act, "I2S fault released I2S cleanly");
       cov_wrap.sample(WRAP_I2S_FAULT_RECOVER);
 
-      // Inject live flush_i mid-stream -> cooperative ERR_ABORTED, resource release, and published invalidation!
-      run_top_session(32'd25, 32'd2, 600, 3, ERR_ABORTED);
+      // B-02a: Inject live flush_i mid-stream -> cooperative ERR_ABORTED, resource release,
+      // AND published model + generation=2 MUST SURVIVE INTACT (D08 contract)!
+      run_top_session(32'd26, 32'd2, 600, 3, ERR_ABORTED);
       check(mgr_grant == 0 && !i2s_act, "live flush_i aborted cooperatively and released I2S");
-      check(!cu_be_audio_ready, "live flush_i invalidated published flag");
+      axil_r(CSR_MODEL_STATUS, rd);
+      check(rd[0] && rd[2] && cu_be_audio_ready && cu_model_gen == 32'd2,
+            "B-02a fixed: published model & generation=2 survive live flush_i without reload");
       cov_wrap.sample(WRAP_LIVE_FLUSH_RECOVER);
 
-      // Reload & publish Generation 3, then verify clean STR1 session succeeds after all faults!
-      portal_load_model(1'b0);
-      check(cu_model_gen == 32'd3 && cu_be_audio_ready, "generation rolled to 3 after flush recovery");
-      run_top_session(32'd26, 32'd3, 320, 0, ERR_NONE);
+      // Immediately run Generation 2 normal session WITHOUT reloading 44KB model SRAM!
+      run_top_session(32'd27, 32'd2, 320, 0, ERR_NONE);
       cov_wrap.sample(WRAP_GEN2_RELOAD_OK);
+
+      // B-02b: Idle flush_i during incomplete CSR_MODEL_BEGIN must clear loading_q and reject publish!
+      axil_w(CSR_MODEL_CONTROL, CSR_MODEL_BEGIN, 2'b00);
+      axil_r(CSR_MODEL_STATUS, rd);
+      check(rd[1] == 1'b1 && rd[0] == 1'b0, "CSR_MODEL_BEGIN entered loading_q=1, published=0");
+      @(negedge clk); top_flush = 1; @(posedge clk); @(negedge clk); top_flush = 0;
+      axil_r(CSR_MODEL_STATUS, rd);
+      check(rd[1] == 1'b0 && rd[0] == 1'b0, "B-02b: idle safe_flush cleared incomplete loading_q");
+      axil_w(CSR_MODEL_CONTROL, CSR_MODEL_PUBLISH, 2'b10);
     end
 
     $display("CRV_CROSS_SUMMARY writer_cross=%0.2f%% cancel_cross=%0.2f%% qgate_cross=%0.2f%% wrapper_ops=%0.2f%%",

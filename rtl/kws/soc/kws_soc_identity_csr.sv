@@ -2,6 +2,7 @@
 // Full loader coverage plus host-declared identity. This is not an SRAM hash engine.
 module kws_soc_identity_csr (
   input logic clk_i,rst_ni,locked_i,invalidate_i,
+  input logic flush_i=1'b0,
   input logic req_valid_i,output logic req_ready_o,input logic req_write_i,
   input logic [11:0] req_addr_i,input logic [31:0] req_data_i,input logic [3:0] req_strb_i,
   output logic rsp_valid_o,input logic rsp_ready_i,output logic [31:0] rsp_data_o,output logic rsp_error_o,
@@ -66,6 +67,10 @@ module kws_soc_identity_csr (
     if(!rst_ni) begin
       rsp_valid_o<=0;rsp_data_o<=0;rsp_error_o<=0;valid_q<=0;loading_q<=0;
       generation_o<=0;sha_q<=0;weight_seen<=0;parameter_seen<=0;lut_seen<=0;
+    end else if(flush_i) begin
+      // Match abi2_kws_csr D08 contract: published model & generation survive
+      // cooperative/safe flush; only in-flight response/incomplete staging clears.
+      rsp_valid_o<=0;rsp_data_o<=0;rsp_error_o<=0;loading_q<=0;
     end else begin
       if(rsp_valid_o&&rsp_ready_i)rsp_valid_o<=0;
       if(invalidate_i||weight_commit_i||parameter_commit_i||lut_commit_i)valid_q<=0;

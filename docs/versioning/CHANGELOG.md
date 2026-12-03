@@ -1,8 +1,14 @@
 # KWS 版本变更总账
 
 总账说明每次改动的目的与范围；Git commit/tag提供实际代码差异和恢复锚点。
-最后更新：2026-11-29。当前数字实现为产品 V3，默认 VB31/N32M4/STR1-only，使用 STR1 会话 ABI 1.2。
+最后更新：2026-12-03。当前数字实现为产品 V3，默认 VB31/N32M4/STR1-only，使用 STR1 会话 ABI 1.2。
 2026-11-17 的 SoC 合并版本通过 Linux Questa 六组真实 CPU 回归和 48k 门控开关对照，保持批量十条等契约。该证据对应当时的构建。物理 CDC、STA 和功耗仍待验收。
+
+## 2026-12-03 — 修复 B-01 同拍 Macro 报错死锁与 B-02 运行期 flush_i 身份保留 R1
+
+- 在 `abi2_cim_dense_engine` 用 `!macro_err_valid_i` 门控计算/编程发射，并在 `abi2_execute_fabric` 令 `macro_err_valid_i` 清零具最高优先级，消除单周期同拍报错导致的 `ST_DRAIN` 永久死锁（`B-01`）。
+- 对齐 D08 契约修改 `abi2_kws_axi_top` 与 `kws_soc_identity_csr`，使运行期协作 `flush_i` 保留已发布模型与 `generation`（仅清在途响应与未完成 `loading_q`，`B-02`）。
+- Questa 2021.4_2 完成旧源死锁复现及新源 11 项回归全通过（23,324 项检查，90/90 多维交叉 bin 100%，总覆盖升至 61.13%）。见[版本记录](versions/kws-b01-b02-fix-r1-20261203.md)。
 
 ## 2026-11-29 — 并行验证推进 R1：代码与交叉覆盖、合并态 CDC、活跃期变频及零延时门级后仿
 

@@ -1,0 +1,159 @@
+Reading pref.tcl
+
+# 2021.4_2
+
+# vsim -64 -c -t 1ps -voptargs="+acc" -suppress 12036 work.str1_crv_cross_tb work.kws_str1_sva_binds "+FIXTURE=/home/xxypro/xyxue/Members/srpeng/kws_v3_soc_merge_20261116_r1/build/fixtures/synthetic" -do "run 12ms; examine /str1_crv_cross_tb/cu_task_seq /str1_crv_cross_tb/u_top/u_core/u_execute/state_q /str1_crv_cross_tb/u_top/u_core/u_execute/macro_compute_outstanding_q; quit -code 0" 
+# Start time: 16:00:16 on Dec 03,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# ** Note: (vopt-143) Recognized 1 FSM in module "abi2_param_program_reader(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_stream_result_writer(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_stream_result_writer(fast__1)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_soc_pcm_session(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_soc_resource_ctrl(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "abi2_program_preflight(fast)".
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_copy_engine.sv(47): (vopt-13314) Defaulting port 'spad_rd_rsp_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Note: (vopt-143) Recognized 1 FSM in module "abi2_copy_engine(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_fe_power_mel(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_fe_fft512(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_fe_continuous_frame_win(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_fe_fft_butterfly(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_fe_log_frame(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_soc_ctrl_master(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_fe_energy_mac(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_soc_axi_transfer(fast)".
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/stream/kws_stream_state_store.sv(7): (vopt-13314) Defaulting port 'rd_addr_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/stream/kws_stream_state_store.sv(12): (vopt-13314) Defaulting port 'wr_addr_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/stream/kws_stream_state_store.sv(13): (vopt-13314) Defaulting port 'wr_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/frontend/kws_fe_shared_mul.sv(10): (vopt-13314) Defaulting port 'a_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/frontend/kws_fe_shared_mul.sv(10): (vopt-13314) Defaulting port 'b_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/frontend/kws_fe_shared_mul.sv(11): (vopt-13314) Defaulting port 'tag_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_spad_commit.sv(15): (vopt-13314) Defaulting port 'packet_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Note: (vopt-143) Recognized 1 FSM in module "abi2_spad_commit(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_fe_log_quant(fast)".
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/stream/kws_stream_ctrl.sv(26): (vopt-13314) Defaulting port 'retire_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/stream/kws_stream_ctrl.sv(33): (vopt-13314) Defaulting port 'io_rd_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/stream/kws_stream_ctrl.sv(40): (vopt-13314) Defaulting port 'quiet_restore_next_base_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_stream_ctrl(fast)".
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/control/abi2_kws_csr.sv(107): (vopt-13314) Defaulting port 'core_completion_error_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/control/abi2_kws_csr.sv(116): (vopt-13314) Defaulting port 'dma_result_error_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Note: (vopt-143) Recognized 1 FSM in module "abi2_kws_csr(fast)".
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_nfu_engine.sv(22): (vopt-13314) Defaulting port 'cmd_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_nfu_engine.sv(23): (vopt-13314) Defaulting port 'stream_context_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_nfu_engine.sv(28): (vopt-13314) Defaulting port 'quiet_gap_restore_sum_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_nfu_engine.sv(66): (vopt-13314) Defaulting port 'spad_rd_rsp_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Note: (vopt-143) Recognized 1 FSM in module "abi2_nfu_engine(fast)".
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_shared_postop.sv(33): (vopt-13314) Defaulting port 'cmd_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_shared_postop.sv(37): (vopt-13314) Defaulting port 'acc_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_shared_postop.sv(39): (vopt-13314) Defaulting port 'resadd_branch0_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_shared_postop.sv(41): (vopt-13314) Defaulting port 'resadd_branch1_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_shared_postop.sv(43): (vopt-13314) Defaulting port 'resadd_branch2_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Note: (vopt-143) Recognized 1 FSM in module "abi2_shared_postop(fast)".
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_cim_dense_engine.sv(21): (vopt-13314) Defaulting port 'cmd_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_cim_dense_engine.sv(22): (vopt-13314) Defaulting port 'stream_context_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_cim_dense_engine.sv(58): (vopt-13314) Defaulting port 'spad_rd_rsp_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Note: (vopt-143) Recognized 1 FSM in module "abi2_cim_dense_engine(fast)".
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_execute_fabric.sv(27): (vopt-13314) Defaulting port 'cmd_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_execute_fabric.sv(28): (vopt-13314) Defaulting port 'stream_context_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_execute_fabric.sv(33): (vopt-13314) Defaulting port 'quiet_gap_restore_sum_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/compute/abi2_execute_fabric.sv(69): (vopt-13314) Defaulting port 'spad_rd_rsp_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Note: (vopt-143) Recognized 1 FSM in module "abi2_execute_fabric(fast)".
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/soc/abi2_kws_axi_top.sv(553): (vopt-2685) [TFMPC] - Too few port connections for 'u_core'.  Expected 82, found 76.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/soc/abi2_kws_axi_top.sv(553): (vopt-2718) [TFMPC] - Missing connection for port 'quiet_restore_max_cycles_o'.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/soc/abi2_kws_axi_top.sv(553): (vopt-2718) [TFMPC] - Missing connection for port 'quiet_restores_o'.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/soc/abi2_kws_axi_top.sv(553): (vopt-2718) [TFMPC] - Missing connection for port 'quiet_skipped_frames_o'.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/soc/abi2_kws_axi_top.sv(553): (vopt-2718) [TFMPC] - Missing connection for port 'quiet_sleeping_o'.
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/soc/abi2_kws_axi_top.sv(553): (vopt-13159) [TFMPC] - Missing connection for port 'quiet_activity_i'(The default port value will be used).
+# ** Warning: /share/home/xxypro/xyxue/Members/srpeng/kws_parallel_verif_20261129_r1/workspace/rtl/kws/soc/abi2_kws_axi_top.sv(553): (vopt-13159) [TFMPC] - Missing connection for port 'quiet_override_i'(The default port value will be used).
+# ** Note: (vopt-143) Recognized 1 FSM in module "abi2_kws_axi_top(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_fe_continuous_top(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "kws_soc_stream_session(fast)".
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=36.
+# //  Questa Sim-64
+# //  Version 2021.4_2 linux_x86_64 Dec  4 2021
+# //
+# //  Copyright 1991-2021 Mentor Graphics Corporation
+# //  All Rights Reserved.
+# //
+# //  QuestaSim and its associated documentation contain trade
+# //  secrets and commercial or financial information that are the property of
+# //  Mentor Graphics Corporation and are privileged, confidential,
+# //  and exempt from disclosure under the Freedom of Information Act,
+# //  5 U.S.C. Section 552. Furthermore, this information
+# //  is prohibited from disclosure under the Trade Secrets Act,
+# //  18 U.S.C. Section 1905.
+# //
+# Loading sv_std.std
+# Loading work.kws_macro_profile_pkg(fast)
+# Loading work.kws_npu_abi2_pkg(fast)
+# Loading work.kws_soc_pkg(fast)
+# Loading work.str1_crv_cross_tb(fast)
+# Loading work.kws_stream_result_writer(fast)
+# Loading work.kws_stream_result_writer_sva(fast)
+# Loading work.kws_soc_axi_transfer(fast)
+# Loading work.kws_soc_axi_transfer_sva(fast)
+# Loading work.kws_quiet_frame_gate(fast)
+# Loading work.kws_quiet_frame_gate_sva(fast)
+# Loading work.abi2_runtime_pkg(fast)
+# Loading work.abi2_kws_axi_top(fast)
+# Loading work.abi2_axil_adapter(fast)
+# Loading work.abi2_kws_csr(fast)
+# Loading work.kws_npu_stream_top(fast)
+# Loading work.kws_stream_ctrl(fast)
+# Loading work.abi2_desc_to_runtime(fast)
+# Loading work.abi2_desc_decode(fast)
+# Loading work.abi2_program_preflight(fast)
+# Loading work.abi2_param_program_reader(fast)
+# Loading work.abi2_param_record_decode(fast)
+# Loading work.abi2_execute_fabric(fast)
+# Loading work.abi2_nfu_engine(fast)
+# Loading work.abi2_cim_dense_engine(fast)
+# Loading work.abi2_copy_engine(fast)
+# Loading work.abi2_shared_postop(fast)
+# Loading work.abi2_spad_commit(fast)
+# Loading work.abi2_model_mem(fast)
+# Loading work.kws_stream_state_store(fast)
+# Loading work.kws_soc_identity_csr(fast)
+# Loading work.kws_soc_ctrl_master(fast)
+# Loading work.kws_soc_ctrl_master_sva(fast)
+# Loading work.kws_soc_stream_session(fast)
+# Loading work.kws_i2s_async_fifo(fast)
+# Loading work.kws_i2s_async_fifo_sva(fast)
+# Loading work.kws_pcm_format_adapter(fast)
+# Loading work.kws_soc_descriptor_decode(fast)
+# Loading work.kws_soc_resource_ctrl(fast)
+# Loading work.kws_stream_result_writer(fast__1)
+# Loading work.kws_stream_result_writer_sva(fast__1)
+# Loading work.kws_soc_pcm_session(fast)
+# Loading work.kws_fe_continuous_top(fast)
+# Loading work.kws_fe_continuous_pcm_ring(fast)
+# Loading work.kws_fe_shared_mul(fast)
+# Loading work.kws_fe_mul32(fast)
+# Loading work.kws_fe_continuous_frame_win(fast)
+# Loading work.kws_fe_rne_sat(fast)
+# Loading work.kws_fe_fft512(fast)
+# Loading work.kws_fe_fft_butterfly(fast)
+# Loading work.kws_fe_power_mel(fast)
+# Loading work.kws_fe_energy_mac(fast)
+# Loading work.kws_fe_log_frame(fast)
+# Loading work.kws_fe_log_quant(fast)
+# Loading work.kws_fe_rne_sat(fast__1)
+# Loading work.kws_fe_sram_sp(fast)
+# Loading work.abi2_cim_macro_model(fast)
+# Loading work.kws_str1_sva_binds(fast)
+# run 12ms
+# STEP 1B: protocol corner cases start t=10940000
+# STEP 1B.1: wrong RID done
+# STEP 1B.2: early RLAST done
+# STEP 1B.3: missing RLAST done
+# STEP 2: cancel phase cross start
+# STEP 2.0: cancel phase done
+# STEP 2.1: cancel phase done
+# STEP 2.2: cancel phase done
+# STEP 2.3: cancel phase done
+# STEP 3: qgate chatter start
+# STEP 4: wrapper lifecycle start
+#  examine /str1_crv_cross_tb/cu_task_seq /str1_crv_cross_tb/u_top/u_core/u_execute/state_q /str1_crv_cross_tb/u_top/u_core/u_execute/macro_compute_outstanding_q
+# 32'h00000017 ST_DRAIN 1'h1
+#  quit -code 0
+# End time: 16:00:23 on Dec 03,2026, Elapsed time: 0:00:07
+# Errors: 0, Warnings: 36

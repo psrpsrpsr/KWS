@@ -730,7 +730,8 @@ module abi2_kws_axi_top #(
   end
   kws_soc_identity_csr u_identity(.clk_i,.rst_ni,
     .locked_i(busy_o||task_state_q!=T_IDLE||cu_quiesce_req_i),
-    .invalidate_i(flush_i||(cfg_accept&&!cfg_blocked&&cfg_req_write&&cfg_req_addr>=12'h800&&cfg_req_addr<=12'h850)),
+    .invalidate_i(cfg_accept&&!cfg_blocked&&cfg_req_write&&cfg_req_addr>=12'h800&&cfg_req_addr<=12'h850),
+    .flush_i(safe_flush),
     .req_valid_i(cfg_req_valid&&!cfg_inflight&&cfg_extended&&!cfg_blocked),.req_ready_o(ext_req_ready),
     .req_write_i(cfg_req_write),.req_addr_i(cfg_req_addr),.req_data_i(cfg_req_wdata),.req_strb_i(cfg_req_wstrb),
     .rsp_valid_o(ext_rsp_valid),.rsp_ready_i(cfg_rsp_ready&&cfg_inflight&&ext_selected_q&&!blocked_q),
