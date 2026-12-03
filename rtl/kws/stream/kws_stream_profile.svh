@@ -1,6 +1,9 @@
-// Include inside each consumer module; deliberately no include guard.
-// VB31 is the V3 model. CAF1 remains an explicit numerical reference build.
-// Runners reject simultaneous explicit and legacy selections.
+// B-05: Wrap generated schedule ROM functions in coverage-off pragmas so
+// Questa -cover sbcef measures actual control/datapath RTL rather than
+// duplicating ~3,300 static lookup-table function statements in every
+// consumer module (kws_soc_identity_csr, kws_npu_stream_top, kws_stream_ctrl).
+// Pure constants & functions remain 100% bit-identical for synthesis & simulation.
+// pragma coverage off
 `ifdef KWS_STREAM_PROFILE_SELECTED
   `include "generated/stream/kws_stream_selected_schedule.svh"
 `elsif KWS_STREAM_PROFILE_LEGACY
@@ -13,3 +16,4 @@
 `else
   `include "generated/stream/kws_stream_vb31_schedule.svh"
 `endif
+// pragma coverage on

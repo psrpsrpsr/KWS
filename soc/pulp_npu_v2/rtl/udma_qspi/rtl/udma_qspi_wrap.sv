@@ -23,6 +23,7 @@
     input  logic         sys_clk_i,
     input  logic         periph_clk_i,
 	input  logic         rstn_i,
+    input  logic         periph_rstn_i,
 
     input  logic         dft_test_mode_i,
     input  logic         dft_cg_enable_i,
@@ -64,6 +65,7 @@ udma_spim_top #(
     .sys_clk_i           ( sys_clk_i             ),
     .periph_clk_i        ( periph_clk_i          ),
     .rstn_i              ( rstn_i                ),
+    .periph_rstn_i       ( periph_rstn_i         ),
 
     .dft_test_mode_i     ( dft_test_mode_i       ),
     .dft_cg_enable_i     ( dft_cg_enable_i       ),

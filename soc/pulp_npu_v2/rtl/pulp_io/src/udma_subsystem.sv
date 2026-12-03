@@ -529,6 +529,7 @@ module udma_subsystem
             .sys_clk_i   ( s_clk_periphs_core[PER_ID_QSPIM + g_qspi] ),
             .periph_clk_i( s_clk_periphs_per[ PER_ID_QSPIM + g_qspi] ),
             .rstn_i      ( sys_resetn_i                              ),
+            .periph_rstn_i( periph_resetn_i                          ),
             .dft_test_mode_i(dft_test_mode_i                         ),
             .dft_cg_enable_i(dft_cg_enable_i                         ),
             .cfg_data_i  ( s_periph_data_to                          ),

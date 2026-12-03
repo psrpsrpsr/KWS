@@ -1,0 +1,16 @@
+# Formal CDC Waivers for pulp_soc (KWS V3 Merged Snapshot, 2026-12-03)
+# Strictly scoped to proven 2-phase/4-phase handshake & reset-sync structures.
+
+# 1. JTAG diagnostic transport/controller 4-phase REQ/ACK handshake payload stability
+waive -rule {Ac_unsync01 Ac_unsync02} -du jtag_diag_transport -comment "W-CDC-01: 4-phase REQ/ACK mailbox payload stable across TCK<->SYS; verified in tb_jtag_diag"
+waive -rule {Ac_unsync01 Ac_unsync02} -du soc_debug_controller -comment "W-CDC-02: 4-phase REQ/ACK mailbox payload stable across TCK<->SYS; verified in tb_jtag_diag"
+
+# 2. Legacy PULP adv_dbg_if LINT BIU (jtag_tck -> soc_clk) 4-phase toggle handshake & upstream 2-phase CDC
+waive -rule {Ac_unsync01 Ac_unsync02} -msg "*lint_biu_i.addr_reg*" -comment "W-CDC-03: Legacy adv_dbg_if LINT BIU static address/data held constant across 4-phase toggle handshake"
+waive -rule Ac_unsync02 -du cdc_2phase_clearable -comment "W-CDC-04: Upstream PULP riscv-dbg 2-phase clearable CDC FIFO"
+waive -rule Ac_unsync02 -du prim_subreg -msg "*u_jtagreg_confreg_in*" -comment "W-CDC-05: Static JTAG confreg bootstrap input"
+
+# 3. Intentional async-assert / sync-deassert reset synchronizer first-stage flops
+waive -rule Reset_sync02 -msg "*trst_sync_q*" -comment "W-CDC-06: Intentional 2-FF TRST async-assert/sync-deassert synchronizer into soc_clk_i"
+waive -rule Reset_sync02 -msg "*reg_reset_release*" -comment "W-CDC-07: Intentional 2-FF bus_reset_ni async-assert/sync-deassert synchronizer into jtag_tck_i"
+waive -rule Reset_sync02 -du dmi_jtag_tap -comment "W-CDC-08: Standard RISC-V DTM jtag_trst_ni async reset in TCK domain"

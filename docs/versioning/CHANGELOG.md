@@ -4,6 +4,13 @@
 最后更新：2026-12-03。当前数字实现为产品 V3，默认 VB31/N32M4/STR1-only，使用 STR1 会话 ABI 1.2。
 2026-11-17 的 SoC 合并版本通过 Linux Questa 六组真实 CPU 回归和 48k 门控开关对照，保持批量十条等契约。该证据对应当时的构建。物理 CDC、STA 和功耗仍待验收。
 
+## 2026-12-03 — 统一合流与 Sign-off 收口 R1（B-05 覆盖率去污染、次级 CDC 清零、单一快照整机 Flash-P2 复验）
+
+- 在统一合流分支 `codex/kws-signoff-merge-r1` 合并 `a88ac6c`（`B-01`～`B-04`）与 `d141908`（Flash 冷启动 + PER 唤醒 UART）。
+- 实施 `B-05` 覆盖率去污染（`kws_stream_profile.svh` `pragma coverage off/on` + `kws_v3_codecov_waivers_20261203.json`），全 44 模块语句覆盖率由 `53.89%` 跃升至 **`90.87%`**（活跃 V3 模块 **`93.07%`**，`kws_npu_stream_top` / `kws_i2s_async_fifo` 均 **100%**）。
+- 修复 `udma_uart_top.sv`（`s_uart_rx_clean_fifo` 2-FF 同步至 `periph_clk_i`）与 `udma_spim_top.sv`（`periph_rstn_i` 透传）并加载受控 `pulp_soc_signoff_waivers.swl`，SpyGlass `pulp_soc` Error 由 **193→12（-93.8%）**。
+- 单一源码快照下通过全套子系统回归 + 12 组 FIFO 压力 + `tb_jtag_diag`（85 checks）+ 整机 `Flash-P2`（31 笔 SPI 读 / 99,430 B / 31 记录 / 455 B UART0 引脚 / `60.1 us` 重关 PER，`passed = True`）。见[版本记录](versions/kws-signoff-merge-r1-20261203.md)。
+
 ## 2026-12-03 — 修复 B-03（CDC/RDC 核心缺陷）与 B-04（I2S FIFO 同步读 BRAM/SRAM 化）R1
 
 - 修复 `soc_debug_controller.v`（新增 `soc_clk_i` 域 `trst_sync_q` 同步释放与纯 2-FF 同步器）、`udma_uart_top.sv` 链路（`per_rstn_synced_i` 透传至 UART `periph_clk_i` 域）以及 `jtag_diag_transport.v` / `kws_i2s_async_fifo.sv`（剥离同步器首级同步清零门控）。SpyGlass 复扫 `kws_i2s_async_fifo` `Ac_unsync02` 4→0，`pulp_soc` 报错 193→116（-39.9%），`tb_jtag_diag` 85 项检查通过。

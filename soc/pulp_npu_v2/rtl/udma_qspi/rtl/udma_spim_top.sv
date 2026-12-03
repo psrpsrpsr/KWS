@@ -34,6 +34,7 @@ module udma_spim_top
     input  logic                      sys_clk_i,
     input  logic                      periph_clk_i,
     input  logic                      rstn_i,
+    input  logic                      periph_rstn_i,
 
     input  logic                      dft_test_mode_i,
     input  logic                      dft_cg_enable_i,
@@ -193,7 +194,7 @@ module udma_spim_top
                 .rstn_tx_i( rstn_i         ),
                 .edge_i   ( spi_event_i[i] ),
                 .clk_rx_i ( s_clk_spi      ),
-                .rstn_rx_i( rstn_i         ),
+                .rstn_rx_i( periph_rstn_i  ),
                 .edge_o   ( s_events[i]    )
             );
         end
@@ -455,12 +456,12 @@ module udma_spim_top
 
     edge_propagator u_eot_ep
     (
-        .clk_tx_i ( s_clk_spi ),
-        .rstn_tx_i( rstn_i    ),
-        .edge_i   ( s_spi_eot ),
-        .clk_rx_i ( sys_clk_i ),
-        .rstn_rx_i( rstn_i    ),
-        .edge_o   ( spi_eot_o )
+        .clk_tx_i ( s_clk_spi     ),
+        .rstn_tx_i( periph_rstn_i ),
+        .edge_i   ( s_spi_eot     ),
+        .clk_rx_i ( sys_clk_i     ),
+        .rstn_rx_i( rstn_i        ),
+        .edge_o   ( spi_eot_o     )
     );
 
 endmodule

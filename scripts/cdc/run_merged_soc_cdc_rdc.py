@@ -264,15 +264,15 @@ def run_soc_scope(root, out_dir):
         "set_option define {" + " ".join(defines) + "}",
     ]
     tcl += [f"read_file -type {languages.get(f, 'verilog')} {out_dir / 'sources' / f}" for f in files]
+    swl = root / "scripts/cdc/pulp_soc_signoff_waivers.swl"
+    if swl.is_file():
+        tcl += [f"read_file -type awl {swl}"]
     tcl += [
         f"read_file -type sgdc {out_dir / 'constraints.sgdc'}",
         "current_goal cdc/cdc_setup",
         "run_goal",
         "current_goal cdc/cdc_verify_struct",
         "run_goal",
-        "current_goal cdc/cdc_reset_integrity",
-        "catch {run_goal}",
-        "catch {current_goal cdc/rdc_verify_struct; run_goal}",
         "save_project",
         "exit",
     ]

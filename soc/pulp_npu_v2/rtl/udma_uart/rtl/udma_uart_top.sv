@@ -114,6 +114,8 @@ module udma_uart_top
     logic              [15:0]  s_uart_div;
     logic               [1:0]  s_uart_bits;
     logic                      s_uart_rx_clean_fifo;
+    (* ASYNC_REG = "TRUE" *) logic [1:0] r_rx_clean_per_sync;
+    logic                      s_rx_src_rstn;
     logic                      s_uart_rx_polling_en;
     logic                      s_uart_rx_irq_en;
     logic                      s_uart_err_irq_en;
@@ -208,11 +210,14 @@ module udma_uart_top
       if (!periph_rstn_i) begin
         stop_sync <= '0;
         tx_fifo_empty_sync <= '0;
+        r_rx_clean_per_sync <= '0;
       end else begin
         stop_sync <= {stop_sync[0], stop_req_i || r_receive_stopped};
         tx_fifo_empty_sync <= {tx_fifo_empty_sync[0], tx_fifo_empty};
+        r_rx_clean_per_sync <= {r_rx_clean_per_sync[0], s_uart_rx_clean_fifo};
       end
     end
+    assign s_rx_src_rstn = periph_rstn_i & ~r_rx_clean_per_sync[1];
 
 // SOC_CHANGE END F051_B003 | annotated lines 156-215
     assign cfg_tx_datasize_o  = 2'b00;
@@ -343,7 +348,7 @@ module udma_uart_top
     udma_dc_fifo #(8,4) u_dc_fifo_rx
     (
         .src_clk_i    ( periph_clk_i       ),  
-        .src_rstn_i   ( periph_rstn_i & ~s_uart_rx_clean_fifo ),  
+        .src_rstn_i   ( s_rx_src_rstn      ),  
 // SOC_CHANGE BEGIN F051_B008 | source lines 325-326 | annotated lines 348-349 | base insertion anchor after line 239
 // SOC_CHANGE NOTE F051_B008 | Track UART engine/FIFO/event drain state and reject unsafe managed configuration.
         .src_empty_o (rx_dc_empty_per),

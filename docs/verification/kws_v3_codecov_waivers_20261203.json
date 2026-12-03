@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-12-03",
+  "branch": "codex/kws-signoff-merge-r1",
+  "purpose": "Formal structural code-coverage waiver manifest for KWS V3 (VB31/N32M4/STR1-only) RTL freeze.",
+  "waivers": [
+    {
+      "waiver_id": "W-COV-01",
+      "design_unit": "work.abi2_copy_engine",
+      "scope": "Entire module (statements, branches, conditions, expressions, FSM)",
+      "reason": "V3 VB31/VP31 69-op schedule contains 19 CIM + 50 NFU descriptors and 0 COPY descriptors (ROUTE_COPY is unreachable in V3 STR1-only production image).",
+      "verification_fallback": "Historical unit test tb/v1/unit/abi2_copy_engine_tb.sv covers the module independently when COPY ops are enabled."
+    },
+    {
+      "waiver_id": "W-COV-02",
+      "design_unit": "work.abi2_kws_csr",
+      "scope": "Legacy finite-job descriptor staging, finite DMA completion/error status, and finite START branches",
+      "reason": "In V3 STR1-only production wrapper (abi2_kws_axi_top.sv lines 632-670), legacy finite core/DMA/descriptor ports are permanently tied off to 0/SLVERR; finite aperture accesses are rejected by cfg_blocked before reaching u_csr.",
+      "verification_fallback": "Finite-mode rejection (SLVERR) is verified in str1_crv_cross_tb and kws_soc_boundary_tb; full finite CSR behavior was verified in V2 UVM 129-bin closure."
+    },
+    {
+      "waiver_id": "W-COV-03",
+      "design_unit": "work.kws_stream_profile.svh",
+      "scope": "Generated schedule lookup functions inside generated/stream/kws_stream_*_schedule.svh",
+      "reason": "Schedule ROM lookup functions (~3,300 statements) are static model-topology tables included into kws_soc_identity_csr, kws_npu_stream_top, and kws_stream_ctrl; wrapped with pragma coverage off so Questa measures active RTL logic rather than uncalled ROM table entries.",
+      "verification_fallback": "All 69 descriptors and 70 tensor schedule entries are bit-exact verified by tools/kws_stream_reference.py and 199-record continuous PCM RTL simulation."
+    }
+  ]
+}
