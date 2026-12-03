@@ -85,6 +85,8 @@ size_t str1_uart_csv_format_record(char *out, size_t capacity, uint32_t frame,
  * init returns OK after requesting CG0; poll returns NOT_READY until configured.
  * No function spins waiting for a clock, FIFO, DMA, or serial completion.
  */
+/* Set the TX pin before submitting a task that locks global pad writes. */
+int str1_uart_csv_configure_pad(void);
 int str1_uart_csv_init(str1_uart_csv *uart,
                        const str1_uart_csv_config *config);
 int str1_uart_csv_poll(str1_uart_csv *uart);

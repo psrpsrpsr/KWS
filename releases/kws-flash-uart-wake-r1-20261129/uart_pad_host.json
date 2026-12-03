@@ -1,0 +1,67 @@
+{
+  "passed": true,
+  "scope": "host_formatter_and_MMIO_model_only",
+  "source_sha256": {
+    "sw\\fullsoc\\str1_uart_csv.c": "8412ec2cc16e81fc36d3c5afbebc940df5c0c39bc3270e3583304f9c676719ad",
+    "sw\\fullsoc\\str1_uart_csv.h": "a9543e86670fa56be392feedb56fce246de55049651fad19fbb2717a0b822235",
+    "sw\\tests\\test_str1_uart_csv.c": "c3ada1e9afd88c872b8418f24e21f4f03cf660e73da29560bb74630351ef3373"
+  },
+  "commands": [
+    {
+      "command": [
+        "E:\\wenxian\\mingw64\\bin\\gcc.exe",
+        "-std=c99",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-O0",
+        "-DSTR1_UART_CSV_TEST_MMIO",
+        "-IE:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\flash-uart-wake-r1\\sw\\fullsoc",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\flash-uart-wake-r1\\sw\\fullsoc\\str1_uart_csv.c",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\flash-uart-wake-r1\\sw\\tests\\test_str1_uart_csv.c",
+        "-o",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\flash-uart-wake-r1\\build\\uart_pad_host\\test-o0.exe"
+      ],
+      "returncode": 0,
+      "log": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\flash-uart-wake-r1\\build\\uart_pad_host\\o0-compile.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\flash-uart-wake-r1\\build\\uart_pad_host\\test-o0.exe"
+      ],
+      "returncode": 0,
+      "log": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\flash-uart-wake-r1\\build\\uart_pad_host\\o0-run.log",
+      "log_sha256": "26ff86ee80054b41e189f5f1343f1b073543b86b6920cbc29e54a7aff5e51f11"
+    },
+    {
+      "command": [
+        "E:\\wenxian\\mingw64\\bin\\gcc.exe",
+        "-std=c99",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-O2",
+        "-DSTR1_UART_CSV_TEST_MMIO",
+        "-IE:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\flash-uart-wake-r1\\sw\\fullsoc",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\flash-uart-wake-r1\\sw\\fullsoc\\str1_uart_csv.c",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\flash-uart-wake-r1\\sw\\tests\\test_str1_uart_csv.c",
+        "-o",
+        "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\flash-uart-wake-r1\\build\\uart_pad_host\\test-o2.exe"
+      ],
+      "returncode": 0,
+      "log": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\flash-uart-wake-r1\\build\\uart_pad_host\\o2-compile.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\flash-uart-wake-r1\\build\\uart_pad_host\\test-o2.exe"
+      ],
+      "returncode": 0,
+      "log": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\flash-uart-wake-r1\\build\\uart_pad_host\\o2-run.log",
+      "log_sha256": "26ff86ee80054b41e189f5f1343f1b073543b86b6920cbc29e54a7aff5e51f11"
+    }
+  ],
+  "compiler_version": "gcc.exe (x86_64-win32-seh-rev0, Built by MinGW-W64 project) 8.1.0\nCopyright (C) 2018 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "inputs_unchanged": true
+}

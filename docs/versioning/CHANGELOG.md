@@ -21,6 +21,10 @@
 - 完成合并版 `pulp_soc` 与 49-bit FIFO 的 SpyGlass CDC 扫描（确认 NPU/I2S 跨域归零，定位 V4 JTAG 诊断与 UART 共 193 条待清零项）、整机输出活跃期 6 次动态变频（49 条记录、3 次环回绕）及 `abi2_kws_axi_top` OOC 综合与首轮纯引脚零延时门级后仿（11,446 项检查零 X 态）。
 - 记录 5 项新发现问题（`abi2_execute_fabric` 同拍报错死锁、`flush_i` 失效非对称、JTAG/UART 跨复位域、`kws_i2s_async_fifo` 组合读退化 2.5 万 FF、头文件函数稀释覆盖分母）。见[实测报告](../verification/kws_parallel_verif_20261129/README.md)与[版本记录](versions/kws-parallel-verif-r1-20261129.md)。
 
+## 2026-11-29 — Flash 冷启动与 UART 唤醒 PER 整机验收
+
+- F1–F3、P1–P4 及 Flash-P2 全部通过。修复 RUN 期间重复写 UART TX pad mux 引发的访问保护故障。见[逐项结果与修复记录](versions/kws-flash-uart-wake-r1-20261129.md)。
+
 ## 2026-11-24 — STR1 紧凑记录、UART 与整机功能覆盖 R1
 
 - 结果记录由 32 B 改为 16 B，默认 32 槽 L2 环为 512 B。保留全部 12 个原始分数、startup、真实 31 位帧号和 control 中的会话身份。每 10 条发布结果通知 CPU，超时、尾批和压力通知沿用原契约。

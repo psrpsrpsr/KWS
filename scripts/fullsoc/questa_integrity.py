@@ -203,7 +203,7 @@ def _allowlisted_unused_dpi_warnings(text):
     return "\n".join(line for index, line in enumerate(lines) if index not in excluded), allowed
 
 
-def evaluate_run_log(text, require_irq=True, require_bus_waits=False):
+def evaluate_run_log(text, require_irq=True, require_bus_waits=False, flash_boot=False):
     failure_text, allowed_warnings = _allowlisted_unused_dpi_warnings(text)
     required = ["FULLSOC_STREAM_CPU_PASS", "FULLSOC_PER_GATE_PASS"]
     if require_irq:
@@ -214,7 +214,9 @@ def evaluate_run_log(text, require_irq=True, require_bus_waits=False):
     errors = []
     if not all(markers.values()):
         errors.append("Required full-SoC PASS marker missing")
-    if not all(jtag.values()):
+    if flash_boot and "FLASH_KWS_ENTRY" not in text:
+        errors.append("Missing Flash application entry")
+    if not flash_boot and not all(jtag.values()):
         errors.append("Legacy JTAG BYPASS or RISC-V DTM ID PASS marker missing")
     if re.search(r"\bFAILED\b", failure_text, flags=re.I):
         errors.append("Displayed FAILED diagnostic present")

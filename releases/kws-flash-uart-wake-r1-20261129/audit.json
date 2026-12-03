@@ -1,0 +1,568 @@
+{
+  "F1": {
+    "passed": true,
+    "records": [
+      24
+    ],
+    "samples": [
+      20000
+    ],
+    "irq": [
+      3
+    ],
+    "slots": [
+      39999
+    ],
+    "coverage": {
+      "COLD_BOOT": 1,
+      "REBOOT": 0,
+      "SECOND_SESSION": 0,
+      "AUDIO_NONZERO": 1,
+      "SILENCE_100MS": 0,
+      "PUBLISH": 24,
+      "PHYSICAL_RING_WRAP": 0,
+      "BATCH_ONE": 0,
+      "BATCH_TEN": 2,
+      "IRQ_TIMEOUT": 0,
+      "IRQ_TAIL": 1,
+      "IRQ_PRESSURE": 0,
+      "IRQ16_ACK": 3,
+      "CPU_WFI": 3,
+      "PER_CLOSED_AUDIO": 0,
+      "PER_CLOSED_PUBLISH": 0,
+      "PER_CLOSED_IRQ16_ACK": 0,
+      "UART_STOP_BIT": 1259,
+      "UART_DURING_PUBLISH": 7,
+      "EXPECTED_RING_FULL": 0,
+      "EXPECTED_DESCRIPTOR_ERROR": 0,
+      "SOFTWARE_STOP": 0,
+      "PER_REAWAKEN": 0
+    },
+    "corrected_offline_parser": false,
+    "ucdb_sha256": "9edabb866505a5577ec96ed7fe9581b27a22f917de09dda36bd8a8ac0c515ff3",
+    "spi_reads": [
+      30
+    ],
+    "loaded_bytes": 99288,
+    "entry_ns": [
+      47799099
+    ],
+    "fe_frames": [
+      124
+    ],
+    "uart": {
+      "passed": true,
+      "records": 24,
+      "bytes": 1259,
+      "max_row_bytes": 49,
+      "sessions": [
+        {
+          "boot": 1,
+          "task_seq": 1,
+          "records": 24
+        }
+      ],
+      "baud": 115200,
+      "configured_actual_baud": 114841,
+      "queue_peak": 10,
+      "encoding": "8N1 CSV CRLF"
+    }
+  },
+  "F2": {
+    "passed": true,
+    "records": [
+      199
+    ],
+    "samples": [
+      48000
+    ],
+    "irq": [
+      20
+    ],
+    "slots": [
+      95999
+    ],
+    "coverage": {
+      "COLD_BOOT": 1,
+      "REBOOT": 0,
+      "SECOND_SESSION": 0,
+      "AUDIO_NONZERO": 1,
+      "SILENCE_100MS": 2,
+      "PUBLISH": 199,
+      "PHYSICAL_RING_WRAP": 6,
+      "BATCH_ONE": 0,
+      "BATCH_TEN": 19,
+      "IRQ_TIMEOUT": 0,
+      "IRQ_TAIL": 1,
+      "IRQ_PRESSURE": 0,
+      "IRQ16_ACK": 20,
+      "CPU_WFI": 20,
+      "PER_CLOSED_AUDIO": 0,
+      "PER_CLOSED_PUBLISH": 0,
+      "PER_CLOSED_IRQ16_ACK": 0,
+      "UART_STOP_BIT": 9481,
+      "UART_DURING_PUBLISH": 59,
+      "EXPECTED_RING_FULL": 0,
+      "EXPECTED_DESCRIPTOR_ERROR": 0,
+      "SOFTWARE_STOP": 0,
+      "PER_REAWAKEN": 0
+    },
+    "corrected_offline_parser": false,
+    "ucdb_sha256": "6a0b532fc27af67be9ad53f10058ac3d7a8ec72d1b65d2e296cc093ae8469774",
+    "spi_reads": [
+      30
+    ],
+    "loaded_bytes": 99300,
+    "entry_ns": [
+      47804555
+    ],
+    "fe_frames": [
+      299
+    ],
+    "uart": {
+      "passed": true,
+      "records": 199,
+      "bytes": 9481,
+      "max_row_bytes": 49,
+      "sessions": [
+        {
+          "boot": 1,
+          "task_seq": 1,
+          "records": 199
+        }
+      ],
+      "baud": 115200,
+      "configured_actual_baud": 114841,
+      "queue_peak": 9,
+      "encoding": "8N1 CSV CRLF"
+    }
+  },
+  "F3": {
+    "passed": true,
+    "records": [
+      24,
+      24
+    ],
+    "samples": [
+      20000,
+      20000
+    ],
+    "irq": [
+      3,
+      3
+    ],
+    "slots": [
+      39999,
+      39999
+    ],
+    "coverage": {
+      "COLD_BOOT": 1,
+      "REBOOT": 1,
+      "SECOND_SESSION": 0,
+      "AUDIO_NONZERO": 1,
+      "SILENCE_100MS": 0,
+      "PUBLISH": 48,
+      "PHYSICAL_RING_WRAP": 0,
+      "BATCH_ONE": 0,
+      "BATCH_TEN": 4,
+      "IRQ_TIMEOUT": 0,
+      "IRQ_TAIL": 2,
+      "IRQ_PRESSURE": 0,
+      "IRQ16_ACK": 6,
+      "CPU_WFI": 6,
+      "PER_CLOSED_AUDIO": 0,
+      "PER_CLOSED_PUBLISH": 0,
+      "PER_CLOSED_IRQ16_ACK": 0,
+      "UART_STOP_BIT": 2518,
+      "UART_DURING_PUBLISH": 14,
+      "EXPECTED_RING_FULL": 0,
+      "EXPECTED_DESCRIPTOR_ERROR": 0,
+      "SOFTWARE_STOP": 0,
+      "PER_REAWAKEN": 0
+    },
+    "corrected_offline_parser": false,
+    "ucdb_sha256": "2c0e8678925bc259f68fb3dd7df39aca59739bee8a75393239bf34c1072adbbb",
+    "spi_reads": [
+      30,
+      30
+    ],
+    "loaded_bytes": 99288,
+    "entry_ns": [
+      47799099,
+      1411363932
+    ],
+    "fe_frames": [
+      124,
+      124
+    ],
+    "uart": {
+      "passed": true,
+      "records": 48,
+      "bytes": 2518,
+      "max_row_bytes": 49,
+      "sessions": [
+        {
+          "boot": 1,
+          "task_seq": 1,
+          "records": 24
+        },
+        {
+          "boot": 2,
+          "task_seq": 1,
+          "records": 24
+        }
+      ],
+      "baud": 115200,
+      "configured_actual_baud": 114841,
+      "queue_peak": 10,
+      "encoding": "8N1 CSV CRLF"
+    }
+  },
+  "P1": {
+    "passed": true,
+    "records": [
+      31
+    ],
+    "samples": [
+      21062
+    ],
+    "irq": [
+      4
+    ],
+    "slots": [
+      42123
+    ],
+    "coverage": {
+      "COLD_BOOT": 1,
+      "REBOOT": 0,
+      "SECOND_SESSION": 0,
+      "AUDIO_NONZERO": 1,
+      "SILENCE_100MS": 0,
+      "PUBLISH": 31,
+      "PHYSICAL_RING_WRAP": 0,
+      "BATCH_ONE": 0,
+      "BATCH_TEN": 3,
+      "IRQ_TIMEOUT": 0,
+      "IRQ_TAIL": 1,
+      "IRQ_PRESSURE": 0,
+      "IRQ16_ACK": 4,
+      "CPU_WFI": 4,
+      "PER_CLOSED_AUDIO": 1,
+      "PER_CLOSED_PUBLISH": 30,
+      "PER_CLOSED_IRQ16_ACK": 3,
+      "UART_STOP_BIT": 0,
+      "UART_DURING_PUBLISH": 0,
+      "EXPECTED_RING_FULL": 0,
+      "EXPECTED_DESCRIPTOR_ERROR": 0,
+      "SOFTWARE_STOP": 1,
+      "PER_REAWAKEN": 2
+    },
+    "corrected_offline_parser": false,
+    "ucdb_sha256": "8ae160830892c718d28514c0416c1ec969873e3d7351f7f21a92554319d61de2",
+    "flash_per_bins": {
+      "flash_uart": 0,
+      "cpu_closed": 1,
+      "manager_closed": 0,
+      "stop_reclose": 0,
+      "second_wake": 0,
+      "closing_ack": 0
+    },
+    "wake": [
+      1,
+      1,
+      0,
+      0,
+      0
+    ]
+  },
+  "P2": {
+    "passed": true,
+    "records": [
+      31
+    ],
+    "samples": [
+      21062
+    ],
+    "irq": [
+      4
+    ],
+    "slots": [
+      42123
+    ],
+    "coverage": {
+      "COLD_BOOT": 1,
+      "REBOOT": 0,
+      "SECOND_SESSION": 0,
+      "AUDIO_NONZERO": 1,
+      "SILENCE_100MS": 0,
+      "PUBLISH": 31,
+      "PHYSICAL_RING_WRAP": 0,
+      "BATCH_ONE": 0,
+      "BATCH_TEN": 3,
+      "IRQ_TIMEOUT": 0,
+      "IRQ_TAIL": 1,
+      "IRQ_PRESSURE": 0,
+      "IRQ16_ACK": 4,
+      "CPU_WFI": 4,
+      "PER_CLOSED_AUDIO": 1,
+      "PER_CLOSED_PUBLISH": 25,
+      "PER_CLOSED_IRQ16_ACK": 3,
+      "UART_STOP_BIT": 573,
+      "UART_DURING_PUBLISH": 5,
+      "EXPECTED_RING_FULL": 0,
+      "EXPECTED_DESCRIPTOR_ERROR": 0,
+      "SOFTWARE_STOP": 1,
+      "PER_REAWAKEN": 2
+    },
+    "corrected_offline_parser": true,
+    "ucdb_sha256": "3c18944f914c1c7875bcfbe1eb370fef06ebe71fc1381a49fab413216235f8b1",
+    "flash_per_bins": {
+      "flash_uart": 0,
+      "cpu_closed": 0,
+      "manager_closed": 1,
+      "stop_reclose": 1,
+      "second_wake": 0,
+      "closing_ack": 0
+    },
+    "wake": [
+      240,
+      240,
+      0,
+      1,
+      1
+    ],
+    "uart_bytes": 573,
+    "closures_ns": [
+      [
+        "1229133084",
+        "1229190538"
+      ]
+    ],
+    "leaf_ns": [
+      [
+        "1229133084",
+        "1229189399",
+        "1229189643"
+      ]
+    ]
+  },
+  "P3": {
+    "passed": true,
+    "records": [
+      51
+    ],
+    "samples": [
+      24253
+    ],
+    "irq": [
+      6
+    ],
+    "slots": [
+      48505
+    ],
+    "coverage": {
+      "COLD_BOOT": 1,
+      "REBOOT": 0,
+      "SECOND_SESSION": 0,
+      "AUDIO_NONZERO": 1,
+      "SILENCE_100MS": 0,
+      "PUBLISH": 51,
+      "PHYSICAL_RING_WRAP": 1,
+      "BATCH_ONE": 0,
+      "BATCH_TEN": 5,
+      "IRQ_TIMEOUT": 0,
+      "IRQ_TAIL": 1,
+      "IRQ_PRESSURE": 0,
+      "IRQ16_ACK": 6,
+      "CPU_WFI": 6,
+      "PER_CLOSED_AUDIO": 1,
+      "PER_CLOSED_PUBLISH": 40,
+      "PER_CLOSED_IRQ16_ACK": 5,
+      "UART_STOP_BIT": 1146,
+      "UART_DURING_PUBLISH": 10,
+      "EXPECTED_RING_FULL": 0,
+      "EXPECTED_DESCRIPTOR_ERROR": 0,
+      "SOFTWARE_STOP": 1,
+      "PER_REAWAKEN": 3
+    },
+    "corrected_offline_parser": true,
+    "ucdb_sha256": "039f0b7d6ee6ad8a45b2967aa782e58cd1e246a799d9f81a6d2f14048e2c7ad1",
+    "flash_per_bins": {
+      "flash_uart": 0,
+      "cpu_closed": 0,
+      "manager_closed": 1,
+      "stop_reclose": 1,
+      "second_wake": 1,
+      "closing_ack": 0
+    },
+    "wake": [
+      480,
+      480,
+      0,
+      2,
+      2
+    ],
+    "uart_bytes": 1146,
+    "closures_ns": [
+      [
+        "1229186551",
+        "1229244412"
+      ],
+      [
+        "1429185795",
+        "1429243493"
+      ]
+    ],
+    "leaf_ns": [
+      [
+        "1229186551",
+        "1229243272",
+        "1229243517"
+      ],
+      [
+        "1429185795",
+        "1429242354",
+        "1429242598"
+      ]
+    ]
+  },
+  "P4": {
+    "passed": true,
+    "records": [
+      31
+    ],
+    "samples": [
+      21062
+    ],
+    "irq": [
+      4
+    ],
+    "slots": [
+      42123
+    ],
+    "coverage": {
+      "COLD_BOOT": 1,
+      "REBOOT": 0,
+      "SECOND_SESSION": 0,
+      "AUDIO_NONZERO": 1,
+      "SILENCE_100MS": 0,
+      "PUBLISH": 31,
+      "PHYSICAL_RING_WRAP": 0,
+      "BATCH_ONE": 0,
+      "BATCH_TEN": 3,
+      "IRQ_TIMEOUT": 0,
+      "IRQ_TAIL": 1,
+      "IRQ_PRESSURE": 0,
+      "IRQ16_ACK": 4,
+      "CPU_WFI": 4,
+      "PER_CLOSED_AUDIO": 1,
+      "PER_CLOSED_PUBLISH": 30,
+      "PER_CLOSED_IRQ16_ACK": 3,
+      "UART_STOP_BIT": 0,
+      "UART_DURING_PUBLISH": 0,
+      "EXPECTED_RING_FULL": 0,
+      "EXPECTED_DESCRIPTOR_ERROR": 0,
+      "SOFTWARE_STOP": 1,
+      "PER_REAWAKEN": 537
+    },
+    "corrected_offline_parser": false,
+    "ucdb_sha256": "40dc290d7058cb2b2ca408aac89a514dfa3ccd0b7901cdda8cab4b0feb4ada1c",
+    "flash_per_bins": {
+      "flash_uart": 0,
+      "cpu_closed": 1,
+      "manager_closed": 0,
+      "stop_reclose": 0,
+      "second_wake": 0,
+      "closing_ack": 1
+    },
+    "wake": [
+      536,
+      536,
+      73,
+      0,
+      0
+    ],
+    "fresh_ack_reads": 52
+  },
+  "Flash_P2": {
+    "passed": true,
+    "records": [
+      31
+    ],
+    "samples": [
+      21062
+    ],
+    "irq": [
+      4
+    ],
+    "slots": [
+      42123
+    ],
+    "coverage": {
+      "COLD_BOOT": 1,
+      "REBOOT": 0,
+      "SECOND_SESSION": 0,
+      "AUDIO_NONZERO": 1,
+      "SILENCE_100MS": 0,
+      "PUBLISH": 31,
+      "PHYSICAL_RING_WRAP": 0,
+      "BATCH_ONE": 0,
+      "BATCH_TEN": 3,
+      "IRQ_TIMEOUT": 0,
+      "IRQ_TAIL": 1,
+      "IRQ_PRESSURE": 0,
+      "IRQ16_ACK": 4,
+      "CPU_WFI": 4,
+      "PER_CLOSED_AUDIO": 1,
+      "PER_CLOSED_PUBLISH": 25,
+      "PER_CLOSED_IRQ16_ACK": 3,
+      "UART_STOP_BIT": 573,
+      "UART_DURING_PUBLISH": 5,
+      "EXPECTED_RING_FULL": 0,
+      "EXPECTED_DESCRIPTOR_ERROR": 0,
+      "SOFTWARE_STOP": 1,
+      "PER_REAWAKEN": 2
+    },
+    "corrected_offline_parser": true,
+    "ucdb_sha256": "5509d7100fa106714e0994a74664a2698a10c8a08f2b83c98830a32ecb0616d2",
+    "flash_per_bins": {
+      "flash_uart": 1,
+      "cpu_closed": 0,
+      "manager_closed": 1,
+      "stop_reclose": 1,
+      "second_wake": 0,
+      "closing_ack": 0
+    },
+    "spi_reads": [
+      30
+    ],
+    "loaded_bytes": 99432,
+    "entry_ns": [
+      47864570
+    ],
+    "fe_frames": [
+      131
+    ],
+    "wake": [
+      240,
+      240,
+      0,
+      1,
+      1
+    ],
+    "uart_bytes": 573,
+    "closures_ns": [
+      [
+        "1268585702",
+        "1268642993"
+      ]
+    ],
+    "leaf_ns": [
+      [
+        "1268585702",
+        "1268641854",
+        "1268642098"
+      ]
+    ]
+  }
+}

@@ -62,6 +62,21 @@ static void uart_flush_test(str1_uart_csv *uart){
  wr(PROGRESS+68,uart->actual_baud);
 }
 #endif
+#if FIXTURE_WAKE_PATTERN == 4
+/* Sweep the CPU issue gap with adjacent RV32 loads. Keep instruction-fetch
+ * stalls in the observed system; the monitor records the actual gate state. */
+#define UART_READ_PAIR(gap) do {                                          \
+ uint32_t a,b;                                                           \
+ __asm__ volatile("lw %0,0(%2)\n.rept " #gap "\nnop\n.endr\nlw %1,0(%2)" \
+   :"=&r"(a),"=&r"(b):"r"(0x1a1020a0u):"memory");                        \
+ if(a || b)fail(90,a|b,0);                                               \
+} while(0)
+static void closing_sweep(void){
+ UART_READ_PAIR(0);UART_READ_PAIR(1);UART_READ_PAIR(2);UART_READ_PAIR(3);
+ UART_READ_PAIR(4);UART_READ_PAIR(5);UART_READ_PAIR(6);UART_READ_PAIR(7);
+ UART_READ_PAIR(8);UART_READ_PAIR(9);UART_READ_PAIR(10);UART_READ_PAIR(12);
+}
+#endif
 /* Keep the ISR short: acknowledge notification sources, then return to the
  * foreground ring drain. Records/producer are the authoritative work queue.
  * No BSS is needed: counters live in the acceptance progress block. */
@@ -140,9 +155,14 @@ int main(void){
  static const str1_uart_csv_config uart_config={12288000u,STR1_UART_CSV_DEFAULT_ERROR_PPM,
    (uint8_t *)UART_L2_BUFFER,UART_L2_BUFFER,STR1_UART_CSV_MAX_SLOTS*STR1_UART_CSV_SLOT_BYTES,
    STR1_UART_CSV_MAX_SLOTS};
+#if FIXTURE_WAKE_PATTERN
+ uint32_t pending_scores[10][4], printed_bytes=0;
+ if(str1_uart_csv_configure_pad()!=STR1_UART_CSV_OK)fail(92,0,57);
+#else
  int uart_init_result=str1_uart_csv_init(&uart,&uart_config);
  if(uart_init_result!=STR1_UART_CSV_OK)fail(86,(uint32_t)uart_init_result,0);
  uart_wait_for_slots(&uart,2);
+#endif
 #endif
  table(0,FIXTURE_LOAD_END);wr(PROGRESS,2);check(NPU+KWS_CSR_GENERATION,1,3);
  wr(RM+0x400,8);while(!(rd(RM+0x40c)&8)){}while(!(rd(RM+KWS_RM_SUPPORTED)&16)){}
@@ -170,12 +190,12 @@ int main(void){
    wr(PROGRESS+36,KWS_ERR_DESCRIPTOR);wr(PROGRESS+32,seq);continue;
   }
   check(MB+KWS_MB_SEQUENCE,seq,6);wr(PROGRESS,3);
-#ifdef FIXTURE_UART_CSV
+#if defined(FIXTURE_UART_CSV) && !FIXTURE_WAKE_PATTERN
   uart_begin_test(&uart,seq);
 #endif
   uint32_t consumed=0,stop_sent=0;const uint32_t *gold=(const uint32_t *)FIXTURE_GOLD;
   for(;;){
-#ifdef FIXTURE_UART_CSV
+#if defined(FIXTURE_UART_CSV) && !FIXTURE_WAKE_PATTERN
    uart_poll(&uart);
 #endif
    uint32_t producer=rd(CTRL+KWS_CTRL_PRODUCER);fence();
@@ -185,7 +205,7 @@ int main(void){
       * completion, just as the assembly acceptance program does. */
      fence();if(rd(CTRL+KWS_CTRL_PRODUCER)==consumed)break;
     }
-#ifdef FIXTURE_UART_CSV
+#if defined(FIXTURE_UART_CSV) && !FIXTURE_WAKE_PATTERN
     if(uart.count || uart.dma_active)continue;
 #endif
     await_work(consumed,0);continue;
@@ -217,7 +237,33 @@ int main(void){
    }
    /* Release the copied and checked record before making its slot reusable. */
    fence();consumed++;wr(CTRL+KWS_CTRL_CONSUMER,consumed);wr(PROGRESS+4,consumed);
-#ifdef FIXTURE_UART_CSV
+#if FIXTURE_WAKE_PATTERN == 1 || FIXTURE_WAKE_PATTERN == 4
+   if(consumed==10){
+#if FIXTURE_WAKE_PATTERN == 4
+    closing_sweep();
+#endif
+    volatile uint32_t *status=(volatile uint32_t *)0x1a1020a0u;
+    unsigned attempts=FIXTURE_WAKE_PATTERN==4 ? 256 : 1;
+    for(unsigned trial=0;trial<attempts;trial++){
+     uint32_t first=*status;
+     for(unsigned delay=0;delay<(trial&7);delay++)__asm__ volatile("nop");
+     if(first || (FIXTURE_WAKE_PATTERN==4 && *status))fail(90,first,0);
+    }
+   }
+#elif FIXTURE_WAKE_PATTERN == 2 || FIXTURE_WAKE_PATTERN == 3
+   if(consumed<=10 || (FIXTURE_WAKE_PATTERN==3 && consumed>20 && consumed<=30)){
+    for(unsigned j=0;j<4;j++) pending_scores[(consumed-1)%10][j]=words[j];
+    if(consumed%10==0){
+     if(str1_uart_csv_init(&uart,&uart_config)!=STR1_UART_CSV_OK)fail(91,consumed,0);
+     uart_begin_test(&uart,seq);
+     for(unsigned k=0;k<10;k++)
+      uart_enqueue_result(&uart,pending_scores[k],pending_scores[k][KWS_RECORD_META/4]);
+     uart_flush_test(&uart);
+     printed_bytes+=uart.bytes_retired;
+     wr(PROGRESS+64,printed_bytes);
+    }
+   }
+#elif defined(FIXTURE_UART_CSV)
    uart_enqueue_result(&uart,words,meta);
 #endif
    if(!overflow && FIXTURE_STOP_AFTER && consumed==FIXTURE_STOP_AFTER){
@@ -243,7 +289,7 @@ int main(void){
   if(overflow)wr(PROGRESS+36,expected_error);
   wr(PROGRESS+32,seq);
  }
-#ifdef FIXTURE_UART_CSV
+#if defined(FIXTURE_UART_CSV) && !FIXTURE_WAKE_PATTERN
  uart_flush_test(&uart);
 #endif
  if(!FIXTURE_POLLING){

@@ -6,7 +6,7 @@ import argparse,json,re,struct,hashlib
 from pathlib import Path
 from rv32 import Asm
 ROOT=Path(__file__).resolve().parents[2]
-p=argparse.ArgumentParser();p.add_argument('--fixture',required=True);p.add_argument('--out',required=True);p.add_argument('--samples',type=int,default=20000);p.add_argument('--stop-after',type=int,default=0);p.add_argument('--sessions',type=int,default=1);p.add_argument('--consumer-delay',type=int,default=0);a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--fixture',required=True);p.add_argument('--out',required=True);p.add_argument('--samples',type=int,default=20000);p.add_argument('--stop-after',type=int,default=0);p.add_argument('--sessions',type=int,default=1);p.add_argument('--consumer-delay',type=int,default=0);p.add_argument('--flash',action='store_true');a=p.parse_args()
 out=Path(a.out);out.mkdir(parents=True,exist_ok=True);fixture=Path(a.fixture)
 h=(ROOT/'sw/include/kws_stream_soc_v1.h').read_text()
 K={k:int(v,16) for k,v in re.findall(r'#define KWS_(\w+) UINT32_C\(0x([0-9a-fA-F]+)\)',h)}
@@ -31,7 +31,7 @@ csr(0x800,2)
 for j in range(8):csr(K['CSR_IMAGE_SHA_BASE']+4*j,(int(sha,16)>>(32*j))&0xffffffff)
 csr(K['CSR_MODEL_CONTROL'],K['CSR_MODEL_PUBLISH'])
 # Padframe generated selections: pad2=SCK, pad3=WS, pad4=SD0.
-for off,sel in [(0x18,21),(0x20,24),(0x28,22)]:put(0x1a121000+off,sel)
+for off,sel in [(0x18,21),(0x20,24),(0x28,22)]:put(0x1a121000+off+(32 if a.flash else 0),sel)
 load_end=len(writes);d=[0]*32
 for name,v in [('MAGIC',K['DESC_MAGIC']),('VERSION',K['STR1_SESSION_ABI_VERSION']),('BYTES',128),('MODEL',K['MODEL_ID']),('PROGRAM',K['PROGRAM_ID']),('GENERATION',1),('SAMPLE_RATE',16000),('RING_LO',RING),('RING_SLOTS',16),('CONTROL_LO',CTRL),('SAMPLE_LIMIT',0 if a.stop_after else a.samples),('I2S_CLKCFG',5)]:d[K['DESC_W_'+name]]=v
 for i,v in enumerate(d):put(DESC+4*i,v)
