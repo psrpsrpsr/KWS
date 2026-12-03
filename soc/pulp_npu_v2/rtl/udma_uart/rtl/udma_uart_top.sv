@@ -28,6 +28,7 @@ module udma_uart_top
     input  logic                      sys_clk_i,
     input  logic                      periph_clk_i,
 	input  logic   	                  rstn_i,
+    input  logic                      periph_rstn_i,
 
 	input  logic                      uart_rx_i,
 	output logic                      uart_tx_o,
@@ -203,8 +204,8 @@ module udma_uart_top
         if (s_err_rx_overflow_sync || s_err_rx_parity_sync) r_fault <= 1'b1;
       end
     end
-    always_ff @(posedge periph_clk_i or negedge rstn_i) begin
-      if (!rstn_i) begin
+    always_ff @(posedge periph_clk_i or negedge periph_rstn_i) begin
+      if (!periph_rstn_i) begin
         stop_sync <= '0;
         tx_fifo_empty_sync <= '0;
       end else begin
@@ -317,7 +318,7 @@ module udma_uart_top
         .src_valid_i  ( s_data_tx_valid    ),
         .src_ready_o  ( s_data_tx_ready    ),
         .dst_clk_i    ( periph_clk_i       ),
-        .dst_rstn_i   ( rstn_i             ),
+        .dst_rstn_i   ( periph_rstn_i      ),
         .dst_data_o   ( s_data_tx_dc       ),
         .dst_valid_o  ( s_data_tx_dc_valid ),
         .dst_ready_i  ( s_data_tx_dc_ready )
@@ -325,7 +326,7 @@ module udma_uart_top
 
     udma_uart_tx u_uart_tx(
         .clk_i           ( periph_clk_i       ),
-        .rstn_i          ( rstn_i             ),
+        .rstn_i          ( periph_rstn_i      ),
 		.tx_o            ( uart_tx_o          ),
         .busy_o          ( s_uart_status[0]   ),
         .cfg_en_i        ( r_uart_en_tx_sync[2] ),
@@ -342,7 +343,7 @@ module udma_uart_top
     udma_dc_fifo #(8,4) u_dc_fifo_rx
     (
         .src_clk_i    ( periph_clk_i       ),  
-        .src_rstn_i   ( rstn_i & ~s_uart_rx_clean_fifo ),  
+        .src_rstn_i   ( periph_rstn_i & ~s_uart_rx_clean_fifo ),  
 // SOC_CHANGE BEGIN F051_B008 | source lines 325-326 | annotated lines 348-349 | base insertion anchor after line 239
 // SOC_CHANGE NOTE F051_B008 | Track UART engine/FIFO/event drain state and reject unsafe managed configuration.
         .src_empty_o (rx_dc_empty_per),
@@ -362,7 +363,7 @@ module udma_uart_top
 
     udma_uart_rx u_uart_rx(
         .clk_i           ( periph_clk_i       ),
-        .rstn_i          ( rstn_i             ),
+        .rstn_i          ( periph_rstn_i      ),
 		.rx_i            ( uart_rx_i          ),
         .busy_o          ( s_uart_status[1]   ),
 // SOC_CHANGE BEGIN F051_B009 | source lines 344-344 | annotated lines 370-370 | base insertion anchor after line 256
@@ -386,7 +387,7 @@ module udma_uart_top
 // SOC_CHANGE NOTE F051_B010 | Track UART engine/FIFO/event drain state and reject unsafe managed configuration.
     edge_propagator_ack i_ep_err_overflow (
         .clk_tx_i(periph_clk_i),
-        .rstn_tx_i(rstn_i),
+        .rstn_tx_i(periph_rstn_i),
         .edge_i(s_err_rx_overflow),
         .pending_tx_o(event_pending[0]),
         .ack_tx_o(),
@@ -397,7 +398,7 @@ module udma_uart_top
 
     edge_propagator_ack i_ep_err_parity (
         .clk_tx_i(periph_clk_i),
-        .rstn_tx_i(rstn_i),
+        .rstn_tx_i(periph_rstn_i),
         .edge_i(s_err_rx_parity),
         .pending_tx_o(event_pending[1]),
         .ack_tx_o(),
@@ -408,7 +409,7 @@ module udma_uart_top
 
     edge_propagator_ack i_ep_event (
         .clk_tx_i(periph_clk_i),
-        .rstn_tx_i(rstn_i),
+        .rstn_tx_i(periph_rstn_i),
         .edge_i(s_rx_char_event),
         .pending_tx_o(event_pending[2]),
         .ack_tx_o(),
@@ -435,9 +436,9 @@ module udma_uart_top
         end
     end
 
-    always_ff @(posedge periph_clk_i or negedge rstn_i) 
+    always_ff @(posedge periph_clk_i or negedge periph_rstn_i) 
     begin
-        if(~rstn_i) begin
+        if(~periph_rstn_i) begin
             r_uart_en_tx_sync <= 0;
             r_uart_en_rx_sync <= 0;
             r_uart_div        <= 0;

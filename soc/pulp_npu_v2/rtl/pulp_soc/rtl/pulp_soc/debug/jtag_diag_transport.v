@@ -116,6 +116,7 @@ module jtag_diag_transport #(
 	(* ASYNC_REG = "TRUE" *) reg reg_init_ack_sync; // INIT ACK 稳定观察点
 	(* ASYNC_REG = "TRUE" *) reg reg_ack_meta;      // SYS ACK 第一级采样
 	(* ASYNC_REG = "TRUE" *) reg reg_ack_sync;      // 数据采样前的应答确认
+	reg [1:0] reg_init_mask_q;                      // 引导后屏蔽旧同步历史，位于两级同步器之后
 	(* ASYNC_REG = "TRUE" *) reg reg_reset_meta;    // 捕获 TCK 停顿期间的复位
 	(* ASYNC_REG = "TRUE" *) reg reg_reset_release; // 业务复位同步释放
 	(* ASYNC_REG = "TRUE" *) reg [31:0] reg_clock_meta; // 选源静态位的跨域输入
@@ -176,7 +177,7 @@ module jtag_diag_transport #(
 	assign flag_can_launch = flag_init_ready & ~flag_slot & reg_reset_release; // 释放且可用的 SYS 邮箱
 	assign flag_launch = flag_update & flag_magic & flag_sys_op &
 						 flag_seq_fresh & flag_can_launch;       // 用完整合法请求分配邮箱
-	assign flag_receive = flag_slot & reg_req_o & reg_ack_sync;   // ACK 第一次为高时消费
+	assign flag_receive = flag_slot & reg_req_o & (reg_ack_sync & reg_init_mask_q[1]); // ACK 第一次为高时消费
 	assign flag_rsp_seq_match = (rsp_seq_i == reg_req_seq_o);     // 校验返回身份
 	assign flag_rsp_reset = flag_request_reset | ~reg_reset_release | (rsp_status_i == C_RESET); // 拒绝跨复位新鲜度
 	assign flag_rsp_ok = (rsp_status_i == C_OK) & ~flag_rsp_reset; // 成功且未发生复位
@@ -211,21 +212,33 @@ module jtag_diag_transport #(
 		end
 	end
 
-	// 引导时丢弃原同步历史，随后仅通过末级观察邮箱电平。
-	always @(posedge tck_i) begin
-		if (flag_do_init) begin
+	// B-03c: Pure 2-FF synchronizers without synchronous clear before stage-1 D.
+	// Post-sync masking (reg_init_mask_q) discards stale pre-INIT history cleanly.
+	always @(posedge tck_i or negedge trst_ni) begin
+		if (!trst_ni) begin
 			reg_init_ack_meta <= 1'b0;
 			reg_init_ack_sync <= 1'b0;
 			reg_ack_meta <= 1'b0;
 			reg_ack_sync <= 1'b0;
+			reg_clock_meta <= 32'd0;
+			reg_clock_status <= 32'd0;
 		end else begin
 			reg_init_ack_meta <= init_ack_i;
 			reg_init_ack_sync <= reg_init_ack_meta;
 			reg_ack_meta <= ack_i;
 			reg_ack_sync <= reg_ack_meta;
+			reg_clock_meta <= clock_status_i;
+			reg_clock_status <= reg_clock_meta;
 		end
-		reg_clock_meta <= clock_status_i;
-		reg_clock_status <= reg_clock_meta;
+	end
+
+	always @(posedge tck_i or negedge trst_ni) begin
+		if (!trst_ni)
+			reg_init_mask_q <= 2'b00;
+		else if (flag_do_init)
+			reg_init_mask_q <= 2'b00;
+		else
+			reg_init_mask_q <= {reg_init_mask_q[0], 1'b1};
 	end
 
 	// 长度饱和避免超长扫描绕回有效帧数。
@@ -314,7 +327,7 @@ module jtag_diag_transport #(
 			reg_init_req_o <= 1'b0;
 		else if (flag_do_init)
 			reg_init_req_o <= 1'b1;
-		else if (reg_init_ack_sync)
+		else if (reg_init_ack_sync && reg_init_mask_q[1])
 			reg_init_req_o <= 1'b0;
 	end
 
@@ -337,9 +350,9 @@ module jtag_diag_transport #(
 			cnt_wait <= 32'd0;
 			cnt_late <= 32'd0;
 		end else begin
-			if (reg_init_req_o && reg_init_ack_sync)
+			if (reg_init_req_o && reg_init_ack_sync && reg_init_mask_q[1])
 				flag_init_wait_clear <= 1'b1;
-			else if (flag_init_wait_clear && !reg_init_ack_sync) begin
+			else if (flag_init_wait_clear && !(reg_init_ack_sync && reg_init_mask_q[1])) begin
 				flag_init_wait_clear <= 1'b0;
 				flag_init_ready <= 1'b1;
 				reg_command_reply[103:96] <= C_OK;

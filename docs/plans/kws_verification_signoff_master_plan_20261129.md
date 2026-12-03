@@ -1,6 +1,6 @@
 # KWS V3 NPU IP 与 PULPissimo SoC 验证推进与 Sign-off 总控计划
 
-更新日期：2026-12-03（已纳入 `B-01`/`B-02` RTL 修复验收、`codex/flash-uart-wake-r1` 整机冷启动与门控唤醒通过、`codex/vq01-expanded-r5` 扩充录音训练结果）  
+更新日期：2026-12-03（已完成 `B-01`/`B-02`、`B-03` CDC/RDC 核心缺陷与 `B-04` I2S FIFO BRAM/SRAM 化修复与全量验证，同步纳入 `d141908` 与 `5a31494` 最新进展）  
 文档定位：**项目级验证与签核（Verification & Sign-off）单一推进总账**。用于统一管理从前仿真收敛、静态签核、硬核与网表后仿，到最终物理时序/功耗与系统级产品验收的目标、当前真实进度、并行分工边界及退出判据。  
 状态说明：本文档为规划与进度对账文档，具体实测证据以对应版本记录（如 `codex/kws-parallel-verif-r1` 下的 `docs/verification/kws_b01_b02_fix_20261203/`、`codex/flash-uart-wake-r1` 下的 `releases/kws-flash-uart-wake-r1-20261129/`）与冻结归档为准。
 
@@ -111,8 +111,8 @@
 |---|---|---|---|---|
 | **B-01** | **RTL 死锁 Bug（高）** | `abi2_execute_fabric.sv:817-825`、`abi2_cim_dense_engine.sv:311,319` | **`DONE（已修复验证）`** | **2026-12-03 已闭环**：旧 RTL 在 `ST_COMPUTE_READY` 同拍单脉冲报错时卡死 `ST_DRAIN (macro_compute_outstanding_q=1)`；现已用 `!macro_err_valid_i` 门控发射脉冲并令错误清零具 `if/else if` 最高优先级，通过 `B01-A/B` 差分复现与全套 11 项回归 |
 | **B-02** | **RTL 契约不对称（中）** | `abi2_kws_axi_top.sv:732`、`kws_soc_identity_csr.sv:4,70` | **`DONE（已修复验证）`** | **2026-12-03 已闭环**：对齐 D08 与 `abi2_kws_csr` 契约，移除 `u_identity.invalidate_i` 上的原始 `flush_i`，新增 `flush_i(safe_flush)` 仅清在途响应与未完成 `loading_q`；运行期协作 `flush_i` 后已发布模型与 `generation` 完整保留，下一会话免重装直接通过 |
-| **B-03** | **SoC 真 CDC/RDC 缺陷（高）** | `soc_debug_controller.v:239`、`udma_uart_top.sv` (`sync.sv:28`)、`jtag_diag_transport.v:216`、`kws_i2s_async_fifo.sv:39,49` | `OPEN（下一优先修复）` | ① `jtag_trst_ni` 直接异步复位 `soc_clk_i` 寄存器；② `soc_rstn_synced_i` 跨域复位 `per_clk_i` UART FIFO 同步器；③ 两级同步器首级 `D` 端混入同步清零逻辑；待建立专项 CDC/RDC 修复分支清零 |
-| **B-04** | **综合面积/时钟扇出膨胀（高）** | `rtl/kws/soc/kws_i2s_async_fifo.sv:15,32` | `OPEN` | `512×49b` 数组采用组合异步读无法映射 BRAM/SRAM，退化为 **25,088 个 FF + ~3.5 万 LUT6**（`i2s_clk` 扇出 25,141）；待重构为 1 拍同步读双口 RAM + 输出预取结构 |
+| **B-03** | **SoC 真 CDC/RDC 缺陷（高）** | `soc_debug_controller.v`、`udma_uart_top.sv`、`jtag_diag_transport.v`、`kws_i2s_async_fifo.sv` | **`PARTIAL（核心真缺陷已修复，剩余 116 条待约束/Waiver）`** | **2026-12-03 已完成 3 处核心 RTL 修复**（分支 `codex/kws-b03-b04-cdc-fifo-r1`）：`kws_i2s_async_fifo` `Ac_unsync02` **4$\rightarrow$0**（全部识别为 `Ac_sync02`）；`pulp_soc` 总 Error **193$\rightarrow$116（-39.9%）**，`jtag_diag_transport` **107$\rightarrow$30（-72.0%）**，UART TX FIFO `Reset_sync02` 清零；Questa `tb_jtag_diag`（85 checks）与 12 组 FIFO 压力全通；剩余 116 条主要为 JTAG 握手约束/Waiver 及 `s_uart_rx_clean_fifo`、`qspi` 旧路径 |
+| **B-04** | **综合面积/时钟扇出膨胀（高）** | `rtl/kws/soc/kws_i2s_async_fifo.sv` | **`DONE（已修复验证）`** | **2026-12-03 已闭环**：重构为 `(* ram_style="block" *)` 同步读双口 RAM + 1-word FWFT 预取；Vivado OOC 实测 `RAMB36E1` +1（精准映射），**FF 59,427$\rightarrow$34,436（-42.1%）**，**LUT 65,055$\rightarrow$57,947（91.40%，落入 xc7a100t 容量内）**，**F7/F8 Mux 降 87%–91%**，**`i2s_clk` 扇出 25,141$\rightarrow$48（-99.81%）**，0 时序违例，12 组 FIFO 压力与全套回归 PASS |
 | **B-05** | **代码覆盖率分母污染（中）** | `kws_stream_profile.svh`、`abi2_copy_engine.sv`、`abi2_kws_csr.sv` | `OPEN` | 大调度函数表被 `kws_soc_identity_csr` 等包含引入 ~6,490 条未调用函数语句，叠加 V3 无 `COPY` 算子死引擎与绑零有限 CSR；待拆分常量头文件并建立正式 Waiver |
 
 ---
@@ -137,12 +137,12 @@
 
 ### M-B：静态检查签核门禁（Static Sign-off Gate）
 - [x] **[并行 P2]** 完成合并裁剪版 `pulp_soc` 与 49-bit FIFO 最新 SpyGlass CDC 扫描，确认 NPU/I2S 内部跨域清零并导出 193 条全芯片待清零清单
-- [ ] **[待修复 B-03]** 修复 `soc_debug_controller`、`udma_uart_top`、`jtag_diag_transport` 与 `kws_i2s_async_fifo` 跨复位域/同步器结构缺陷，补齐 JTAG 握手约束与 Waiver
-- [ ] 切换 **VC SpyGlass RDC**，在包含 `pulpissimo` 父级 `rstgen`/padframe 的最终顶层实现 Lint + CDC + RDC 零未豁免错误
+- [x] **[已修复 2026-12-03]** 完成 **B-03** 核心 3 处 CDC/RDC RTL 修复（`kws_i2s_async_fifo` `Ac_unsync02` 清零、`pulp_soc` 193$\rightarrow$116 条，-39.9%，`tb_jtag_diag` 通过）
+- [ ] 补齐剩余 116 条 JTAG 静态握手约束/Waiver 及 `s_uart_rx_clean_fifo` / `qspi` 旧路径，并切换 **VC SpyGlass RDC** 完成全顶层 Lint + CDC + RDC 零未豁免错误
 
 ### M-C：硬核、网表后仿与物理/系统最终签核门禁（Tape-out / System Sign-off Gate）
 - [x] **[并行 P5]** `abi2_kws_axi_top` 多时钟 XDC 建立（25 MHz `WNS = +20.122 ns`、`WHS = +0.168 ns`），纯引脚无探针/无 `force` 门级测试台跑通首轮 **Zero-delay GLS**（11,446 项检查零 X 态传播）
-- [ ] **[待优化 B-04]** 将 `kws_i2s_async_fifo` 512×49b 组合读重构为同步读存储结构，消除 2.5 万 FF / ~4 万 LUT 膨胀
+- [x] **[已优化 2026-12-03 B-04]** 将 `kws_i2s_async_fifo` `512×49b` 重构为同步读 RAM + FWFT 预取，Vivado 实测 FF 降 24,991（-42.1%）、LUT 降至 57,947（-10.9%）、`i2s_clk` 扇出由 25,141 骤降至 48（-99.81%），12 组跨频压力全通过
 - [ ] 真实 N32/M4 Analog-CIM Macro、Foundry SRAM/ROM、FLL 与 IO Pad 硬核视图替换集成通过，Boot ROM 源码重生成闭环
 - [ ] DFT（Scan / MBIST / JTAG 边界扫描）插入与模式验证通过
 - [ ] 全芯片综合网表长流 Zero-delay GLS（`>=16,500` 样本出分比对）与 P&R 网表多工艺角 SDF Timing GLS 全部通过

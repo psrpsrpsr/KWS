@@ -44,15 +44,16 @@ module kws_fifo_cdc_stress_tb #(parameter integer ADDR_BITS=9, SEED=1);
     if(source_held && (!sv||sd!==source_data)) $fatal(1,"invalid test producer");
     prev_w=dut.wbin;prev_wg=dut.wgray;prev_wh=sv&&sr;
     if(sv&&sr) begin expected.push_back(sd);sent++;total_sent++;end
-    if(expected.size()>DEPTH) $fatal(1,"accepted write into full FIFO");
+    // Sync-read RAM + 1-word FWFT prefetch holds up to DEPTH+1 words in flight.
+    if(expected.size()>(DEPTH+1)) $fatal(1,"accepted write into full FIFO");
     if(!sr&&dut.src_reset_q[1])full_cycles++;
     source_held=sv&&!sr;source_data=sd;
   end
   always @(posedge dst) if(rst) begin
-    if(dut.rbin !== (prev_r+prev_rh)) $fatal(1,"read pointer without handshake");
+    if(dut.rbin !== (prev_r+prev_rh)) $fatal(1,"read pointer without RAM prefetch");
     if(!$onehot0(dut.rgray^prev_rg)) $fatal(1,"destination Gray transition");
     if(dut.rgray !== ((dut.rbin>>1)^dut.rbin)) $fatal(1,"read Gray encoding");
-    prev_r=dut.rbin;prev_rg=dut.rgray;prev_rh=dv&&dr;
+    prev_r=dut.rbin;prev_rg=dut.rgray;prev_rh=dut.ram_read_en;
     if(stalled && (!dv||dd!==held)) $fatal(1,"stalled payload changed");
     if(dv&&dr) begin
       if(expected.size()==0)$fatal(1,"read before accepted write");
@@ -74,10 +75,11 @@ module kws_fifo_cdc_stress_tb #(parameter integer ADDR_BITS=9, SEED=1);
   endtask
   initial begin
     #43;rst=1;drive=1;
-    wait(sent==DEPTH);repeat(8)@(negedge src);
-    if(sr||expected.size()!=DEPTH)$fatal(1,"full boundary");
+    // Wait until FIFO asserts full (DEPTH in RAM + up to 1 word prefetched in FWFT stage).
+    wait(sent>=DEPTH && !sr);repeat(8)@(negedge src);
+    if(sr||expected.size()<DEPTH||expected.size()>(DEPTH+1))$fatal(1,"full boundary");
     @(negedge src);#0.001;src_run=0;consume=1;
-    wait(received==DEPTH);repeat(8)@(negedge dst);
+    wait(received==sent);repeat(8)@(negedge dst);
     if(!empty||dv)$fatal(1,"source stopped drain");
     src_run=1;drive=1;consume=1;randomize_io=1;
     // Clock switches occur at low edges: no truncated active pulses.

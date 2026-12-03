@@ -34,6 +34,7 @@
     input  logic         sys_clk_i,
     input  logic         periph_clk_i,
 	input  logic         rstn_i,
+    input  logic         periph_rstn_i,
 
 	input  logic  [31:0] cfg_data_i,
 	input  logic   [4:0] cfg_addr_i,
@@ -94,6 +95,7 @@ udma_uart_top #(.L2_AWIDTH_NOAL(L2_AWIDTH_NOAL), .TRANS_SIZE(TRANS_SIZE)) i_udma
     .sys_clk_i          (sys_clk_i       ),
     .periph_clk_i       (periph_clk_i    ),
     .rstn_i             (rstn_i          ),
+    .periph_rstn_i      (periph_rstn_i   ),
     .uart_rx_i          (pad_to_uart.rx_i),
     .uart_tx_o          (uart_to_pad.tx_o),
     .rx_char_event_o    (events_o[2]     ),

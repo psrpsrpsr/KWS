@@ -72,6 +72,7 @@ module udma_subsystem
 
     // udma reset
     input  logic                       sys_resetn_i   ,
+    input  logic                       periph_resetn_i,
     // udma core clock
     input  logic                       sys_clk_i      ,
     // peripheral clock
@@ -372,6 +373,7 @@ module udma_subsystem
             .sys_clk_i   ( s_clk_periphs_core[PER_ID_UART + g_uart] ),
             .periph_clk_i( s_clk_periphs_per[ PER_ID_UART + g_uart] ),
             .rstn_i      ( sys_resetn_i                             ),
+            .periph_rstn_i( periph_resetn_i                         ),
             .cfg_data_i  ( s_periph_data_to                         ),
             .cfg_addr_i  ( s_periph_addr                            ),
             .cfg_valid_i ( s_periph_valid[    PER_ID_UART + g_uart] ),

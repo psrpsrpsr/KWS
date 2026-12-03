@@ -484,6 +484,7 @@ module soc_peripherals
   .udma_cg_ack_o(udma_cg_ack_o),
 // SOC_CHANGE END F027_B011 | annotated lines 432-457
     .sys_rst_ni       ( rst_ni               ),
+    .periph_rst_ni    ( periph_rstn_i        ),
     .sys_clk_i        ( clk_i                ),
     .periph_clk_i     ( periph_clk_i         ),
 

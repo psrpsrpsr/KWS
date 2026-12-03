@@ -63,6 +63,7 @@ module soc_debug_controller #(
 	(* ASYNC_REG = "TRUE" *) reg [1:0] init_req_sync;
 	(* ASYNC_REG = "TRUE" *) reg [1:0] req_sync;
 	(* ASYNC_REG = "TRUE" *) reg [4:0] reset_release_pipe;
+	(* ASYNC_REG = "TRUE" *) reg [1:0] trst_sync_q;
 	reg init_ack;
 	reg ack;
 	reg [2:0] state_current;
@@ -148,7 +149,7 @@ module soc_debug_controller #(
 	reg [7:0] event_source;
 	reg [31:0] event_argument;
 
-	assign init_active = init_req_sync[1];
+	assign init_active = trst_sync_q[1] && init_req_sync[1];
 	assign init_ack_o = init_ack;
 	assign ack_o = ack;
 	assign rsp_seq_o = response_seq;
@@ -234,20 +235,33 @@ module soc_debug_controller #(
 		end
 	endgenerate
 
-	// The bootstrap reset only seeds the INIT handshake.
-	// TRST 不复位业务邮箱或已保存的诊断现场。
+	// B-03a: Synchronize TRST release into clk_i (soc_clk_i) before enabling
+	// the bootstrap handshake; avoid direct async reset release on clk_i flops.
 	always @(posedge clk_i or negedge trst_ni) begin
-		if (!trst_ni) begin
-			init_req_sync <= 2'b00;
-			init_ack <= 1'b0;
-		end else begin
-			init_req_sync <= {init_req_sync[0], init_req_i};
-			init_ack <= init_active;
-		end
+		if (!trst_ni)
+			trst_sync_q <= 2'b00;
+		else
+			trst_sync_q <= {trst_sync_q[0], 1'b1};
 	end
 
-	always @(posedge clk_i) begin
-		if (init_active)
+	// Pure 2-FF synchronizer (no combinational mux/clear before first stage).
+	always @(posedge clk_i or negedge trst_ni) begin
+		if (!trst_ni)
+			init_req_sync <= 2'b00;
+		else
+			init_req_sync <= {init_req_sync[0], init_req_i};
+	end
+
+	always @(posedge clk_i or negedge bus_reset_ni) begin
+		if (!bus_reset_ni)
+			init_ack <= 1'b0;
+		else
+			init_ack <= init_active;
+	end
+
+	// Pure 2-FF synchronizer for req_i (no sync-clear gate before first stage).
+	always @(posedge clk_i or negedge bus_reset_ni) begin
+		if (!bus_reset_ni)
 			req_sync <= 2'b00;
 		else
 			req_sync <= {req_sync[0], req_i};

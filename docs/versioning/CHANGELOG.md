@@ -4,6 +4,11 @@
 最后更新：2026-12-03。当前数字实现为产品 V3，默认 VB31/N32M4/STR1-only，使用 STR1 会话 ABI 1.2。
 2026-11-17 的 SoC 合并版本通过 Linux Questa 六组真实 CPU 回归和 48k 门控开关对照，保持批量十条等契约。该证据对应当时的构建。物理 CDC、STA 和功耗仍待验收。
 
+## 2026-12-03 — 修复 B-03（CDC/RDC 核心缺陷）与 B-04（I2S FIFO 同步读 BRAM/SRAM 化）R1
+
+- 修复 `soc_debug_controller.v`（新增 `soc_clk_i` 域 `trst_sync_q` 同步释放与纯 2-FF 同步器）、`udma_uart_top.sv` 链路（`per_rstn_synced_i` 透传至 UART `periph_clk_i` 域）以及 `jtag_diag_transport.v` / `kws_i2s_async_fifo.sv`（剥离同步器首级同步清零门控）。SpyGlass 复扫 `kws_i2s_async_fifo` `Ac_unsync02` 4→0，`pulp_soc` 报错 193→116（-39.9%），`tb_jtag_diag` 85 项检查通过。
+- 重构 `kws_i2s_async_fifo.sv` 为同步读双口 RAM + 1-word FWFT 预取寄存器：Vivado OOC 实测精准映射 +1 `RAMB36E1`，FF 59,427→34,436（-42.1%），LUT 65,055→57,947（91.40%），`i2s_clk` 扇出 25,141→48（-99.81%），0 违例；12 组跨频压力矩阵与全套 Questa 回归（61.18%）全通过。见[版本记录](versions/kws-b03-b04-fix-r1-20261203.md)。
+
 ## 2026-12-03 — 修复 B-01 同拍 Macro 报错死锁与 B-02 运行期 flush_i 身份保留 R1
 
 - 在 `abi2_cim_dense_engine` 用 `!macro_err_valid_i` 门控计算/编程发射，并在 `abi2_execute_fabric` 令 `macro_err_valid_i` 清零具最高优先级，消除单周期同拍报错导致的 `ST_DRAIN` 永久死锁（`B-01`）。

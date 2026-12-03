@@ -1,0 +1,113 @@
+{
+  "fifo49": {
+    "exists": true,
+    "report_path": "e:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\kws-b03-b04-cdc-fifo-r1\\docs\\verification\\kws_b03_b04_fix_20261203\\fifo49_b03b04_struct.rpt",
+    "error_count": 2,
+    "warning_count": 6,
+    "by_rule": {
+      "Reset_sync02": 2
+    },
+    "by_module": {
+      "kws_i2s_async_fifo.sv": 2
+    },
+    "errors": [
+      {
+        "id": "23",
+        "rule": "Reset_sync02",
+        "severity": "Error",
+        "file": "kws_i2s_async_fifo.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_b03_b04_20261203/out_spyglass_b03b04/fifo49/sources/rtl/kws/soc/kws_i2s_async_fifo.sv",
+        "line": 37,
+        "message": "Reset signal 'kws_i2s_async_fifo.rst_ni' used to reset signal 'kws_i2s_async_fifo.src_reset_q[0]' (domain 'kws_i2s_async_fifo.src_clk_i') is generated from domain 'kws_i2s_async_fifo.dst_clk_i'"
+      },
+      {
+        "id": "24",
+        "rule": "Reset_sync02",
+        "severity": "Error",
+        "file": "kws_i2s_async_fifo.sv",
+        "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_b03_b04_20261203/out_spyglass_b03b04/fifo49/sources/rtl/kws/soc/kws_i2s_async_fifo.sv",
+        "line": 39,
+        "message": "Reset signal 'kws_i2s_async_fifo.rst_ni' used to reset signal 'kws_i2s_async_fifo.dst_reset_q[0]' (domain 'kws_i2s_async_fifo.dst_clk_i') is generated from domain 'kws_i2s_async_fifo.src_clk_i'"
+      }
+    ]
+  },
+  "pulp_soc": {
+    "exists": true,
+    "report_path": "e:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\kws-b03-b04-cdc-fifo-r1\\docs\\verification\\kws_b03_b04_fix_20261203\\pulp_soc_b03b04_struct.rpt",
+    "error_count": 116,
+    "warning_count": 146,
+    "by_rule": {
+      "Ac_glitch03": 6,
+      "Ac_unsync01": 28,
+      "Ac_unsync02": 77,
+      "Reset_sync02": 5
+    },
+    "by_module": {
+      "jtag_diag_transport.v": 30,
+      "soc_debug_controller.v": 23,
+      "soc_access_guard.v": 11,
+      "soc_resource_mgr.v": 10,
+      "soc_resource_apb.v": 7,
+      "udma_ctrl.sv": 6,
+      "udma_uart_top.sv": 6,
+      "cdc_2phase_clearable.sv": 5,
+      "adbg_lint_biu.sv": 3,
+      "dm_csrs.sv": 3,
+      "spill_register_flushable.sv": 3,
+      "soc_debug_per_guard.v": 2,
+      "tcdm_arbiter_2x1.sv": 2,
+      "dm_sba.sv": 1,
+      "dmi_jtag_tap.sv": 1,
+      "prim_subreg.sv": 1,
+      "pulp_sync.sv": 1,
+      "sync.sv": 1
+    }
+  },
+  "reset_sync02_errors": [
+    {
+      "id": "A0A",
+      "rule": "Reset_sync02",
+      "severity": "Error",
+      "file": "pulp_sync.sv",
+      "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_b03_b04_20261203/out_spyglass_b03b04/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/common_cells/src/deprecated/pulp_sync.sv",
+      "line": 28,
+      "message": "Reset signal 'pulp_soc.soc_rstn_synced_i' used to reset signal 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\qspi[0].i_udma_qspi_wrap .i_udma_spim_top.\\genblk1[0].u_eot_ep .i_edge_propagator_ack.u_sync_clkb.i_pulp_sync.r_reg[0]' (domain 'pulp_soc.per_clk_i') is generated from domain 'pulp_soc.soc_clk_i'"
+    },
+    {
+      "id": "A0C",
+      "rule": "Reset_sync02",
+      "severity": "Error",
+      "file": "sync.sv",
+      "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_b03_b04_20261203/out_spyglass_b03b04/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/common_cells/src/sync.sv",
+      "line": 28,
+      "message": "Reset signal 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.s_uart_rx_clean_fifo' used to reset signal 'pulp_soc.soc_peripherals_i.i_pulp_io.i_udma_subsystem.\\uart[0].i_udma_uart_wrap .i_udma_uart_top.u_dc_fifo_rx.i_cdc_fifo.i_src.\\gen_sync[0].i_sync .reg_q[0]' (domain 'pulp_soc.per_clk_i') is generated from domain 'pulp_soc.soc_clk_i'"
+    },
+    {
+      "id": "A0B",
+      "rule": "Reset_sync02",
+      "severity": "Error",
+      "file": "jtag_diag_transport.v",
+      "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_b03_b04_20261203/out_spyglass_b03b04/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v",
+      "line": 206,
+      "message": "Reset signal 'pulp_soc.soc_rstn_synced_i' used to reset signal 'pulp_soc.i_diag_transport.reg_reset_release' (domain 'pulp_soc.jtag_tck_i') is generated from domain 'pulp_soc.soc_clk_i'"
+    },
+    {
+      "id": "A0E",
+      "rule": "Reset_sync02",
+      "severity": "Error",
+      "file": "soc_debug_controller.v",
+      "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_b03_b04_20261203/out_spyglass_b03b04/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v",
+      "line": 241,
+      "message": "Reset signal 'pulp_soc.jtag_trst_ni' used to reset signal 'pulp_soc.i_debug_controller.trst_sync_q[0]' (domain 'pulp_soc.soc_clk_i') is generated from domain 'pulp_soc.jtag_tck_i'"
+    },
+    {
+      "id": "A0D",
+      "rule": "Reset_sync02",
+      "severity": "Error",
+      "file": "dmi_jtag_tap.sv",
+      "full_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_b03_b04_20261203/out_spyglass_b03b04/pulp_soc_merged/sources/soc/pulp_npu_v2/rtl/riscv-dbg/src/dmi_jtag_tap.sv",
+      "line": 104,
+      "message": "Reset signal 'pulp_soc.jtag_trst_ni' used to reset signal 'pulp_soc.i_dmi_jtag.i_dmi_jtag_tap.jtag_ir_shift_q[0]' (domain 'pulp_soc.jtag_tck_i') is generated from domain 'pulp_soc.soc_clk_i'"
+    }
+  ]
+}

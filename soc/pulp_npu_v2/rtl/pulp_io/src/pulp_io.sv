@@ -74,6 +74,7 @@ module pulp_io
 
   // udma reset
   input  logic                       sys_rst_ni     ,
+  input  logic                       periph_rst_ni  ,
   // udma core clock
   input  logic                       sys_clk_i      ,
   // peripheral clock
@@ -221,6 +222,7 @@ module pulp_io
   .udma_cg_ack_o(udma_cg_ack_o),
 // SOC_CHANGE END F013_B005 | annotated lines 219-243
   .sys_resetn_i        ( sys_rst_ni        ),
+  .periph_resetn_i     ( periph_rst_ni     ),
   .sys_clk_i           ( sys_clk_i         ),
   .periph_clk_i        ( periph_clk_i      ),
   .L2_ro_wen_o         ( L2_ro_wen_o       ),
