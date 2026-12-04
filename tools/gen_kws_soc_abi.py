@@ -32,10 +32,12 @@ def outputs(root=ROOT):
     if 'model_profiles' in spec:
         for key, sv_branch, c_branch in (
             ('caf1', '`ifdef KWS_STREAM_PROFILE_CAF1', '#ifdef KWS_MODEL_CAF1'),
+            ('vq04', '`elsif KWS_STREAM_PROFILE_VQ04', '#elif defined(KWS_MODEL_VQ04)'),
+            ('vq03', '`elsif KWS_STREAM_PROFILE_VQ03', '#elif defined(KWS_MODEL_VQ03)'),
             ('vq01', '`elsif KWS_STREAM_PROFILE_VQ01', '#elif defined(KWS_MODEL_VQ01)'),
             ('vb31', '`else', '#else'),
         ):
-            if key == 'vq01' and key not in spec['model_profiles']:
+            if key in ('vq01','vq03','vq04') and key not in spec['model_profiles']:
                 continue
             sv.append(sv_branch)
             c.append(c_branch)

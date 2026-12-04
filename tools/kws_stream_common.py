@@ -30,7 +30,10 @@ class StreamError(ValueError):
 # The fine-tuned profile uses the same V3 BN/ReLU, zero-LUT hardware topology.
 # Selecting its ROM and identity is explicit; VB31 remains the default.
 QUIET_RTL_IMAGE_IDS = (0x56513031, 0x50513031)  # VQ01/PQ01
-V3_RTL_IMAGE_IDS = frozenset({(0x56423331, 0x56503331), QUIET_RTL_IMAGE_IDS})
+QUIET_SOFTWARE_IMAGE_IDS = (0x56513032, 0x50513032)  # VQ02/PQ02
+QUIET_220_IMAGE_IDS = (0x56513033, 0x50513033)  # VQ03/PQ03
+QUIET_E24_IMAGE_IDS = (0x56513034, 0x50513034)  # VQ04/PQ04
+V3_RTL_IMAGE_IDS = frozenset({(0x56423331, 0x56503331), QUIET_RTL_IMAGE_IDS, QUIET_220_IMAGE_IDS, QUIET_E24_IMAGE_IDS})
 
 
 def require(condition: bool, message: str) -> None:

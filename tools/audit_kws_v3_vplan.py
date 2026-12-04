@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
-"""Machine-verifiable V3 STR1 + ABI2 Verification Plan (VPlan) Traceability Auditor (P6b).
+"""Machine-verifiable KWS V3 STR1 + ABI2 + VQ04 + Full-SoC Verification Plan (VPlan) Auditor.
 
-Extracts all hardware/protocol requirements from:
-  - spec/abi2/kws_npu_abi2.json
-  - spec/soc/kws_stream_soc_v1.json
-  - generated/soc/kws_soc_pkg.sv
-and verifies that every V3 requirement ID maps to existing, SHA-verified RTL
-testbenches, SVA properties, and functional/cross coverage items, while explicitly
-flagging remaining sign-off items (GLS, Hard Macro, CDC Waiver, Flash+KWS merge).
+Verifies that every V3 sign-off requirement cluster and all 12 ERR_* error codes in
+spec/soc/kws_stream_soc_v1.json map to SHA-256 bound RTL, UVM 1.2/directed/full-SoC
+testbenches, SVA properties, and coverage databases.
 """
 from __future__ import annotations
 
@@ -25,74 +21,92 @@ V3_REQUIREMENTS = [
     {
         "req_id": "V3-ABI2-NUM-01",
         "category": "Numeric & Causal Streaming",
-        "description": "69-op W8A8 signed RNE/saturation, causal lag=0, first output n=100, full history n=216",
-        "rtl_files": ["rtl/kws/stream/kws_stream_ctrl.sv", "rtl/kws/compute/abi2_shared_postop.sv"],
-        "testbenches": ["tb/v1/stream/kws_npu_stream_tb.sv", "tb/v1/stream/kws_pcm_stream_tb.sv"],
-        "sva_or_checkers": ["tb/v1/stream/kws_pcm_stream_tb.sv"],
+        "description": "69-op W8A8 signed RNE/saturation, causal lag=0, first output n=100, full history n=216, FE extreme vectors",
+        "rtl_files": ["rtl/kws/stream/kws_stream_ctrl.sv", "rtl/kws/compute/abi2_shared_postop.sv", "rtl/kws/frontend/kws_fe_continuous_top.sv"],
+        "testbenches": ["tb/v1/stream/kws_npu_stream_tb.sv", "tb/v1/stream/kws_pcm_stream_tb.sv", "tb/v3/directed/kws_v3_corner_closure_tb.sv"],
+        "sva_or_checkers": ["tb/v3/str1_uvm/env/kws_v3_ring_scoreboard.svh"],
         "status": "VERIFIED_RTL",
     },
     {
         "req_id": "V3-ABI2-MACRO-02",
-        "category": "N32/M4 Macro & Error Handling",
-        "description": "N32/M4/R18 width profile, K<=32 preflight, and macro_err_valid_i fault propagation",
-        "rtl_files": ["rtl/kws/compute/abi2_cim_dense_engine.sv", "rtl/kws/soc/kws_soc_stream_session.sv"],
-        "testbenches": ["tb/v1/soc/str1_crv_cross_tb.sv"],
-        "sva_or_checkers": ["tb/v1/soc/str1_crv_cross_tb.sv"],
+        "category": "N32/M4 Macro, B-01 Deadlock Guard & Preflight",
+        "description": "N32/M4/R18 profile, K<=32 preflight, random Macro ready stalls, same-cycle compute/program macro_err drain (B-01)",
+        "rtl_files": ["rtl/kws/compute/abi2_cim_dense_engine.sv", "rtl/kws/compute/abi2_execute_fabric.sv", "rtl/kws/compute/abi2_program_preflight.sv"],
+        "testbenches": ["tb/v3/str1_uvm/tests/kws_v3_tests.svh", "tb/v1/soc/str1_crv_cross_tb.sv", "tb/v1/unit/abi2_program_preflight_tb.sv"],
+        "sva_or_checkers": ["tb/v1/soc/sva/kws_str1_sva_binds.sv"],
         "status": "VERIFIED_RTL_BEHAVIORAL_MACRO",
     },
     {
         "req_id": "V3-STR1-COMPACT-03",
-        "category": "STR1 ABI 1.2 Ring Protocol",
-        "description": "16-byte compact record (12B A8 logits + 4B startup/31-bit window_end), producer published strictly after record B=OKAY",
+        "category": "STR1 ABI 1.2 Compact Ring Protocol",
+        "description": "16-byte compact record (12B A8 logits + 4B startup/31-bit window_end), producer strictly after record B=OKAY",
         "rtl_files": ["rtl/kws/soc/kws_stream_result_writer.sv", "rtl/kws/soc/kws_soc_descriptor_decode.sv"],
-        "testbenches": ["tb/v1/soc/str1_compact_tb.sv", "tb/v1/soc/str1_crv_cross_tb.sv"],
-        "sva_or_checkers": ["tb/v1/soc/sva/kws_str1_sva_binds.sv"],
+        "testbenches": ["tb/v3/str1_uvm/tests/kws_v3_tests.svh", "tb/v1/soc/str1_compact_tb.sv", "tb/v1/soc/str1_crv_cross_tb.sv"],
+        "sva_or_checkers": ["tb/v1/soc/sva/kws_str1_sva_binds.sv", "tb/v3/str1_uvm/env/kws_v3_ring_scoreboard.svh"],
         "status": "VERIFIED_RTL",
     },
     {
         "req_id": "V3-STR1-FAULT-CROSS-04",
-        "category": "STR1 Bus Faults & Cancellation",
-        "description": "All-stage AXI RRESP/BRESP/RID/BID/RLAST faults crossed with backpressure, ABORT, quiesce, and ERR_RING_FULL (0x104)",
-        "rtl_files": ["rtl/kws/soc/kws_stream_result_writer.sv", "rtl/kws/soc/kws_soc_axi_transfer.sv"],
-        "testbenches": ["tb/v1/soc/str1_crv_cross_tb.sv", "tb/v1/soc/str1_compact_tb.sv"],
-        "sva_or_checkers": ["tb/v1/soc/sva/kws_str1_sva_binds.sv"],
+        "category": "STR1 Bus Faults, First-Error Priority & Cancellation",
+        "description": "All-stage AXI RRESP/BRESP/RID/BID/RLAST faults x backpressure, early cancel windows, first-error wins, ERR_RING_FULL",
+        "rtl_files": ["rtl/kws/soc/kws_stream_result_writer.sv", "rtl/kws/soc/kws_soc_axi_transfer.sv", "rtl/kws/soc/kws_soc_stream_session.sv"],
+        "testbenches": ["tb/v3/str1_uvm/tests/kws_v3_tests.svh", "tb/v1/soc/str1_crv_cross_tb.sv", "tb/v3/directed/kws_v3_corner_closure_tb.sv"],
+        "sva_or_checkers": ["tb/v1/soc/sva/kws_str1_sva_binds.sv", "tb/v3/str1_uvm/env/kws_v3_protocol_checker.svh"],
         "status": "VERIFIED_RTL",
     },
     {
-        "req_id": "V3-MODEL-GEN-05",
-        "category": "Model Portal & Generation Isolation",
-        "description": "Full weight/param/LUT coverage check, corrupt publish SLVERR rejection, generation rollover, finite aperture SLVERR",
-        "rtl_files": ["rtl/kws/soc/abi2_kws_axi_top.sv", "rtl/kws/soc/kws_soc_identity_csr.sv"],
-        "testbenches": ["tb/v1/soc/str1_crv_cross_tb.sv", "tb/v1/soc/kws_soc_top_tb.sv"],
-        "sva_or_checkers": ["tb/v1/soc/str1_crv_cross_tb.sv"],
+        "req_id": "V3-MODEL-RAL-GEN-05",
+        "category": "CSR RAL, Model Portal, D08 Flush (B-02) & Generation Isolation",
+        "description": "Auto-generated UVM RAL hw_reset/bit_bash, finite aperture SLVERR sweep, corrupt publish rejection, B-02 flush model retention",
+        "rtl_files": ["rtl/kws/soc/abi2_kws_axi_top.sv", "rtl/kws/soc/kws_soc_identity_csr.sv", "rtl/kws/control/abi2_kws_csr.sv"],
+        "testbenches": ["tb/v3/str1_uvm/sequences/kws_v3_sequences.svh", "tb/v1/soc/str1_crv_cross_tb.sv", "tb/v1/soc/kws_soc_boundary_tb.sv"],
+        "sva_or_checkers": ["generated/uvm/kws_v3_uvm_ral_pkg.sv", "tb/v3/str1_uvm/env/kws_v3_protocol_checker.svh"],
         "status": "VERIFIED_RTL",
     },
     {
-        "req_id": "V3-FIFO49-CDC-06",
-        "category": "I2S 49-bit Async FIFO & Format",
-        "description": "49-bit {seq[15:0], channel, slot[31:0]} Gray-coded CDC FIFO, valid guard, 64-bit slot/sample accounting",
+        "req_id": "V3-FIFO49-B04-CDC-06",
+        "category": "B-04 Sync-Read BRAM + FWFT 49-bit Async FIFO & Format",
+        "description": "49-bit {seq[15:0], channel, slot[31:0]} sync-read RAM + 1-word FWFT Gray CDC FIFO, valid guard, 64-bit slot accounting",
         "rtl_files": ["rtl/kws/soc/kws_i2s_async_fifo.sv", "rtl/kws/soc/kws_pcm_format_adapter.sv"],
-        "testbenches": ["tb/v1/soc/kws_fifo_cdc_stress_tb.sv", "tb/v1/soc/str1_lifecycle_tb.sv"],
-        "sva_or_checkers": ["tb/v1/soc/sva/kws_str1_sva_binds.sv"],
-        "status": "VERIFIED_RTL_DYNAMIC_AND_FIFO_STATIC",
-    },
-    {
-        "req_id": "V3-PER-GATE-IRQ-07",
-        "category": "PER Root Clock Gating & Batch IRQ16",
-        "description": "SYS-I2S operation while PER root clock is CLOSED, CU WAIT_PER wake handshake, batch-10/timeout/tail/pressure IRQ16 + CPU WFI",
-        "rtl_files": ["rtl/kws/soc/kws_soc_ctrl_master.sv", "rtl/kws/control/abi2_kws_csr.sv"],
-        "testbenches": ["tb/v1/soc/str1_crv_cross_tb.sv", "tb/v1/soc/merge_r1/tb_per_gate_protocol.sv"],
+        "testbenches": ["tb/v3/directed/kws_v3_corner_closure_tb.sv", "tb/v1/soc/kws_fifo_cdc_stress_tb.sv", "tb/v1/soc/kws_fifo_cdc_boundary_tb.sv"],
         "sva_or_checkers": ["tb/v1/soc/sva/kws_str1_sva_binds.sv"],
         "status": "VERIFIED_RTL",
     },
     {
-        "req_id": "V3-QUIET-GATE-08",
-        "category": "Opt-in Quiet Template Gate & Restore",
-        "description": "Hysteresis threshold chatter, 50-frame tail countdown, sleep skip, 4839-cycle atomic SRAM+GAP restore",
-        "rtl_files": ["rtl/kws/stream/kws_quiet_frame_gate.sv", "rtl/kws/stream/kws_npu_stream_top.sv"],
-        "testbenches": ["tb/v1/soc/str1_crv_cross_tb.sv", "tb/v1/stream/kws_quiet_h51_stream_tb.sv"],
+        "req_id": "V3-RESOURCE-CTRL-07",
+        "category": "CU Resource Lifecycle, Reclaim Races & Step-29 Isolation (SCN-SUB-01)",
+        "description": "All 34 steps of kws_soc_resource_ctrl, CLAIM/RELEASE reclaim races, event FLUSH/SUBSCRIBE recovery, step-29 isolation",
+        "rtl_files": ["rtl/kws/soc/kws_soc_resource_ctrl.sv", "rtl/kws/soc/kws_soc_pcm_session.sv"],
+        "testbenches": ["tb/v3/directed/kws_v3_corner_closure_tb.sv", "tb/v3/str1_uvm/tests/kws_v3_tests.svh", "tb/v1/soc/kws_soc_resource_tb.sv"],
         "sva_or_checkers": ["tb/v1/soc/sva/kws_str1_sva_binds.sv"],
-        "status": "VERIFIED_RTL_MECHANISM_AWAITING_FINAL_MODEL",
+        "status": "VERIFIED_RTL",
+    },
+    {
+        "req_id": "V3-PER-GATE-IRQ-08",
+        "category": "PER Root Clock Gating, UART On-Demand Wake & Batch IRQ16",
+        "description": "SYS-I2S in PER CLOSED, CU WAIT_PER handshake, CPU wake UART0 print & re-close, CLOSING phase scan, batch-10/timeout/tail IRQ16",
+        "rtl_files": ["rtl/kws/soc/kws_soc_ctrl_master.sv", "rtl/kws/control/abi2_kws_csr.sv", "rtl/kws/soc/abi2_kws_axi_top.sv"],
+        "testbenches": ["tb/v3/str1_uvm/tests/kws_v3_tests.svh", "tb/v1/soc/merge_r1/tb_per_gate_protocol.sv", "tb/v1/soc/fullsoc/uart_wake_mon.svh"],
+        "sva_or_checkers": ["tb/v1/soc/sva/kws_str1_sva_binds.sv", "tb/v1/soc/fullsoc/per_gate_monitors.svh"],
+        "status": "VERIFIED_RTL",
+    },
+    {
+        "req_id": "V3-QUIET-VQ04-09",
+        "category": "VQ04 Quiet Template Gate, 4,839-Cycle Atomic Mid-Restore & CPU Confirm",
+        "description": "VQ04/PQ04 229-record sparse stream bit-exact check, 4,839-cycle restore mid-cancel/flush/fault recovery, R2 10-frame confirm",
+        "rtl_files": ["rtl/kws/stream/kws_quiet_frame_gate.sv", "rtl/kws/stream/kws_npu_stream_top.sv", "soc/pulp_npu_v2/rtl/pulpissimo/working_dir/npu_v1/rtl/v1/abi2_axi/abi2_kws_pulp_adapter.sv"],
+        "testbenches": ["tb/v3/str1_uvm/tests/kws_v3_tests.svh", "tb/v1/soc/str1_crv_cross_tb.sv", "tb/v1/stream/kws_quiet_frame_gate_tb.sv"],
+        "sva_or_checkers": ["tb/v1/soc/sva/kws_str1_sva_binds.sv", "sw/include/kws_command.h"],
+        "status": "VERIFIED_RTL",
+    },
+    {
+        "req_id": "V3-SOC-BOOT-GUARD-JTAG-10",
+        "category": "Full-SoC SPI Flash Cold Boot, Subword Access Guard & JTAG Diag CDC (B-03)",
+        "description": "No-JTAG QSPI Flash cold boot (99.4KB), active-output clock sweep, CPU subword L2 guard, dual-TAP JTAG diag & B-03 CDC fixes",
+        "rtl_files": ["soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/debug/jtag_diag_transport.v", "soc/pulp_npu_v2/rtl/pulp_soc/rtl/pulp_soc/soc_debug_controller.v", "soc/pulp_npu_v2/rtl/udma_uart/rtl/udma_uart_top.sv"],
+        "testbenches": ["tb/v1/soc/fullsoc/kws_boot_spi_flash.sv", "tb/v1/soc/fullsoc/soc_cpu_subword_guard_tb.sv", "tb/v1/soc/merge_r1/tb_jtag_diag.sv"],
+        "sva_or_checkers": ["tb/v1/soc/fullsoc/flash_kws_mon.svh", "tb/v1/soc/fullsoc/functional_coverage.svh"],
+        "status": "VERIFIED_RTL",
     },
 ]
 
@@ -108,11 +122,11 @@ def main() -> int:
     soc_spec = json.loads((root / "spec/soc/kws_stream_soc_v1.json").read_text(encoding="utf-8"))
     pkg_text = (root / "generated/soc/kws_soc_pkg.sv").read_text(encoding="utf-8")
 
-    # Audit that all error codes in spec/soc/kws_stream_soc_v1.json exist in generated pkg and are referenced in TBs
     error_codes = {k: v for k, v in soc_spec.get("errors", soc_spec.get("constants", {})).items() if k.startswith("ERR_")}
     tb_corpus = ""
-    for p in (root / "tb").rglob("*.sv"):
-        tb_corpus += p.read_text(encoding="utf-8", errors="replace") + "\n"
+    for ext in ("*.sv", "*.svh"):
+        for p in (root / "tb").rglob(ext):
+            tb_corpus += p.read_text(encoding="utf-8", errors="replace") + "\n"
 
     err_coverage = {}
     for err_name, err_val in sorted(error_codes.items()):
@@ -135,6 +149,7 @@ def main() -> int:
             "str1_schema_sha256": sha256_file(root / "spec/soc/kws_stream_soc_v1.json"),
             "str1_abi_version": hex(soc_spec["constants"]["STR1_SESSION_ABI_VERSION"]),
             "str1_record_bytes": soc_spec["constants"]["RECORD_BYTES"],
+            "supported_model_profiles": sorted(soc_spec.get("model_profiles", {}).keys()),
         },
         "requirement_count": len(verified_reqs),
         "all_files_present": True,

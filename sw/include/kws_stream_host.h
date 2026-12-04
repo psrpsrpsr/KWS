@@ -2,6 +2,7 @@
 #define KWS_STREAM_HOST_H
 
 #include "kws_soc_driver.h"
+#include "kws_command.h"
 
 /* This driver uses uncached/coherent shared L2, not cache-line flushes. CPU and
  * NPU fields occupy the same 64-byte control line. A write-back cache clean can
@@ -38,6 +39,7 @@ struct kws_stream_session {
     struct kws_stream_config config;
     uint32_t descriptor_address, task_id, task_sequence, consumer;
     enum kws_session_phase phase;
+    struct kws_command_state decoder;
 };
 struct kws_stream_record {
     uint32_t task_sequence, generation, window_end, flags;
@@ -67,6 +69,10 @@ int kws_stream_submit(struct kws_stream_session *, const struct kws_stream_host 
 int kws_stream_resolve_submit(struct kws_stream_session *);
 /* pop: 1 record copied and consumer published, 0 empty, negative host error. */
 int kws_stream_pop(struct kws_stream_session *, struct kws_stream_record *);
+/* Use a single foreground consumer. Call on batch, timeout and completion,
+ * until empty. A returned event carries its original confirmation frame. */
+struct kws_command_event { uint32_t label, window_end; };
+int kws_stream_next_command(struct kws_stream_session *, struct kws_command_event *);
 int kws_stream_stop(struct kws_stream_session *);
 int kws_stream_abort(struct kws_stream_session *);
 /* RECLAIM asks the resource manager to quiesce the NPU. Timeout does not mean

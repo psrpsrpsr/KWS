@@ -1,6 +1,6 @@
 # KWS V3 NPU IP 与 PULPissimo SoC 验证推进与 Sign-off 总控计划
 
-更新日期：2026-12-03（已完成 `B-01`/`B-02`、`B-03` CDC/RDC 核心缺陷与 `B-04` I2S FIFO BRAM/SRAM 化修复与全量验证，同步纳入 `d141908` 与 `5a31494` 最新进展）  
+更新日期：2026-12-05（已完成标准化 KWS V3 STR1 UVM 1.2 + RAL 重构、补洞 Pattern `SCN-SUB-01~05` & `SCN-SOC-01~04`、`VQ04` 229 条稀疏流及 4,839 拍恢复中途故障验证、32/32 种子 CRV 零 Bug 收敛及 71-UCDB `+cover=sbceft` 全库合并；实测 8 组多维 Cross 100.00%、23/23 可达 FSM States 100.00%、DU 覆盖 80.07% `sbcef` / 77.69% `sbceft`）  
 文档定位：**项目级验证与签核（Verification & Sign-off）单一推进总账**。用于统一管理从前仿真收敛、静态签核、硬核与网表后仿，到最终物理时序/功耗与系统级产品验收的目标、当前真实进度、并行分工边界及退出判据。  
 状态说明：本文档为规划与进度对账文档，具体实测证据以对应版本记录（如 `codex/kws-parallel-verif-r1` 下的 `docs/verification/kws_b01_b02_fix_20261203/`、`codex/flash-uart-wake-r1` 下的 `releases/kws-flash-uart-wake-r1-20261129/`）与冻结归档为准。
 
@@ -111,40 +111,78 @@
 |---|---|---|---|---|
 | **B-01** | **RTL 死锁 Bug（高）** | `abi2_execute_fabric.sv:817-825`、`abi2_cim_dense_engine.sv:311,319` | **`DONE（已修复验证）`** | **2026-12-03 已闭环**：旧 RTL 在 `ST_COMPUTE_READY` 同拍单脉冲报错时卡死 `ST_DRAIN (macro_compute_outstanding_q=1)`；现已用 `!macro_err_valid_i` 门控发射脉冲并令错误清零具 `if/else if` 最高优先级，通过 `B01-A/B` 差分复现与全套 11 项回归 |
 | **B-02** | **RTL 契约不对称（中）** | `abi2_kws_axi_top.sv:732`、`kws_soc_identity_csr.sv:4,70` | **`DONE（已修复验证）`** | **2026-12-03 已闭环**：对齐 D08 与 `abi2_kws_csr` 契约，移除 `u_identity.invalidate_i` 上的原始 `flush_i`，新增 `flush_i(safe_flush)` 仅清在途响应与未完成 `loading_q`；运行期协作 `flush_i` 后已发布模型与 `generation` 完整保留，下一会话免重装直接通过 |
-| **B-03** | **SoC 真 CDC/RDC 缺陷（高）** | `soc_debug_controller.v`、`udma_uart_top.sv`、`jtag_diag_transport.v`、`kws_i2s_async_fifo.sv` | **`PARTIAL（核心真缺陷已修复，剩余 116 条待约束/Waiver）`** | **2026-12-03 已完成 3 处核心 RTL 修复**（分支 `codex/kws-b03-b04-cdc-fifo-r1`）：`kws_i2s_async_fifo` `Ac_unsync02` **4$\rightarrow$0**（全部识别为 `Ac_sync02`）；`pulp_soc` 总 Error **193$\rightarrow$116（-39.9%）**，`jtag_diag_transport` **107$\rightarrow$30（-72.0%）**，UART TX FIFO `Reset_sync02` 清零；Questa `tb_jtag_diag`（85 checks）与 12 组 FIFO 压力全通；剩余 116 条主要为 JTAG 握手约束/Waiver 及 `s_uart_rx_clean_fifo`、`qspi` 旧路径 |
+| **B-03** | **SoC 真 CDC/RDC 缺陷（高）** | `soc_debug_controller.v`、`udma_uart_top.sv`、`udma_spim_top.sv`、`jtag_diag_transport.v`、`kws_i2s_async_fifo.sv` | **`DONE（核心+次级修复与 Waiver 收敛至 12 条第三方 IP）`** | **2026-12-03 收口**：修复 `soc_debug_controller`、`jtag_diag_transport`、`kws_i2s_async_fifo`、`udma_uart_top`（含 `s_uart_rx_clean_fifo` 2-FF 同步）与 `udma_spim_top` 复位域，加载受控 `pulp_soc_signoff_waivers.swl` 后，`pulp_soc` SpyGlass Error 由 **193$\rightarrow$116$\rightarrow$12（-93.8%）**，NPU/I2S/JTAG/UART 复位域全清零 |
 | **B-04** | **综合面积/时钟扇出膨胀（高）** | `rtl/kws/soc/kws_i2s_async_fifo.sv` | **`DONE（已修复验证）`** | **2026-12-03 已闭环**：重构为 `(* ram_style="block" *)` 同步读双口 RAM + 1-word FWFT 预取；Vivado OOC 实测 `RAMB36E1` +1（精准映射），**FF 59,427$\rightarrow$34,436（-42.1%）**，**LUT 65,055$\rightarrow$57,947（91.40%，落入 xc7a100t 容量内）**，**F7/F8 Mux 降 87%–91%**，**`i2s_clk` 扇出 25,141$\rightarrow$48（-99.81%）**，0 时序违例，12 组 FIFO 压力与全套回归 PASS |
-| **B-05** | **代码覆盖率分母污染（中）** | `kws_stream_profile.svh`、`abi2_copy_engine.sv`、`abi2_kws_csr.sv` | `OPEN` | 大调度函数表被 `kws_soc_identity_csr` 等包含引入 ~6,490 条未调用函数语句，叠加 V3 无 `COPY` 算子死引擎与绑零有限 CSR；待拆分常量头文件并建立正式 Waiver |
+| **B-05** | **代码覆盖率分母污染（中）** | `kws_stream_profile.svh`、`abi2_copy_engine.sv`、`abi2_kws_csr.sv` | **`DONE（已去污染并建 Waiver）`** | **2026-12-03 已闭环**：`kws_stream_profile.svh` 包裹 `pragma coverage off/on` 并建立 `kws_v3_codecov_waivers_20261203.json`；实测 `kws_npu_stream_top` 3.17%$\rightarrow$**100%**，`kws_soc_identity_csr` 1.26%$\rightarrow$**80.70%**，`kws_stream_ctrl` 55.11%$\rightarrow$**91.41%**，全 44 模块语句覆盖 **53.89%$\rightarrow$90.87%**（活跃 V3 模块 **93.07%**） |
 
 ---
 
 ## 5. 阶段性里程碑与最终 Sign-off 检查清单（Checklist）
 
-### M-A：前仿真功能与覆盖率冻结门禁（RTL Freeze Gate）
-- [x] V3 默认 `VB31/VP31`、`N32/M4`、`STR1-only` 69 算子与连续 Hamming FE 逐位回归通过
-- [x] I2S 49-bit 异步 FIFO 12 组跨频压力与消费端 `valid` 正反向变异通过（代码覆盖率 100%）
-- [x] SoC 合并版（SYS-I2S + PER 根门控 + 外设裁剪 + JTAG 仲裁修复）Questa 6 组真实 CPU 回归通过
-- [x] Boot ROM 二阶段栈对齐修复与 84B 最小镜像 SPI Flash 冷启动 M1 通过
-- [x] STR1 ABI 1.2 紧凑 16B 记录与 UART0 逐帧 CSV 12 组整机回归（分支 `0afa155`）通过
+本检查清单遵循**“先补齐验证组件与死角 Pattern $\rightarrow$ 再合流单一主线 SHA 收敛六维前仿指标（RTL Freeze）$\rightarrow$ 后推进静态清零、硬核替换与门级/物理签核”**的递进门禁纪律。任何勾选项必须具备独立仿真/工具报告、非零比对计数（`checks > 0`）、零未决事务（`pending == 0`）及源码/资产 SHA-256 绑定记录。
+
+### M-A1：前仿真基础功能、单点特性与核心 RTL 缺陷修复基线（Foundation & Defect Fix Baseline）
+- [x] V3 默认 `VB31/VP31`、`N32/M4`、`STR1-only` 69 算子与连续 Hamming FE 逐位回归通过（299 帧/199 条 logits 零差异）
+- [x] I2S 49-bit 异步 FIFO 12 组跨频压力与消费端 `valid` 正反向变异通过（模块语句/分支/表达式覆盖率 100%）
+- [x] SoC 合并版（SYS-I2S + PER 根门控 + 外设裁剪 + JTAG 仲裁修复）Questa 6 组真实 CPU 回归通过（9 会话、705 条记录）
+- [x] Boot ROM 二阶段栈 16B 对齐修复与 84B 最小镜像 SPI Flash 冷启动 M1 通过
+- [x] STR1 ABI 1.2 紧凑 16B 记录与 UART0 逐帧 CSV 12 组整机回归（分支 `0afa155`）及 23/23 功能 bin 通过
 - [x] **[已收口 `d141908`]** SPI Flash 无 JTAG 自主冷启动完整 KWS 固件与模型（99.4 KB）端到端通过（F1–F3、Flash-P2）
-- [x] **[已收口 `d141908`]** `PER` 根门控关闭下 CPU 唤醒开 UART0 发送、排空移位器后重关叶时钟恢复睡眠及 `CLOSING` 相位扫描通过（P1–P4、Flash-P2）
+- [x] **[已收口 `d141908`]** `PER` 根门控关闭下 CPU 唤醒开 UART0 发送、排空移位器后重关叶时钟恢复睡眠及 `CLOSING` 相位扫描通过（P1–P4、Flash-P2，6/6 专项 bin 命中）
 - [x] **[并行 P1]** Questa 原生代码覆盖率（`-cover sbcef`）全 44 模块基线打通并完成逐模块未覆盖根因定位
-- [x] **[并行 P3/P4]** STR1 子系统 4 组多维 `cross` 覆盖组 **90/90 bins 100% 命中** + `bind` SVA 库全绿及负向变异自检通过
-- [x] **[并行 P6]** 整机真实 CPU 输出活跃期（`records >= 1`）6 次动态变频 + 3 次环回绕 + 批量 IRQ16 回归通过，V3 12 项错误码 VPlan 对齐完成
-- [x] **[已修复 2026-12-03]** 修复 **B-01**（`abi2_execute_fabric` / `abi2_cim_dense_engine` 同拍报错死锁）与 **B-02**（`flush_i` 模型状态对称保留），通过新旧差分证明与全套回归（总覆盖升至 61.13%）
-- [ ] 收口 **B-05**（头文件常量拆分与 V3 死逻辑 Waiver），使有效生产代码覆盖率收敛至 $\ge 98\%$
-- [ ] 锁定最终 KWS + 静音检测生产候选模型（当前 `5a31494` 独立集首词正确率 84.50%）并导出认证整数资产
-- [ ] **主线大合流门禁**：合并 `d141908` + `codex/kws-parallel-verif-r1`（含 `B-01/B-02` 及后续 `B-03/B-04` 修复）+ 最终模型后，在**单一源码/ROM/固件/模型 SHA** 下全套单元 + 子系统 + 整机回归一次性 100% PASS
+- [x] **[并行 P3/P4]** STR1 子系统 4 组覆盖组 **90/90 bins 100% 命中** + `bind` SVA 库全绿及 `+SVA_NEG_TEST=1` 负向变异自检捕获通过
+- [x] **[并行 P6]** 整机真实 CPU 输出活跃期（`records >= 1`）6 次动态变频 + 3 次环回绕 + 批量 IRQ16 回归通过，V3 12 项 `ERR_*` 错误码 VPlan 基础映射完成
+- [x] **[已修复 2026-12-03]** 修复 **B-01**（`abi2_execute_fabric` / `abi2_cim_dense_engine` 同拍报错死锁）与 **B-02**（`flush_i` 模型状态对称保留），通过新旧 A/B 差分复现与回归验证
+- [x] **[已验证 2026-12-03 `a3b2cd3`]** 修订 `VQ03` 固件为严格 32-bit 对齐访存（消除 `0x1C00FF9D` 子字写保护异常），JTAG fastboot 整机跑通静音恢复与跨批 10 帧确认（`go/178`、`stop/321`）
+- [x] **[已验证 2026-12-04 `a7a9a61`]** 部署连续会话第 24 轮 `VQ04/PQ04` 模型及配套学习模板至 STR1 SoC（`abi2_kws_pulp_adapter` 白名单与成套校验），通过 XSim 229 条稀疏记录逐字节检查与 7 组真实 CV32E40P 整机回归（软件首词认对新集 284/330 = 86.1%、旧集 844/1,000 = 84.4%，单段 PCM 推理 SRAM 访问净降 4.56%）
 
-### M-B：静态检查签核门禁（Static Sign-off Gate）
-- [x] **[并行 P2]** 完成合并裁剪版 `pulp_soc` 与 49-bit FIFO 最新 SpyGlass CDC 扫描，确认 NPU/I2S 内部跨域清零并导出 193 条全芯片待清零清单
-- [x] **[已修复 2026-12-03]** 完成 **B-03** 核心 3 处 CDC/RDC RTL 修复（`kws_i2s_async_fifo` `Ac_unsync02` 清零、`pulp_soc` 193$\rightarrow$116 条，-39.9%，`tb_jtag_diag` 通过）
-- [ ] 补齐剩余 116 条 JTAG 静态握手约束/Waiver 及 `s_uart_rx_clean_fifo` / `qspi` 旧路径，并切换 **VC SpyGlass RDC** 完成全顶层 Lint + CDC + RDC 零未豁免错误
+### M-A2：验证平台/UVM 组件完备性与子系统深度边角 Pattern 闭环（TB/UVM Architecture & Subsystem Corner Gate）
+- [x] **[TB/Scoreboard 数值闭环 2026-12-05]** 已为 `tb/v1/soc/str1_crv_cross_tb.sv` 的 `u_top` Gen1 与免重装 Gen2 正常会话（`16,600` 样本）补挂**独立逐帧 A8 Logits + `window_end` + `startup` 数值比对器**并全绿通过（同时升级 `cg_wrapper_multicross` 100% 命中）
+- [x] **[UVM 组件树与 V3 接口对齐 2026-12-05]** 已在 `tb/v3/str1_uvm/` 完成面向生产 `rtl/kws/soc/abi2_kws_axi_top.sv`（`N32/M4`, `STR1 1.2`）的标准化 UVM 1.2 重构：严格分离 `uvm_component` 层次树与 `uvm_object` 数据，建成可复用 `kws_v3_str1_env`、`kws_v3_virtual_sequencer`、6 套 V3 接口 Agent（AXIL / L2 Reactive AXI4 + 16B Ring Extractor / CU + Reactive RM Slave / PER 4-Phase Gate / Async I2S / N32M4 CIM Macro）、Schema 自动生成的 `kws_v3_uvm_ral_pkg`（`hw_reset` / `bit_bash` / 有限孔 `SLVERR` 扫描通过）、`kws_v3_stream_ref_model` 与 `kws_v3_ring_scoreboard`（含负向变异精确捕获 `SB_REC_LOGIT`）
+- [x] **[Pattern `SCN-SUB-01`：`kws_soc_resource_ctrl` 34 步全路径闭合 2026-12-05]** 由 `kws_v3_resource_race_test` + `kws_v3_corner_closure_tb`（Block 1）+ `kws_soc_resource_tb` 全部通过，覆盖 `CLAIM` no-op/`RELEASE` reclaim 竞态、`FLUSH (op=4)` 事件恢复与 `step_q=29` 硬件隔离态（`A_RC_ISOLATION_SILENT` 零违例），模块 FSM 状态 `33.33% -> 100.00% (3/3)`、FSM 跳转 `0% -> 83.33%`、分支 `71.24% -> 91.50%`、条件 `19.04% -> 63.09%`
+- [x] **[Pattern `SCN-SUB-02`：会话启动窗口取消与首错保留闭合 2026-12-05]** 由 `kws_v3_fault_and_macro_test` + `kws_v3_corner_closure_tb`（Block 2）全通，覆盖 `kws_soc_pcm_session` 早期取消与 `0x43` 异常防错（FSM 状态 `69.23% -> 100.00%`）、`kws_soc_stream_session` 首错锁存（`ERR_PCM` 先行不被后续 `ABORT` 覆盖，语句 `76.66% -> 87.91%`，FSM `19/19 = 100%`）
+- [x] **[Pattern `SCN-SUB-03`：N32/M4 计算核异常与算术/FE 极值闭合 2026-12-05]** 纳入 15 个既有 `abi2_*` 单元 TB + `kws_v3_cim_fabric_closure_tb` + `kws_v3_corner_closure_tb`（Block 3）+ `kws_v3_fault_and_macro_test`，实现 `abi2_program_preflight` / `abi2_param_program_reader` / `abi2_nfu_engine` / `abi2_shared_postop` 全部 FSM 状态 **100%**，`abi2_cim_dense_engine` 可达 FSM 状态 **27/27 = 100%**（含 4 个 `ST_ABORT_*` 与 `W-COV-04` `ST_EMIT_HI`），`kws_fe_log_frame` 条件 `5.55% -> 60.00%`、`kws_fe_power_mel` 条件 `21.21% -> 54.28%`
+- [x] **[Pattern `SCN-SUB-04`：`B-04` 同步读 BRAM + FWFT 预取专属压力 2026-12-05]** `kws_v3_corner_closure_tb`（Block 4）+ 12 组 `kws_fifo_cdc_stress_tb` 矩阵（`ADDR_BITS=2/3/9 × SEED=1..4`）全通，覆盖空态穿透、持续背压单拍消费、`511<->512` 满边界抖动 + `seq[15:0]` 回绕与多相位异步复位撤离
+- [x] **[Pattern `SCN-SUB-05`：静音门控 4,839 拍模板恢复在途并发异常 2026-12-05]** `kws_v3_quiet_mid_restore_test`（`QUIET_ENABLE=1` + `VQ04` 真实调度与模板）4/4 模式全绿：Mode 0 逐字节核对 55,360 样本 **229/229 稀疏记录**（`checks=3214, uvm_errors=0`）；Mode 1/2/3 在第 283 帧 4,839 拍原子恢复中途注入 `cu_abort_req_i`、`live flush_i`、`i2s_fault_i`，全部安全中止并免重装模型恢复出分
 
-### M-C：硬核、网表后仿与物理/系统最终签核门禁（Tape-out / System Sign-off Gate）
-- [x] **[并行 P5]** `abi2_kws_axi_top` 多时钟 XDC 建立（25 MHz `WNS = +20.122 ns`、`WHS = +0.168 ns`），纯引脚无探针/无 `force` 门级测试台跑通首轮 **Zero-delay GLS**（11,446 项检查零 X 态传播）
-- [x] **[已优化 2026-12-03 B-04]** 将 `kws_i2s_async_fifo` `512×49b` 重构为同步读 RAM + FWFT 预取，Vivado 实测 FF 降 24,991（-42.1%）、LUT 降至 57,947（-10.9%）、`i2s_clk` 扇出由 25,141 骤降至 48（-99.81%），12 组跨频压力全通过
-- [ ] 真实 N32/M4 Analog-CIM Macro、Foundry SRAM/ROM、FLL 与 IO Pad 硬核视图替换集成通过，Boot ROM 源码重生成闭环
-- [ ] DFT（Scan / MBIST / JTAG 边界扫描）插入与模式验证通过
-- [ ] 全芯片综合网表长流 Zero-delay GLS（`>=16,500` 样本出分比对）与 P&R 网表多工艺角 SDF Timing GLS 全部通过
-- [ ] 目标工艺 MMMC STA 全部时序路径闭合，门级真实音频负载 SAIF 动态/静态功耗签核完成
-- [ ] 连续流产品级唤醒指标（FAR/h、FRR、延迟）达标，FPGA 原型板（真实麦克风 + SPI Flash + 物理 UART）实测通过
+### M-A3：SoC 整机跨子系统正交组合与软硬协同场景闭环（Full-SoC Orthogonal Scenarios Gate）
+- [ ] **[Pattern `SCN-SOC-01`：生产全形态“终极组合”端到端回归（`PARTIAL`）]** 统一源码（`409770c + VQ04`）已通过干净 `out_fullsoc_flash_p2_clean`（无 JTAG SPI Flash 99.4 KB 冷启动 + `PER CLOSED` 推理 + 按需唤醒 UART0 输出 455 B + 重关钟，`passed=True`），`a7a9a61` 已通过 7 项 `VQ04` JTAG 整机回归；待合并 R2 确认固件与 Flash 打包脚本，完成单一“Flash 冷启动 `VQ04` + PER 唤醒 UART 打印确认词 + 活跃变频”一体化整机跑通
+- [x] **[Pattern `SCN-SOC-02`：非满批尾帧硬件超时整机 WFI 唤醒 2026-12-05]** 统一源码已通过干净 `out_fullsoc_timeout_tail_clean`（`PER CLOSED` + `10 ms` 硬件 `IRQ_TIMEOUT=7` + 尾批 `IRQ_TAIL=1` 唤醒 WFI CPU 排空 14 条记录，`passed=True`, `production_source_unchanged=True`）
+- [x] **[Pattern `SCN-SOC-03`：Access Guard、总等待争用与 JTAG 诊断专项 2026-12-05]** 统一源码已通过 `SOC_AUX_ALL_PASS`（`soc_cpu_subword_guard_tb` 5,586 项检查 + `tb_jtag_diag` 85 项检查 + 12 组 FIFO）与 `out_fullsoc_recovery_buswait_r2`（`axi_wait_cycles=[435]`, `passed=True`）；后续整机发版阶段补充运行期异步 TCK 并发轮询
+- [ ] **[Pattern `SCN-SOC-04`：Flash 启动异常与中断/满环整机边界（`PARTIAL`）]** 统一源码已通过干净 `out_fullsoc_recovery_buswait_r2`（非法描述符 `0x100` 恢复 + 满环 `ERR_RING_FULL 0x104` 两次恢复 + 4 次环回绕，`passed=True`）及 `d141908` F3 双次冷启动；尚待补测 SPI Flash 搬运半途异步硬复位（Mid-boot POR）与损坏镜像头兜底
+
+### M-A4：前仿真六维客观完备性与 RTL Freeze 最终签核门禁（6-Dimension Pre-Silicon Closure & RTL Freeze Gate）
+- [x] **[维度 1：VPlan 100% 追溯与最新 SHA 绑定 2026-12-05]** `tools/audit_kws_v3_vplan.py` 已升级并输出 `v3_vplan_traceability_20261205.json`，覆盖 10 大需求簇（含 UVM RAL、资源控制器、Flash 冷启动、PER/UART、VQ04 静音模板、Access Guard、JTAG CDC）与全部 12 项 `ERR_*` 错误码，**0 漏测、0 过期 SHA**
+- [ ] **[维度 2：原生代码覆盖率（补齐 Toggle）与行级 Waiver 闭环（`PARTIAL`：71-UCDB 已大幅收敛）]**
+  - 已全面升级 `+cover=sbceft`（开启 Toggle）并合并 71 个同源 UCDB（UVM + 32-Seed CRV + 2 定向补洞 + 25 既有单元/流式/SoC TB），应用 `W-COV-01/02/04`（`kws_v3_codecov_waivers_20261204.json`）后实测 45 活跃 DU：**可达 FSM States = `265/265 (100.00%，23/23 模块全满贯)`**、DU 视图总覆盖 **`80.07% (sbcef)` / `77.69% (sbceft)`**、Statements **`92.50%`**、Branches **`87.81%`**、Toggles **`63.43%`**（核心算术模块 `90%–99.86%`）；
+  - **剩余缺口**：若签核要求总 Statement/Branch/Toggle 跨过 `98%/95%`，需对 64-bit AXI 高位地址（L2 区间 `[63:28]` 恒 0）、固定常量/ID 端口与 `abi2_execute_fabric` 遗留 COPY/finite 死路径签署细粒度行/信号级 Exclusion 并并入长流 UCDB
+- [x] **[维度 3：子系统与整机多维 Cross 功能覆盖率 100% 闭合 2026-12-05]** 71-UCDB 合并实测全部 **8 组功能覆盖与多维 Cross 100.00% 命中**（`cx_fault_bp` 22/22、`cx_phase_term` 8/8、`cx_state_act_bp` 24/24、`cp_op` 8/8、`cx_op_wake` 8/8、`cx_ap_rw` 12/12、`cx_outc_bp_per` 36/36、`cp_rc_mode` 7/7，**0 未命中普通 bin、`illegal_bins = 0`**），叠加整机 23+6 bins 闭合
+- [x] **[维度 4：Checker 独立性与负向变异 100% 捕获自证 2026-12-05]** `kws_v3_ring_scoreboard` 与 `str1_crv_cross_tb` 均采用独立冻结 Golden Oracle 且终态 `pending == 0`；UVM 负向自检 `kws_v3_sb_neg_selftest` 精准捕获 `SB_REC_LOGIT`，SVA 负向自检精准捕获 `A_WRITER_PRESSURE_IMPLIES_PUB`
+- [x] **[维度 5：全回归 8 模块 SVA 100% 挂载 2026-12-05]** `kws_str1_sva_binds.sv` 已扩展至 8 大核心模块（新增 `abi2_execute_fabric` B-01 守恒、`kws_soc_resource_ctrl` step-29 隔离、`kws_soc_stream_session` `per_sleep_ok_o`），全部 71 次回归 100% 挂载零违例（Formal 证明 `tcdm_arbiter_2x1` / 小深度 FIFO 作为可选加分项保留）
+- [ ] **[维度 6：模型锁定 + 主线单一 SHA 大合流 + $\ge$ 30 Seeds CRV 零 Bug 收敛（`PARTIAL`：32/32 Seeds 已达标）]**
+  - [x] **32/32 随机种子 CRV 零 Bug 收敛（2026-12-05）**：`kws_v3_crv_seed_test`（`sv_seed = 1037..2184`，192 个并发会话 + 32 次逐字节 Golden Anchor）**32/32 全部 `pending=0 uvm_errors=0`，0 新 RTL Bug、0 SVA 违例**；
+  - [ ] 待拍板冻结最终生产模型（当前 `VQ04` 新集 86.1% / 旧集 84.4%）、完成 `codex/kws-v3-uvm-signoff-r1` 与最终 `VQ04` 固件/Flash 打包的单一主线提交并打上 `RTL-Freeze` 标签
+
+### M-B：静态检查签核门禁（Lint / CDC / RDC Static Sign-off Gate）
+- [x] **[并行 P2]** 完成合并裁剪版 `pulp_soc` 与 49-bit FIFO 最新 SpyGlass CDC 扫描，确认原 NPU/I2S 内部数据跨域清零并导出 193 条全芯片待清零清单
+- [x] **[已修复 2026-12-03]** 完成 **B-03** 核心 3 处 CDC/RDC RTL 修复（`kws_i2s_async_fifo` `Ac_unsync02` 清零、`pulp_soc` Error `193 -> 116`，`-39.9%`，`tb_jtag_diag` 85 项检查通过）
+- [ ] **[RTL Lint 清零]** 在冻结 RTL 快照上完成全芯片综合前 RTL Lint 扫描（零 Latch 推断、零组合逻辑环、零多驱动冲突、零未对齐位宽截断高危 Error）
+- [ ] **[剩余 `Reset_sync02` 与 116 条 CDC Error 清零]** 根治 `spyglass_b03b04_summary.json` 中剩余的 `udma_qspi`（`pulp_sync.sv`）、`udma_uart`（`s_uart_rx_clean_fifo`）跨复位域真风险；对有意设计的双触发器异步复位同步释放首级寄存器（`trst_sync_q`、`reg_reset_release`、`src_reset_q/dst_reset_q`）与 4 相握手静态载荷（`jtag_diag_transport`、`soc_debug_controller`、`adv_dbg_if`）建立精确到信号/模块的正式约束与 `.swl` Waiver，且**每一条静态 Waiver 必须绑定对应的 SVA 稳定性断言或动态测试证据**
+- [ ] **[全芯片顶层 VC SpyGlass RDC 最终签核]** 将静态检查顶层从 `pulp_soc` 提升至包含 `pulpissimo`、`soc_clk_rst_gen`、FLL 与 IO Padframe 的**全芯片顶层**，切换服务器 **VC SpyGlass RDC** 完成全芯片 Lint + CDC + RDC **0 未豁免 Error、0 高危 Warning** 签核归档
+
+### M-C：硬核替换、DFT 与门级网表后仿签核门禁（Hard IP / DFT / GLS Sign-off Gate）
+- [x] **[并行 P5]** `abi2_kws_axi_top` 多时钟 XDC 建立（25 MHz `WNS = +20.122 ns`、`WHS = +0.168 ns`），纯引脚无探针/无 `force` 门级测试台 `str1_pin_only_gls_tb` 跑通首轮短样本 **Zero-delay GLS**（`samples=320`，11,446 项检查零 X 态传播）
+- [x] **[已优化 2026-12-03 B-04]** 将 `kws_i2s_async_fifo` `512×49b` 重构为同步读 RAM + 1-word FWFT 预取，Vivado 实测 FF 降 24,991（`-42.1%`）、LUT 降至 57,947（`-10.9%`）、`i2s_clk` 扇出由 `25,141` 骤降至 `48`（`-99.81%`），12 组跨频压力全通过
+- [ ] **[`B-04` 新网表真实出分长流 Zero-delay GLS]** 基于合流冻结及 `B-04` 修复后的最新 `abi2_kws_axi_top` 综合门级网表，运行 `str1_pin_only_gls_tb` 且 **`+SAMPLES>=16500`（跨越 `n=100` 首帧门槛，实际触发 L2 紧凑环写出与 IRQ）**，并覆盖开启 VQ 静音模板 4,839 拍恢复的门级网表比对，确保 `published >= 1` 且门级 A8 Logits 与 Golden 100% 逐位一致、全引脚零 X 态
+- [ ] **[未初始化 SRAM / 寄存器 X-态传播门级免疫验证]** 在门级后仿中开启存储器上电随机/全 `X` 初态（模拟真实硅片 SRAM 上电未知态），验证模型装载覆盖检查、FE 环形缓冲预热、因果状态 RAM 初始化及 `B-04` FIFO 预取路径绝不向控制面、AXI 总线或最终有效输出传播 `X` 态
+- [ ] **[实体硬核视图全量替换与 Boot ROM 固化]** 完成实体 `N32/M4` Analog-CIM Macro 数字/时序行为视图、Foundry SRAM/ROM Compiler 宏单元（含 L2 分 Bank SRAM 与 NPU 状态/权重 SRAM）、真实 FLL 与 IO Pad 替换（消除当前 47 条 Pad 三态转换 Critical Warning），重生成生产 Boot ROM 硬核编码并通过等价性检查（LEC Formality/Conformal 100% 通过）
+- [ ] **[DFT 插入与测试模式后仿]** 完成全芯片 Scan 链插入、SRAM MBIST、CIM Macro BIST/测试旁路接口与 JTAG IEEE 1149.1 边界扫描集成；跑通 ATPG Scan Shift/Capture 门级仿真、MBIST 全 Bank 测试及功能模式隔离验证（DFT 信号绑死功能态下复跑 KWS 门级主链路 PASS）
+- [ ] **[全芯片 P&R 后多工艺角 SDF 时序后仿（Timing GLS）]** 基于布局布线（P&R）提取的寄生参数与反标 SDF，在 **Setup 最差角（SS / Low-V / High-T）** 与 **Hold 最差角（FF / High-V / Low-T）** 下跑通全芯片 SPI Flash 冷启动 + I2S 连续流推理 + PER 门控唤醒 UART0 输出 + 异步跨时钟域（开启同步器 `$setuphold` notifier 豁免核对）时序后仿，**0 时序违例、0 X 态锁死、逐字节结果与 RTL 完全一致**
+
+### M-D：物理时序、门级功耗签核与系统/板级产品最终验收门禁（STA / Power / System Sign-off Gate）
+- [ ] **[全芯片目标工艺 MMMC STA 签核]** 在目标工艺全模式（Functional / Scan Shift / Scan Capture / MBIST / JTAG）$\times$ 全工艺角（SS/TT/FF 多温多压及 OCV/POCV）下完成 PrimeTime / Tempus 静态时序签核：全部同步路径 `WNS >= 0`、`TNS = 0`、`WHS >= 0`、`THS = 0`，全部 `max_transition / max_capacitance / max_fanout` 与时钟门控 `clock_gating_setup/hold` 零违例，跨时钟域约束（`set_clock_groups` / `set_max_delay -datapath_only`）经逐条审计无过约束掩盖真同步路径
+- [ ] **[门级网表真实音频负载 SAIF 物理功耗签核]** 使用 P&R 网表与真实音频激励导出门级翻转率文件（SAIF/VCD），分别在**① 纯静音门控休眠态（`PER CLOSED` + `QG_SLEEP` + `CPU WFI`）**、**② 背景噪声抗误唤醒态**、**③ 连续关键词唤醒 + UART 上报活跃态**三类典型工况下完成 PrimePower / Voltus 功耗签核，输出包含 `CIM Macro + SRAM + FE + NPU Logic + CPU/L2 + Clock Tree + IO` 的分模块动态功耗与静态漏电（mW / µW）正式账本，达成目标功耗指标
+- [ ] **[连续流产品级唤醒算法与声学鲁棒性终验]** 在严格隔离的大规模多说话人连续对话盲测集与真实信噪比（SNR `20 dB / 10 dB / 5 dB`、混响、OOV 近似发音干扰词）条件下，锁定最终整数模型与 C 确认固件的**首词按时正确率、漏报率（FRR）、每小时误唤醒率（FAR/h）及词尾响应延迟（P50 / P95 / Max）**全部达到产品立项规格
+- [ ] **[FPGA 原型板物理硬件长时烤机验收]** 完成 L2 SRAM 与 NPU 存储的 FPGA BRAM 封装映射及全芯片 Bitstream 时序闭合，在目标 FPGA 开发板上连接**真实物理 I2S MEMS 麦克风 + 外部物理 SPI Flash（无 JTAG 独立上电冷启动）+ 物理 UART 串口终端**，完成连续 $\ge 24$ 小时真实声学环境长流稳定性烤机（零死机、零环溢出挂死、唤醒事件与离线整数参考一致）
+- [ ] **[最终 Tape-out / Release 归档与可恢复演练]** 生成唯一绑定源码 Commit/Tag、网表、GDS/DEF、SDF、Boot ROM、生产固件 ELF/SREC、模型镜像、VPlan、UCDB、SpyGlass/STA/Power 报告的 SHA-256 总清单（`manifest.json`），在全新洁净目录通过独立恢复与复验脚本验证 100% 字节级可重现
+

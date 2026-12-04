@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "date": "2026-12-05",
+  "branch": "codex/kws-v3-uvm-signoff-r1",
+  "purpose": "Formal structural code-coverage waiver manifest for KWS V3 (VB31/VQ04, N32/M4, STR1-only) pre-silicon sign-off.",
+  "waivers": [
+    {
+      "waiver_id": "W-COV-01",
+      "design_unit": "work.abi2_copy_engine",
+      "scope": "Entire module (statements, branches, conditions, expressions, FSM, toggles)",
+      "reason": "V3 VB31/VQ04 69-op schedule contains 19 CIM + 50 NFU descriptors and 0 COPY descriptors (ROUTE_COPY is unreachable in V3 STR1-only production image).",
+      "verification_fallback": "Historical unit test tb/v1/unit/abi2_copy_engine_tb.sv covers the module independently when COPY ops are enabled."
+    },
+    {
+      "waiver_id": "W-COV-02",
+      "design_unit": "work.abi2_kws_csr",
+      "scope": "Legacy finite-job descriptor staging, finite DMA completion/error status, and finite START branches",
+      "reason": "In V3 STR1-only production wrapper (abi2_kws_axi_top.sv lines 632-670), legacy finite core/DMA/descriptor ports are permanently tied off to 0/SLVERR; finite aperture accesses are rejected by cfg_blocked before reaching u_csr.",
+      "verification_fallback": "Finite-mode rejection (SLVERR) is verified in kws_v3_ral_and_e2e_test (UVM RAL sweep) and str1_crv_cross_tb; full finite CSR behavior was verified in V2 UVM 129-bin closure."
+    },
+    {
+      "waiver_id": "W-COV-03",
+      "design_unit": "work.kws_stream_profile.svh",
+      "scope": "Generated schedule lookup functions inside generated/stream/kws_stream_*_schedule.svh",
+      "reason": "Schedule ROM lookup functions (~3,300 statements) are static model-topology tables included into kws_soc_identity_csr, kws_npu_stream_top, and kws_stream_ctrl; wrapped with pragma coverage off so Questa measures active RTL logic rather than uncalled ROM table entries.",
+      "verification_fallback": "All 69 descriptors and 70 tensor schedule entries are bit-exact verified by tools/kws_stream_reference.py and continuous PCM RTL simulations (VB31 199-record + VQ04 229-record)."
+    },
+    {
+      "waiver_id": "W-COV-04",
+      "design_unit": "work.abi2_cim_dense_engine",
+      "scope": "FSM state ST_EMIT_HI and transitions into/out of ST_EMIT_HI",
+      "reason": "Under V3 production hardware profile KWS_MACRO_PROFILE_N32_M4 (CIM_M == 4), each compute emits exactly one 4-lane packet via ST_EMIT_LO; ST_EMIT_HI is only entered under N64/M8 (CIM_M == 8) to emit the upper 4 lanes.",
+      "verification_fallback": "All 27/27 reachable FSM states under N32/M4 (including ST_ABORT_WEIGHT/SPAD/PROGRAM/COMPUTE and B-01 same-cycle error drain) are 100% hit in kws_v3_cim_fabric_closure_tb + kws_v3_str1_uvm."
+    }
+  ]
+}

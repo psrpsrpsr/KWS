@@ -1,0 +1,17 @@
+QuestaSim-64 vcover 2021.4_2 Coverage Utility 2021.12 Dec  4 2021
+Start time: 01:13:21 on Dec 05,2026
+vcover report -summary -code sbcef /share/home/xxypro/xyxue/Members/srpeng/kws_v3_uvm_signoff_20261204/out_final_merge/v3_signoff_waived_merged.ucdb 
+Coverage Report Totals BY INSTANCES: Number of Instances 290
+
+    Enabled Coverage              Bins      Hits    Misses    Weight  Coverage
+    ----------------              ----      ----    ------    ------  --------
+    Branches                     12803      9704      3099         1    75.79%
+    Conditions                    5630      2310      3320         1    41.03%
+    Expressions                   7344      4341      3003         1    59.10%
+    FSM States                    1202      1117        85         1    92.92%
+    FSM Transitions               2862      1404      1458         1    49.05%
+    Statements                   20871     17636      3235         1    84.50%
+Total coverage (filtered view): 67.06%
+
+End time: 01:13:21 on Dec 05,2026, Elapsed time: 0:00:00
+Errors: 0, Warnings: 0

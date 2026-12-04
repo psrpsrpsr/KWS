@@ -292,6 +292,74 @@ module kws_quiet_frame_gate_sva #(
     else $fatal(1, "SVA_FAIL A_QG_FIFO_BOUND");
 endmodule
 
+// 6. Execute Fabric B-01 regression guard: macro_err_valid_i MUST clear outstanding
+//    flags on the next cycle with higher priority than issue pulses, preventing ST_DRAIN deadlock.
+module abi2_execute_fabric_sva (
+  input logic clk_i,
+  input logic rst_ni,
+  input logic flush_i,
+  input logic hard_flush_i,
+  input logic macro_err_valid_i,
+  input logic macro_compute_outstanding_q,
+  input logic macro_program_outstanding_q,
+  input logic [2:0] state_q
+);
+  localparam logic [2:0] ST_IDLE = 3'd0;
+
+  property p_macro_err_clears_compute_out;
+    @(posedge clk_i) disable iff (!rst_ni || flush_i || hard_flush_i)
+    macro_err_valid_i |=> (!macro_compute_outstanding_q && !macro_program_outstanding_q);
+  endproperty
+  A_FAB_MACRO_ERR_CLEARS_OUT: assert property (p_macro_err_clears_compute_out)
+    else $fatal(1, "SVA_FAIL A_FAB_MACRO_ERR_CLEARS_OUT");
+
+  property p_idle_no_macro_outstanding;
+    @(posedge clk_i) disable iff (!rst_ni || flush_i || hard_flush_i)
+    (state_q == ST_IDLE) |-> (!macro_compute_outstanding_q && !macro_program_outstanding_q);
+  endproperty
+  A_FAB_IDLE_NO_OUTSTANDING: assert property (p_idle_no_macro_outstanding)
+    else $fatal(1, "SVA_FAIL A_FAB_IDLE_NO_OUTSTANDING");
+endmodule
+
+// 7. Resource Controller Isolation Guard: in step_q==29 (hardware isolation after side-effect bus error),
+//    controller must NEVER issue further control bus requests or fabricate done_o/ACK.
+module kws_soc_resource_ctrl_sva (
+  input logic clk_i,
+  input logic rst_ni,
+  input logic [5:0] step_q,
+  input logic req_valid_o,
+  input logic done_o,
+  input logic [31:0] error_o
+);
+  property p_iso_silent;
+    @(posedge clk_i) disable iff (!rst_ni)
+    (step_q == 6'd29) |-> (!req_valid_o && !done_o && error_o != 32'd0);
+  endproperty
+  A_RC_ISOLATION_SILENT: assert property (p_iso_silent)
+    else $fatal(1, "SVA_FAIL A_RC_ISOLATION_SILENT");
+endmodule
+
+// 8. Stream Session PER Sleep Permission Guard: per_sleep_ok_o must NEVER assert during
+//    cancellation, fault, or non-RUN lifecycle phases.
+module kws_soc_stream_session_sva (
+  input logic clk_i,
+  input logic rst_ni,
+  input logic [4:0] state_q,
+  input logic abort_i,
+  input logic quiesce_i,
+  input logic soc_fault_i,
+  input logic per_sleep_ok_o
+);
+  localparam logic [4:0] ST_RUN = 5'd12;
+
+  property p_per_sleep_only_safe_run;
+    @(posedge clk_i) disable iff (!rst_ni)
+    per_sleep_ok_o |-> (state_q == ST_RUN && !abort_i && !quiesce_i && !soc_fault_i);
+  endproperty
+  A_SESS_PER_SLEEP_SAFE: assert property (p_per_sleep_only_safe_run)
+    else $fatal(1, "SVA_FAIL A_SESS_PER_SLEEP_SAFE");
+endmodule
+
 module kws_str1_sva_binds;
   bind kws_stream_result_writer kws_stream_result_writer_sva #(.FIFO_BITS(FIFO_BITS)) u_kws_writer_sva (
     .clk_i(clk_i),
@@ -381,5 +449,35 @@ module kws_str1_sva_binds;
     .output_frame_o(output_frame_o),
     .output_restore_o(output_restore_o),
     .count_q(count_q)
+  );
+
+  bind abi2_execute_fabric abi2_execute_fabric_sva u_kws_fab_sva (
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
+    .flush_i(flush_i),
+    .hard_flush_i(hard_flush_i),
+    .macro_err_valid_i(macro_err_valid_i),
+    .macro_compute_outstanding_q(macro_compute_outstanding_q),
+    .macro_program_outstanding_q(macro_program_outstanding_q),
+    .state_q(state_q)
+  );
+
+  bind kws_soc_resource_ctrl kws_soc_resource_ctrl_sva u_kws_rc_sva (
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
+    .step_q(step_q),
+    .req_valid_o(req_valid_o),
+    .done_o(done_o),
+    .error_o(error_o)
+  );
+
+  bind kws_soc_stream_session kws_soc_stream_session_sva u_kws_sess_sva (
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
+    .state_q(state_q),
+    .abort_i(abort_i),
+    .quiesce_i(quiesce_i),
+    .soc_fault_i(soc_fault_i),
+    .per_sleep_ok_o(per_sleep_ok_o)
   );
 endmodule

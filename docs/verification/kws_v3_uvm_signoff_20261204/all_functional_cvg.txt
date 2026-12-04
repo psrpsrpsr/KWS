@@ -1,0 +1,1357 @@
+QuestaSim-64 vcover 2021.4_2 Coverage Utility 2021.12 Dec  4 2021
+Start time: 01:13:16 on Dec 05,2026
+vcover report -details -cvg /share/home/xxypro/xyxue/Members/srpeng/kws_v3_uvm_signoff_20261204/out_final_merge/v3_signoff_total_merged.ucdb 
+Coverage Report by instance with details
+
+=================================================================================
+=== Instance: /str1_crv_cross_tb
+=== Design Unit: work.str1_crv_cross_tb
+=================================================================================
+
+Covergroup Coverage:
+    Covergroups                      5        na        na   100.00%
+        Coverpoints/Crosses         14        na        na        na
+            Covergroup Bins        108       108         0   100.00%
+----------------------------------------------------------------------------------------------------------
+Covergroup                                             Metric       Goal       Bins    Status               
+                                                                                                         
+----------------------------------------------------------------------------------------------------------
+ TYPE /str1_crv_cross_tb/cg_writer_cross              100.00%        100          -    Covered              
+    covered/total bins:                                    35         35          -                      
+    missing/total bins:                                     0         35          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_fault                               100.00%        100          -    Covered              
+        covered/total bins:                                11         11          -                      
+        missing/total bins:                                 0         11          -                      
+        % Hit:                                        100.00%        100          -                      
+    Coverpoint cp_bp                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+    Cross cx_fault_bp                                 100.00%        100          -    Covered              
+        covered/total bins:                                22         22          -                      
+        missing/total bins:                                 0         22          -                      
+        % Hit:                                        100.00%        100          -                      
+ Covergroup instance \/str1_crv_cross_tb/cov_writer  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    35         35          -                      
+    missing/total bins:                                     0         35          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_fault                               100.00%        100          -    Covered              
+        covered/total bins:                                11         11          -                      
+        missing/total bins:                                 0         11          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[WF_NONE]                                   2          1          -    Covered              
+        bin auto[WF_INIT_RERR]                              2          1          -    Covered              
+        bin auto[WF_INIT_ID]                                2          1          -    Covered              
+        bin auto[WF_INIT_BERR]                              2          1          -    Covered              
+        bin auto[WF_POLL_RERR]                              2          1          -    Covered              
+        bin auto[WF_POLL_PROTO]                             2          1          -    Covered              
+        bin auto[WF_DATA_BERR]                              2          1          -    Covered              
+        bin auto[WF_PUB_BERR]                               2          1          -    Covered              
+        bin auto[WF_FINAL_BERR]                             2          1          -    Covered              
+        bin auto[WF_RING_FULL]                              2          1          -    Covered              
+        bin auto[WF_BAD_PACKET]                             2          1          -    Covered              
+    Coverpoint cp_bp                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[BP_NONE]                                  11          1          -    Covered              
+        bin auto[BP_STALLED]                               11          1          -    Covered              
+    Cross cx_fault_bp                                 100.00%        100          -    Covered              
+        covered/total bins:                                22         22          -                      
+        missing/total bins:                                 0         22          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[WF_BAD_PACKET],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_RING_FULL],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_FINAL_BERR],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_PUB_BERR],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_DATA_BERR],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_POLL_PROTO],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_POLL_RERR],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_INIT_BERR],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_INIT_ID],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_INIT_RERR],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_NONE],auto[BP_STALLED]>            1          1          -    Covered              
+            bin <auto[WF_BAD_PACKET],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_RING_FULL],auto[BP_NONE]>          1          1          -    Covered              
+            bin <auto[WF_FINAL_BERR],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_PUB_BERR],auto[BP_NONE]>           1          1          -    Covered              
+            bin <auto[WF_DATA_BERR],auto[BP_NONE]>          1          1          -    Covered              
+            bin <auto[WF_POLL_PROTO],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_POLL_RERR],auto[BP_NONE]>          1          1          -    Covered              
+            bin <auto[WF_INIT_BERR],auto[BP_NONE]>          1          1          -    Covered              
+            bin <auto[WF_INIT_ID],auto[BP_NONE]>            1          1          -    Covered              
+            bin <auto[WF_INIT_RERR],auto[BP_NONE]>          1          1          -    Covered              
+            bin <auto[WF_NONE],auto[BP_NONE]>               1          1          -    Covered              
+ TYPE /str1_crv_cross_tb/cg_cancel_phase_cross        100.00%        100          -    Covered              
+    covered/total bins:                                    14         14          -                      
+    missing/total bins:                                     0         14          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_phase                               100.00%        100          -    Covered              
+        covered/total bins:                                 4          4          -                      
+        missing/total bins:                                 0          4          -                      
+        % Hit:                                        100.00%        100          -                      
+    Coverpoint cp_term                                100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+    Cross cx_phase_term                               100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+ Covergroup instance \/str1_crv_cross_tb/cov_cancel  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    14         14          -                      
+    missing/total bins:                                     0         14          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_phase                               100.00%        100          -    Covered              
+        covered/total bins:                                 4          4          -                      
+        missing/total bins:                                 0          4          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[WPH_IDLE_RUN]                              2          1          -    Covered              
+        bin auto[WPH_QUEUED]                                2          1          -    Covered              
+        bin auto[WPH_DATA_INFLIGHT]                         2          1          -    Covered              
+        bin auto[WPH_PUB_INFLIGHT]                          2          1          -    Covered              
+    Coverpoint cp_term                                100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[TERM_FINISH]                               4          1          -    Covered              
+        bin auto[TERM_ABORT]                                4          1          -    Covered              
+    Cross cx_phase_term                               100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[WPH_PUB_INFLIGHT],auto[TERM_ABORT]> 
+                                                            1          1          -    Covered              
+            bin <auto[WPH_DATA_INFLIGHT],auto[TERM_ABORT]> 
+                                                            1          1          -    Covered              
+            bin <auto[WPH_QUEUED],auto[TERM_ABORT]> 
+                                                            1          1          -    Covered              
+            bin <auto[WPH_IDLE_RUN],auto[TERM_ABORT]> 
+                                                            1          1          -    Covered              
+            bin <auto[WPH_PUB_INFLIGHT],auto[TERM_FINISH]> 
+                                                            1          1          -    Covered              
+            bin <auto[WPH_DATA_INFLIGHT],auto[TERM_FINISH]> 
+                                                            1          1          -    Covered              
+            bin <auto[WPH_QUEUED],auto[TERM_FINISH]> 
+                                                            1          1          -    Covered              
+            bin <auto[WPH_IDLE_RUN],auto[TERM_FINISH]> 
+                                                            1          1          -    Covered              
+ TYPE /str1_crv_cross_tb/cg_qgate_chatter_cross       100.00%        100          -    Covered              
+    covered/total bins:                                    33         33          -                      
+    missing/total bins:                                     0         33          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_state                               100.00%        100          -    Covered              
+        covered/total bins:                                 4          4          -                      
+        missing/total bins:                                 0          4          -                      
+        % Hit:                                        100.00%        100          -                      
+    Coverpoint cp_act                                 100.00%        100          -    Covered              
+        covered/total bins:                                 3          3          -                      
+        missing/total bins:                                 0          3          -                      
+        % Hit:                                        100.00%        100          -                      
+    Coverpoint cp_bp                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+    Cross cx_state_act_bp                             100.00%        100          -    Covered              
+        covered/total bins:                                24         24          -                      
+        missing/total bins:                                 0         24          -                      
+        % Hit:                                        100.00%        100          -                      
+ Covergroup instance \/str1_crv_cross_tb/cov_qgate  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    33         33          -                      
+    missing/total bins:                                     0         33          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_state                               100.00%        100          -    Covered              
+        covered/total bins:                                 4          4          -                      
+        missing/total bins:                                 0          4          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[QG_WARMUP]                                 6          1          -    Covered              
+        bin auto[QG_ACTIVE]                                 6          1          -    Covered              
+        bin auto[QG_TAIL]                                   6          1          -    Covered              
+        bin auto[QG_SLEEP]                                  6          1          -    Covered              
+    Coverpoint cp_act                                 100.00%        100          -    Covered              
+        covered/total bins:                                 3          3          -                      
+        missing/total bins:                                 0          3          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[ACT_LOW]                                   8          1          -    Covered              
+        bin auto[ACT_HYST]                                  8          1          -    Covered              
+        bin auto[ACT_HIGH]                                  8          1          -    Covered              
+    Coverpoint cp_bp                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[BP_NONE]                                  12          1          -    Covered              
+        bin auto[BP_STALLED]                               12          1          -    Covered              
+    Cross cx_state_act_bp                             100.00%        100          -    Covered              
+        covered/total bins:                                24         24          -                      
+        missing/total bins:                                 0         24          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[QG_SLEEP],auto[ACT_HIGH],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_TAIL],auto[ACT_HIGH],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_ACTIVE],auto[ACT_HIGH],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_WARMUP],auto[ACT_HIGH],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_SLEEP],auto[ACT_HYST],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_TAIL],auto[ACT_HYST],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_ACTIVE],auto[ACT_HYST],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_WARMUP],auto[ACT_HYST],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_SLEEP],auto[ACT_LOW],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_TAIL],auto[ACT_LOW],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_ACTIVE],auto[ACT_LOW],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_WARMUP],auto[ACT_LOW],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_SLEEP],auto[ACT_HIGH],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_TAIL],auto[ACT_HIGH],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_ACTIVE],auto[ACT_HIGH],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_WARMUP],auto[ACT_HIGH],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_SLEEP],auto[ACT_HYST],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_TAIL],auto[ACT_HYST],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_ACTIVE],auto[ACT_HYST],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_WARMUP],auto[ACT_HYST],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_SLEEP],auto[ACT_LOW],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_TAIL],auto[ACT_LOW],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_ACTIVE],auto[ACT_LOW],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_WARMUP],auto[ACT_LOW],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+ TYPE /str1_crv_cross_tb/cg_wrapper_lifecycle         100.00%        100          -    Covered              
+    covered/total bins:                                     8          8          -                      
+    missing/total bins:                                     0          8          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_op                                  100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+ Covergroup instance \/str1_crv_cross_tb/cov_wrap     100.00%        100          -    Covered              
+    covered/total bins:                                     8          8          -                      
+    missing/total bins:                                     0          8          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_op                                  100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[WRAP_GEN1_OK]                              1          1          -    Covered              
+        bin auto[WRAP_BAD_PUBLISH_REJECT]                   1          1          -    Covered              
+        bin auto[WRAP_GEN2_RELOAD_OK]                       1          1          -    Covered              
+        bin auto[WRAP_STALE_GEN_REJECT]                     1          1          -    Covered              
+        bin auto[WRAP_MACRO_ERR_RECOVER]                    1          1          -    Covered              
+        bin auto[WRAP_I2S_FAULT_RECOVER]                    1          1          -    Covered              
+        bin auto[WRAP_LIVE_FLUSH_RECOVER]                   1          1          -    Covered              
+        bin auto[WRAP_FINITE_SLVERR]                        1          1          -    Covered              
+ TYPE /str1_crv_cross_tb/cg_wrapper_multicross        100.00%        100          -    Covered              
+    covered/total bins:                                    18         18          -                      
+    missing/total bins:                                     0         18          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_op                                  100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+    Coverpoint cp_wake                                100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+    Cross cx_op_wake                                  100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+ Covergroup instance \/str1_crv_cross_tb/cov_wcross  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    18         18          -                      
+    missing/total bins:                                     0         18          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_op                                  100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[WRAP_GEN1_OK]                              1          1          -    Covered              
+        bin auto[WRAP_BAD_PUBLISH_REJECT]                   1          1          -    Covered              
+        bin auto[WRAP_GEN2_RELOAD_OK]                       1          1          -    Covered              
+        bin auto[WRAP_STALE_GEN_REJECT]                     1          1          -    Covered              
+        bin auto[WRAP_MACRO_ERR_RECOVER]                    1          1          -    Covered              
+        bin auto[WRAP_I2S_FAULT_RECOVER]                    1          1          -    Covered              
+        bin auto[WRAP_LIVE_FLUSH_RECOVER]                   1          1          -    Covered              
+        bin auto[WRAP_FINITE_SLVERR]                        1          1          -    Covered              
+    Coverpoint cp_wake                                100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                         3          1          -    Covered              
+        bin auto[1]                                         5          1          -    Covered              
+    Cross cx_op_wake                                  100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[WRAP_FINITE_SLVERR],auto[0]>          1          1          -    Covered              
+            bin <auto[WRAP_LIVE_FLUSH_RECOVER],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[WRAP_I2S_FAULT_RECOVER],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[WRAP_MACRO_ERR_RECOVER],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[WRAP_STALE_GEN_REJECT],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[WRAP_BAD_PUBLISH_REJECT],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[WRAP_GEN2_RELOAD_OK],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[WRAP_GEN1_OK],auto[1]>                1          1          -    Covered              
+        Illegal and Ignore Bins:
+            ignore_bin must_wake_ops                        0                     -    ZERO                 
+            ignore_bin no_per_ops                           0                     -    ZERO                 
+
+=================================================================================
+=== Instance: /kws_v3_str1_uvm_pkg
+=== Design Unit: work.kws_v3_str1_uvm_pkg
+=================================================================================
+
+Covergroup Coverage:
+    Covergroups                      3        na        na   100.00%
+        Coverpoints/Crosses          9        na        na        na
+            Covergroup Bins         78        78         0   100.00%
+----------------------------------------------------------------------------------------------------------
+Covergroup                                             Metric       Goal       Bins    Status               
+                                                                                                         
+----------------------------------------------------------------------------------------------------------
+ TYPE /kws_v3_str1_uvm_pkg/kws_v3_coverage_collector/cg_v3_csr_aperture 
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    22         22          -                      
+    missing/total bins:                                     0         22          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_ap                                  100.00%        100          -    Covered              
+        covered/total bins:                                 6          6          -                      
+        missing/total bins:                                 0          6          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[CSR_AP_BASE_RO]                            4          1          -    Covered              
+        bin auto[CSR_AP_IRQ_SVC]                            3          1          -    Covered              
+        bin auto[CSR_AP_BATCH_CFG]                          8          1          -    Covered              
+        bin auto[CSR_AP_FINITE_REJ]                        20          1          -    Covered              
+        bin auto[CSR_AP_PORTAL]                        457465          1          -    Covered              
+        bin auto[CSR_AP_EXT_ID]                           456          1          -    Covered              
+    Coverpoint cp_wr                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                        59          1          -    Covered              
+        bin auto[1]                                    457897          1          -    Covered              
+    Coverpoint cp_err                                 100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                    457930          1          -    Covered              
+        bin auto[1]                                        26          1          -    Covered              
+    Cross cx_ap_rw                                    100.00%        100          -    Covered              
+        covered/total bins:                                12         12          -                      
+        missing/total bins:                                 0         12          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[CSR_AP_FINITE_REJ],auto[1]>          13          1          -    Covered              
+            bin <auto[CSR_AP_BATCH_CFG],auto[1]>            4          1          -    Covered              
+            bin <auto[CSR_AP_IRQ_SVC],auto[1]>              2          1          -    Covered              
+            bin <auto[CSR_AP_BASE_RO],auto[1]>              2          1          -    Covered              
+            bin <auto[CSR_AP_FINITE_REJ],auto[0]>           7          1          -    Covered              
+            bin <auto[CSR_AP_BATCH_CFG],auto[0]>            4          1          -    Covered              
+            bin <auto[CSR_AP_IRQ_SVC],auto[0]>              1          1          -    Covered              
+            bin <auto[CSR_AP_BASE_RO],auto[0]>              2          1          -    Covered              
+            bin <auto[CSR_AP_PORTAL],auto[0]>               3          1          -    Covered              
+            bin <auto[CSR_AP_EXT_ID],auto[1]>             414          1          -    Covered              
+            bin <auto[CSR_AP_PORTAL],auto[1]>          457462          1          -    Covered              
+            bin <auto[CSR_AP_EXT_ID],auto[0]>              42          1          -    Covered              
+ Covergroup instance \/kws_v3_str1_uvm_pkg::kws_v3_coverage_collector::cg_v3_csr_aperture  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    22         22          -                      
+    missing/total bins:                                     0         22          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_ap                                  100.00%        100          -    Covered              
+        covered/total bins:                                 6          6          -                      
+        missing/total bins:                                 0          6          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[CSR_AP_BASE_RO]                            4          1          -    Covered              
+        bin auto[CSR_AP_IRQ_SVC]                            3          1          -    Covered              
+        bin auto[CSR_AP_BATCH_CFG]                          8          1          -    Covered              
+        bin auto[CSR_AP_FINITE_REJ]                        20          1          -    Covered              
+        bin auto[CSR_AP_PORTAL]                        457465          1          -    Covered              
+        bin auto[CSR_AP_EXT_ID]                           456          1          -    Covered              
+    Coverpoint cp_wr                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                        59          1          -    Covered              
+        bin auto[1]                                    457897          1          -    Covered              
+    Coverpoint cp_err                                 100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                    457930          1          -    Covered              
+        bin auto[1]                                        26          1          -    Covered              
+    Cross cx_ap_rw                                    100.00%        100          -    Covered              
+        covered/total bins:                                12         12          -                      
+        missing/total bins:                                 0         12          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[CSR_AP_FINITE_REJ],auto[1]>          13          1          -    Covered              
+            bin <auto[CSR_AP_BATCH_CFG],auto[1]>            4          1          -    Covered              
+            bin <auto[CSR_AP_IRQ_SVC],auto[1]>              2          1          -    Covered              
+            bin <auto[CSR_AP_BASE_RO],auto[1]>              2          1          -    Covered              
+            bin <auto[CSR_AP_FINITE_REJ],auto[0]>           7          1          -    Covered              
+            bin <auto[CSR_AP_BATCH_CFG],auto[0]>            4          1          -    Covered              
+            bin <auto[CSR_AP_IRQ_SVC],auto[0]>              1          1          -    Covered              
+            bin <auto[CSR_AP_BASE_RO],auto[0]>              2          1          -    Covered              
+            bin <auto[CSR_AP_PORTAL],auto[0]>               3          1          -    Covered              
+            bin <auto[CSR_AP_EXT_ID],auto[1]>             414          1          -    Covered              
+            bin <auto[CSR_AP_PORTAL],auto[1]>          457462          1          -    Covered              
+            bin <auto[CSR_AP_EXT_ID],auto[0]>              42          1          -    Covered              
+ TYPE /kws_v3_str1_uvm_pkg/kws_v3_coverage_collector/cg_v3_session_multicross 
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    49         49          -                      
+    missing/total bins:                                     0         49          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_outcome                             100.00%        100          -    Covered              
+        covered/total bins:                                 9          9          -                      
+        missing/total bins:                                 0          9          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[SESS_OUT_CLEAN_OK]                        56          1          -    Covered              
+        bin auto[SESS_OUT_REJECT_ID]                       15          1          -    Covered              
+        bin auto[SESS_OUT_REJECT_DSC]                      14          1          -    Covered              
+        bin auto[SESS_OUT_PCM_ERR]                         27          1          -    Covered              
+        bin auto[SESS_OUT_AXI_ERR]                         26          1          -    Covered              
+        bin auto[SESS_OUT_CORE_ERR]                        24          1          -    Covered              
+        bin auto[SESS_OUT_RES_ERR]                          4          1          -    Covered              
+        bin auto[SESS_OUT_ABORT_OK]                        54          1          -    Covered              
+        bin auto[SESS_OUT_RING_FULL]                        4          1          -    Covered              
+    Coverpoint cp_bp                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                        98          1          -    Covered              
+        bin auto[1]                                       126          1          -    Covered              
+    Coverpoint cp_per                                 100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                        86          1          -    Covered              
+        bin auto[1]                                       138          1          -    Covered              
+    Cross cx_outc_bp_per                              100.00%        100          -    Covered              
+        covered/total bins:                                36         36          -                      
+        missing/total bins:                                 0         36          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[SESS_OUT_RING_FULL],auto[1],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[0],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RING_FULL],auto[1],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RING_FULL],auto[0],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[1],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[1],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RING_FULL],auto[0],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[0],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[1],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[0],auto[0]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[1],auto[0]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[0],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[1],auto[0]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[0],auto[1]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[1],auto[1]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[0],auto[1]> 
+                                                           10          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[0],auto[1]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[0],auto[0]> 
+                                                            3          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[1],auto[1]> 
+                                                           10          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[1],auto[0]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[0],auto[0]> 
+                                                            3          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[0],auto[0]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[0],auto[0]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[0],auto[1]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[1],auto[0]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[1],auto[0]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[1],auto[1]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[1],auto[1]> 
+                                                            6          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[0],auto[1]> 
+                                                            9          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[0],auto[0]> 
+                                                           12          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[1],auto[1]> 
+                                                            6          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[1],auto[1]> 
+                                                           35          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[0],auto[1]> 
+                                                           20          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[0],auto[1]> 
+                                                           10          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[1],auto[0]> 
+                                                           15          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[1],auto[0]> 
+                                                            7          1          -    Covered              
+ Covergroup instance \/kws_v3_str1_uvm_pkg::kws_v3_coverage_collector::cg_v3_session_multicross  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    49         49          -                      
+    missing/total bins:                                     0         49          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_outcome                             100.00%        100          -    Covered              
+        covered/total bins:                                 9          9          -                      
+        missing/total bins:                                 0          9          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[SESS_OUT_CLEAN_OK]                        56          1          -    Covered              
+        bin auto[SESS_OUT_REJECT_ID]                       15          1          -    Covered              
+        bin auto[SESS_OUT_REJECT_DSC]                      14          1          -    Covered              
+        bin auto[SESS_OUT_PCM_ERR]                         27          1          -    Covered              
+        bin auto[SESS_OUT_AXI_ERR]                         26          1          -    Covered              
+        bin auto[SESS_OUT_CORE_ERR]                        24          1          -    Covered              
+        bin auto[SESS_OUT_RES_ERR]                          4          1          -    Covered              
+        bin auto[SESS_OUT_ABORT_OK]                        54          1          -    Covered              
+        bin auto[SESS_OUT_RING_FULL]                        4          1          -    Covered              
+    Coverpoint cp_bp                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                        98          1          -    Covered              
+        bin auto[1]                                       126          1          -    Covered              
+    Coverpoint cp_per                                 100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                        86          1          -    Covered              
+        bin auto[1]                                       138          1          -    Covered              
+    Cross cx_outc_bp_per                              100.00%        100          -    Covered              
+        covered/total bins:                                36         36          -                      
+        missing/total bins:                                 0         36          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[SESS_OUT_RING_FULL],auto[1],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[0],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RING_FULL],auto[1],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RING_FULL],auto[0],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[1],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[1],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RING_FULL],auto[0],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[0],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[1],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[0],auto[0]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[1],auto[0]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[0],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[1],auto[0]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[0],auto[1]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[1],auto[1]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[0],auto[1]> 
+                                                           10          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[0],auto[1]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[0],auto[0]> 
+                                                            3          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[1],auto[1]> 
+                                                           10          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[1],auto[0]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[0],auto[0]> 
+                                                            3          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[0],auto[0]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[0],auto[0]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[0],auto[1]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[1],auto[0]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[1],auto[0]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[1],auto[1]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[1],auto[1]> 
+                                                            6          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[0],auto[1]> 
+                                                            9          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[0],auto[0]> 
+                                                           12          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[1],auto[1]> 
+                                                            6          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[1],auto[1]> 
+                                                           35          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[0],auto[1]> 
+                                                           20          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[0],auto[1]> 
+                                                           10          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[1],auto[0]> 
+                                                           15          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[1],auto[0]> 
+                                                            7          1          -    Covered              
+ TYPE /kws_v3_str1_uvm_pkg/kws_v3_coverage_collector/cg_v3_rc_fault_modes 
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                     7          7          -                      
+    missing/total bins:                                     0          7          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_rc_mode                             100.00%        100          -    Covered              
+        covered/total bins:                                 7          7          -                      
+        missing/total bins:                                 0          7          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[RC_FAULT_NONE]                             1          1          -    Covered              
+        bin auto[RC_CLAIM_NOOP_RECLAIM_RACE]                1          1          -    Covered              
+        bin auto[RC_RELEASE_RECLAIM_RACE]                   1          1          -    Covered              
+        bin auto[RC_UNSUB_EVENT_FLUSH]                      1          1          -    Covered              
+        bin auto[RC_BUS_RESP_ERR_ISOLATE]                   1          1          -    Covered              
+        bin auto[RC_GRANT_MISMATCH_ERR]                     1          1          -    Covered              
+        bin auto[RC_EVENT_ERR_BIT8]                         1          1          -    Covered              
+ Covergroup instance \/kws_v3_str1_uvm_pkg::kws_v3_coverage_collector::cg_v3_rc_fault_modes  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                     7          7          -                      
+    missing/total bins:                                     0          7          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_rc_mode                             100.00%        100          -    Covered              
+        covered/total bins:                                 7          7          -                      
+        missing/total bins:                                 0          7          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[RC_FAULT_NONE]                             1          1          -    Covered              
+        bin auto[RC_CLAIM_NOOP_RECLAIM_RACE]                1          1          -    Covered              
+        bin auto[RC_RELEASE_RECLAIM_RACE]                   1          1          -    Covered              
+        bin auto[RC_UNSUB_EVENT_FLUSH]                      1          1          -    Covered              
+        bin auto[RC_BUS_RESP_ERR_ISOLATE]                   1          1          -    Covered              
+        bin auto[RC_GRANT_MISMATCH_ERR]                     1          1          -    Covered              
+        bin auto[RC_EVENT_ERR_BIT8]                         1          1          -    Covered              
+
+COVERGROUP COVERAGE:
+----------------------------------------------------------------------------------------------------------
+Covergroup                                             Metric       Goal       Bins    Status               
+                                                                                                         
+----------------------------------------------------------------------------------------------------------
+ TYPE /str1_crv_cross_tb/cg_writer_cross              100.00%        100          -    Covered              
+    covered/total bins:                                    35         35          -                      
+    missing/total bins:                                     0         35          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_fault                               100.00%        100          -    Covered              
+        covered/total bins:                                11         11          -                      
+        missing/total bins:                                 0         11          -                      
+        % Hit:                                        100.00%        100          -                      
+    Coverpoint cp_bp                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+    Cross cx_fault_bp                                 100.00%        100          -    Covered              
+        covered/total bins:                                22         22          -                      
+        missing/total bins:                                 0         22          -                      
+        % Hit:                                        100.00%        100          -                      
+ Covergroup instance \/str1_crv_cross_tb/cov_writer  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    35         35          -                      
+    missing/total bins:                                     0         35          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_fault                               100.00%        100          -    Covered              
+        covered/total bins:                                11         11          -                      
+        missing/total bins:                                 0         11          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[WF_NONE]                                   2          1          -    Covered              
+        bin auto[WF_INIT_RERR]                              2          1          -    Covered              
+        bin auto[WF_INIT_ID]                                2          1          -    Covered              
+        bin auto[WF_INIT_BERR]                              2          1          -    Covered              
+        bin auto[WF_POLL_RERR]                              2          1          -    Covered              
+        bin auto[WF_POLL_PROTO]                             2          1          -    Covered              
+        bin auto[WF_DATA_BERR]                              2          1          -    Covered              
+        bin auto[WF_PUB_BERR]                               2          1          -    Covered              
+        bin auto[WF_FINAL_BERR]                             2          1          -    Covered              
+        bin auto[WF_RING_FULL]                              2          1          -    Covered              
+        bin auto[WF_BAD_PACKET]                             2          1          -    Covered              
+    Coverpoint cp_bp                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[BP_NONE]                                  11          1          -    Covered              
+        bin auto[BP_STALLED]                               11          1          -    Covered              
+    Cross cx_fault_bp                                 100.00%        100          -    Covered              
+        covered/total bins:                                22         22          -                      
+        missing/total bins:                                 0         22          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[WF_BAD_PACKET],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_RING_FULL],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_FINAL_BERR],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_PUB_BERR],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_DATA_BERR],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_POLL_PROTO],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_POLL_RERR],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_INIT_BERR],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_INIT_ID],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_INIT_RERR],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_NONE],auto[BP_STALLED]>            1          1          -    Covered              
+            bin <auto[WF_BAD_PACKET],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_RING_FULL],auto[BP_NONE]>          1          1          -    Covered              
+            bin <auto[WF_FINAL_BERR],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_PUB_BERR],auto[BP_NONE]>           1          1          -    Covered              
+            bin <auto[WF_DATA_BERR],auto[BP_NONE]>          1          1          -    Covered              
+            bin <auto[WF_POLL_PROTO],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[WF_POLL_RERR],auto[BP_NONE]>          1          1          -    Covered              
+            bin <auto[WF_INIT_BERR],auto[BP_NONE]>          1          1          -    Covered              
+            bin <auto[WF_INIT_ID],auto[BP_NONE]>            1          1          -    Covered              
+            bin <auto[WF_INIT_RERR],auto[BP_NONE]>          1          1          -    Covered              
+            bin <auto[WF_NONE],auto[BP_NONE]>               1          1          -    Covered              
+ TYPE /str1_crv_cross_tb/cg_cancel_phase_cross        100.00%        100          -    Covered              
+    covered/total bins:                                    14         14          -                      
+    missing/total bins:                                     0         14          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_phase                               100.00%        100          -    Covered              
+        covered/total bins:                                 4          4          -                      
+        missing/total bins:                                 0          4          -                      
+        % Hit:                                        100.00%        100          -                      
+    Coverpoint cp_term                                100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+    Cross cx_phase_term                               100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+ Covergroup instance \/str1_crv_cross_tb/cov_cancel  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    14         14          -                      
+    missing/total bins:                                     0         14          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_phase                               100.00%        100          -    Covered              
+        covered/total bins:                                 4          4          -                      
+        missing/total bins:                                 0          4          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[WPH_IDLE_RUN]                              2          1          -    Covered              
+        bin auto[WPH_QUEUED]                                2          1          -    Covered              
+        bin auto[WPH_DATA_INFLIGHT]                         2          1          -    Covered              
+        bin auto[WPH_PUB_INFLIGHT]                          2          1          -    Covered              
+    Coverpoint cp_term                                100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[TERM_FINISH]                               4          1          -    Covered              
+        bin auto[TERM_ABORT]                                4          1          -    Covered              
+    Cross cx_phase_term                               100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[WPH_PUB_INFLIGHT],auto[TERM_ABORT]> 
+                                                            1          1          -    Covered              
+            bin <auto[WPH_DATA_INFLIGHT],auto[TERM_ABORT]> 
+                                                            1          1          -    Covered              
+            bin <auto[WPH_QUEUED],auto[TERM_ABORT]> 
+                                                            1          1          -    Covered              
+            bin <auto[WPH_IDLE_RUN],auto[TERM_ABORT]> 
+                                                            1          1          -    Covered              
+            bin <auto[WPH_PUB_INFLIGHT],auto[TERM_FINISH]> 
+                                                            1          1          -    Covered              
+            bin <auto[WPH_DATA_INFLIGHT],auto[TERM_FINISH]> 
+                                                            1          1          -    Covered              
+            bin <auto[WPH_QUEUED],auto[TERM_FINISH]> 
+                                                            1          1          -    Covered              
+            bin <auto[WPH_IDLE_RUN],auto[TERM_FINISH]> 
+                                                            1          1          -    Covered              
+ TYPE /str1_crv_cross_tb/cg_qgate_chatter_cross       100.00%        100          -    Covered              
+    covered/total bins:                                    33         33          -                      
+    missing/total bins:                                     0         33          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_state                               100.00%        100          -    Covered              
+        covered/total bins:                                 4          4          -                      
+        missing/total bins:                                 0          4          -                      
+        % Hit:                                        100.00%        100          -                      
+    Coverpoint cp_act                                 100.00%        100          -    Covered              
+        covered/total bins:                                 3          3          -                      
+        missing/total bins:                                 0          3          -                      
+        % Hit:                                        100.00%        100          -                      
+    Coverpoint cp_bp                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+    Cross cx_state_act_bp                             100.00%        100          -    Covered              
+        covered/total bins:                                24         24          -                      
+        missing/total bins:                                 0         24          -                      
+        % Hit:                                        100.00%        100          -                      
+ Covergroup instance \/str1_crv_cross_tb/cov_qgate  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    33         33          -                      
+    missing/total bins:                                     0         33          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_state                               100.00%        100          -    Covered              
+        covered/total bins:                                 4          4          -                      
+        missing/total bins:                                 0          4          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[QG_WARMUP]                                 6          1          -    Covered              
+        bin auto[QG_ACTIVE]                                 6          1          -    Covered              
+        bin auto[QG_TAIL]                                   6          1          -    Covered              
+        bin auto[QG_SLEEP]                                  6          1          -    Covered              
+    Coverpoint cp_act                                 100.00%        100          -    Covered              
+        covered/total bins:                                 3          3          -                      
+        missing/total bins:                                 0          3          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[ACT_LOW]                                   8          1          -    Covered              
+        bin auto[ACT_HYST]                                  8          1          -    Covered              
+        bin auto[ACT_HIGH]                                  8          1          -    Covered              
+    Coverpoint cp_bp                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[BP_NONE]                                  12          1          -    Covered              
+        bin auto[BP_STALLED]                               12          1          -    Covered              
+    Cross cx_state_act_bp                             100.00%        100          -    Covered              
+        covered/total bins:                                24         24          -                      
+        missing/total bins:                                 0         24          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[QG_SLEEP],auto[ACT_HIGH],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_TAIL],auto[ACT_HIGH],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_ACTIVE],auto[ACT_HIGH],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_WARMUP],auto[ACT_HIGH],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_SLEEP],auto[ACT_HYST],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_TAIL],auto[ACT_HYST],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_ACTIVE],auto[ACT_HYST],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_WARMUP],auto[ACT_HYST],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_SLEEP],auto[ACT_LOW],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_TAIL],auto[ACT_LOW],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_ACTIVE],auto[ACT_LOW],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_WARMUP],auto[ACT_LOW],auto[BP_STALLED]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_SLEEP],auto[ACT_HIGH],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_TAIL],auto[ACT_HIGH],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_ACTIVE],auto[ACT_HIGH],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_WARMUP],auto[ACT_HIGH],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_SLEEP],auto[ACT_HYST],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_TAIL],auto[ACT_HYST],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_ACTIVE],auto[ACT_HYST],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_WARMUP],auto[ACT_HYST],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_SLEEP],auto[ACT_LOW],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_TAIL],auto[ACT_LOW],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_ACTIVE],auto[ACT_LOW],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+            bin <auto[QG_WARMUP],auto[ACT_LOW],auto[BP_NONE]> 
+                                                            1          1          -    Covered              
+ TYPE /str1_crv_cross_tb/cg_wrapper_lifecycle         100.00%        100          -    Covered              
+    covered/total bins:                                     8          8          -                      
+    missing/total bins:                                     0          8          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_op                                  100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+ Covergroup instance \/str1_crv_cross_tb/cov_wrap     100.00%        100          -    Covered              
+    covered/total bins:                                     8          8          -                      
+    missing/total bins:                                     0          8          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_op                                  100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[WRAP_GEN1_OK]                              1          1          -    Covered              
+        bin auto[WRAP_BAD_PUBLISH_REJECT]                   1          1          -    Covered              
+        bin auto[WRAP_GEN2_RELOAD_OK]                       1          1          -    Covered              
+        bin auto[WRAP_STALE_GEN_REJECT]                     1          1          -    Covered              
+        bin auto[WRAP_MACRO_ERR_RECOVER]                    1          1          -    Covered              
+        bin auto[WRAP_I2S_FAULT_RECOVER]                    1          1          -    Covered              
+        bin auto[WRAP_LIVE_FLUSH_RECOVER]                   1          1          -    Covered              
+        bin auto[WRAP_FINITE_SLVERR]                        1          1          -    Covered              
+ TYPE /str1_crv_cross_tb/cg_wrapper_multicross        100.00%        100          -    Covered              
+    covered/total bins:                                    18         18          -                      
+    missing/total bins:                                     0         18          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_op                                  100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+    Coverpoint cp_wake                                100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+    Cross cx_op_wake                                  100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+ Covergroup instance \/str1_crv_cross_tb/cov_wcross  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    18         18          -                      
+    missing/total bins:                                     0         18          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_op                                  100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[WRAP_GEN1_OK]                              1          1          -    Covered              
+        bin auto[WRAP_BAD_PUBLISH_REJECT]                   1          1          -    Covered              
+        bin auto[WRAP_GEN2_RELOAD_OK]                       1          1          -    Covered              
+        bin auto[WRAP_STALE_GEN_REJECT]                     1          1          -    Covered              
+        bin auto[WRAP_MACRO_ERR_RECOVER]                    1          1          -    Covered              
+        bin auto[WRAP_I2S_FAULT_RECOVER]                    1          1          -    Covered              
+        bin auto[WRAP_LIVE_FLUSH_RECOVER]                   1          1          -    Covered              
+        bin auto[WRAP_FINITE_SLVERR]                        1          1          -    Covered              
+    Coverpoint cp_wake                                100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                         3          1          -    Covered              
+        bin auto[1]                                         5          1          -    Covered              
+    Cross cx_op_wake                                  100.00%        100          -    Covered              
+        covered/total bins:                                 8          8          -                      
+        missing/total bins:                                 0          8          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[WRAP_FINITE_SLVERR],auto[0]>          1          1          -    Covered              
+            bin <auto[WRAP_LIVE_FLUSH_RECOVER],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[WRAP_I2S_FAULT_RECOVER],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[WRAP_MACRO_ERR_RECOVER],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[WRAP_STALE_GEN_REJECT],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[WRAP_BAD_PUBLISH_REJECT],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[WRAP_GEN2_RELOAD_OK],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[WRAP_GEN1_OK],auto[1]>                1          1          -    Covered              
+        Illegal and Ignore Bins:
+            ignore_bin must_wake_ops                        0                     -    ZERO                 
+            ignore_bin no_per_ops                           0                     -    ZERO                 
+ TYPE /kws_v3_str1_uvm_pkg/kws_v3_coverage_collector/cg_v3_csr_aperture 
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    22         22          -                      
+    missing/total bins:                                     0         22          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_ap                                  100.00%        100          -    Covered              
+        covered/total bins:                                 6          6          -                      
+        missing/total bins:                                 0          6          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[CSR_AP_BASE_RO]                            4          1          -    Covered              
+        bin auto[CSR_AP_IRQ_SVC]                            3          1          -    Covered              
+        bin auto[CSR_AP_BATCH_CFG]                          8          1          -    Covered              
+        bin auto[CSR_AP_FINITE_REJ]                        20          1          -    Covered              
+        bin auto[CSR_AP_PORTAL]                        457465          1          -    Covered              
+        bin auto[CSR_AP_EXT_ID]                           456          1          -    Covered              
+    Coverpoint cp_wr                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                        59          1          -    Covered              
+        bin auto[1]                                    457897          1          -    Covered              
+    Coverpoint cp_err                                 100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                    457930          1          -    Covered              
+        bin auto[1]                                        26          1          -    Covered              
+    Cross cx_ap_rw                                    100.00%        100          -    Covered              
+        covered/total bins:                                12         12          -                      
+        missing/total bins:                                 0         12          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[CSR_AP_FINITE_REJ],auto[1]>          13          1          -    Covered              
+            bin <auto[CSR_AP_BATCH_CFG],auto[1]>            4          1          -    Covered              
+            bin <auto[CSR_AP_IRQ_SVC],auto[1]>              2          1          -    Covered              
+            bin <auto[CSR_AP_BASE_RO],auto[1]>              2          1          -    Covered              
+            bin <auto[CSR_AP_FINITE_REJ],auto[0]>           7          1          -    Covered              
+            bin <auto[CSR_AP_BATCH_CFG],auto[0]>            4          1          -    Covered              
+            bin <auto[CSR_AP_IRQ_SVC],auto[0]>              1          1          -    Covered              
+            bin <auto[CSR_AP_BASE_RO],auto[0]>              2          1          -    Covered              
+            bin <auto[CSR_AP_PORTAL],auto[0]>               3          1          -    Covered              
+            bin <auto[CSR_AP_EXT_ID],auto[1]>             414          1          -    Covered              
+            bin <auto[CSR_AP_PORTAL],auto[1]>          457462          1          -    Covered              
+            bin <auto[CSR_AP_EXT_ID],auto[0]>              42          1          -    Covered              
+ Covergroup instance \/kws_v3_str1_uvm_pkg::kws_v3_coverage_collector::cg_v3_csr_aperture  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    22         22          -                      
+    missing/total bins:                                     0         22          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_ap                                  100.00%        100          -    Covered              
+        covered/total bins:                                 6          6          -                      
+        missing/total bins:                                 0          6          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[CSR_AP_BASE_RO]                            4          1          -    Covered              
+        bin auto[CSR_AP_IRQ_SVC]                            3          1          -    Covered              
+        bin auto[CSR_AP_BATCH_CFG]                          8          1          -    Covered              
+        bin auto[CSR_AP_FINITE_REJ]                        20          1          -    Covered              
+        bin auto[CSR_AP_PORTAL]                        457465          1          -    Covered              
+        bin auto[CSR_AP_EXT_ID]                           456          1          -    Covered              
+    Coverpoint cp_wr                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                        59          1          -    Covered              
+        bin auto[1]                                    457897          1          -    Covered              
+    Coverpoint cp_err                                 100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                    457930          1          -    Covered              
+        bin auto[1]                                        26          1          -    Covered              
+    Cross cx_ap_rw                                    100.00%        100          -    Covered              
+        covered/total bins:                                12         12          -                      
+        missing/total bins:                                 0         12          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[CSR_AP_FINITE_REJ],auto[1]>          13          1          -    Covered              
+            bin <auto[CSR_AP_BATCH_CFG],auto[1]>            4          1          -    Covered              
+            bin <auto[CSR_AP_IRQ_SVC],auto[1]>              2          1          -    Covered              
+            bin <auto[CSR_AP_BASE_RO],auto[1]>              2          1          -    Covered              
+            bin <auto[CSR_AP_FINITE_REJ],auto[0]>           7          1          -    Covered              
+            bin <auto[CSR_AP_BATCH_CFG],auto[0]>            4          1          -    Covered              
+            bin <auto[CSR_AP_IRQ_SVC],auto[0]>              1          1          -    Covered              
+            bin <auto[CSR_AP_BASE_RO],auto[0]>              2          1          -    Covered              
+            bin <auto[CSR_AP_PORTAL],auto[0]>               3          1          -    Covered              
+            bin <auto[CSR_AP_EXT_ID],auto[1]>             414          1          -    Covered              
+            bin <auto[CSR_AP_PORTAL],auto[1]>          457462          1          -    Covered              
+            bin <auto[CSR_AP_EXT_ID],auto[0]>              42          1          -    Covered              
+ TYPE /kws_v3_str1_uvm_pkg/kws_v3_coverage_collector/cg_v3_session_multicross 
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    49         49          -                      
+    missing/total bins:                                     0         49          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_outcome                             100.00%        100          -    Covered              
+        covered/total bins:                                 9          9          -                      
+        missing/total bins:                                 0          9          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[SESS_OUT_CLEAN_OK]                        56          1          -    Covered              
+        bin auto[SESS_OUT_REJECT_ID]                       15          1          -    Covered              
+        bin auto[SESS_OUT_REJECT_DSC]                      14          1          -    Covered              
+        bin auto[SESS_OUT_PCM_ERR]                         27          1          -    Covered              
+        bin auto[SESS_OUT_AXI_ERR]                         26          1          -    Covered              
+        bin auto[SESS_OUT_CORE_ERR]                        24          1          -    Covered              
+        bin auto[SESS_OUT_RES_ERR]                          4          1          -    Covered              
+        bin auto[SESS_OUT_ABORT_OK]                        54          1          -    Covered              
+        bin auto[SESS_OUT_RING_FULL]                        4          1          -    Covered              
+    Coverpoint cp_bp                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                        98          1          -    Covered              
+        bin auto[1]                                       126          1          -    Covered              
+    Coverpoint cp_per                                 100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                        86          1          -    Covered              
+        bin auto[1]                                       138          1          -    Covered              
+    Cross cx_outc_bp_per                              100.00%        100          -    Covered              
+        covered/total bins:                                36         36          -                      
+        missing/total bins:                                 0         36          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[SESS_OUT_RING_FULL],auto[1],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[0],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RING_FULL],auto[1],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RING_FULL],auto[0],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[1],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[1],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RING_FULL],auto[0],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[0],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[1],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[0],auto[0]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[1],auto[0]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[0],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[1],auto[0]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[0],auto[1]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[1],auto[1]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[0],auto[1]> 
+                                                           10          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[0],auto[1]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[0],auto[0]> 
+                                                            3          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[1],auto[1]> 
+                                                           10          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[1],auto[0]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[0],auto[0]> 
+                                                            3          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[0],auto[0]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[0],auto[0]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[0],auto[1]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[1],auto[0]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[1],auto[0]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[1],auto[1]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[1],auto[1]> 
+                                                            6          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[0],auto[1]> 
+                                                            9          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[0],auto[0]> 
+                                                           12          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[1],auto[1]> 
+                                                            6          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[1],auto[1]> 
+                                                           35          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[0],auto[1]> 
+                                                           20          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[0],auto[1]> 
+                                                           10          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[1],auto[0]> 
+                                                           15          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[1],auto[0]> 
+                                                            7          1          -    Covered              
+ Covergroup instance \/kws_v3_str1_uvm_pkg::kws_v3_coverage_collector::cg_v3_session_multicross  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                    49         49          -                      
+    missing/total bins:                                     0         49          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_outcome                             100.00%        100          -    Covered              
+        covered/total bins:                                 9          9          -                      
+        missing/total bins:                                 0          9          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[SESS_OUT_CLEAN_OK]                        56          1          -    Covered              
+        bin auto[SESS_OUT_REJECT_ID]                       15          1          -    Covered              
+        bin auto[SESS_OUT_REJECT_DSC]                      14          1          -    Covered              
+        bin auto[SESS_OUT_PCM_ERR]                         27          1          -    Covered              
+        bin auto[SESS_OUT_AXI_ERR]                         26          1          -    Covered              
+        bin auto[SESS_OUT_CORE_ERR]                        24          1          -    Covered              
+        bin auto[SESS_OUT_RES_ERR]                          4          1          -    Covered              
+        bin auto[SESS_OUT_ABORT_OK]                        54          1          -    Covered              
+        bin auto[SESS_OUT_RING_FULL]                        4          1          -    Covered              
+    Coverpoint cp_bp                                  100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                        98          1          -    Covered              
+        bin auto[1]                                       126          1          -    Covered              
+    Coverpoint cp_per                                 100.00%        100          -    Covered              
+        covered/total bins:                                 2          2          -                      
+        missing/total bins:                                 0          2          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[0]                                        86          1          -    Covered              
+        bin auto[1]                                       138          1          -    Covered              
+    Cross cx_outc_bp_per                              100.00%        100          -    Covered              
+        covered/total bins:                                36         36          -                      
+        missing/total bins:                                 0         36          -                      
+        % Hit:                                        100.00%        100          -                      
+        Auto, Default and User Defined Bins:
+            bin <auto[SESS_OUT_RING_FULL],auto[1],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[0],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RING_FULL],auto[1],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RING_FULL],auto[0],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[1],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[1],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RING_FULL],auto[0],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_RES_ERR],auto[0],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[1],auto[1]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[0],auto[0]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[1],auto[0]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[0],auto[0]> 
+                                                            1          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[1],auto[0]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[0],auto[1]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[1],auto[1]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[0],auto[1]> 
+                                                           10          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[0],auto[1]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[0],auto[0]> 
+                                                            3          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[1],auto[1]> 
+                                                           10          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[1],auto[0]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[0],auto[0]> 
+                                                            3          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[0],auto[0]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[0],auto[0]> 
+                                                            4          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_DSC],auto[0],auto[1]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[1],auto[0]> 
+                                                            5          1          -    Covered              
+            bin <auto[SESS_OUT_AXI_ERR],auto[1],auto[0]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[1],auto[1]> 
+                                                            7          1          -    Covered              
+            bin <auto[SESS_OUT_REJECT_ID],auto[1],auto[1]> 
+                                                            6          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[0],auto[1]> 
+                                                            9          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[0],auto[0]> 
+                                                           12          1          -    Covered              
+            bin <auto[SESS_OUT_CORE_ERR],auto[1],auto[1]> 
+                                                            6          1          -    Covered              
+            bin <auto[SESS_OUT_CLEAN_OK],auto[1],auto[1]> 
+                                                           35          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[0],auto[1]> 
+                                                           20          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[0],auto[1]> 
+                                                           10          1          -    Covered              
+            bin <auto[SESS_OUT_ABORT_OK],auto[1],auto[0]> 
+                                                           15          1          -    Covered              
+            bin <auto[SESS_OUT_PCM_ERR],auto[1],auto[0]> 
+                                                            7          1          -    Covered              
+ TYPE /kws_v3_str1_uvm_pkg/kws_v3_coverage_collector/cg_v3_rc_fault_modes 
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                     7          7          -                      
+    missing/total bins:                                     0          7          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_rc_mode                             100.00%        100          -    Covered              
+        covered/total bins:                                 7          7          -                      
+        missing/total bins:                                 0          7          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[RC_FAULT_NONE]                             1          1          -    Covered              
+        bin auto[RC_CLAIM_NOOP_RECLAIM_RACE]                1          1          -    Covered              
+        bin auto[RC_RELEASE_RECLAIM_RACE]                   1          1          -    Covered              
+        bin auto[RC_UNSUB_EVENT_FLUSH]                      1          1          -    Covered              
+        bin auto[RC_BUS_RESP_ERR_ISOLATE]                   1          1          -    Covered              
+        bin auto[RC_GRANT_MISMATCH_ERR]                     1          1          -    Covered              
+        bin auto[RC_EVENT_ERR_BIT8]                         1          1          -    Covered              
+ Covergroup instance \/kws_v3_str1_uvm_pkg::kws_v3_coverage_collector::cg_v3_rc_fault_modes  
+                                                      100.00%        100          -    Covered              
+    covered/total bins:                                     7          7          -                      
+    missing/total bins:                                     0          7          -                      
+    % Hit:                                            100.00%        100          -                      
+    Coverpoint cp_rc_mode                             100.00%        100          -    Covered              
+        covered/total bins:                                 7          7          -                      
+        missing/total bins:                                 0          7          -                      
+        % Hit:                                        100.00%        100          -                      
+        bin auto[RC_FAULT_NONE]                             1          1          -    Covered              
+        bin auto[RC_CLAIM_NOOP_RECLAIM_RACE]                1          1          -    Covered              
+        bin auto[RC_RELEASE_RECLAIM_RACE]                   1          1          -    Covered              
+        bin auto[RC_UNSUB_EVENT_FLUSH]                      1          1          -    Covered              
+        bin auto[RC_BUS_RESP_ERR_ISOLATE]                   1          1          -    Covered              
+        bin auto[RC_GRANT_MISMATCH_ERR]                     1          1          -    Covered              
+        bin auto[RC_EVENT_ERR_BIT8]                         1          1          -    Covered              
+
+TOTAL COVERGROUP COVERAGE: 100.00%  COVERGROUP TYPES: 8
+
+Total Coverage By Instance (filtered view): 100.00%
+
+End time: 01:13:17 on Dec 05,2026, Elapsed time: 0:00:01
+Errors: 0, Warnings: 0

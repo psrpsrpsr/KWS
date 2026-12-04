@@ -2,7 +2,7 @@
 // ABI2 NPU integration; STR1_SESSION_ABI_VERSION is the session wire version.
 // ABI_VERSION is a retained compatibility name, not the model ABI.
 package kws_soc_pkg;
-  localparam logic [255:0] SCHEMA_SHA256 = 256'hf7ad00f4c5bb03e93fd308012465a017d91adaaa32a7787352c76c28d6cb3fcd;
+  localparam logic [255:0] SCHEMA_SHA256 = 256'hae97496f61b419606b8c73d4f12c7105e0c72da5188bca4baa6f8a1814d1d1a8;
   localparam logic [31:0] ABI_VERSION = 32'h00010002;
   localparam logic [31:0] TASK_FLAG_STREAM = 32'h00000001;
   localparam logic [31:0] AUDIO_CAP_STREAM = 32'h00000002;
@@ -163,6 +163,20 @@ package kws_soc_pkg;
   localparam logic [31:0] MODEL_LUT_BYTES = 32'h00000c00;
   localparam logic [255:0] MODEL_IMAGE_SHA256 = 256'h471da8c85136cfe378605ca193ec355638417b87976414cd76b085f0c76af41f;
   localparam logic [255:0] MODEL_SCHEDULE_SHA256 = 256'h500423b0d59b9b02c6f51ecd397f355fbf75f3b6149d0c26a22d2eb67a612be0;
+`elsif KWS_STREAM_PROFILE_VQ04
+  localparam logic [31:0] MODEL_ID = 32'h56513034;
+  localparam logic [31:0] PROGRAM_ID = 32'h50513034;
+  localparam logic [31:0] MODEL_PARAMETER_RECORDS = 32'h00000370;
+  localparam logic [31:0] MODEL_LUT_BYTES = 32'h00000000;
+  localparam logic [255:0] MODEL_IMAGE_SHA256 = 256'hb707e22a3e2ca481409931d20f48f3e251a4ab7b6fd30d01ca6645939ea4e9ee;
+  localparam logic [255:0] MODEL_SCHEDULE_SHA256 = 256'hc453b103b66fcc1098d0480777ddcb39927100f71aeb9211f0828a3ec5e76fb7;
+`elsif KWS_STREAM_PROFILE_VQ03
+  localparam logic [31:0] MODEL_ID = 32'h56513033;
+  localparam logic [31:0] PROGRAM_ID = 32'h50513033;
+  localparam logic [31:0] MODEL_PARAMETER_RECORDS = 32'h00000370;
+  localparam logic [31:0] MODEL_LUT_BYTES = 32'h00000000;
+  localparam logic [255:0] MODEL_IMAGE_SHA256 = 256'h14d0ad0877019a1a10379bf2bf1e9d1f525011049a81f14587bbfd3702d4bd38;
+  localparam logic [255:0] MODEL_SCHEDULE_SHA256 = 256'h54c872ad2b190a73c8ac48be4aa9fa35bdbcaac122cebb5ceb801be3fea4a5b2;
 `elsif KWS_STREAM_PROFILE_VQ01
   localparam logic [31:0] MODEL_ID = 32'h56513031;
   localparam logic [31:0] PROGRAM_ID = 32'h50513031;

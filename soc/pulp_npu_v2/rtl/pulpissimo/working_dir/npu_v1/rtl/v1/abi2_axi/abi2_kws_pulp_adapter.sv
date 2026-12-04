@@ -108,8 +108,16 @@ module abi2_kws_pulp_adapter #(
 `ifdef KWS_PULP_QUIET_ENABLE
   localparam bit PULP_QUIET_ENABLE = 1'b1;
   localparam bit PULP_QUIET_CONFIGURED =
-`ifdef KWS_STREAM_PROFILE_VQ01
 `ifdef KWS_STREAM_PROFILE_SELECTED
+`ifdef KWS_STREAM_PROFILE_VQ04
+    1'b1 &&
+`elsif KWS_STREAM_PROFILE_VQ03
+    1'b1 &&
+`elsif KWS_STREAM_PROFILE_VQ01
+    1'b1 &&
+`else
+    1'b0 &&
+`endif
 `ifdef KWS_QUIET_TEMPLATE_SELECTED
     1'b1;
 `else
@@ -118,11 +126,8 @@ module abi2_kws_pulp_adapter #(
 `else
     1'b0;
 `endif
-`else
-    1'b0;
-`endif
   if (!PULP_QUIET_CONFIGURED) begin: g_invalid_quiet_build
-    initial $fatal(1, "KWS_PULP_QUIET_ENABLE requires the selected VQ01 schedule and quiet template");
+    initial $fatal(1, "KWS_PULP_QUIET_ENABLE requires the selected quiet schedule and quiet template");
   end
 `else
   localparam bit PULP_QUIET_ENABLE = 1'b0;

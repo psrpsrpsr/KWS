@@ -144,6 +144,7 @@ int kws_stream_submit(struct kws_stream_session *s, const struct kws_stream_host
     TRY(wr(&h->mailbox, KWS_MB_AUDIO_DESC_BYTES, KWS_DESC_BYTES));
     s->host = h; s->config = *c; s->descriptor_address = address;
     s->task_id = id; s->task_sequence = seq + 1u; s->consumer = 0;
+    s->decoder = (struct kws_command_state){0};
     s->phase = KWS_SESSION_UNCERTAIN;
     /* Even an MMIO failure can have committed START. Never retry it blindly. */
     (void)wr(&h->mailbox, KWS_MB_COMMAND, KWS_MB_CMD_START);
@@ -210,6 +211,21 @@ int kws_stream_pop(struct kws_stream_session *s, struct kws_stream_record *recor
     rc = KWS_HOST_AVAILABLE;
 out:
     h->unlock(h->context); return rc;
+}
+
+int kws_stream_next_command(struct kws_stream_session *s, struct kws_command_event *event) {
+    struct kws_stream_record record;
+    int rc;
+    if (!event) return KWS_HOST_ARGUMENT;
+    while ((rc = kws_stream_pop(s, &record)) == KWS_HOST_AVAILABLE) {
+        int label = kws_command_step(&s->decoder, record.window_end, record.logits);
+        if (label >= 0) {
+            event->label = (uint32_t)label;
+            event->window_end = record.window_end;
+            return KWS_HOST_AVAILABLE;
+        }
+    }
+    return rc;
 }
 
 static int stop_or_abort(struct kws_stream_session *s, int abort_task) {

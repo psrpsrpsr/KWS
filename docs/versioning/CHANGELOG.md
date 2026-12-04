@@ -1,8 +1,15 @@
 # KWS 版本变更总账
 
 总账说明每次改动的目的与范围；Git commit/tag提供实际代码差异和恢复锚点。
-最后更新：2026-12-03。当前数字实现为产品 V3，默认 VB31/N32M4/STR1-only，使用 STR1 会话 ABI 1.2。
+最后更新：2026-12-05。当前数字实现为产品 V3，默认 VB31/N32M4/STR1-only，支持 VQ04/PQ04 静音模板部署与 STR1 会话 ABI 1.2。
 2026-11-17 的 SoC 合并版本通过 Linux Questa 六组真实 CPU 回归和 48k 门控开关对照，保持批量十条等契约。该证据对应当时的构建。物理 CDC、STA 和功耗仍待验收。
+
+## 2026-12-05 — 标准化 KWS V3 STR1 UVM 1.2 重构、全补洞 Pattern、32 种子 CRV 与 71-UCDB `+cover=sbceft` 全库合并 R1
+
+- 基于 `409770c` 同步纳入 `a7a9a61` 的 `VQ04/PQ04` 模型配置、适配器白名单与 `kws_command.h`，在 `tb/v3/str1_uvm/` 重构建成面向生产 `rtl/kws/soc/abi2_kws_axi_top.sv`（`N32/M4`, `STR1 1.2`）的标准化 UVM 1.2 环境（可复用 `kws_v3_str1_env`、6 套 V3 接口 Agent、Virtual Sequencer、Schema 自动生成 RAL `kws_v3_uvm_ral_pkg`、流式 Reference Model、Ring Scoreboard 与多维 Cross Collector）。
+- 将 `kws_str1_sva_binds.sv` 扩充至 8 大核心模块，为 `str1_crv_cross_tb` 补挂 Gen1/Gen2 逐字节 A8 Logits Golden 比对与 `cg_wrapper_multicross`，新增 `kws_v3_corner_closure_tb`（205 checks）与 `kws_v3_cim_fabric_closure_tb`（15 checks）。
+- 在 Linux LSF Questa 2021.4_2 计算节点全量跑通：UVM Tier-1（含 Scoreboard 负向自检捕获 `SB_REC_LOGIT`）+ **32/32 随机种子 CRV**（192 个并发会话，`pending=0 uvm_errors=0`，0 新 RTL Bug）+ **4/4 `VQ04` `QUIET_ENABLE=1`**（55,360 样本 **229/229** 稀疏记录逐字节核对 + 第 283 帧 4,839 拍恢复中途 `abort/flush_i/i2s_fault` 免重装恢复）+ 25/26 既有单元/流式/SoC TB + `SOC_AUX`（12 组 FIFO + JTAG + Subword Guard）+ **3/3 干净 Full-SoC 整机**（`Flash-P2`、`Timeout-Tail`、`Recovery+BusWait`，均 `passed=True` 且 `production_source_unchanged=True`）。
+- 71 个同源 `+cover=sbceft` UCDB 合并并应用 `W-COV-01/02` 后：全部 8 组功能覆盖与多维 Cross 达 **100.00%**；45 个活跃生产 DU 视图总覆盖升至 **80.07% (`sbcef`) / 77.69% (`sbceft`)**，**可达 FSM States 265/265 = 100.00%（23/23 FSM 模块全满贯，含 `W-COV-04`）**，Statements **92.50%**，Branches **87.81%**，实测 Toggles **63.43%**（算术核心 90%–99.86%）；10 大需求簇 VPlan 与 12 错码 100% 绑定最新 SHA。见[验证报告](../verification/kws_v3_uvm_signoff_20261204/README.md)与[版本记录](versions/kws-v3-uvm-signoff-r1-20261205.md)。
 
 ## 2026-12-03 — 统一合流与 Sign-off 收口 R1（B-05 覆盖率去污染、次级 CDC 清零、单一快照整机 Flash-P2 复验）
 

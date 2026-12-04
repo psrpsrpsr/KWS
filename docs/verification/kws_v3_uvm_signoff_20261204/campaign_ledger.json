@@ -1,0 +1,626 @@
+{
+  "date": "2026-12-05",
+  "uvm_tier1": {
+    "ral_and_e2e": {
+      "line": "KWS_V3_UVM_RESULT suite=ral_and_e2e checks=50 proto_checks=710 matched_rec=3 matched_sum=1 pending=0 uvm_errors=0",
+      "log_sha256": "8487da2895cc80eb6f9abcc1d061ba118886c997a294a6f101bfca36a3c1f88b",
+      "caught_sb_rec_logit": null
+    },
+    "sb_neg_selftest": {
+      "line": "KWS_V3_UVM_RESULT suite=sb_neg_selftest checks=50 proto_checks=710 matched_rec=3 matched_sum=1 pending=0 uvm_errors=1",
+      "log_sha256": "0af2205e3da00c69773058745e857d69eb10ccb1e0083292a8bc08eb542680ad",
+      "caught_sb_rec_logit": true
+    },
+    "resource_race_scn_sub_01": {
+      "line": "KWS_V3_UVM_RESULT suite=resource_race_scn_sub_01 checks=13 proto_checks=68 matched_rec=0 matched_sum=4 pending=0 uvm_errors=0",
+      "log_sha256": "5a77fefce1e5be22a7e8a463a9bd42bef9fd02471c8d1372584161badcc8186a",
+      "caught_sb_rec_logit": null
+    },
+    "fault_and_macro_scn_sub_02_03": {
+      "line": "KWS_V3_UVM_RESULT suite=fault_and_macro_scn_sub_02_03 checks=115 proto_checks=1496 matched_rec=3 matched_sum=21 pending=0 uvm_errors=0",
+      "log_sha256": "f7480b42cfe3ae3c4c7b494b78bfde87488e3c69e2b787f6add639c8b625285d",
+      "caught_sb_rec_logit": null
+    }
+  },
+  "uvm_cross_closure": {
+    "q0": {
+      "line": "KWS_V3_UVM_RESULT suite=uvm_cross_closure checks=37 proto_checks=712 matched_rec=0 matched_sum=4 pending=0 uvm_errors=0",
+      "log_sha256": "f57fd5476cf9365cc866a7096c8930ab73314cc02853d8405fe96e88b7ae493a"
+    },
+    "q1": {
+      "line": "KWS_V3_UVM_RESULT suite=uvm_cross_closure checks=31 proto_checks=688 matched_rec=0 matched_sum=1 pending=0 uvm_errors=0",
+      "log_sha256": "e0b37bcbd4d37f39eca89f5d7df6d1f047da9946b0ddbf7064664afc936877f6"
+    },
+    "q2": {
+      "line": "KWS_V3_UVM_RESULT suite=uvm_cross_closure checks=31 proto_checks=688 matched_rec=0 matched_sum=1 pending=0 uvm_errors=0",
+      "log_sha256": "36a4d7db05c102e739e7fdca1d757141b4888e98e1f9b7e7492993671ca8d6ae"
+    }
+  },
+  "uvm_crv_32_seeds": [
+    {
+      "seed_idx": 1,
+      "sv_seed": 1037,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=32 proto_checks=716 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "3213cd68c8f90c80dd6b1f13c5edb331db24929b4fb0791d04d6d4c4000276cd"
+    },
+    {
+      "seed_idx": 2,
+      "sv_seed": 1074,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=33 proto_checks=708 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "17663ca6a1f503ffaea1e0026fbc50dd0d9f23901df9d589af100ee536b3949f"
+    },
+    {
+      "seed_idx": 3,
+      "sv_seed": 1111,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=32 proto_checks=706 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "a512a89fe099d2ca9709729cacc19bfa318e772f97bcb42d45f13d6ae48c4aee"
+    },
+    {
+      "seed_idx": 4,
+      "sv_seed": 1148,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=32 proto_checks=728 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "317096eebc84fcf5296447e38db79b926e8b024e212a175674750e4c64c85d2e"
+    },
+    {
+      "seed_idx": 5,
+      "sv_seed": 1185,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=33 proto_checks=718 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "9c4bc275d1a04b1b91a1b02bd4994da379b26c9a338ebdfbbea6f8ab0d163612"
+    },
+    {
+      "seed_idx": 6,
+      "sv_seed": 1222,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=35 proto_checks=752 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "b15c8e33b9882d99ea8ef2f35f3b016a694d25677279b0bd5d7026fea3f4e1c2"
+    },
+    {
+      "seed_idx": 7,
+      "sv_seed": 1259,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=32 proto_checks=714 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "2439db5e60a4646dbe14de26cb38301bc11ae6363aa63a8e4c24419f89f0dd70"
+    },
+    {
+      "seed_idx": 8,
+      "sv_seed": 1296,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=33 proto_checks=730 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "cd24ee359bfac9431f36fa1caf37fba83646d426b71ecd655925ece3cd2bc313"
+    },
+    {
+      "seed_idx": 9,
+      "sv_seed": 1333,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=32 proto_checks=700 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "2afc11b1da460f27b24ee6bf09adb36ee4e09f1d0fa7a0296a1aa51466ce2f9f"
+    },
+    {
+      "seed_idx": 10,
+      "sv_seed": 1370,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=35 proto_checks=730 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "323a384d095bfc2dac1f8b16e5a4459301a4de05c044087b6956de5546c058e0"
+    },
+    {
+      "seed_idx": 11,
+      "sv_seed": 1407,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=34 proto_checks=706 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "1b3b4f8a07287a90501fa0089f2384719097074d1a42bbd1178eb15ce9b7a27e"
+    },
+    {
+      "seed_idx": 12,
+      "sv_seed": 1444,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=33 proto_checks=702 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "935e1b52558e93e12816c33c8673af08e9a13cd60d8d187f3a94d6a0095474bc"
+    },
+    {
+      "seed_idx": 13,
+      "sv_seed": 1481,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=34 proto_checks=724 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "c9c9bb5609ba6e676bb9b68ee2c2deb148bcc4f6f4260bc28f1db4554e1b79d6"
+    },
+    {
+      "seed_idx": 14,
+      "sv_seed": 1518,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=32 proto_checks=698 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "c7e7454ba34860a6bac3c8640f5344e44ea0abbf705a073fc701a461f373acc9"
+    },
+    {
+      "seed_idx": 15,
+      "sv_seed": 1555,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=33 proto_checks=726 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "21958dd28c2862c51b0287ac65139b3a0114d86bb686a80cf7c1214151cf0130"
+    },
+    {
+      "seed_idx": 16,
+      "sv_seed": 1592,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=34 proto_checks=718 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "709eaaef4afaf9f09d2d8ded020b55fb5c653f48c4ee85c0928094a52db15851"
+    },
+    {
+      "seed_idx": 17,
+      "sv_seed": 1629,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=33 proto_checks=728 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "3929e3cf81e4d3268e986ffaacd1a11f87b502756a3cdf8b9952722cb10eaf28"
+    },
+    {
+      "seed_idx": 18,
+      "sv_seed": 1666,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=33 proto_checks=730 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "f4613a98b1c496e207b25c8b799d6e008363a8794385acb60f153772afc94d9e"
+    },
+    {
+      "seed_idx": 19,
+      "sv_seed": 1703,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=33 proto_checks=702 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "4bcee4648c0aac92462f563117aab0fbcb09171a9c33ddf0783fe5c87892b254"
+    },
+    {
+      "seed_idx": 20,
+      "sv_seed": 1740,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=32 proto_checks=700 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "35c3d04de3abe38e0dc9cae34c71ad5d3a717a75175860c93943731128652abd"
+    },
+    {
+      "seed_idx": 21,
+      "sv_seed": 1777,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=33 proto_checks=700 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "da03f9c19f544991eb46d29fa2869e75484591b3abba3e1039f00b9be4a6b721"
+    },
+    {
+      "seed_idx": 22,
+      "sv_seed": 1814,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=32 proto_checks=710 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "a75f8df70825ecc730664c4436e9ce3234d71b05ec68b3d61863245ca16e864a"
+    },
+    {
+      "seed_idx": 23,
+      "sv_seed": 1851,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=33 proto_checks=738 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "234a723f7124761ac70f15688275357bb18327d0e8a30e081bbf8f7737ec6b66"
+    },
+    {
+      "seed_idx": 24,
+      "sv_seed": 1888,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=35 proto_checks=740 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "cca944516fc7d00c123bbb6dbef25dbbfad7dcf5191ab4de6ea18e1ffc2242a6"
+    },
+    {
+      "seed_idx": 25,
+      "sv_seed": 1925,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=32 proto_checks=708 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "19efbb670755db8c6342b458f4aedbcc4f09440d21b0a222c3a42ad88d7acb6a"
+    },
+    {
+      "seed_idx": 26,
+      "sv_seed": 1962,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=32 proto_checks=716 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "7fb5421eb8d01bb6e03c6464c5b8b9e692b1cd4bac9d1d69d0110d7ad94d313d"
+    },
+    {
+      "seed_idx": 27,
+      "sv_seed": 1999,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=33 proto_checks=712 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "a36552a07887bdee0d4959ff7752ac996c74890c5b13d4e044a0553a64d21818"
+    },
+    {
+      "seed_idx": 28,
+      "sv_seed": 2036,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=35 proto_checks=778 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "0691bd34185600f7715781c14f8a1cae691855d109ab77ebf8f62f7dbc8ce2bc"
+    },
+    {
+      "seed_idx": 29,
+      "sv_seed": 2073,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=33 proto_checks=722 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "a14aad0d196cef29634866edda5707d9bc17078c4b314d34d846c3cc8e20d05f"
+    },
+    {
+      "seed_idx": 30,
+      "sv_seed": 2110,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=33 proto_checks=720 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "57abc854395212553e63526d3533b028da35a6e45958e28ba026e696431fd8f4"
+    },
+    {
+      "seed_idx": 31,
+      "sv_seed": 2147,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=33 proto_checks=694 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "8a9dd6e0f525ed4667dfdef3f3e6a4c911ffd41dfa7bbb1a6b5a350af3aa437d"
+    },
+    {
+      "seed_idx": 32,
+      "sv_seed": 2184,
+      "line": "KWS_V3_UVM_RESULT suite=crv_multi_seed checks=33 proto_checks=708 matched_rec=1 matched_sum=6 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "78b3cb082abd3dc78506c3c3162f03aa9f4b3761c5902a5491351762770b15fc"
+    }
+  ],
+  "directed_and_aux": {
+    "directed_corner_closure": {
+      "passed": true,
+      "marker": "KWS_V3_CORNER_CLOSURE_PASS",
+      "log_sha256": "380407b354ed0f96bc94f441bc7476774101da6d82c5e8c7838f5aa2dbcec0e9"
+    },
+    "directed_cim_fabric_closure": {
+      "passed": true,
+      "marker": "KWS_V3_CIM_FABRIC_CLOSURE_PASS",
+      "log_sha256": "220d449854e3479b36639c3cc846a9f4331eba6d53289cdbf4df9175c04f87ab"
+    },
+    "str1_crv_cross": {
+      "passed": true,
+      "marker": "STR1_CRV_CROSS_PASS",
+      "log_sha256": "eeb7b890c2da63d9c77ca3fc7d36fdd02fbf0222ff763b13aab36d09ff9b4d8d"
+    },
+    "sva_negative_mutation": {
+      "passed": true,
+      "marker": "SVA_FAIL A_WRITER_PRESSURE_IMPLIES_PUB",
+      "log_sha256": "7234116d331933b2ea5323aa28f38b08479ae0197502f22c059bc394dd79becb"
+    },
+    "soc_aux_fifo12_jtag_subword": {
+      "passed": true,
+      "marker": "SOC_AUX_ALL_PASS",
+      "log_sha256": "d8eee16f7c8fd322df2f54db4fa6b6c69dd2fcc9c921af17875644b654aeafaa"
+    }
+  },
+  "fullsoc_clean_runs": {
+    "out_fullsoc_flash_p2_clean": {
+      "passed": true,
+      "integrity_error": null,
+      "production_source_unchanged": true,
+      "per_gating_enabled": true,
+      "samples": 24000,
+      "irq_batch": 10,
+      "irq_timeout": 1228800,
+      "ring_slots": 32,
+      "uart_wake_bytes": 455,
+      "flash": {
+        "bytes": 99512,
+        "payload_bytes": 99430,
+        "sha256": "713d50a2c542790e39022351752fc871261ba78f21b0188ba1f6d58d0d543990",
+        "segments": [
+          [
+            469794816,
+            4886
+          ],
+          [
+            469799704,
+            104
+          ],
+          [
+            469893120,
+            92048
+          ],
+          [
+            469985216,
+            2392
+          ]
+        ]
+      },
+      "acceptance": {
+        "passed": true,
+        "errors": [],
+        "markers": {
+          "FULLSOC_STREAM_CPU_PASS": true,
+          "FULLSOC_PER_GATE_PASS": true,
+          "FULLSOC_IRQ_PASS": true
+        },
+        "jtag": {
+          "bypass_passed": false,
+          "dtm_id_passed": false
+        },
+        "axi_wait_cycles": [],
+        "allowlisted_warnings": [],
+        "jtag_scope": "Legacy BYPASS and RISC-V DTM ID (0x50001db3) only; PULP TAP ID (0x5fffedb3) requires its independent directed test"
+      },
+      "functional_coverage": {
+        "hits": {
+          "COLD_BOOT": 1,
+          "REBOOT": 0,
+          "SECOND_SESSION": 0,
+          "AUDIO_NONZERO": 1,
+          "SILENCE_100MS": 0,
+          "PUBLISH": 31,
+          "PHYSICAL_RING_WRAP": 0,
+          "BATCH_ONE": 0,
+          "BATCH_TEN": 3,
+          "IRQ_TIMEOUT": 0,
+          "IRQ_TAIL": 1,
+          "IRQ_PRESSURE": 0,
+          "IRQ16_ACK": 4,
+          "CPU_WFI": 4,
+          "PER_CLOSED_AUDIO": 1,
+          "PER_CLOSED_PUBLISH": 26,
+          "PER_CLOSED_IRQ16_ACK": 3,
+          "UART_STOP_BIT": 455,
+          "UART_DURING_PUBLISH": 4,
+          "EXPECTED_RING_FULL": 0,
+          "EXPECTED_DESCRIPTOR_ERROR": 0,
+          "SOFTWARE_STOP": 1,
+          "PER_REAWAKEN": 2
+        },
+        "observer_sha256": "89e1d8407a0e820d7726804c89a165355bf13e2cec31d17cde03d4de0d14381f",
+        "ucdb_sha256": "47bdfdb6874cbe5757a1efc7e8555dea01b29122854a1eab45a89311795656ea"
+      },
+      "report_sha256": "73baef781f0676211b6b7c7bf81c4fb5a1b66b162ab07d21c25e7179144e673d"
+    },
+    "out_fullsoc_timeout_tail_clean": {
+      "passed": true,
+      "integrity_error": null,
+      "production_source_unchanged": true,
+      "per_gating_enabled": true,
+      "samples": 20000,
+      "irq_batch": 10,
+      "irq_timeout": 122880,
+      "ring_slots": 32,
+      "uart_wake_bytes": null,
+      "flash": null,
+      "acceptance": {
+        "passed": true,
+        "errors": [],
+        "markers": {
+          "FULLSOC_STREAM_CPU_PASS": true,
+          "FULLSOC_PER_GATE_PASS": true,
+          "FULLSOC_IRQ_PASS": true
+        },
+        "jtag": {
+          "bypass_passed": true,
+          "dtm_id_passed": true
+        },
+        "axi_wait_cycles": [],
+        "allowlisted_warnings": [
+          {
+            "policy": "unused_tb_compilation_unit_dpi_binding",
+            "diagnostic": "vsim-3770",
+            "function": "debug_tick",
+            "line": 356,
+            "warning": "# ** Warning: (vsim-3770) Failed to find user specified function 'debug_tick' in DPI C/C++ source files.",
+            "context": "#    Time: 0 ps  Iteration: 0  Region: /riscv_pkg_sv_unit File: /share/home/xxypro/xyxue/Members/srpeng/kws_v3_uvm_signoff_20261204/out_fullsoc_timeout_tail_clean/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/SimDTM.sv",
+            "source_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_v3_uvm_signoff_20261204/out_fullsoc_timeout_tail_clean/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/SimDTM.sv"
+          },
+          {
+            "policy": "unused_tb_compilation_unit_dpi_binding",
+            "diagnostic": "vsim-3770",
+            "function": "jtag_tick",
+            "line": 358,
+            "warning": "# ** Warning: (vsim-3770) Failed to find user specified function 'jtag_tick' in DPI C/C++ source files.",
+            "context": "#    Time: 0 ps  Iteration: 0  Region: /riscv_pkg_sv_unit File: /share/home/xxypro/xyxue/Members/srpeng/kws_v3_uvm_signoff_20261204/out_fullsoc_timeout_tail_clean/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/SimDTM.sv",
+            "source_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_v3_uvm_signoff_20261204/out_fullsoc_timeout_tail_clean/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/SimDTM.sv"
+          }
+        ],
+        "jtag_scope": "Legacy BYPASS and RISC-V DTM ID (0x50001db3) only; PULP TAP ID (0x5fffedb3) requires its independent directed test"
+      },
+      "functional_coverage": {
+        "hits": {
+          "COLD_BOOT": 1,
+          "REBOOT": 0,
+          "SECOND_SESSION": 0,
+          "AUDIO_NONZERO": 1,
+          "SILENCE_100MS": 0,
+          "PUBLISH": 14,
+          "PHYSICAL_RING_WRAP": 0,
+          "BATCH_ONE": 0,
+          "BATCH_TEN": 0,
+          "IRQ_TIMEOUT": 7,
+          "IRQ_TAIL": 1,
+          "IRQ_PRESSURE": 0,
+          "IRQ16_ACK": 8,
+          "CPU_WFI": 8,
+          "PER_CLOSED_AUDIO": 1,
+          "PER_CLOSED_PUBLISH": 13,
+          "PER_CLOSED_IRQ16_ACK": 7,
+          "UART_STOP_BIT": 0,
+          "UART_DURING_PUBLISH": 0,
+          "EXPECTED_RING_FULL": 0,
+          "EXPECTED_DESCRIPTOR_ERROR": 0,
+          "SOFTWARE_STOP": 1,
+          "PER_REAWAKEN": 1
+        },
+        "observer_sha256": "89e1d8407a0e820d7726804c89a165355bf13e2cec31d17cde03d4de0d14381f",
+        "ucdb_sha256": "c3a9336cbd204a22a5a86dc21c24d4edb15aa879789310194b3588cbdad4dfb8"
+      },
+      "report_sha256": "5153fc18583f726276776d777fcb9c944bdb7f353362b6713ce1237698e41407"
+    },
+    "out_fullsoc_recovery_buswait_r2": {
+      "passed": true,
+      "integrity_error": null,
+      "production_source_unchanged": true,
+      "per_gating_enabled": true,
+      "samples": 26000,
+      "irq_batch": 10,
+      "irq_timeout": 1228800,
+      "ring_slots": 16,
+      "uart_wake_bytes": null,
+      "flash": null,
+      "acceptance": {
+        "passed": true,
+        "errors": [],
+        "markers": {
+          "FULLSOC_STREAM_CPU_PASS": true,
+          "FULLSOC_PER_GATE_PASS": true,
+          "FULLSOC_IRQ_PASS": true
+        },
+        "jtag": {
+          "bypass_passed": true,
+          "dtm_id_passed": true
+        },
+        "axi_wait_cycles": [
+          435
+        ],
+        "allowlisted_warnings": [
+          {
+            "policy": "unused_tb_compilation_unit_dpi_binding",
+            "diagnostic": "vsim-3770",
+            "function": "debug_tick",
+            "line": 356,
+            "warning": "# ** Warning: (vsim-3770) Failed to find user specified function 'debug_tick' in DPI C/C++ source files.",
+            "context": "#    Time: 0 ps  Iteration: 0  Region: /riscv_pkg_sv_unit File: /share/home/xxypro/xyxue/Members/srpeng/kws_v3_uvm_signoff_20261204/out_fullsoc_recovery_buswait_r2/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/SimDTM.sv",
+            "source_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_v3_uvm_signoff_20261204/out_fullsoc_recovery_buswait_r2/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/SimDTM.sv"
+          },
+          {
+            "policy": "unused_tb_compilation_unit_dpi_binding",
+            "diagnostic": "vsim-3770",
+            "function": "jtag_tick",
+            "line": 358,
+            "warning": "# ** Warning: (vsim-3770) Failed to find user specified function 'jtag_tick' in DPI C/C++ source files.",
+            "context": "#    Time: 0 ps  Iteration: 0  Region: /riscv_pkg_sv_unit File: /share/home/xxypro/xyxue/Members/srpeng/kws_v3_uvm_signoff_20261204/out_fullsoc_recovery_buswait_r2/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/SimDTM.sv",
+            "source_file": "/share/home/xxypro/xyxue/Members/srpeng/kws_v3_uvm_signoff_20261204/out_fullsoc_recovery_buswait_r2/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/SimDTM.sv"
+          }
+        ],
+        "jtag_scope": "Legacy BYPASS and RISC-V DTM ID (0x50001db3) only; PULP TAP ID (0x5fffedb3) requires its independent directed test"
+      },
+      "functional_coverage": {
+        "hits": {
+          "COLD_BOOT": 1,
+          "REBOOT": 0,
+          "SECOND_SESSION": 2,
+          "AUDIO_NONZERO": 1,
+          "SILENCE_100MS": 0,
+          "PUBLISH": 86,
+          "PHYSICAL_RING_WRAP": 4,
+          "BATCH_ONE": 0,
+          "BATCH_TEN": 8,
+          "IRQ_TIMEOUT": 0,
+          "IRQ_TAIL": 1,
+          "IRQ_PRESSURE": 5,
+          "IRQ16_ACK": 15,
+          "CPU_WFI": 14,
+          "PER_CLOSED_AUDIO": 1,
+          "PER_CLOSED_PUBLISH": 84,
+          "PER_CLOSED_IRQ16_ACK": 12,
+          "UART_STOP_BIT": 0,
+          "UART_DURING_PUBLISH": 0,
+          "EXPECTED_RING_FULL": 1,
+          "EXPECTED_DESCRIPTOR_ERROR": 1,
+          "SOFTWARE_STOP": 0,
+          "PER_REAWAKEN": 2
+        },
+        "observer_sha256": "89e1d8407a0e820d7726804c89a165355bf13e2cec31d17cde03d4de0d14381f",
+        "ucdb_sha256": "662b06389f4f0660d3357395c980aafbc2e98abcfe96d9468923992cdb70dcc7"
+      },
+      "report_sha256": "65546492be8035a28629b080b732066f452bf30432ebad204afe51de092dc4e9"
+    }
+  },
+  "vq04_uvm_runs": {
+    "mode_0": {
+      "line": "KWS_V3_UVM_RESULT suite=quiet_mid_restore_vq04_scn_sub_05 checks=3214 proto_checks=3160 matched_rec=229 matched_sum=1 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "81ef1c39519e77d4faeca38753b92cb55467ee1400ea526a294260dc08aa5fb7"
+    },
+    "mode_1": {
+      "line": "KWS_V3_UVM_RESULT suite=quiet_mid_restore_vq04_scn_sub_05 checks=2042 proto_checks=3088 matched_rec=2 matched_sum=2 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "17e67f171725728858941ba30a48b362bedafd7661aff3017668cd2ce38ac0b7"
+    },
+    "mode_2": {
+      "line": "KWS_V3_UVM_RESULT suite=quiet_mid_restore_vq04_scn_sub_05 checks=2042 proto_checks=3088 matched_rec=2 matched_sum=2 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "1cc6f23022751b0d18e8ebb7cd4647c3e0d4c4f20d4a481e79bed2dfd631b014"
+    },
+    "mode_3": {
+      "line": "KWS_V3_UVM_RESULT suite=quiet_mid_restore_vq04_scn_sub_05 checks=2042 proto_checks=3156 matched_rec=2 matched_sum=2 pending=0 uvm_errors=0",
+      "clean_pass": true,
+      "log_sha256": "6de3813d27367f890757144fb61a3d56fbc4f5d7fd73adaefe34cd544ba4191f"
+    }
+  },
+  "merged_ucdb_count": 71,
+  "merged_ucdb_files": [
+    "directed_corner_closure.ucdb",
+    "fe_pcm_ring.ucdb",
+    "kws_fifo_cdc_stress_ab4.ucdb",
+    "kws_pcm_valid_guard.ucdb",
+    "kws_soc_io.ucdb",
+    "kws_soc_resource.ucdb",
+    "kws_soc_top_abort.ucdb",
+    "kws_soc_top_normal.ucdb",
+    "kws_soc_top_pcm_fault.ucdb",
+    "kws_soc_top_reclaim.ucdb",
+    "kws_soc_writer.ucdb",
+    "quiet_frame_gate.ucdb",
+    "str1_compact.ucdb",
+    "str1_crv_cross.ucdb",
+    "str1_lifecycle.ucdb",
+    "stream_state_store.ucdb",
+    "unit_desc_decode.ucdb",
+    "unit_desc_to_runtime.ucdb",
+    "unit_mac4_acc32.ucdb",
+    "unit_model_mem.ucdb",
+    "unit_nfu_engine.ucdb",
+    "unit_output_math.ucdb",
+    "unit_param_program_reader.ucdb",
+    "unit_param_record_decode.ucdb",
+    "unit_postop_lane.ucdb",
+    "unit_postop_packet_check.ucdb",
+    "unit_postop_resadd.ucdb",
+    "unit_postop_rne.ucdb",
+    "unit_program_preflight.ucdb",
+    "unit_runtime_pkg.ucdb",
+    "unit_shared_postop.ucdb",
+    "uvm_crv_seed_01.ucdb",
+    "uvm_crv_seed_02.ucdb",
+    "uvm_crv_seed_03.ucdb",
+    "uvm_crv_seed_04.ucdb",
+    "uvm_crv_seed_05.ucdb",
+    "uvm_crv_seed_06.ucdb",
+    "uvm_crv_seed_07.ucdb",
+    "uvm_crv_seed_08.ucdb",
+    "uvm_crv_seed_09.ucdb",
+    "uvm_crv_seed_10.ucdb",
+    "uvm_crv_seed_11.ucdb",
+    "uvm_crv_seed_12.ucdb",
+    "uvm_crv_seed_13.ucdb",
+    "uvm_crv_seed_14.ucdb",
+    "uvm_crv_seed_15.ucdb",
+    "uvm_crv_seed_16.ucdb",
+    "uvm_crv_seed_17.ucdb",
+    "uvm_crv_seed_18.ucdb",
+    "uvm_crv_seed_19.ucdb",
+    "uvm_crv_seed_20.ucdb",
+    "uvm_crv_seed_21.ucdb",
+    "uvm_crv_seed_22.ucdb",
+    "uvm_crv_seed_23.ucdb",
+    "uvm_crv_seed_24.ucdb",
+    "uvm_crv_seed_25.ucdb",
+    "uvm_crv_seed_26.ucdb",
+    "uvm_crv_seed_27.ucdb",
+    "uvm_crv_seed_28.ucdb",
+    "uvm_crv_seed_29.ucdb",
+    "uvm_crv_seed_30.ucdb",
+    "uvm_crv_seed_31.ucdb",
+    "uvm_crv_seed_32.ucdb",
+    "v3_identity.ucdb",
+    "uvm_cross_closure_q0.ucdb",
+    "uvm_cross_closure_q1.ucdb",
+    "uvm_cross_closure_q2.ucdb",
+    "uvm_ral_e2e.ucdb",
+    "uvm_scn_sub_01_resource_race.ucdb",
+    "uvm_scn_sub_02_03_fault_macro.ucdb",
+    "directed_cim_fabric_closure.ucdb"
+  ]
+}

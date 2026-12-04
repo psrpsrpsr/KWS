@@ -1,0 +1,158 @@
+{
+  "v3_identity": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 2.33,
+    "strict": true
+  },
+  "kws_fifo_cdc_stress_ab4": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 2.08,
+    "strict": true
+  },
+  "kws_fifo_cdc_boundary": {
+    "status": "FAIL",
+    "rc": 0,
+    "seconds": 2.02,
+    "strict": false
+  },
+  "kws_pcm_valid_guard": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 1.86,
+    "strict": true
+  },
+  "kws_soc_top_normal": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 254.72,
+    "strict": true
+  },
+  "kws_soc_top_abort": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 2.66,
+    "strict": true
+  },
+  "kws_soc_top_reclaim": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 2.68,
+    "strict": true
+  },
+  "kws_soc_top_pcm_fault": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 2.58,
+    "strict": true
+  },
+  "stream_state_store": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 1.79,
+    "strict": false
+  },
+  "quiet_frame_gate": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 1.89,
+    "strict": false
+  },
+  "fe_pcm_ring": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 1.75,
+    "strict": false
+  },
+  "unit_desc_decode": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 1.77,
+    "strict": false
+  },
+  "unit_desc_to_runtime": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 1.76,
+    "strict": false
+  },
+  "unit_param_record_decode": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 1.76,
+    "strict": false
+  },
+  "unit_param_program_reader": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 1.76,
+    "strict": false
+  },
+  "unit_program_preflight": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 1.8,
+    "strict": false
+  },
+  "unit_model_mem": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 1.77,
+    "strict": false
+  },
+  "unit_mac4_acc32": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 1.73,
+    "strict": false
+  },
+  "unit_output_math": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 1.76,
+    "strict": false
+  },
+  "unit_postop_lane": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 1.76,
+    "strict": false
+  },
+  "unit_postop_rne": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 2.15,
+    "strict": false
+  },
+  "unit_postop_resadd": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 2.01,
+    "strict": false
+  },
+  "unit_postop_packet_check": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 2.11,
+    "strict": false
+  },
+  "unit_shared_postop": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 1.8,
+    "strict": false
+  },
+  "unit_nfu_engine": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 2.0,
+    "strict": false
+  },
+  "unit_runtime_pkg": {
+    "status": "PASS",
+    "rc": 0,
+    "seconds": 1.74,
+    "strict": false
+  }
+}

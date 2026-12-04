@@ -116,10 +116,21 @@ module str1_crv_cross_tb;
     cp_op : coverpoint op;
   endgroup
 
+  covergroup cg_wrapper_multicross with function sample(wrapper_op_e op, bit per_woke);
+    option.per_instance = 1;
+    cp_op   : coverpoint op;
+    cp_wake : coverpoint per_woke;
+    cx_op_wake : cross cp_op, cp_wake {
+      ignore_bins no_per_ops = binsof(cp_op) intersect {WRAP_FINITE_SLVERR, WRAP_BAD_PUBLISH_REJECT, WRAP_STALE_GEN_REJECT} && binsof(cp_wake) intersect {1'b1};
+      ignore_bins must_wake_ops = binsof(cp_op) intersect {WRAP_GEN1_OK, WRAP_GEN2_RELOAD_OK, WRAP_MACRO_ERR_RECOVER, WRAP_I2S_FAULT_RECOVER, WRAP_LIVE_FLUSH_RECOVER} && binsof(cp_wake) intersect {1'b0};
+    }
+  endgroup
+
   cg_writer_cross        cov_writer = new();
   cg_cancel_phase_cross  cov_cancel = new();
   cg_qgate_chatter_cross cov_qgate  = new();
   cg_wrapper_lifecycle   cov_wrap   = new();
+  cg_wrapper_multicross  cov_wcross = new();
 
   // =========================================================================
   // Section 1: Writer + AXI Transfer Fault & Cancel Cross Harness
@@ -802,6 +813,7 @@ module str1_crv_cross_tb;
   logic [127:0] pb0[512], pb1[512], pb2[512], pb3[512];
   logic [7:0] lutb[3072];
   logic [15:0] pcm_samples[64000];
+  logic [7:0]  gold_logits[4320];
 
   task automatic portal_load_model(input bit incomplete);
     logic [31:0] w, rd;
@@ -959,6 +971,7 @@ module str1_crv_cross_tb;
     p = $sformatf("%s/model/param_bank3.mem", fixture);  $readmemh(p, pb3);
     p = $sformatf("%s/model/lut.mem", fixture);          $readmemh(p, lutb);
     p = $sformatf("%s/pcm_fixture/pcm.mem", fixture);    $readmemh(p, pcm_samples);
+    p = $sformatf("%s/pcm_fixture/logits.mem", fixture); $readmemh(p, gold_logits);
 
     repeat(5) @(negedge clk);
     w_rst = 1; qg_rst = 1; top_rst = 1;
@@ -1029,18 +1042,37 @@ module str1_crv_cross_tb;
       axil_w(12'h100, 32'hdeadbeef, 2'b10);
       axil_r(12'h100, rd, 2'b10);
       cov_wrap.sample(WRAP_FINITE_SLVERR);
+      cov_wcross.sample(WRAP_FINITE_SLVERR, 1'b0);
 
-      // Load Model Gen 1 & run short STR1 session (320 samples -> 1st FE frame + NPU inference)
+      // Load Model Gen 1 & run real output-producing STR1 session (16600 samples -> n=100,101)
+      // and verify bit-exact 12-byte A8 logits + startup + window_end against independent golden!
       portal_load_model(1'b0);
       check(cu_model_gen == 32'd1, "generation == 1");
-      run_top_session(32'd21, 32'd1, 320, 0, ERR_NONE);
+      run_top_session(32'd21, 32'd1, 16600, 0, ERR_NONE);
       check(per_wakes_seen > 0, "CU WAIT_PER woke gated PER domain");
+      begin
+        int pub_n;
+        pub_n = int'(top_mem[18][31:0]);
+        check(pub_n == 3, $sformatf("Gen1 16600-sample session published 3 compact records, got %0d", pub_n));
+        for (int r = 0; r < pub_n; r++) begin
+          logic [127:0] rec;
+          logic [31:0] meta;
+          rec = {top_mem[512 + 2*r + 1], top_mem[512 + 2*r]};
+          meta = rec[127:96];
+          check(meta[31] === 1'b1, "n=100/101 startup bit set");
+          check(meta[30:0] === (31'd100 + r), "compact record window_end exact");
+          for (int b = 0; b < 12; b++)
+            check(rec[b*8+:8] === gold_logits[r*12 + b], $sformatf("Gen1 bit-exact logit rec=%0d byte=%0d", r, b));
+        end
+      end
       cov_wrap.sample(WRAP_GEN1_OK);
+      cov_wcross.sample(WRAP_GEN1_OK, (per_wakes_seen > 0));
 
       // Corrupt/incomplete model reload must be rejected with SLVERR and invalidate published
       portal_load_model(1'b1);
       check(!cu_be_audio_ready, "corrupt reload invalidated audio_ready");
       cov_wrap.sample(WRAP_BAD_PUBLISH_REJECT);
+      cov_wcross.sample(WRAP_BAD_PUBLISH_REJECT, 1'b0);
 
       // Full reload -> Generation 2!
       portal_load_model(1'b0);
@@ -1051,6 +1083,7 @@ module str1_crv_cross_tb;
       wait_cu_result(ERR_IDENTITY);
       check(mgr_grant == 0, "stale generation did not claim I2S");
       cov_wrap.sample(WRAP_STALE_GEN_REJECT);
+      cov_wcross.sample(WRAP_STALE_GEN_REJECT, 1'b0);
 
       // B-01a & B-01b: Inject exact same-cycle 1-pulse CIM Macro compute & program faults!
       run_top_session(32'd23, 32'd2, 600, 1, ERR_CORE);
@@ -1058,11 +1091,13 @@ module str1_crv_cross_tb;
       run_top_session(32'd24, 32'd2, 600, 4, ERR_CORE);
       check(mgr_grant == 0 && !i2s_act, "B-01b same-cycle program macro_err drained & released I2S");
       cov_wrap.sample(WRAP_MACRO_ERR_RECOVER);
+      cov_wcross.sample(WRAP_MACRO_ERR_RECOVER, 1'b1);
 
       // Inject I2S fault mid-stream -> clean ERR_PCM & resource release!
       run_top_session(32'd25, 32'd2, 600, 2, ERR_PCM);
       check(mgr_grant == 0 && !i2s_act, "I2S fault released I2S cleanly");
       cov_wrap.sample(WRAP_I2S_FAULT_RECOVER);
+      cov_wcross.sample(WRAP_I2S_FAULT_RECOVER, 1'b1);
 
       // B-02a: Inject live flush_i mid-stream -> cooperative ERR_ABORTED, resource release,
       // AND published model + generation=2 MUST SURVIVE INTACT (D08 contract)!
@@ -1072,10 +1107,24 @@ module str1_crv_cross_tb;
       check(rd[0] && rd[2] && cu_be_audio_ready && cu_model_gen == 32'd2,
             "B-02a fixed: published model & generation=2 survive live flush_i without reload");
       cov_wrap.sample(WRAP_LIVE_FLUSH_RECOVER);
+      cov_wcross.sample(WRAP_LIVE_FLUSH_RECOVER, 1'b1);
 
       // Immediately run Generation 2 normal session WITHOUT reloading 44KB model SRAM!
-      run_top_session(32'd27, 32'd2, 320, 0, ERR_NONE);
+      // Verify 16600-sample post-flush numerical logits are STILL bit-exact with golden!
+      run_top_session(32'd27, 32'd2, 16600, 0, ERR_NONE);
+      begin
+        int pub_n;
+        pub_n = int'(top_mem[18][31:0]);
+        check(pub_n == 3, $sformatf("Gen2 post-flush session published 3 compact records, got %0d", pub_n));
+        for (int r = 0; r < pub_n; r++) begin
+          logic [127:0] rec;
+          rec = {top_mem[512 + 2*r + 1], top_mem[512 + 2*r]};
+          for (int b = 0; b < 12; b++)
+            check(rec[b*8+:8] === gold_logits[r*12 + b], $sformatf("Gen2 post-flush logit rec=%0d byte=%0d", r, b));
+        end
+      end
       cov_wrap.sample(WRAP_GEN2_RELOAD_OK);
+      cov_wcross.sample(WRAP_GEN2_RELOAD_OK, 1'b1);
 
       // B-02b: Idle flush_i during incomplete CSR_MODEL_BEGIN must clear loading_q and reject publish!
       axil_w(CSR_MODEL_CONTROL, CSR_MODEL_BEGIN, 2'b00);
@@ -1087,19 +1136,21 @@ module str1_crv_cross_tb;
       axil_w(CSR_MODEL_CONTROL, CSR_MODEL_PUBLISH, 2'b10);
     end
 
-    $display("CRV_CROSS_SUMMARY writer_cross=%0.2f%% cancel_cross=%0.2f%% qgate_cross=%0.2f%% wrapper_ops=%0.2f%%",
+    $display("CRV_CROSS_SUMMARY writer_cross=%0.2f%% cancel_cross=%0.2f%% qgate_cross=%0.2f%% wrapper_ops=%0.2f%% wrapper_mcross=%0.2f%%",
              cov_writer.get_inst_coverage(), cov_cancel.get_inst_coverage(),
-             cov_qgate.get_inst_coverage(), cov_wrap.get_inst_coverage());
+             cov_qgate.get_inst_coverage(), cov_wrap.get_inst_coverage(),
+             cov_wcross.get_inst_coverage());
     check(cov_writer.get_inst_coverage() == 100.0, "writer cross 100%");
     check(cov_cancel.get_inst_coverage() == 100.0, "cancel cross 100%");
     check(cov_qgate.get_inst_coverage()  == 100.0, "qgate cross 100%");
     check(cov_wrap.get_inst_coverage()   == 100.0, "wrapper ops 100%");
+    check(cov_wcross.get_inst_coverage() == 100.0, "wrapper multi-cross 100%");
     $display("STR1_CRV_CROSS_PASS checks=%0d per_wakes=%0d", checks, per_wakes_seen);
     $finish;
   end
 
   initial begin
-    #400000000;
+    #1200000000;
     $fatal(1, "CRV_CROSS_WATCHDOG top_state=%0d sess_state=%0d res_step=%0d",
            u_top.task_state_q, u_top.u_session.state_q, u_top.u_session.u_resource.step_q);
   end
