@@ -30,8 +30,13 @@
     end
   end
   task automatic check_uart_capture;
-    if (uart_receiving || uart_lines<=2 || uart_bytes==0)
-      $fatal(1,"UART capture incomplete bytes=%0d lines=%0d",uart_bytes,uart_lines);
+    if (WAKE_PATTERN==5) begin
+      if(uart_receiving || uart_lines<2 || uart_bytes==0)
+        $fatal(1,"UART command capture incomplete bytes=%0d lines=%0d",uart_bytes,uart_lines);
+    end else begin
+      if (uart_receiving || uart_lines<=2 || uart_bytes==0)
+        $fatal(1,"UART capture incomplete bytes=%0d lines=%0d",uart_bytes,uart_lines);
+    end
     if (uart_dma_bytes != uart_bytes-uart_preceding_boot_bytes ||
         uart_queue_peak<1 || uart_queue_peak>16 || uart_actual_baud!=114841)
       $fatal(1,"UART DMA/pad telemetry mismatch dma=%0d bytes=%0d peak=%0d baud=%0d",

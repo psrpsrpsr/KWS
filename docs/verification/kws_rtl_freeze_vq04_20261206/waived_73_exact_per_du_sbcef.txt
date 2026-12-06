@@ -1,0 +1,501 @@
+QuestaSim-64 vcover 2021.4_2 Coverage Utility 2021.12 Dec  4 2021
+Start time: 22:27:57 on Dec 06,2026
+vcover report -code sbcef -du=* freeze_73_exact_waived.ucdb 
+Coverage Report Summary Data by DU
+
+=================================================================================
+=== Design Unit: work.abi2_axil_adapter
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        33        33         0   100.00%
+    Conditions                      14         9         5    64.28%
+    Expressions                     35        31         4    88.57%
+    Statements                      60        60         0   100.00%
+
+=================================================================================
+=== Design Unit: work.abi2_cim_dense_engine
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                       203       169        34    83.25%
+    Conditions                     177       105        72    59.32%
+    Expressions                     42        37         5    88.09%
+    FSM States                      27        27         0   100.00%
+    FSM Transitions                 60        40        20    66.66%
+    Statements                     277       266        11    96.02%
+
+=================================================================================
+=== Design Unit: work.abi2_desc_decode
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        91        90         1    98.90%
+    Conditions                      17        16         1    94.11%
+    Expressions                    105        54        51    51.42%
+    Statements                     126       125         1    99.20%
+
+=================================================================================
+=== Design Unit: work.abi2_desc_to_runtime
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                         4         3         1    75.00%
+    Expressions                      6         3         3    50.00%
+    Statements                      46        45         1    97.82%
+
+=================================================================================
+=== Design Unit: work.abi2_execute_fabric
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                       122       110        12    90.16%
+    Conditions                      79        45        34    56.96%
+    Expressions                     95        64        31    67.36%
+    FSM States                       5         5         0   100.00%
+    FSM Transitions                 13         9         4    69.23%
+    Statements                     235       217        18    92.34%
+
+=================================================================================
+=== Design Unit: work.abi2_kws_axi_top
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        50        44         6    88.00%
+    Conditions                      27        13        14    48.14%
+    Expressions                    138        91        47    65.94%
+    FSM States                       4         4         0   100.00%
+    FSM Transitions                  7         6         1    85.71%
+    Statements                      80        71         9    88.75%
+
+=================================================================================
+=== Design Unit: work.abi2_mac4_acc32
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        23        23         0   100.00%
+    Expressions                     18        18         0   100.00%
+    Statements                      68        68         0   100.00%
+
+=================================================================================
+=== Design Unit: work.abi2_model_mem
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                       100       100         0   100.00%
+    Conditions                      74        74         0   100.00%
+    Expressions                     41        41         0   100.00%
+    Statements                     118       118         0   100.00%
+
+=================================================================================
+=== Design Unit: work.abi2_nfu_engine
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                       220       197        23    89.54%
+    Conditions                      96        51        45    53.12%
+    Expressions                     71        60        11    84.50%
+    FSM States                      24        24         0   100.00%
+    FSM Transitions                 66        41        25    62.12%
+    Statements                     396       376        20    94.94%
+
+=================================================================================
+=== Design Unit: work.abi2_output_math
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        18        17         1    94.44%
+    Conditions                       7         4         3    57.14%
+    Expressions                     10         9         1    90.00%
+    Statements                      35        34         1    97.14%
+
+=================================================================================
+=== Design Unit: work.abi2_param_program_reader
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                       104        91        13    87.50%
+    Conditions                      37        26        11    70.27%
+    Expressions                     79        49        30    62.02%
+    FSM States                       7         7         0   100.00%
+    FSM Transitions                 16        16         0   100.00%
+    Statements                     163       161         2    98.77%
+
+=================================================================================
+=== Design Unit: work.abi2_param_record_decode
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        15        15         0   100.00%
+    Conditions                       1         1         0   100.00%
+    Expressions                     20        17         3    85.00%
+    Statements                      94        94         0   100.00%
+
+=================================================================================
+=== Design Unit: work.abi2_postop_lane
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                         8         8         0   100.00%
+    Expressions                      8         8         0   100.00%
+    Statements                      33        33         0   100.00%
+
+=================================================================================
+=== Design Unit: work.abi2_program_preflight
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        59        52         7    88.13%
+    Conditions                      23        12        11    52.17%
+    Expressions                     31        28         3    90.32%
+    FSM States                       8         8         0   100.00%
+    FSM Transitions                 18        17         1    94.44%
+    Statements                     126       110        16    87.30%
+
+=================================================================================
+=== Design Unit: work.abi2_runtime_pkg
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        30        29         1    96.66%
+    Conditions                       5         5         0   100.00%
+    Expressions                     38         2        36     5.26%
+    Statements                      35        34         1    97.14%
+
+=================================================================================
+=== Design Unit: work.abi2_shared_postop
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                       202       173        29    85.64%
+    Conditions                      91        49        42    53.84%
+    Expressions                     74        52        22    70.27%
+    FSM States                      26        26         0   100.00%
+    FSM Transitions                 65        47        18    72.30%
+    Statements                     389       347        42    89.20%
+
+=================================================================================
+=== Design Unit: work.abi2_spad_commit
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        19        16         3    84.21%
+    Conditions                       6         3         3    50.00%
+    Expressions                     10        10         0   100.00%
+    FSM States                       4         4         0   100.00%
+    FSM Transitions                  7         5         2    71.42%
+    Statements                      36        34         2    94.44%
+
+=================================================================================
+=== Design Unit: work.kws_fe_continuous_frame_win
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        62        49        13    79.03%
+    Conditions                      25        14        11    56.00%
+    Expressions                     24        24         0   100.00%
+    FSM States                      11        11         0   100.00%
+    FSM Transitions                 26        16        10    61.53%
+    Statements                      78        66        12    84.61%
+
+=================================================================================
+=== Design Unit: work.kws_fe_continuous_pcm_ring
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        27        24         3    88.88%
+    Conditions                       4         3         1    75.00%
+    Expressions                     28        28         0   100.00%
+    Statements                      52        51         1    98.07%
+
+=================================================================================
+=== Design Unit: work.kws_fe_continuous_top
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        81        71        10    87.65%
+    Conditions                      26        14        12    53.84%
+    Expressions                    137       116        21    84.67%
+    FSM States                       6         6         0   100.00%
+    FSM Transitions                 14         9         5    64.28%
+    Statements                     177       169         8    95.48%
+
+=================================================================================
+=== Design Unit: work.kws_fe_energy_mac
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        32        29         3    90.62%
+    Conditions                       6         3         3    50.00%
+    Expressions                     19        15         4    78.94%
+    FSM States                       6         6         0   100.00%
+    FSM Transitions                 10         6         4    60.00%
+    Statements                      40        36         4    90.00%
+
+=================================================================================
+=== Design Unit: work.kws_fe_fft512
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        71        57        14    80.28%
+    Conditions                      20         9        11    45.00%
+    Expressions                     31        31         0   100.00%
+    FSM States                      14        14         0   100.00%
+    FSM Transitions                 51        16        35    31.37%
+    Statements                      92        79        13    85.86%
+
+=================================================================================
+=== Design Unit: work.kws_fe_fft_butterfly
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        40        35         5    87.50%
+    Conditions                       8         4         4    50.00%
+    Expressions                     11        11         0   100.00%
+    FSM States                       9         9         0   100.00%
+    FSM Transitions                 16         9         7    56.25%
+    Statements                      59        54         5    91.52%
+
+=================================================================================
+=== Design Unit: work.kws_fe_log_frame
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        49        41         8    83.67%
+    Conditions                      20        12         8    60.00%
+    Expressions                     19        19         0   100.00%
+    FSM States                       9         9         0   100.00%
+    FSM Transitions                 21        14         7    66.66%
+    Statements                      57        51         6    89.47%
+
+=================================================================================
+=== Design Unit: work.kws_fe_log_quant
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        56        50         6    89.28%
+    Conditions                       5         1         4    20.00%
+    Expressions                     18        16         2    88.88%
+    FSM States                      16        16         0   100.00%
+    FSM Transitions                 32        17        15    53.12%
+    Statements                      74        63        11    85.13%
+
+=================================================================================
+=== Design Unit: work.kws_fe_mul32
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        18        17         1    94.44%
+    Conditions                       4         4         0   100.00%
+    Expressions                     11        11         0   100.00%
+    Statements                      22        22         0   100.00%
+
+=================================================================================
+=== Design Unit: work.kws_fe_power_mel
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                       110        98        12    89.09%
+    Conditions                      35        19        16    54.28%
+    Expressions                     26        24         2    92.30%
+    FSM States                      13        13         0   100.00%
+    FSM Transitions                 38        24        14    63.15%
+    Statements                     106        92        14    86.79%
+
+=================================================================================
+=== Design Unit: work.kws_fe_rne_sat
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        30        24         6    80.00%
+    Conditions                       7         3         4    42.85%
+    Expressions                     12         5         7    41.66%
+    Statements                      37        35         2    94.59%
+
+=================================================================================
+=== Design Unit: work.kws_fe_shared_mul
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        18        17         1    94.44%
+    Conditions                      16         6        10    37.50%
+    Expressions                     22        15         7    68.18%
+    Statements                      37        36         1    97.29%
+
+=================================================================================
+=== Design Unit: work.kws_fe_sram_sp
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        15        14         1    93.33%
+    Conditions                       7         3         4    42.85%
+    Expressions                      9         7         2    77.77%
+    Statements                      14        14         0   100.00%
+
+=================================================================================
+=== Design Unit: work.kws_i2s_async_fifo
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        21        21         0   100.00%
+    Expressions                     16        16         0   100.00%
+    Statements                      54        54         0   100.00%
+
+=================================================================================
+=== Design Unit: work.kws_npu_abi2_pkg
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                         7         5         2    71.42%
+    Conditions                       2         0         2     0.00%
+    Statements                      14         5         9    35.71%
+
+=================================================================================
+=== Design Unit: work.kws_npu_stream_top
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        37        33         4    89.18%
+    Conditions                       4         3         1    75.00%
+    Expressions                     69        51        18    73.91%
+    Statements                      37        37         0   100.00%
+
+=================================================================================
+=== Design Unit: work.kws_pcm_format_adapter
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        13        13         0   100.00%
+    Conditions                       8         8         0   100.00%
+    Expressions                      8         8         0   100.00%
+    Statements                      22        22         0   100.00%
+
+=================================================================================
+=== Design Unit: work.kws_quiet_frame_gate
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        45        45         0   100.00%
+    Conditions                      16        15         1    93.75%
+    Expressions                     38        35         3    92.10%
+    Statements                      79        79         0   100.00%
+
+=================================================================================
+=== Design Unit: work.kws_soc_axi_transfer
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        43        40         3    93.02%
+    Conditions                      21        12         9    57.14%
+    Expressions                     19        18         1    94.73%
+    FSM States                       7         7         0   100.00%
+    FSM Transitions                 15         9         6    60.00%
+    Statements                      53        50         3    94.33%
+
+=================================================================================
+=== Design Unit: work.kws_soc_ctrl_master
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        50        38        12    76.00%
+    Conditions                      15        10         5    66.66%
+    Expressions                     23        19         4    82.60%
+    FSM States                       7         7         0   100.00%
+    FSM Transitions                 16        10         6    62.50%
+    Statements                      52        47         5    90.38%
+
+=================================================================================
+=== Design Unit: work.kws_soc_descriptor_decode
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                         5         5         0   100.00%
+    Conditions                      23        10        13    43.47%
+    Expressions                      8         7         1    87.50%
+    Statements                      55        55         0   100.00%
+
+=================================================================================
+=== Design Unit: work.kws_soc_identity_csr
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        49        41         8    83.67%
+    Conditions                      43        30        13    69.76%
+    Expressions                      7         5         2    71.42%
+    Statements                      57        50         7    87.71%
+
+=================================================================================
+=== Design Unit: work.kws_soc_pcm_session
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        67        60         7    89.55%
+    Conditions                      38        20        18    52.63%
+    Expressions                     88        77        11    87.50%
+    FSM States                       7         7         0   100.00%
+    FSM Transitions                 14         9         5    64.28%
+    Statements                     103        97         6    94.17%
+
+=================================================================================
+=== Design Unit: work.kws_soc_resource_ctrl
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                       153       152         1    99.34%
+    Conditions                      84        68        16    80.95%
+    Expressions                     21        18         3    85.71%
+    FSM States                       3         3         0   100.00%
+    FSM Transitions                  6         5         1    83.33%
+    Statements                     202       202         0   100.00%
+
+=================================================================================
+=== Design Unit: work.kws_soc_stream_session
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                       116       100        16    86.20%
+    Conditions                      44        27        17    61.36%
+    Expressions                     56        53         3    94.64%
+    FSM States                      19        19         0   100.00%
+    FSM Transitions                 46        28        18    60.86%
+    Statements                      91        83         8    91.20%
+
+=================================================================================
+=== Design Unit: work.kws_stream_ctrl
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                       106        81        25    76.41%
+    Conditions                      48        25        23    52.08%
+    Expressions                     49        42         7    85.71%
+    FSM States                      18        18         0   100.00%
+    FSM Transitions                 49        26        23    53.06%
+    Statements                     204       183        21    89.70%
+
+=================================================================================
+=== Design Unit: work.kws_stream_result_writer
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                       142       127        15    89.43%
+    Conditions                      55        33        22    60.00%
+    Expressions                     37        32         5    86.48%
+    FSM States                      15        15         0   100.00%
+    FSM Transitions                 33        21        12    63.63%
+    Statements                     165       163         2    98.78%
+
+=================================================================================
+=== Design Unit: work.kws_stream_state_store
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                        35        35         0   100.00%
+    Conditions                      26        25         1    96.15%
+    Expressions                     14        13         1    92.85%
+    Statements                      43        43         0   100.00%
+
+
+Total Coverage By Design Unit (filtered view): 81.18%
+
+End time: 22:27:57 on Dec 06,2026, Elapsed time: 0:00:00
+Errors: 0, Warnings: 0

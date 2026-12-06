@@ -1,0 +1,23 @@
+QuestaSim-64 vcover 2021.4_2 Coverage Utility 2021.12 Dec  4 2021
+Start time: 22:25:12 on Dec 06,2026
+vcover report -code sbceft -du=work.abi2_execute_fabric /home/xxypro/xyxue/Members/srpeng/kws_rtl_freeze_20261206/out_cov_exact73/freeze_73_exact_raw.ucdb 
+Coverage Report Summary Data by DU
+
+=================================================================================
+=== Design Unit: work.abi2_execute_fabric
+=================================================================================
+    Enabled Coverage              Bins      Hits    Misses  Coverage
+    ----------------              ----      ----    ------  --------
+    Branches                       136       114        22    83.82%
+    Conditions                      90        49        41    54.44%
+    Expressions                    102        64        38    62.74%
+    FSM States                       5         5         0   100.00%
+    FSM Transitions                 13         9         4    69.23%
+    Statements                     271       218        53    80.44%
+    Toggles                       7090      4661      2429    65.74%
+
+
+Total Coverage By Design Unit (filtered view): 73.77%
+
+End time: 22:25:12 on Dec 06,2026, Elapsed time: 0:00:00
+Errors: 0, Warnings: 0

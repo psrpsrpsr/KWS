@@ -84,7 +84,7 @@
       burst_open=0;wait_for_audio=1;count_at_close=per_closed_words;
       $display("UART_ROOT_CLOSED last_stop=%t closed=%t",stop_deadline,$realtime);
     end
-    if((WAKE_PATTERN==2 || WAKE_PATTERN==3) && previous_bytes && $realtime<stop_deadline &&
+    if((WAKE_PATTERN==2 || WAKE_PATTERN==3 || WAKE_PATTERN==5) && previous_bytes && $realtime<stop_deadline &&
        (!i_dut.s_per_clk_ready || !`SOC.v2_udma_cg_ack[0])) $fatal(1,"UART clock released before stop bit end");
     if(wait_for_audio && i_dut.s_per_debug_state==3 && per_closed_words>count_at_close) begin
       verified_recloses++;wait_for_audio=0;
@@ -98,6 +98,8 @@
     if((WAKE_PATTERN==2 || WAKE_PATTERN==3) &&
        (burst_wakes!=WAKE_PATTERN-1 || verified_recloses!=burst_wakes))
       $fatal(1,"UART burst wake/reclose mismatch wakes=%0d recloses=%0d",burst_wakes,verified_recloses);
+    if(WAKE_PATTERN==5 && (burst_wakes<2 || verified_recloses<burst_wakes))
+      $fatal(1,"UART VQ04 cmd wake/reclose mismatch wakes=%0d recloses=%0d",burst_wakes,verified_recloses);
     if(WAKE_PATTERN==4)$display("UART_FRESH_ACK_COLLISIONS %0d",completed_collisions);
     $display("UART_WAKE_PASS pattern=P%0d reads=%0d commits=%0d closing=%0d wakes=%0d recloses=%0d",WAKE_PATTERN,wake_reads,wake_commits,closing_requests,burst_wakes,verified_recloses);
   endtask

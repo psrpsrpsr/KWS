@@ -76,6 +76,13 @@ size_t str1_uart_csv_format_begin(char *out, size_t capacity,
 size_t str1_uart_csv_format_record(char *out, size_t capacity, uint32_t frame,
                                  unsigned startup, const int8_t scores[12]);
 
+/* Format a compact keyword confirmation line: CMD,<seq>,<label>,<frame>\r\n */
+size_t str1_uart_csv_format_command(char *out, size_t capacity,
+                                    uint32_t task_seq, uint32_t label,
+                                    uint32_t frame);
+int str1_uart_csv_try_command(str1_uart_csv *uart, uint32_t task_seq,
+                              uint32_t label, uint32_t frame);
+
 /* Call BEFORE START, resource offering, or any autonomy lock: init changes
  * pad0's global mux to UART0 TX (57). It never changes the pad1 RX mux.
  * UART resource0 must remain CPU-owned, unfrozen, and fault-free throughout.

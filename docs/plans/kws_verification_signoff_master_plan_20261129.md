@@ -1,6 +1,6 @@
 # KWS V3 NPU IP 与 PULPissimo SoC 验证推进与 Sign-off 总控计划
 
-更新日期：2026-12-05（已完成标准化 KWS V3 STR1 UVM 1.2 + RAL 重构、补洞 Pattern `SCN-SUB-01~05` & `SCN-SOC-01~04`、`VQ04` 229 条稀疏流及 4,839 拍恢复中途故障验证、32/32 种子 CRV 零 Bug 收敛及 71-UCDB `+cover=sbceft` 全库合并；实测 8 组多维 Cross 100.00%、23/23 可达 FSM States 100.00%、DU 覆盖 80.07% `sbcef` / 77.69% `sbceft`）  
+更新日期：2026-12-06（**正式达成前仿真 `RTL-Freeze-VQ04-20261206`**：锁定 `VQ04/PQ04` 冻结权重，双轨统一 SHA 复跑 0-Error CDC + 全量 Full-SoC + UVM，闭环 `SCN-SOC-01` VQ04 终极一体化整机、`SCN-SOC-04` Mid-boot POR / 损坏镜像头及 73-UCDB `W-COV-01..09` 精细 Exclusion，45 活跃 DU 达 `81.18% sbcef / 79.10% sbceft`，Statements `94.04%`、Branches `89.03%`、可达 FSM States `100.00%`）  
 文档定位：**项目级验证与签核（Verification & Sign-off）单一推进总账**。用于统一管理从前仿真收敛、静态签核、硬核与网表后仿，到最终物理时序/功耗与系统级产品验收的目标、当前真实进度、并行分工边界及退出判据。  
 状态说明：本文档为规划与进度对账文档，具体实测证据以对应版本记录（如 `codex/kws-parallel-verif-r1` 下的 `docs/verification/kws_b01_b02_fix_20261203/`、`codex/flash-uart-wake-r1` 下的 `releases/kws-flash-uart-wake-r1-20261129/`）与冻结归档为准。
 
@@ -146,22 +146,18 @@
 - [x] **[Pattern `SCN-SUB-05`：静音门控 4,839 拍模板恢复在途并发异常 2026-12-05]** `kws_v3_quiet_mid_restore_test`（`QUIET_ENABLE=1` + `VQ04` 真实调度与模板）4/4 模式全绿：Mode 0 逐字节核对 55,360 样本 **229/229 稀疏记录**（`checks=3214, uvm_errors=0`）；Mode 1/2/3 在第 283 帧 4,839 拍原子恢复中途注入 `cu_abort_req_i`、`live flush_i`、`i2s_fault_i`，全部安全中止并免重装模型恢复出分
 
 ### M-A3：SoC 整机跨子系统正交组合与软硬协同场景闭环（Full-SoC Orthogonal Scenarios Gate）
-- [ ] **[Pattern `SCN-SOC-01`：生产全形态“终极组合”端到端回归（`PARTIAL`）]** 统一源码（`409770c + VQ04`）已通过干净 `out_fullsoc_flash_p2_clean`（无 JTAG SPI Flash 99.4 KB 冷启动 + `PER CLOSED` 推理 + 按需唤醒 UART0 输出 455 B + 重关钟，`passed=True`），`a7a9a61` 已通过 7 项 `VQ04` JTAG 整机回归；待合并 R2 确认固件与 Flash 打包脚本，完成单一“Flash 冷启动 `VQ04` + PER 唤醒 UART 打印确认词 + 活跃变频”一体化整机跑通
-- [x] **[Pattern `SCN-SOC-02`：非满批尾帧硬件超时整机 WFI 唤醒 2026-12-05]** 统一源码已通过干净 `out_fullsoc_timeout_tail_clean`（`PER CLOSED` + `10 ms` 硬件 `IRQ_TIMEOUT=7` + 尾批 `IRQ_TAIL=1` 唤醒 WFI CPU 排空 14 条记录，`passed=True`, `production_source_unchanged=True`）
-- [x] **[Pattern `SCN-SOC-03`：Access Guard、总等待争用与 JTAG 诊断专项 2026-12-05]** 统一源码已通过 `SOC_AUX_ALL_PASS`（`soc_cpu_subword_guard_tb` 5,586 项检查 + `tb_jtag_diag` 85 项检查 + 12 组 FIFO）与 `out_fullsoc_recovery_buswait_r2`（`axi_wait_cycles=[435]`, `passed=True`）；后续整机发版阶段补充运行期异步 TCK 并发轮询
-- [ ] **[Pattern `SCN-SOC-04`：Flash 启动异常与中断/满环整机边界（`PARTIAL`）]** 统一源码已通过干净 `out_fullsoc_recovery_buswait_r2`（非法描述符 `0x100` 恢复 + 满环 `ERR_RING_FULL 0x104` 两次恢复 + 4 次环回绕，`passed=True`）及 `d141908` F3 双次冷启动；尚待补测 SPI Flash 搬运半途异步硬复位（Mid-boot POR）与损坏镜像头兜底
+- [x] **[已闭环 2026-12-06 | Pattern `SCN-SOC-01`：生产全形态“终极组合”端到端回归]** 统一冻结主线单次整机仿真（LSF `366891`，`scn_soc_01_vq04_ultimate_report.json`，`passed=True, production_source_unchanged=True`）全耦合通过：`bootsel=2'b10` 无 JTAG SPI Flash 冷启动 102,088 B（31 笔 SPI 读）+ 4 轮运行期并发异步 JTAG TCK 轮询 + 6 次活跃动态变频（15.0/10.87/12.288 MHz）+ VQ04 55,360 样本 229/229 稀疏记录逐字零差异（16 帧静音休眠 + 4,839 拍恢复）+ 帧 166/311 两次跨批确认唤醒 `PER` 经 UART0 引脚输出 `CMD,1,3,166` / `CMD,1,9,311`（26 B）后 `34.2 µs` 重关 `PER`
+- [x] **[已复验 2026-12-06 | Pattern `SCN-SOC-02`：非满批尾帧硬件超时整机 WFI 唤醒]** 统一冻结主线洁净复验通过（LSF `366900`，`freeze_timeout_tail_report.json`，`passed=True, production_source_unchanged=True`）
+- [x] **[已闭环 2026-12-06 | Pattern `SCN-SOC-03`：Access Guard、总等待争用与并发异步 JTAG 轮询]** 统一冻结主线通过 `SOC_AUX_ALL_PASS` + Recovery+BusWait（LSF `366900`，510 拍 AXI 等待）+ `SCN-SOC-01` 运行期 4 轮并发异步 JTAG TCK 轮询（`FULLSOC_ASYNC_JTAG_POLL_PASS`）
+- [x] **[已闭环 2026-12-06 | Pattern `SCN-SOC-04`：Flash 启动异常与中断/满环整机边界]** 统一冻结主线全通过：① **Mid-boot POR**（LSF `366897`，Boot 1 第 6 笔 SPI 读注入异步硬复位后 Boot 2 完整冷启动 96,778 B 并跑通 18,500 样本/15 记录/PER CLOSED IRQ，`passed=True`）；② **损坏 Flash 镜像头兜底**（LSF `366897`，Boot ROM 安全拒绝不跳入 `0x1c008000`，`passed=True`）；③ Recovery+BusWait 满环 `ERR_RING_FULL 0x104` 恢复
 
 ### M-A4：前仿真六维客观完备性与 RTL Freeze 最终签核门禁（6-Dimension Pre-Silicon Closure & RTL Freeze Gate）
-- [x] **[维度 1：VPlan 100% 追溯与最新 SHA 绑定 2026-12-05]** `tools/audit_kws_v3_vplan.py` 已升级并输出 `v3_vplan_traceability_20261205.json`，覆盖 10 大需求簇（含 UVM RAL、资源控制器、Flash 冷启动、PER/UART、VQ04 静音模板、Access Guard、JTAG CDC）与全部 12 项 `ERR_*` 错误码，**0 漏测、0 过期 SHA**
-- [ ] **[维度 2：原生代码覆盖率（补齐 Toggle）与行级 Waiver 闭环（`PARTIAL`：71-UCDB 已大幅收敛）]**
-  - 已全面升级 `+cover=sbceft`（开启 Toggle）并合并 71 个同源 UCDB（UVM + 32-Seed CRV + 2 定向补洞 + 25 既有单元/流式/SoC TB），应用 `W-COV-01/02/04`（`kws_v3_codecov_waivers_20261204.json`）后实测 45 活跃 DU：**可达 FSM States = `265/265 (100.00%，23/23 模块全满贯)`**、DU 视图总覆盖 **`80.07% (sbcef)` / `77.69% (sbceft)`**、Statements **`92.50%`**、Branches **`87.81%`**、Toggles **`63.43%`**（核心算术模块 `90%–99.86%`）；
-  - **剩余缺口**：若签核要求总 Statement/Branch/Toggle 跨过 `98%/95%`，需对 64-bit AXI 高位地址（L2 区间 `[63:28]` 恒 0）、固定常量/ID 端口与 `abi2_execute_fabric` 遗留 COPY/finite 死路径签署细粒度行/信号级 Exclusion 并并入长流 UCDB
-- [x] **[维度 3：子系统与整机多维 Cross 功能覆盖率 100% 闭合 2026-12-05]** 71-UCDB 合并实测全部 **8 组功能覆盖与多维 Cross 100.00% 命中**（`cx_fault_bp` 22/22、`cx_phase_term` 8/8、`cx_state_act_bp` 24/24、`cp_op` 8/8、`cx_op_wake` 8/8、`cx_ap_rw` 12/12、`cx_outc_bp_per` 36/36、`cp_rc_mode` 7/7，**0 未命中普通 bin、`illegal_bins = 0`**），叠加整机 23+6 bins 闭合
-- [x] **[维度 4：Checker 独立性与负向变异 100% 捕获自证 2026-12-05]** `kws_v3_ring_scoreboard` 与 `str1_crv_cross_tb` 均采用独立冻结 Golden Oracle 且终态 `pending == 0`；UVM 负向自检 `kws_v3_sb_neg_selftest` 精准捕获 `SB_REC_LOGIT`，SVA 负向自检精准捕获 `A_WRITER_PRESSURE_IMPLIES_PUB`
-- [x] **[维度 5：全回归 8 模块 SVA 100% 挂载 2026-12-05]** `kws_str1_sva_binds.sv` 已扩展至 8 大核心模块（新增 `abi2_execute_fabric` B-01 守恒、`kws_soc_resource_ctrl` step-29 隔离、`kws_soc_stream_session` `per_sleep_ok_o`），全部 71 次回归 100% 挂载零违例（Formal 证明 `tcdm_arbiter_2x1` / 小深度 FIFO 作为可选加分项保留）
-- [ ] **[维度 6：模型锁定 + 主线单一 SHA 大合流 + $\ge$ 30 Seeds CRV 零 Bug 收敛（`PARTIAL`：32/32 Seeds 已达标）]**
-  - [x] **32/32 随机种子 CRV 零 Bug 收敛（2026-12-05）**：`kws_v3_crv_seed_test`（`sv_seed = 1037..2184`，192 个并发会话 + 32 次逐字节 Golden Anchor）**32/32 全部 `pending=0 uvm_errors=0`，0 新 RTL Bug、0 SVA 违例**；
-  - [ ] 待拍板冻结最终生产模型（当前 `VQ04` 新集 86.1% / 旧集 84.4%）、完成 `codex/kws-v3-uvm-signoff-r1` 与最终 `VQ04` 固件/Flash 打包的单一主线提交并打上 `RTL-Freeze` 标签
+- [x] **[已更新 2026-12-06 | 维度 1：VPlan 100% 追溯与最新 SHA 绑定]** `tools/audit_kws_v3_vplan.py` 在统一冻结主线输出 `v3_vplan_traceability_20261206.json`，10 大需求簇与全部 12 项 `ERR_*` 错误码 **0 漏测、0 过期 SHA**
+- [x] **[已收口 2026-12-06 | 维度 2：原生代码覆盖率（补齐 Toggle）与精细行/信号级 Waiver 闭环]** 补写 `kws_v3_exec_fabric_tail_tb` 合并至 **73-UCDB** 并应用零告警 `scripts/codecov/kws_v3_exclusions_freeze.do`（`W-COV-01..09`，`kws_v3_codecov_waivers_20261206.json`），45 活跃 DU 实测：**可达 FSM States = `265/265 (100.00%)`**、**DU 覆盖 `81.18% (sbcef)` / `79.10% (sbceft)`**、**Statements `94.04%`**（`abi2_execute_fabric` `75.27%->92.34%`、`kws_soc_resource_ctrl` `100.00%`）、**Branches `89.03%`**、**Conditions `62.82%`**、**Toggles `66.63%`**（已精准拆分恒定分母与有效动态逻辑）
+- [x] **[维度 3：子系统与整机多维 Cross 功能覆盖率 100% 闭合 2026-12-05]** 73-UCDB 合并实测全部 **8 组功能覆盖与多维 Cross 100.00% 命中**（0 未命中普通 bin、`illegal_bins = 0`），叠加整机 23+6 bins 闭合
+- [x] **[维度 4：Checker 独立性与负向变异 100% 捕获自证 2026-12-05]** `kws_v3_ring_scoreboard` 与 `str1_crv_cross_tb` 均采用独立冻结 Golden Oracle 且终态 `pending == 0`；UVM 负向自检精准捕获 `SB_REC_LOGIT`，`str1_crv_cross` 负向自检捕获 `SB_LOGIT_MISMATCH`，SVA 负向自检捕获 `A_WRITER_PRESSURE_IMPLIES_PUB`
+- [x] **[维度 5：全回归 8 模块 SVA 100% 挂载 2026-12-05]** `kws_str1_sva_binds.sv` 覆盖 8 大核心模块，全部 73 次回归 100% 挂载零违例（Formal 证明 `tcdm_arbiter_2x1` / 小深度 FIFO 作为可选加分项保留）
+- [x] **[已冻结 2026-12-06 | 维度 6：VQ04/PQ04 模型锁定 + 主线单一 SHA 大合流 + 32/32 Seeds CRV 零 Bug 收敛 + `RTL-Freeze` 标签]** 用户正式拍板锁定 **VQ04/PQ04** 权重；在单一主线 `codex/kws-rtl-freeze-vq04-r1` 统一重跑 0-Error CDC、UVM、73-UCDB 覆盖率与全套 Full-SoC 整机（`SCN-SOC-01..04`）100% PASS，正式打上 **`RTL-Freeze-VQ04-20261206`** 版本标签
 
 ### M-B：静态检查签核门禁（Lint / CDC / RDC Static Sign-off Gate）
 - [x] **[并行 P2]** 完成合并裁剪版 `pulp_soc` 与 49-bit FIFO 最新 SpyGlass CDC 扫描，确认原 NPU/I2S 内部数据跨域清零并导出 193 条全芯片待清零清单

@@ -105,6 +105,22 @@ size_t str1_uart_csv_format_record(char *out, size_t capacity, uint32_t frame,
     return copy_line(out, capacity, line, n);
 }
 
+size_t str1_uart_csv_format_command(char *out, size_t capacity,
+                                    uint32_t task_seq, uint32_t label,
+                                    uint32_t frame)
+{
+    char line[48];
+    size_t n = 0u;
+    line[n++] = 'C'; line[n++] = 'M'; line[n++] = 'D'; line[n++] = ',';
+    n += decimal(line + n, task_seq);
+    line[n++] = ',';
+    n += decimal(line + n, label);
+    line[n++] = ',';
+    n += decimal(line + n, frame);
+    line[n++] = '\r'; line[n++] = '\n';
+    return copy_line(out, capacity, line, n);
+}
+
 /* ceil(diff * 1e6 / target), without RV32 libgcc 64-bit division helpers. */
 static uint32_t baud_error_ppm(uint32_t diff, uint32_t target)
 {
@@ -283,6 +299,24 @@ int str1_uart_csv_try_record(str1_uart_csv *uart, uint32_t frame,
     push(uart, line, n, 1);
     uart->last_frame = frame;
     uart->have_frame = 1u;
+    return STR1_UART_CSV_OK;
+}
+
+int str1_uart_csv_try_command(str1_uart_csv *uart, uint32_t task_seq,
+                              uint32_t label, uint32_t frame)
+{
+    char line[48];
+    size_t n;
+    if (!valid(uart)) return STR1_UART_CSV_BAD_STATE;
+    if (uart->state == STR1_UART_CSV_FAULT) return uart->error;
+    if (uart->state != STR1_UART_CSV_ACTIVE) return STR1_UART_CSV_NOT_READY;
+    if (str1_uart_csv_free_slots(uart) < 1u) {
+        ++uart->would_block_count;
+        return STR1_UART_CSV_WOULD_BLOCK;
+    }
+    n = str1_uart_csv_format_command(line, sizeof(line), task_seq, label, frame);
+    if (n == 0u) return STR1_UART_CSV_BAD_ARGUMENT;
+    push(uart, line, n, 1);
     return STR1_UART_CSV_OK;
 }
 

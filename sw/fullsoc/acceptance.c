@@ -54,16 +54,44 @@ static void uart_enqueue_result(str1_uart_csv *uart,const uint32_t words[4],uint
  int rc=str1_uart_csv_try_record(uart,meta&KWS_RECORD_FRAME_MASK,!!(meta&KWS_RECORD_STARTUP_MASK),scores);
  if(rc!=STR1_UART_CSV_OK)fail(83,(uint32_t)rc,0);
 }
+static void uart_enqueue_command(str1_uart_csv *uart,uint32_t seq,uint32_t label,uint32_t frame){
+ uart_wait_for_slots(uart,1);
+ int rc=str1_uart_csv_try_command(uart,seq,label,frame);
+ if(rc!=STR1_UART_CSV_OK)fail(87,(uint32_t)rc,0);
+}
 static void uart_flush_test(str1_uart_csv *uart){
  int rc=str1_uart_csv_finish(uart);
  if(rc<0)fail(84,(uint32_t)rc,0);
  for(uint32_t n=0;n<UART_WAIT_BOUND && uart->state!=STR1_UART_CSV_CLOSED;n++)uart_poll(uart);
  if(uart->state!=STR1_UART_CSV_CLOSED || uart->records_retired!=uart->records_queued ||
     uart->bytes_retired!=uart->bytes_queued)fail(85,uart->state,STR1_UART_CSV_CLOSED);
+#if FIXTURE_WAKE_PATTERN != 5
  wr(PROGRESS+60,uart->high_water);
  wr(PROGRESS+64,uart->bytes_retired);
  wr(PROGRESS+68,uart->actual_baud);
+#else
+ wr(PROGRESS+72,uart->high_water);
+ wr(PROGRESS+76,uart->actual_baud);
+#endif
 }
+#ifdef FIXTURE_VQ03
+static void uart_send_command_wake(str1_uart_csv *uart,const str1_uart_csv_config *cfg,
+                                   uint32_t seq,uint32_t label,uint32_t frame,uint32_t *total_bytes){
+ if(str1_uart_csv_init(uart,cfg)!=STR1_UART_CSV_OK)fail(91,label,frame);
+ uart_wait_for_slots(uart,1);
+ if(str1_uart_csv_try_command(uart,seq,label,frame)!=STR1_UART_CSV_OK)fail(83,label,frame);
+ int rc=str1_uart_csv_finish(uart);
+ if(rc<0)fail(84,(uint32_t)rc,0);
+ for(uint32_t n=0;n<UART_WAIT_BOUND && uart->state!=STR1_UART_CSV_CLOSED;n++)uart_poll(uart);
+ if(uart->state!=STR1_UART_CSV_CLOSED || uart->records_retired!=uart->records_queued ||
+    uart->bytes_retired!=uart->bytes_queued)fail(85,uart->state,STR1_UART_CSV_CLOSED);
+ *total_bytes+=uart->bytes_retired;
+ /* Store UART telemetry in non-overlapping progress slots (72/76/80) when VQ03 uses 60/64/68 for cmd count/label/frame */
+ wr(PROGRESS+72,uart->high_water);
+ wr(PROGRESS+76,*total_bytes);
+ wr(PROGRESS+80,uart->actual_baud);
+}
+#endif
 #endif
 #if FIXTURE_WAKE_PATTERN == 4
 /* Sweep the CPU issue gap with adjacent RV32 loads. Keep instruction-fetch
@@ -255,6 +283,14 @@ int main(void){
    if(label>=0){
     wr(PROGRESS+64,(uint32_t)label);wr(PROGRESS+68,frame);
     wr(PROGRESS+60,rd(PROGRESS+60)+1);
+#if defined(FIXTURE_UART_CSV) && FIXTURE_WAKE_PATTERN == 5
+    /* SCN-SOC-01: Wake gated PER on keyword confirmation, transmit CMD line over UART0, then re-close PER! */
+    if(str1_uart_csv_init(&uart,&uart_config)!=STR1_UART_CSV_OK)fail(91,consumed,0);
+    uart_enqueue_command(&uart,seq,(uint32_t)label,frame);
+    uart_flush_test(&uart);
+    printed_bytes+=uart.bytes_retired;
+    wr(PROGRESS+80,printed_bytes);
+#endif
    }
 #else
    if((meta&KWS_RECORD_FRAME_MASK)!=100+consumed)fail(12,meta&KWS_RECORD_FRAME_MASK,100+consumed);
@@ -305,7 +341,7 @@ int main(void){
      wr(PROGRESS+64,printed_bytes);
     }
    }
-#elif defined(FIXTURE_UART_CSV)
+#elif defined(FIXTURE_UART_CSV) && FIXTURE_WAKE_PATTERN == 0
    uart_enqueue_result(&uart,words,meta);
 #endif
    if(!overflow && FIXTURE_STOP_AFTER && consumed==FIXTURE_STOP_AFTER){

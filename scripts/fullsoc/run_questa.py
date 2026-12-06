@@ -39,16 +39,18 @@ def parse_arguments():
                           ("irq-timeout", 1228800), ("ring-slots", 32), ("boots", 1)):
         parser.add_argument("--" + name, type=int, default=default)
     parser.add_argument("--gcc")
-    parser.add_argument("--wake-pattern",type=int,choices=range(1,5))
+    parser.add_argument("--wake-pattern",type=int,choices=range(1,6))
+    parser.add_argument("--vq04-incdir", help="Optional VQ04 soc_include dir containing generated/stream/*.svh for QUIET_ENABLE=1 full-SoC builds")
     parser.add_argument("--prebuilt-vq03", action="store_true", help="Run the archived VQ03/VQ04 IRQ acceptance SREC supplied in the fixture")
     for name in ("quiesce-bypassed-fll", "bus-waits", "reject-first", "overflow-first",
-                 "polling", "dynamic-clock", "disable-per-gating", "per-i2s", "uart-csv", "coverage", "flash"):
+                 "polling", "dynamic-clock", "disable-per-gating", "per-i2s", "uart-csv", "coverage", "flash",
+                 "vq04", "jtag-poll", "midboot-por", "corrupt-flash"):
         parser.add_argument("--" + name, action="store_true")
     return parser.parse_args()
 
 
 def freeze_project(destination):
-    for relative in PRODUCTION_TREES + ("sw/fullsoc", "sw/include"):
+    for relative in PRODUCTION_TREES + ("sw/fullsoc", "sw/include", "spec/soc"):
         source = ROOT / relative
         if not source.is_dir():
             raise ValueError("Missing production/validation input tree: " + str(source))
@@ -137,8 +139,8 @@ def main():
     try:
         if (args.reject_first or args.overflow_first or args.polling) and not args.gcc:
             raise ValueError("Reject/recovery/polling test requires C firmware")
-        if args.uart_csv and (not args.gcc or args.dynamic_clock or args.polling or not (args.disable_per_gating or args.wake_pattern)):
-            raise ValueError("UART acceptance requires IRQ C firmware, fixed clock and the always-on PER comparison configuration")
+        if args.uart_csv and (not args.gcc or (args.dynamic_clock and args.wake_pattern != 5) or args.polling or not (args.disable_per_gating or args.wake_pattern)):
+            raise ValueError("UART acceptance requires IRQ C firmware, fixed clock (or wake_pattern=5) and the always-on/gated PER configuration")
         if args.bus_waits and args.reuse_library:
             raise ValueError("Bus wait overlay requires fresh compile")
         source_hashes = freeze_project(source)
@@ -186,6 +188,8 @@ def main():
                 "sha256": file_sha256(overlay_file),
                 "generator_sha256": file_sha256(source / "scripts/fullsoc/axi_wait_overlay.py")}
             report["bus_wait_overlay_sha256"] = overlays["sha256"]
+        if args.vq04_incdir:
+            overlays["vq04_incdir"] = str(Path(args.vq04_incdir).resolve())
         identity = build_compile_identity(source, manifest, tool_identity, args.uvm_library,
                                           EXCLUDED_DEFINES, overlays)
         if build_compile_identity(ROOT, manifest, tool_identity, args.uvm_library,
@@ -231,6 +235,13 @@ def main():
                 for key, value in group["defines"]:
                     if key not in EXCLUDED_DEFINES:
                         command += ["+define+" + key + ("=" + str(value) if value is not None else "")]
+                if args.vq04:
+                    for flag in ("KWS_MACRO_PROFILE_N32_M4", "KWS_STREAM_PROFILE_SELECTED",
+                                 "KWS_STREAM_PROFILE_VQ04", "KWS_QUIET_TEMPLATE_SELECTED",
+                                 "KWS_PULP_QUIET_ENABLE"):
+                        command += ["+define+" + flag]
+                if args.vq04_incdir:
+                    command += ["+incdir+" + str(Path(args.vq04_incdir).resolve())]
                 command += ["+incdir+" + str((base / directory).resolve()) for directory in group["incdirs"]] + files
             run(command, "group_%02d" % (index + 1))
         report["cache_ready"] = True
@@ -251,6 +262,8 @@ def main():
             firmware_command += ["--wake-pattern",str(args.wake_pattern)]
         if args.flash:
             firmware_command.append("--flash")
+        if args.vq04:
+            firmware_command.append("--vq04")
         if args.prebuilt_vq03:
             if args.gcc or args.polling or args.samples != 55360 or args.sessions != 1:
                 raise ValueError("VQ03/VQ04 acceptance requires its frozen firmware configuration")
@@ -266,9 +279,12 @@ def main():
             str(args.sessions + int(args.reject_first) + int(args.overflow_first)), "--boots", str(args.boots)]
         if args.prebuilt_vq03:
             tb_command += ["--vq03", fw["mode"]]
+        elif args.vq04:
+            tb_command += ["--vq03", "acceptance"]
         if (args.gcc or args.prebuilt_vq03) and not args.polling:
             tb_command += ["--require-irq"]
-        for option in ("dynamic_clock", "disable_per_gating", "per_i2s", "uart_csv", "coverage"):
+        for option in ("dynamic_clock", "disable_per_gating", "per_i2s", "uart_csv", "coverage",
+                       "jtag_poll", "midboot_por", "corrupt_flash"):
             if getattr(args, option):
                 tb_command += ["--" + option.replace("_", "-")]
         if args.wake_pattern:
@@ -276,6 +292,15 @@ def main():
         if args.flash:
             from flash_kws_image import build
             report["flash"] = image = build(out)
+            if args.corrupt_flash:
+                # SCN-SOC-04B: intentionally corrupt Flash descriptor header (segment count=0, bad entry=0xdeadbeef)
+                # so Boot ROM safely aborts without jumping to 0x1c008000!
+                raw_bytes = [int(x, 16) for x in (out / "flash.hex").read_text().splitlines() if x.strip()]
+                corrupt_hdr = [0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00,
+                               0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde]
+                raw_bytes[:16] = corrupt_hdr
+                (out / "flash.hex").write_text("".join("%02x\n" % b for b in raw_bytes), encoding="ascii")
+                report["corrupt_flash_injected"] = True
             tb_command += ["--flash-bytes",str(image["bytes"]),"--flash-payload",str(image["payload_bytes"])]
         run(tb_command, "testbench")
         run(["vlog", "-64", "-sv", "-mfcu", "-work", "work", str(source / "tb/v1/soc/fullsoc/kws_boot_spi_flash.sv"), str(source / MACRO_MODEL),
@@ -298,41 +323,59 @@ def main():
         text = run(["vsim", "-64", "-c", "-t", "1ps", "-onfinish", "exit"] + sim_options + [
             "work.tb_kws_fullsoc_stream", ("+FLASH="+str(out/"flash.hex") if args.flash else "+BOOTMODE=fastboot"),
             "+BINARY_SREC_PATH=" + str(out / "firmware.srec"), "+FIXTURE=" + str(fixture), "-do", do], "run", args.timeout)
-        report["acceptance"] = evaluate_run_log(text, flash_boot=args.flash,
-                                                require_irq=bool((args.gcc or args.prebuilt_vq03) and not args.polling),
-                                                require_bus_waits=args.bus_waits,
-                                                live=args.prebuilt_vq03 and fw["mode"]=="live")
-        report["axi_wait_cycles"] = report["acceptance"]["axi_wait_cycles"]
-        if not report["acceptance"]["passed"]:
-            raise RuntimeError("CPU/IRQ/SoC acceptance did not pass")
-        if args.uart_csv and args.wake_pattern:
-            from check_uart_csv import HEADER
-            raw=bytes(int(b,16) for b in (out/"uart_rx.hex").read_text().split())
-            gold=bytes(int(b,16) for b in (fixture/"pcm_fixture/logits.mem").read_text().split())
-            lines=[]
-            for start in ([0,20] if args.wake_pattern==3 else [0]):
-                lines.extend([b"BEGIN,1,1",HEADER])
-                for i in range(start,start+10):
-                    scores=[v if v<128 else v-256 for v in gold[i*12:i*12+12]]
-                    lines.append(",".join(map(str,[100+i,1]+scores)).encode())
-            if raw != b"".join(row+b"\r\n" for row in lines):
-                raise ValueError("wake burst differs from independent PCM golden")
-            report["uart_wake_bytes"]=len(raw)
-        elif args.uart_csv:
-            from check_uart_csv import verify
-            report["uart"] = verify(out / "uart_rx.hex", fixture / "pcm_fixture/logits.mem", text,
-                                    args.sessions + int(args.reject_first) + int(args.overflow_first),
-                                    args.boots, args.reject_first)
-        if args.coverage:
-            from summarize_coverage import native_hits, observed_hits
-            hits = observed_hits(text)
-            report["functional_coverage"] = {"hits": hits,
-                "observer_sha256": file_sha256(source / "tb/v1/soc/fullsoc/functional_coverage.svh"),
-                "ucdb_sha256": file_sha256(out / "run.ucdb")}
-            native = run(["vcover", "report", "-details", "run.ucdb"], "ucdb_report")
-            if native_hits(native) != hits:
-                raise RuntimeError("Native UCDB bin counts disagree with the simulation witnesses")
-        report["passed"] = True
+        if args.corrupt_flash:
+            ok_corrupt = ("CORRUPT_FLASH_SAFE_PASS" in text) and ("FLASH_KWS_ENTRY" not in text) and ("FAILED" not in text)
+            report["acceptance"] = {"passed": ok_corrupt, "mode": "corrupt_flash_header", "axi_wait_cycles": []}
+            if not ok_corrupt:
+                raise RuntimeError("Corrupt Flash header safety test did not pass")
+            report["passed"] = True
+        else:
+            report["acceptance"] = evaluate_run_log(text, flash_boot=args.flash,
+                                                    require_irq=bool((args.gcc or args.prebuilt_vq03) and not args.polling),
+                                                    require_bus_waits=args.bus_waits,
+                                                    live=args.prebuilt_vq03 and fw["mode"]=="live")
+            report["axi_wait_cycles"] = report["acceptance"]["axi_wait_cycles"]
+            if not report["acceptance"]["passed"]:
+                raise RuntimeError("CPU/IRQ/SoC acceptance did not pass")
+            if args.midboot_por and "MIDBOOT_POR_INJECT" not in text:
+                raise RuntimeError("Mid-boot POR injection marker missing")
+            if args.jtag_poll and "FULLSOC_ASYNC_JTAG_POLL_PASS" not in text:
+                raise RuntimeError("Async JTAG polling marker missing")
+            if args.uart_csv and args.wake_pattern == 5:
+                raw=bytes(int(b,16) for b in (out/"uart_rx.hex").read_text().split())
+                expected_cmds = b"CMD,1,3,166\r\nCMD,1,9,311\r\n"
+                if raw != expected_cmds:
+                    raise ValueError("VQ04 UART command output %r differs from expected %r" % (raw, expected_cmds))
+                report["uart_vq04_commands"] = raw.decode("ascii")
+                report["uart_wake_bytes"] = len(raw)
+            elif args.uart_csv and args.wake_pattern:
+                from check_uart_csv import HEADER
+                raw=bytes(int(b,16) for b in (out/"uart_rx.hex").read_text().split())
+                gold=bytes(int(b,16) for b in (fixture/"pcm_fixture/logits.mem").read_text().split())
+                lines=[]
+                for start in ([0,20] if args.wake_pattern==3 else [0]):
+                    lines.extend([b"BEGIN,1,1",HEADER])
+                    for i in range(start,start+10):
+                        scores=[v if v<128 else v-256 for v in gold[i*12:i*12+12]]
+                        lines.append(",".join(map(str,[100+i,1]+scores)).encode())
+                if raw != b"".join(row+b"\r\n" for row in lines):
+                    raise ValueError("wake burst differs from independent PCM golden")
+                report["uart_wake_bytes"]=len(raw)
+            elif args.uart_csv:
+                from check_uart_csv import verify
+                report["uart"] = verify(out / "uart_rx.hex", fixture / "pcm_fixture/logits.mem", text,
+                                        args.sessions + int(args.reject_first) + int(args.overflow_first),
+                                        args.boots, args.reject_first)
+            if args.coverage:
+                from summarize_coverage import native_hits, observed_hits
+                hits = observed_hits(text)
+                report["functional_coverage"] = {"hits": hits,
+                    "observer_sha256": file_sha256(source / "tb/v1/soc/fullsoc/functional_coverage.svh"),
+                    "ucdb_sha256": file_sha256(out / "run.ucdb")}
+                native = run(["vcover", "report", "-details", "run.ucdb"], "ucdb_report")
+                if native_hits(native) != hits:
+                    raise RuntimeError("Native UCDB bin counts disagree with the simulation witnesses")
+            report["passed"] = True
     except Exception as error:
         report["error"] = str(error)
         print(str(error), flush=True)

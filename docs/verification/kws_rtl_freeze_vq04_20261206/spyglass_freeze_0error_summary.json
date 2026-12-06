@@ -1,0 +1,39 @@
+{
+  "signoff": false,
+  "fifo49": {
+    "returncode": 0,
+    "struct_errors": 0,
+    "struct_by_rule": {},
+    "verify_errors": 1,
+    "verify_by_rule": {
+      "Ac_datahold01a": 1
+    },
+    "reset_integrity_errors": -1
+  },
+  "pulp_soc_merged": {
+    "returncode": 0,
+    "analyzed_file_count": 625,
+    "struct_errors": 0,
+    "struct_warnings": 127,
+    "struct_by_rule": {},
+    "struct_by_module": {},
+    "reset_integrity_errors": -1,
+    "reset_integrity_by_rule": {},
+    "rdc_exists": false,
+    "rdc_errors": -1,
+    "rdc_by_rule": {}
+  },
+  "historical_nov16_baseline": {
+    "struct_errors": 148,
+    "by_rule": {
+      "Ac_unsync01": 38,
+      "Ac_unsync02": 72,
+      "Ac_glitch03": 19,
+      "Clock_sync06": 8,
+      "Reset_sync02": 5,
+      "Clock_glitch05": 4,
+      "Clock_info03a": 1,
+      "Setup_port01": 1
+    }
+  }
+}

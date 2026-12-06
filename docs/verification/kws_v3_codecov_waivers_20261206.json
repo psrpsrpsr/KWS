@@ -1,0 +1,73 @@
+{
+  "schema_version": "2.0",
+  "date": "2026-12-06",
+  "branch": "codex/kws-rtl-freeze-vq04-r1",
+  "frozen_model": "VQ04/PQ04 (image b707e22a..., schedule c453b103..., 4839-cycle learned quiet template)",
+  "exclusion_script": "scripts/codecov/kws_v3_exclusions_freeze.do",
+  "purpose": "Formal module/line/FSM/signal-level code-coverage exclusion manifest for KWS V3 RTL-Freeze (N32/M4, STR1 ABI 1.2).",
+  "waivers": [
+    {
+      "waiver_id": "W-COV-01",
+      "design_unit": "work.abi2_copy_engine",
+      "scope": "Entire module (statements, branches, conditions, expressions, FSM, toggles)",
+      "reason": "V3 VB31/VQ04 69-op schedule contains 19 CIM + 50 NFU descriptors and 0 COPY descriptors (ROUTE_COPY is unreachable in V3 STR1-only production image).",
+      "verification_fallback": "Historical unit test tb/v1/unit/abi2_copy_engine_tb.sv covers the module independently when COPY ops are enabled."
+    },
+    {
+      "waiver_id": "W-COV-02",
+      "design_unit": "work.abi2_kws_csr",
+      "scope": "Legacy finite-job descriptor staging, finite DMA completion/error status, and finite START branches",
+      "reason": "In V3 STR1-only production wrapper (abi2_kws_axi_top.sv), legacy finite core/DMA/descriptor ports are permanently tied off to 0/SLVERR; finite aperture accesses are rejected by cfg_blocked before reaching u_csr.",
+      "verification_fallback": "Finite-mode SLVERR rejection verified in kws_v3_ral_and_e2e_test and str1_crv_cross_tb; full finite CSR behavior verified in V2 UVM 129-bin closure."
+    },
+    {
+      "waiver_id": "W-COV-03",
+      "design_unit": "work.kws_stream_profile.svh",
+      "scope": "Generated schedule lookup functions inside generated/stream/kws_stream_*_schedule.svh",
+      "reason": "Schedule ROM lookup functions (~3,300 statements) are static model-topology tables wrapped with pragma coverage off so Questa measures active RTL logic rather than uncalled ROM table entries.",
+      "verification_fallback": "All 69 descriptors and 70 tensor schedule entries are bit-exact verified by tools/kws_stream_reference.py and continuous PCM RTL simulations (VB31 199-rec + VQ04 229-rec)."
+    },
+    {
+      "waiver_id": "W-COV-04",
+      "design_unit": "work.abi2_cim_dense_engine",
+      "scope": "FSM state ST_EMIT_HI and transitions into/out of ST_EMIT_HI",
+      "reason": "Under V3 production hardware profile KWS_MACRO_PROFILE_N32_M4 (CIM_M == 4), each compute emits exactly one 4-lane packet via ST_EMIT_LO; ST_EMIT_HI is only entered under N64/M8 (CIM_M == 8).",
+      "verification_fallback": "All 27/27 reachable FSM states under N32/M4 (including ST_ABORT_WEIGHT/SPAD/PROGRAM/COMPUTE and B-01 same-cycle error drain) are 100% hit."
+    },
+    {
+      "waiver_id": "W-COV-05",
+      "design_unit": "work.abi2_execute_fabric",
+      "scope": "Lines 300-302, 338, 352-353, 468-473, 542-553, 571-578, 919-929 (ROUTE_COPY dispatch/mux/retire) and lines 959-969 (defensive FSM default trap)",
+      "reason": "ROUTE_COPY has 0 descriptors in V3 (paired with W-COV-01); FSM state_q has 5 valid states covering all legal encodings, making the default safety trap unreachable in normal synthesis/RTL execution.",
+      "verification_fallback": "All reachable dispatch/error/NOP/postop-error/SPAD-bounds-error/LUT/soft-abort paths in abi2_execute_fabric are directly verified in kws_v3_exec_fabric_tail_tb (Statement 75.27% -> 92.34%, Branch 73.52% -> 90.16%)."
+    },
+    {
+      "waiver_id": "W-COV-06",
+      "design_unit": "work.abi2_kws_axi_top",
+      "scope": "Tied-off finite-mode internal/port nets: core_*, dma_*, csr_input_addr, csr_output_addr, task_input_q, task_output_q, cu_task_input_*, cu_task_output_*, cu_result_bytes_o, cu_result_fault_addr_o, atomic_start_ready",
+      "reason": "Permanently tied to 0 in V3 STR1-only wrapper (final mailbox result_bytes for STREAM is architecturally 0 per spec/soc/kws_stream_soc_v1.json).",
+      "verification_fallback": "Verified constant-0 behavior across all STR1 sessions and UVM RAL sweeps."
+    },
+    {
+      "waiver_id": "W-COV-07",
+      "design_unit": "work.abi2_kws_axi_top, work.kws_stream_result_writer, work.kws_soc_stream_session, work.kws_soc_axi_transfer",
+      "scope": "Constant AXI4/AXIL protocol attributes (arlock/awlock/arcache/awcache/arprot/awprot/arqos/awqos/arsize/awsize/arburst/awburst/arid/awid) and upper write-strobe lanes [32:127]",
+      "reason": "STR1 uses fixed 64-bit INCR single-ID transfers with max 4-beat (32B) control/ring writes over the shared 1024-bit transfer bus, so upper write strobes [32:127] and fixed AXI attributes cannot toggle.",
+      "verification_fallback": "AXI4/AXIL protocol compliance checked continuously by kws_soc_axi_transfer_sva and kws_soc_ctrl_master_sva."
+    },
+    {
+      "waiver_id": "W-COV-08",
+      "design_unit": "work.abi2_kws_axi_top, work.kws_stream_result_writer, work.kws_soc_stream_session, work.kws_soc_axi_transfer, work.kws_soc_descriptor_decode",
+      "scope": "64-bit AXI/L2 upper address bits [29:63] (and end[29:64]), 64-bit sample/slot counters [20:63], and high telemetry counter bits [10:31]/[16:31]",
+      "reason": "PULPissimo L2 SRAM resides strictly within [0x1c00_0000, 0x1c09_0000), so bits [29:63] are structurally 0 for all legal DMA transactions; toggling bits [20:63] of 16 kHz sample/slot counters requires >65 seconds of continuous audio beyond unit RTL simulation horizon.",
+      "verification_fallback": "Out-of-range 64-bit address rejection verified in kws_soc_descriptor_decode and soc_npu_dma_guard; 32-bit/64-bit wrap boundary checked via str1_lifecycle_tb deposit tests."
+    },
+    {
+      "waiver_id": "W-COV-09",
+      "design_unit": "work.abi2_program_preflight, work.kws_npu_stream_top, work.abi2_kws_axi_top, work.abi2_shared_postop",
+      "scope": "ABI2 128-bit parameter record reserved zero bits [69:123]",
+      "reason": "Per ABI2 parameter schema, bits [69:123] are strictly reserved zero across all legal scale/affine/postop records.",
+      "verification_fallback": "Non-zero reserved bit rejection is verified directly in abi2_param_record_decode_tb."
+    }
+  ]
+}
