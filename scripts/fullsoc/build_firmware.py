@@ -6,12 +6,19 @@ import argparse,json,re,struct,hashlib
 from pathlib import Path
 from rv32 import Asm
 ROOT=Path(__file__).resolve().parents[2]
-p=argparse.ArgumentParser();p.add_argument('--fixture',required=True);p.add_argument('--out',required=True);p.add_argument('--samples',type=int,default=20000);p.add_argument('--stop-after',type=int,default=0);p.add_argument('--sessions',type=int,default=1);p.add_argument('--consumer-delay',type=int,default=0);p.add_argument('--flash',action='store_true');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--fixture',required=True);p.add_argument('--out',required=True);p.add_argument('--samples',type=int,default=20000);p.add_argument('--stop-after',type=int,default=0);p.add_argument('--sessions',type=int,default=1);p.add_argument('--consumer-delay',type=int,default=0);p.add_argument('--flash',action='store_true');p.add_argument('--vq03-c-data',action='store_true',help='Emit VQ03/VQ04 load table and sparse expected records for the C firmware');p.add_argument('--profile',choices=('vq03','vq04'),default='vq03');a=p.parse_args()
 out=Path(a.out);out.mkdir(parents=True,exist_ok=True);fixture=Path(a.fixture)
 h=(ROOT/'sw/include/kws_stream_soc_v1.h').read_text()
 K={k:int(v,16) for k,v in re.findall(r'#define KWS_(\w+) UINT32_C\(0x([0-9a-fA-F]+)\)',h)}
 if K['STR1_SESSION_ABI_VERSION']!=0x00010002 or K['RECORD_BYTES']!=16:raise ValueError('Assembly acceptance requires compact STR1 1.2 bindings')
 sha=re.findall(r'#define KWS_MODEL_IMAGE_SHA256 "([0-9a-f]+)"',h)[-1]
+if a.vq03_c_data:
+ profile=json.loads((ROOT/'spec/soc/kws_stream_soc_v1.json').read_text())['model_profiles'][a.profile]
+ binding=json.loads((fixture/'quiet_pcm_manifest.json').read_text())['binding']
+ sha=profile['MODEL_IMAGE_SHA256']
+ if binding['image_sha256']!=sha or binding['schedule_sha256']!=profile['MODEL_SCHEDULE_SHA256']:
+  raise ValueError('VQ03 fixture binding mismatch')
+ K.update(profile)
 NPU=0x10000000;MB=0x1a107800;RM=0x1a107000;DESC=0x1c010000;CTRL=DESC+128;RING=0x1c011000;PROGRESS=0x1c010100;TABLE=0x1c020000;ENTRY=0x1c008000
 writes=[]
 def put(addr,val):writes.append((addr,val&0xffffffff))
@@ -37,6 +44,25 @@ for name,v in [('MAGIC',K['DESC_MAGIC']),('VERSION',K['STR1_SESSION_ABI_VERSION'
 for i,v in enumerate(d):put(DESC+4*i,v)
 for i in range(16):put(CTRL+4*i,1 if i<2 else 0)
 for off,v in [('MODE',1),('INPUT_LO',0),('INPUT_HI',0),('OUTPUT_LO',0),('OUTPUT_HI',0),('INPUT_BYTES',0),('OUTPUT_CAPACITY',0),('TASK_ID',32),('RESOURCE_MASK',16),('FLAGS',1),('AUDIO_MODE',1),('AUDIO_DESC_LO',DESC),('AUDIO_DESC_HI',0),('AUDIO_DESC_BYTES',128)]:put(MB+K['MB_'+off],v)
+def rec(kind,addr,data):
+ body=bytes([len(data)+5])+struct.pack('>I',addr)+data;return 'S'+kind+(body+bytes([(~sum(body))&255])).hex().upper()
+if a.vq03_c_data:
+ counts=[int(x,16) for x in (fixture/'quiet_pcm_counts.mem').read_text().split()]
+ if a.samples != counts[0]: raise ValueError('use complete VQ03 PCM stream')
+ def words(kind): return [int(x,16) for x in (fixture/('quiet_pcm_'+kind+'.mem')).read_text().split()]
+ frames,flags,logits=words('windows'),words('startup'),bytes(words('logits'))
+ if len(frames)!=counts[3] or len(flags)!=len(frames) or len(logits)!=12*len(frames):
+  raise ValueError('invalid sparse record counts')
+ gold=b''.join(struct.pack('<II',frame,flag)+logits[12*i:12*i+12] for i,(frame,flag) in enumerate(zip(frames,flags)))
+ goldaddr=(TABLE+len(writes)*8+63)&~63
+ table=b''.join(struct.pack('<II',*pair) for pair in writes)
+ lines=[rec('3',addr+i,data[i:i+16]) for addr,data in [(TABLE,table),(goldaddr,gold)] for i in range(0,len(data),16)]
+ (out/'vq03_data.srec').write_text('\n'.join(lines)+'\n')
+ (out/'fixture_config.h').write_text('\n'.join('#define FIXTURE_%s %du'%item for item in
+  dict(VQ03=1,LOAD_END=load_end,WRITES=len(writes),GOLD=goldaddr,SAMPLES=a.samples,RECORDS=len(frames),
+       SESSIONS=a.sessions,DELAY=0,STOP_AFTER=0,REJECT_FIRST=0,OVERFLOW_FIRST=0,POLLING=0,IRQ_BATCH=10,
+       IRQ_TIMEOUT=1228800,RING_SLOTS=32).items())+'\n')
+ raise SystemExit(0)
 setup_end=len(writes);gold=bytes(int(s,16) for s in (fixture/'pcm_fixture/logits.mem').read_text().split());goldaddr=(TABLE+len(writes)*8+63)&~63
 if a.sessions < 1 or a.consumer_delay < 0: raise ValueError('invalid sessions/delay')
 expected_records=(a.samples-224)//160+1-100
@@ -122,8 +148,6 @@ s.label('fail');s.sw(5,27,12);s.sw(6,27,16);s.sw(7,27,20);s.sw(31,27,8);s.li(5,0
 s.label('write_table');s.lw(10,8);s.lw(11,8,4);s.sw(11,10);s.addi(8,8,8);s.branch(8,9,'write_table');s.fence();s.emit(0x00008067,'ret')
 code=s.finish();assert len(code)<32768
 payload=b''.join(struct.pack('<II',*v) for v in writes)
-def rec(kind,addr,data):
- body=bytes([len(data)+5])+struct.pack('>I',addr)+data;return 'S'+kind+(body+bytes([(~sum(body))&255])).hex().upper()
 lines=[]
 for addr,raw in [(ENTRY,code),(TABLE,payload),(goldaddr,gold)]:
  raw+=bytes((-len(raw))%8)

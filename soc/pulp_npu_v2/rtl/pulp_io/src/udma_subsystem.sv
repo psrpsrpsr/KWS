@@ -244,6 +244,7 @@ module udma_subsystem
         .cg_ack_o(udma_cg_ack_o[N_PERIPHS-1:0]),
 // SOC_CHANGE END F015_B005 | annotated lines 236-242
         .HRESETn                 ( sys_resetn_i         ),
+        .per_rstn_i              ( periph_resetn_i      ),
 
         .PADDR                   ( udma_apb_paddr       ),
         .PWDATA                  ( udma_apb_pwdata      ),

@@ -45,3 +45,13 @@ releases/kws-v3-soc-merge-fullsoc-r1-20261117/** -text whitespace=cr-at-eol
 releases/kws-silence-handoff-r1-20261122/** -text whitespace=cr-at-eol
 # Goal-oriented fine-tuning to RTL handoff uses exact original-byte manifests.
 releases/kws-silence-handoff-r2-20261122/** -text whitespace=cr-at-eol
+
+# Preserve original source bytes covered by VQ03 RTL and firmware digests.
+scripts/run_kws_stream_rtl.py -text whitespace=cr-at-eol
+spec/soc/kws_stream_soc_v1.json -text whitespace=cr-at-eol
+tb/v1/soc/kws_soc_top_tb.sv -text whitespace=cr-at-eol
+sw/fullsoc/acceptance.c -text whitespace=cr-at-eol
+sw/fullsoc/link.ld -text whitespace=cr-at-eol
+sw/include/kws_command.h -text whitespace=cr-at-eol
+tb/v1/abi2_axi/abi2_csr_abort_join_tb.sv -text whitespace=cr-at-eol
+tb/v1/abi2_axi/kws_command_cadence_tb.sv -text whitespace=cr-at-eol

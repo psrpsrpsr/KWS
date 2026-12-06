@@ -21,7 +21,7 @@ from tools import w8a8_bundle_reader as reader
 from tools.kws_abi2_reference import PackedProgram, abi, _enum_name
 from tools.kws_stream_common import (DEFAULT_BUNDLE, DEFAULT_IMAGE, DEFAULT_MANIFEST,
     DEFAULT_LOWERING, DEFAULT_OUT, FORMAT, PROFILE, CAUSAL_PROFILE, PROFILES,
-    LEGACY_SCHEMA_SHA256, StreamError, V3_RTL_IMAGE_IDS, canonical_bytes,
+    LEGACY_SCHEMA_SHA256, QUIET_SOFTWARE_IMAGE_IDS, StreamError, V3_RTL_IMAGE_IDS, canonical_bytes,
     read_json, require, seal_schedule, sha256, write_json)
 
 
@@ -199,7 +199,7 @@ def temporal_support(schedule: dict) -> list[tuple[int, int]]:
     return support
 
 
-def _validate_rtl_schedule(schedule: dict) -> None:
+def _validate_rtl_schedule(schedule: dict, *, allow_software_only: bool = False) -> None:
     """Check the fixed hardware contract before creating or replacing files.
 
     Image/parameter authenticity is established by compile_schedule. This
@@ -242,7 +242,10 @@ def _validate_rtl_schedule(schedule: dict) -> None:
             len(schedule["tensors"]) == 70,
             "unsupported fixed production RTL topology")
     causal = schedule["profile"] == CAUSAL_PROFILE
-    v3 = (schedule["source"]["model_id"], schedule["source"]["program_id"]) in V3_RTL_IMAGE_IDS
+    identity = (schedule["source"]["model_id"], schedule["source"]["program_id"])
+    software_only = identity == QUIET_SOFTWARE_IMAGE_IDS
+    require(not software_only or allow_software_only, "software-only quiet image cannot emit a stream ROM")
+    v3 = identity in V3_RTL_IMAGE_IDS or software_only
     require(not v3 or causal, "V3 BN/ReLU images require full causal semantics")
     fixed_model = dict(decision_lag=0 if causal else 58, output_tensor_id=69,
         first_decision_input_frame=100 if causal else 158,

@@ -1,0 +1,16 @@
+{
+  "commit": "15d0fb197080bb8f96d2c2e3f7dac52643a9bd6c",
+  "release": "firstword-r6",
+  "files": [
+    {
+      "path": "build/firstword_r6/blind/holdout.npz",
+      "bytes": 101730907,
+      "sha256": "e21e0f486b7b9f0363978be61052c4e85d6bf200dd61e34858a1dc553c74f946"
+    },
+    {
+      "path": "build/firstword_r6/blind/holdout_manifest.json",
+      "bytes": 2870129,
+      "sha256": "a9980442855eb1a50a3997e9151c548d76f3392ba95ef08fb471eb91681aa6c5"
+    }
+  ]
+}

@@ -24,7 +24,7 @@ EXCLUDED_DEFINES = ["CV32E40P_TRACE_EXECUTION", "TRACE_EXECUTION"]
 VALIDATION_FILES = ["scripts/fullsoc/" + name for name in (
     "run_questa.py", "questa_integrity.py", "build_testbench.py", "build_firmware.py",
     "build_firmware_c.py", "rv32.py", "build_flash_smoke.py", "flash_kws_image.py", "axi_wait_overlay.py", "check_uart_csv.py", "summarize_coverage.py")
-] + ["tb/v1/soc/fullsoc/stream_monitors.svh", "tb/v1/soc/fullsoc/per_gate_monitors.svh",
+] + ["tb/v1/soc/fullsoc/stream_monitors.svh", "tb/v1/soc/fullsoc/vq03_cpu_trace.svh", "tb/v1/soc/fullsoc/per_gate_monitors.svh",
      "tb/v1/soc/fullsoc/uart_csv_monitor.svh", "tb/v1/soc/fullsoc/functional_coverage.svh",
      "tb/v1/soc/fullsoc/uart_wake_mon.svh", "tb/v1/soc/fullsoc/flash_kws_mon.svh", "tb/v1/soc/fullsoc/kws_boot_spi_flash.sv", MACRO_MODEL, "soc/pulp_npu_v2/sim.json"]
 
@@ -40,6 +40,7 @@ def parse_arguments():
         parser.add_argument("--" + name, type=int, default=default)
     parser.add_argument("--gcc")
     parser.add_argument("--wake-pattern",type=int,choices=range(1,5))
+    parser.add_argument("--prebuilt-vq03", action="store_true", help="Run the archived VQ03/VQ04 IRQ acceptance SREC supplied in the fixture")
     for name in ("quiesce-bypassed-fll", "bus-waits", "reject-first", "overflow-first",
                  "polling", "dynamic-clock", "disable-per-gating", "per-i2s", "uart-csv", "coverage", "flash"):
         parser.add_argument("--" + name, action="store_true")
@@ -97,7 +98,7 @@ def main():
         "passed": False, "commands": [], "cache_ready": False,
         "per_gating_enabled": not args.disable_per_gating and not args.per_i2s,
         "i2s_uses_sys": not args.per_i2s, "dynamic_clock": args.dynamic_clock,
-        "notification_mode": "polling" if args.polling or not args.gcc else "IRQ16 and WFI",
+        "notification_mode": "polling" if args.polling or not (args.gcc or args.prebuilt_vq03) else "IRQ16 and WFI",
         "scope": "full pulpissimo real CPU, real I2S pads, behavioral Macro",
         "excluded_defines": EXCLUDED_DEFINES, "arguments": vars(args),
         "frozen_source": str(source), "frozen_fixture": str(fixture),
@@ -250,11 +251,22 @@ def main():
             firmware_command += ["--wake-pattern",str(args.wake_pattern)]
         if args.flash:
             firmware_command.append("--flash")
-        run(firmware_command, "firmware")
+        if args.prebuilt_vq03:
+            if args.gcc or args.polling or args.samples != 55360 or args.sessions != 1:
+                raise ValueError("VQ03/VQ04 acceptance requires its frozen firmware configuration")
+            for name in ("firmware.srec", "firmware.json", "fixture_config.h"):
+                shutil.copyfile(str(fixture / name), str(out / name))
+            fw = json.loads((out / "firmware.json").read_text())
+            if fw["mode"] not in ("acceptance","live") or file_sha256(out / "firmware.srec") != fw["srec_sha256"]:
+                raise ValueError("VQ03/VQ04 firmware identity")
+        else:
+            run(firmware_command, "firmware")
         tb_command = [sys.executable, str(source / "scripts/fullsoc/build_testbench.py"),
             "--out", str(out), "--samples", str(args.samples), "--sessions",
             str(args.sessions + int(args.reject_first) + int(args.overflow_first)), "--boots", str(args.boots)]
-        if args.gcc and not args.polling:
+        if args.prebuilt_vq03:
+            tb_command += ["--vq03", fw["mode"]]
+        if (args.gcc or args.prebuilt_vq03) and not args.polling:
             tb_command += ["--require-irq"]
         for option in ("dynamic_clock", "disable_per_gating", "per_i2s", "uart_csv", "coverage"):
             if getattr(args, option):
@@ -286,8 +298,10 @@ def main():
         text = run(["vsim", "-64", "-c", "-t", "1ps", "-onfinish", "exit"] + sim_options + [
             "work.tb_kws_fullsoc_stream", ("+FLASH="+str(out/"flash.hex") if args.flash else "+BOOTMODE=fastboot"),
             "+BINARY_SREC_PATH=" + str(out / "firmware.srec"), "+FIXTURE=" + str(fixture), "-do", do], "run", args.timeout)
-        report["acceptance"] = evaluate_run_log(text, flash_boot=args.flash, require_irq=bool(args.gcc and not args.polling),
-                                                require_bus_waits=args.bus_waits)
+        report["acceptance"] = evaluate_run_log(text, flash_boot=args.flash,
+                                                require_irq=bool((args.gcc or args.prebuilt_vq03) and not args.polling),
+                                                require_bus_waits=args.bus_waits,
+                                                live=args.prebuilt_vq03 and fw["mode"]=="live")
         report["axi_wait_cycles"] = report["acceptance"]["axi_wait_cycles"]
         if not report["acceptance"]["passed"]:
             raise RuntimeError("CPU/IRQ/SoC acceptance did not pass")

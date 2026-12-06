@@ -1,0 +1,124 @@
+{
+  "once": [
+    108,
+    102,
+    104
+  ],
+  "ci95_pp": [
+    -5.977212142058646,
+    0.7281553398058253
+  ],
+  "words": [
+    {
+      "word": "down",
+      "n": 40,
+      "vq01": 20,
+      "parent": 26,
+      "selected": 25,
+      "gain_vq01": 5,
+      "loss_vq01": 0,
+      "gain_parent": 2,
+      "loss_parent": 3
+    },
+    {
+      "word": "go",
+      "n": 40,
+      "vq01": 17,
+      "parent": 17,
+      "selected": 12,
+      "gain_vq01": 0,
+      "loss_vq01": 5,
+      "gain_parent": 0,
+      "loss_parent": 5
+    },
+    {
+      "word": "left",
+      "n": 40,
+      "vq01": 17,
+      "parent": 19,
+      "selected": 19,
+      "gain_vq01": 2,
+      "loss_vq01": 0,
+      "gain_parent": 2,
+      "loss_parent": 2
+    },
+    {
+      "word": "no",
+      "n": 40,
+      "vq01": 19,
+      "parent": 17,
+      "selected": 16,
+      "gain_vq01": 0,
+      "loss_vq01": 3,
+      "gain_parent": 0,
+      "loss_parent": 1
+    },
+    {
+      "word": "off",
+      "n": 40,
+      "vq01": 24,
+      "parent": 27,
+      "selected": 23,
+      "gain_vq01": 1,
+      "loss_vq01": 2,
+      "gain_parent": 0,
+      "loss_parent": 4
+    },
+    {
+      "word": "on",
+      "n": 40,
+      "vq01": 21,
+      "parent": 28,
+      "selected": 15,
+      "gain_vq01": 2,
+      "loss_vq01": 8,
+      "gain_parent": 0,
+      "loss_parent": 13
+    },
+    {
+      "word": "right",
+      "n": 40,
+      "vq01": 17,
+      "parent": 22,
+      "selected": 20,
+      "gain_vq01": 3,
+      "loss_vq01": 0,
+      "gain_parent": 1,
+      "loss_parent": 3
+    },
+    {
+      "word": "stop",
+      "n": 40,
+      "vq01": 22,
+      "parent": 20,
+      "selected": 25,
+      "gain_vq01": 3,
+      "loss_vq01": 0,
+      "gain_parent": 5,
+      "loss_parent": 0
+    },
+    {
+      "word": "up",
+      "n": 40,
+      "vq01": 26,
+      "parent": 22,
+      "selected": 16,
+      "gain_vq01": 0,
+      "loss_vq01": 10,
+      "gain_parent": 0,
+      "loss_parent": 6
+    },
+    {
+      "word": "yes",
+      "n": 40,
+      "vq01": 31,
+      "parent": 32,
+      "selected": 32,
+      "gain_vq01": 1,
+      "loss_vq01": 0,
+      "gain_parent": 1,
+      "loss_parent": 1
+    }
+  ],
+  "target_speakers": 154
+}

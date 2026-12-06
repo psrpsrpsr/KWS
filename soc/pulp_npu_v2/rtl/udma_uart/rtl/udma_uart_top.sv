@@ -100,6 +100,9 @@ module udma_uart_top
     logic [1:0] per_empty_sync;
     logic [1:0] per_stopped_sync;
     logic per_empty, per_stopped;
+    logic r_per_empty_q, r_per_stopped_q, r_event_idle_per_q;
+    logic [1:0] r_uart_status_q;
+    logic r_stop_req_sys_q, r_tx_fifo_empty_sys_q;
     logic [2:0] event_pending;
     logic [1:0] event_idle_sync;
     logic event_idle_per;
@@ -196,13 +199,17 @@ module udma_uart_top
         event_idle_sync <= '0;
         r_fault <= 1'b0;
         r_receive_stopped <= 1'b0;
+        r_stop_req_sys_q <= 1'b0;
+        r_tx_fifo_empty_sys_q <= 1'b0;
       end else begin
         if (stop_req_i) r_receive_stopped <= 1'b1;
         else if (cfg_valid_i && !cfg_error_o && !cfg_rwn_i && (cfg_addr_i == 5'h09))
           r_receive_stopped <= 1'b0;
-        per_empty_sync <= {per_empty_sync[0], per_empty};
-        per_stopped_sync <= {per_stopped_sync[0], per_stopped};
-        event_idle_sync <= {event_idle_sync[0], event_idle_per};
+        r_stop_req_sys_q <= stop_req_i || r_receive_stopped;
+        r_tx_fifo_empty_sys_q <= tx_fifo_empty;
+        per_empty_sync <= {per_empty_sync[0], r_per_empty_q};
+        per_stopped_sync <= {per_stopped_sync[0], r_per_stopped_q};
+        event_idle_sync <= {event_idle_sync[0], r_event_idle_per_q};
         if (s_err_rx_overflow_sync || s_err_rx_parity_sync) r_fault <= 1'b1;
       end
     end
@@ -211,10 +218,18 @@ module udma_uart_top
         stop_sync <= '0;
         tx_fifo_empty_sync <= '0;
         r_rx_clean_per_sync <= '0;
+        r_per_empty_q <= 1'b0;
+        r_per_stopped_q <= 1'b0;
+        r_event_idle_per_q <= 1'b0;
+        r_uart_status_q <= 2'b00;
       end else begin
-        stop_sync <= {stop_sync[0], stop_req_i || r_receive_stopped};
-        tx_fifo_empty_sync <= {tx_fifo_empty_sync[0], tx_fifo_empty};
+        stop_sync <= {stop_sync[0], r_stop_req_sys_q};
+        tx_fifo_empty_sync <= {tx_fifo_empty_sync[0], r_tx_fifo_empty_sys_q};
         r_rx_clean_per_sync <= {r_rx_clean_per_sync[0], s_uart_rx_clean_fifo};
+        r_per_empty_q <= per_empty;
+        r_per_stopped_q <= per_stopped;
+        r_event_idle_per_q <= event_idle_per;
+        r_uart_status_q <= s_uart_status;
       end
     end
     assign s_rx_src_rstn = periph_rstn_i & ~r_rx_clean_per_sync[1];
@@ -436,7 +451,7 @@ module udma_uart_top
         end 
         else 
         begin
-            r_status_sync[0] <= s_uart_status;
+            r_status_sync[0] <= r_uart_status_q;
             r_status_sync[1] <= r_status_sync[0];
         end
     end

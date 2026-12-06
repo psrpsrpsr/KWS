@@ -1,0 +1,18 @@
+{
+  "rescued": 3,
+  "lost": 5,
+  "misses": 151,
+  "miss_to_correct": 3,
+  "weak_misses": 114,
+  "weak_to_correct": 3,
+  "oov_new": 1,
+  "oov_removed": 4,
+  "ci95_target_pp": [
+    -1.89,
+    0.84
+  ],
+  "ci95_oov_pp": [
+    -0.97,
+    0.13
+  ]
+}

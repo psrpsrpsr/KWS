@@ -1,0 +1,18 @@
+{
+  "development": {
+    "pcm_overlap": 0,
+    "speaker_overlap": 0
+  },
+  "r6_old_test": {
+    "pcm_overlap": 0,
+    "speaker_overlap": 115
+  },
+  "epoch20_old_test": {
+    "pcm_overlap": 0,
+    "speaker_overlap": 114
+  },
+  "training": {
+    "pcm_overlap": 0,
+    "speaker_overlap": 0
+  }
+}

@@ -119,6 +119,32 @@ module abi2_csr_abort_join_tb #(parameter bit STREAM_IRQ=0);
     cfg_rsp_ready_i=1;
     @(negedge clk_i); cfg_rsp_ready_i=0;
   endtask
+  time irq_rise;
+  always @(posedge irq_o) irq_rise=$time;
+  // Publication period and timeout use system-clock cycles at 12.288 MHz.
+  task automatic measure_result_latency(input int batch);
+    logic [31:0] value;
+    time origin, published, notice;
+    access(1,12'h078,batch,0,value);
+    access(1,12'h07c,1228800,0,value);
+    access(1,12'h010,2,0,value);
+    @(negedge clk_i); origin=$time;
+    for(int n=0;n<11;n++) begin
+      if(n!=0) #(origin+n*122880*10-$time);
+      stream_result_published_i=1;
+      @(posedge clk_i); published=$time;
+      @(negedge clk_i);stream_result_published_i=0;
+      $display("CADENCE_PUB %0d %0d %0d",batch,n,published/10);
+      if(batch==1 || n==9 || n==10) begin
+        if(!irq_o) @(posedge irq_o);
+        #1ps; notice=irq_rise;
+        $display("CADENCE_IRQ %0d %0d %0d",batch,n,notice/10);
+        if(batch==10 && n==10) check((notice-published)/10==1228800,"timeout cycles");
+        else check(irq_o && (notice-published)/10==0,"batch publication edge");
+        access(1,12'h014,2,0,value);
+      end else check(!irq_o,"early batch");
+    end
+  endtask
   initial begin
     logic [31:0] value;
     clk_i='0;
@@ -169,6 +195,12 @@ module abi2_csr_abort_join_tb #(parameter bit STREAM_IRQ=0);
     dma_result_error_i='0;
     dma_result_error_address_i='0;
     race_accept=0; pulses=0;
+    if($test$plusargs("CADENCE")) begin
+      repeat(3) @(negedge clk_i);rst_ni=1;
+      measure_result_latency(1);
+      measure_result_latency(10);
+      $display("CADENCE_PASS");$finish;
+    end
     for(int k=0;k<6;k++) begin
       @(negedge clk_i); rst_ni=0; race_accept=0;
       core_completion_valid_i=0; dma_result_valid_i=0;
@@ -325,5 +357,5 @@ module abi2_csr_abort_join_tb #(parameter bit STREAM_IRQ=0);
     $display("D07_JOIN_PASS cases=6 checks=%0d",checks);
     $finish;
   end
-  initial begin #100000; $fatal(1,"D07_JOIN timeout"); end
+  initial begin if($test$plusargs("CADENCE")) #50000000; else #100000; $fatal(1,"D07_JOIN timeout"); end
 endmodule

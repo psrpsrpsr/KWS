@@ -1,0 +1,54 @@
+{
+  "clock_hz": 12288000,
+  "frame_period_cycles": 122880,
+  "waits_cycles": {
+    "1": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "10": [
+      1105920,
+      983040,
+      860160,
+      737280,
+      614400,
+      491520,
+      368640,
+      245760,
+      122880,
+      0,
+      1228800
+    ]
+  },
+  "extra_ms": [
+    90.0,
+    80.0,
+    70.0,
+    60.0,
+    50.0,
+    40.0,
+    30.0,
+    20.0,
+    10.0,
+    0.0,
+    100.0
+  ],
+  "sources_sha256": {
+    "generated/abi2/kws_npu_abi2_pkg.sv": "f41d75b27676ee9696b78ba647895997b592eb5605a0d974b9973eba16b5ac54",
+    "generated/soc/kws_soc_pkg.sv": "4f7ebea1c0cb5505cf7f4632bb36e8c375ab2541dd488f3d6de30b5e16a6cb0e",
+    "generated/hw/kws_macro_profile_pkg.sv": "aa56f89a4ecd796be08090aefcf1af4b8d0bea3bf5dfb1822612a39aef17ccf2",
+    "rtl/kws/compute/abi2_runtime_pkg.sv": "3e1c6db17b16e350bf26b26b4306cd866dad2c40e63c50cc25ac257c37aa8ffe",
+    "rtl/kws/control/abi2_kws_csr.sv": "b69404b3fe12a4ec49980e15fa68736a503053f2810e7cdd7164af11da85e6de",
+    "tb/v1/abi2_axi/abi2_csr_abort_join_tb.sv": "34cccfb90f145f7379c8255e0ab73402171eadb531dc3873a3813155e8df6b88",
+    "tb/v1/abi2_axi/kws_command_cadence_tb.sv": "cbbc4afeb0454ea1bbd7a6df3dedf414b2ecea9625f72ba7226e52b78e2f1032"
+  }
+}

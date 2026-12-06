@@ -1,0 +1,191 @@
+{
+  "measurements": {
+    "on": {
+      "log_sha256": "b7a013a6c5f591e33656b6a89462b0c03f4aec25ff8cc110aad108946623af4e",
+      "firmware": "1f044a1882dcf2746b85e0b832a69aad7f68daa946af206237cf0058694bf624",
+      "pcm_mem_sha256": "87f87ac6d1abbfd1a1722d499d47abb9c30d32949e427dd9cda1071da6cfb537",
+      "compile": "9157a01ebbec6c8ba9c044a9ee4c02de6ed10ad744729372aae0716803c2f2f4"
+    },
+    "off": {
+      "log_sha256": "54f4cf4b6b1caa0c00a824a3e3575c46f4344c3004a3d8a89207e15ed9aa3cc9",
+      "firmware": "1f044a1882dcf2746b85e0b832a69aad7f68daa946af206237cf0058694bf624",
+      "pcm_mem_sha256": "87f87ac6d1abbfd1a1722d499d47abb9c30d32949e427dd9cda1071da6cfb537",
+      "compile": "84d8c37519e36d34c9e844fd046a8d33c05bcd557fe173fa33b318f5a7ec7087"
+    }
+  },
+  "keys": [
+    "state_read8",
+    "state_write8",
+    "restore_write8",
+    "weight_read8",
+    "parameter_read128",
+    "lut_read8",
+    "load_weight8",
+    "load_parameter128"
+  ],
+  "phase_frames": {
+    "warmup": 217,
+    "tail": 79,
+    "sleep": 16,
+    "wake_compute": 1,
+    "active": 32
+  },
+  "phases": {
+    "on": {
+      "warmup": {
+        "state_read8": 2678320,
+        "state_write8": 808644,
+        "restore_write8": 0,
+        "weight_read8": 1187216,
+        "parameter_read128": 564586,
+        "lut_read8": 0,
+        "load_weight8": 8192,
+        "load_parameter128": 880
+      },
+      "active": {
+        "state_read8": 398080,
+        "state_write8": 119424,
+        "restore_write8": 0,
+        "weight_read8": 180736,
+        "parameter_read128": 83328,
+        "lut_read8": 0,
+        "load_weight8": 0,
+        "load_parameter128": 0
+      },
+      "tail": {
+        "state_read8": 982760,
+        "state_write8": 294828,
+        "restore_write8": 0,
+        "weight_read8": 446192,
+        "parameter_read128": 205716,
+        "lut_read8": 0,
+        "load_weight8": 0,
+        "load_parameter128": 0
+      },
+      "sleep": {
+        "state_read8": 0,
+        "state_write8": 0,
+        "restore_write8": 0,
+        "weight_read8": 0,
+        "parameter_read128": 0,
+        "lut_read8": 0,
+        "load_weight8": 0,
+        "load_parameter128": 0
+      },
+      "wake_compute": {
+        "state_read8": 12440,
+        "state_write8": 3732,
+        "restore_write8": 9676,
+        "weight_read8": 5648,
+        "parameter_read128": 2604,
+        "lut_read8": 0,
+        "load_weight8": 0,
+        "load_parameter128": 0
+      }
+    },
+    "off": {
+      "warmup": {
+        "state_read8": 2678320,
+        "state_write8": 808644,
+        "restore_write8": 0,
+        "weight_read8": 1187216,
+        "parameter_read128": 564586,
+        "lut_read8": 0,
+        "load_weight8": 8192,
+        "load_parameter128": 880
+      },
+      "active": {
+        "state_read8": 398080,
+        "state_write8": 119424,
+        "restore_write8": 0,
+        "weight_read8": 180736,
+        "parameter_read128": 83328,
+        "lut_read8": 0,
+        "load_weight8": 0,
+        "load_parameter128": 0
+      },
+      "tail": {
+        "state_read8": 982760,
+        "state_write8": 294828,
+        "restore_write8": 0,
+        "weight_read8": 446192,
+        "parameter_read128": 205716,
+        "lut_read8": 0,
+        "load_weight8": 0,
+        "load_parameter128": 0
+      },
+      "sleep": {
+        "state_read8": 199040,
+        "state_write8": 59712,
+        "restore_write8": 0,
+        "weight_read8": 90368,
+        "parameter_read128": 41664,
+        "lut_read8": 0,
+        "load_weight8": 0,
+        "load_parameter128": 0
+      },
+      "wake_compute": {
+        "state_read8": 12440,
+        "state_write8": 3732,
+        "restore_write8": 0,
+        "weight_read8": 5648,
+        "parameter_read128": 2604,
+        "lut_read8": 0,
+        "load_weight8": 0,
+        "load_parameter128": 0
+      }
+    }
+  },
+  "total_on": {
+    "state_read8": 4071600,
+    "state_write8": 1226628,
+    "restore_write8": 9676,
+    "weight_read8": 1819792,
+    "parameter_read128": 856234,
+    "lut_read8": 0,
+    "load_weight8": 8192,
+    "load_parameter128": 880
+  },
+  "total_off": {
+    "state_read8": 4270640,
+    "state_write8": 1286340,
+    "restore_write8": 0,
+    "weight_read8": 1910160,
+    "parameter_read128": 897898,
+    "lut_read8": 0,
+    "load_weight8": 8192,
+    "load_parameter128": 880
+  },
+  "saved": {
+    "state_read8": 199040,
+    "state_write8": 59712,
+    "restore_write8": -9676,
+    "weight_read8": 90368,
+    "parameter_read128": 41664,
+    "lut_read8": 0,
+    "load_weight8": 0,
+    "load_parameter128": 0
+  },
+  "per_skipped_frame": {
+    "state_read8": 12440,
+    "state_write8": 3732,
+    "restore_write8": 0,
+    "weight_read8": 5648,
+    "parameter_read128": 2604,
+    "lut_read8": 0,
+    "load_weight8": 0,
+    "load_parameter128": 0
+  },
+  "additional_wake_and_after": {
+    "state_read8": 0,
+    "state_write8": 0,
+    "restore_write8": 9676,
+    "weight_read8": 0,
+    "parameter_read128": 0,
+    "lut_read8": 0,
+    "load_weight8": 0,
+    "load_parameter128": 0
+  },
+  "first_positive_skips": 1,
+  "first_positive_state_writes": 3
+}

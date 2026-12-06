@@ -1,0 +1,22 @@
+QuestaSim-64 vcover 2021.4_2 Coverage Utility 2021.12 Dec  4 2021
+Start time: 02:06:03 on Dec 05,2026
+vcover report -summary all_ma2_merged.ucdb 
+Coverage Report Totals BY INSTANCES: Number of Instances 192
+
+    Enabled Coverage              Bins      Hits    Misses    Weight  Coverage
+    ----------------              ----      ----    ------    ------  --------
+    Assertions                     124        93        31         1    75.00%
+    Branches                     13230     10030      3200         1    75.81%
+    Conditions                    4662      1744      2918         1    37.40%
+    Covergroups                      6        na        na         1   100.00%
+        Coverpoints/Crosses         15        na        na         1        na
+            Covergroup Bins        168       168         0         1   100.00%
+    Expressions                   6137      3477      2660         1    56.65%
+    FSM States                     925       840        85         1    90.81%
+    FSM Transitions               2197      1016      1181         1    46.24%
+    Statements                   19143     15812      3331         1    82.59%
+    Toggles                     302121    159156    142965         1    52.67%
+Total coverage (filtered view): 68.57%
+
+End time: 02:06:04 on Dec 05,2026, Elapsed time: 0:00:01
+Errors: 0, Warnings: 0

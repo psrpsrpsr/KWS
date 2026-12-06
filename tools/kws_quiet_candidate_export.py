@@ -25,12 +25,14 @@ from tools.kws_causal_fast_reference import FastCausalReference
 from tools.kws_causal_graph_reference import CausalGraphReference
 from tools.kws_silence_cost import restore_oracle_snapshot, save_oracle_snapshot
 from tools.kws_silence_stream import BUNDLE, SilenceStreamEvaluator
-from tools.kws_stream_common import CAUSAL_PROFILE, QUIET_RTL_IMAGE_IDS, read_json, write_json
+from tools.kws_stream_common import (CAUSAL_PROFILE, QUIET_E24_IMAGE_IDS, QUIET_220_IMAGE_IDS, QUIET_RTL_IMAGE_IDS, QUIET_SOFTWARE_IMAGE_IDS,
+                                     read_json, write_json)
 from tools.kws_stream_reference import PackedStream
 from tools.w8a8_bundle_reader import load_bundle
 
 
-CANDIDATE_MODEL_ID, CANDIDATE_PROGRAM_ID = QUIET_RTL_IMAGE_IDS
+SOFTWARE_SCOPE = "quiet-r2-software-only"
+DEPLOYED_QUIET_SHA256 = "c81c8decb9983364ef1d70c817dc068f4fe4d989061c252073ec94c8e5407cb7"
 
 
 def sha(path: Path) -> str:
@@ -42,7 +44,7 @@ def tensor_arrays(bundle):
             .reshape(record.shape) for record in bundle.records}
 
 
-def apply_overrides(base, overrides):
+def apply_overrides(base, overrides, *, allow_unchanged=False):
     """Only signed weights and biases can change in this training iteration."""
     arrays = tensor_arrays(base)
     graph = base.manifest["graph"]
@@ -62,7 +64,7 @@ def apply_overrides(base, overrides):
         if delta_count:
             arrays[name] = value
             changed[name] = delta_count
-    if not changed:
+    if not changed and not allow_unchanged:
         raise ValueError("Checkpoint has no effective integer parameter changes")
     return arrays, changed
 
@@ -86,7 +88,7 @@ def write_calibration_golden(base_dir, canonical_dir, canonical_manifest):
     return load_bundle(golden_dir)
 
 
-def compile_candidate(canonical_dir, golden, output_dir):
+def compile_candidate(canonical_dir, golden, output_dir, *, image_ids=QUIET_RTL_IMAGE_IDS):
     bundle = load_bundle(canonical_dir)
     ir = lower_kws_w8a8.lower_bundle(bundle)
     control = read_json(ROOT / "model/v1/specs/kws_nfu69.json")
@@ -103,7 +105,7 @@ def compile_candidate(canonical_dir, golden, output_dir):
     lowering_path.write_bytes(lower_kws_w8a8.canonical_json_bytes(ir))
     program = compile_kws_w8a8.compile_program(
         canonical_bundle=bundle, lowering_ir=ir, baseline_spec=control_path,
-        golden_bundle=golden, model_id=CANDIDATE_MODEL_ID, program_id=CANDIDATE_PROGRAM_ID,
+        golden_bundle=golden, model_id=image_ids[0], program_id=image_ids[1],
     )
     image, sidecar, _ = compile_kws_w8a8.write_outputs(program, output_dir / "image")
     schedule = compile_schedule(canonical_dir, image, sidecar, lowering_path, profile=CAUSAL_PROFILE)
@@ -118,31 +120,51 @@ class CandidateSilenceEvaluator(SilenceStreamEvaluator):
         receipt = read_json(output_dir / "candidate.json")
         if receipt["status"] != "PASS":
             raise ValueError("Candidate export did not pass")
+        scope = receipt.get("asset_scope")
+        ids_by_scope = {None: QUIET_RTL_IMAGE_IDS, SOFTWARE_SCOPE: QUIET_SOFTWARE_IMAGE_IDS,
+                        "rtl-220": QUIET_220_IMAGE_IDS, "rtl-e24": QUIET_E24_IMAGE_IDS}
+        if scope not in ids_by_scope:
+            raise ValueError("Unrecognized quiet candidate scope")
         if expected_image_sha256 is not None and receipt["binding"]["image_sha256"] != expected_image_sha256:
             raise ValueError("Candidate receipt differs from requested image")
-        self._open_candidate(output_dir, receipt["binding"])
+        software_only = scope == SOFTWARE_SCOPE
+        self._open_candidate(output_dir, receipt["binding"],
+                             image_ids=ids_by_scope[scope])
         self.template = read_json(output_dir / "stream/quiet_template/manifest.json")
         if self.template != receipt["template"] or self.template["binding"] != self.binding:
             raise ValueError("Template is not bound to the candidate export")
         if self.template["fe_manifest_sha256"] != sha(DEFAULT_TABLES / "manifest.json"):
             raise ValueError("Template uses another frontend")
-        template_files = {"snapshot.npz", "state32.mem", "gap32.mem", "next_base13.mem",
-                          "kws_quiet_template.svh"}
+        template_files = {"snapshot.npz", "state32.mem", "gap32.mem", "next_base13.mem"}
+        if software_only:
+            feature = np.asarray(self.template["fe_quiet_feature"])
+            if (feature.shape != (40,) or feature.dtype.kind != "i" or
+                    np.any((feature < -128) | (feature > 127)) or
+                    self.template["feature_codes_sha256"] !=
+                    hashlib.sha256(feature.astype(np.int8).tobytes()).hexdigest()):
+                raise ValueError("Invalid software template feature codes")
+            feature_file = receipt.get("quiet_feature_file_sha256")
+            if feature_file is not None and sha(output_dir / "quiet_feature.npy") != feature_file:
+                raise ValueError("Quiet feature checkpoint differs from its receipt")
+        else:
+            template_files.add("kws_quiet_template.svh")
         if set(self.template["files_sha256"]) != template_files or any(
                 sha(output_dir / "stream/quiet_template" / name) != digest
                 for name, digest in self.template["files_sha256"].items()):
             raise ValueError("Template payload differs from its receipt")
 
-    def _open_candidate(self, output_dir, expected):
+    def _open_candidate(self, output_dir, expected, *, image_ids=QUIET_RTL_IMAGE_IDS):
         bundle = output_dir / "canonical"
         FastCausalReference.__init__(self, bundle)
         self.image_bytes = (output_dir / "image/model_image.bin").read_bytes()
         self.manifest_bytes = (output_dir / "image/manifest.json").read_bytes()
         self.schedule = read_json(output_dir / "stream/stream_schedule.json")
-        packed = PackedStream(self.image_bytes, self.manifest_bytes, self.schedule)
+        self.software_only = image_ids == QUIET_SOFTWARE_IMAGE_IDS
+        packed = self.new_packed()
         source = self.schedule["source"]
-        if (source["model_id"], source["program_id"]) != (CANDIDATE_MODEL_ID, CANDIDATE_PROGRAM_ID):
-            raise ValueError("Expected VQ01/PQ01")
+        if ((source["model_id"], source["program_id"]) != image_ids or
+                (packed.program.model_id, packed.program.program_id) != image_ids):
+            raise ValueError("Candidate image IDs differ from the declared scope")
         if self.schedule["profile"] != CAUSAL_PROFILE or any(t["lag"] for t in self.schedule["tensors"]):
             raise ValueError("Candidate must retain the causal zero-lag schedule")
         if (self.bundle.manifest["bundle_sha256"] != source["canonical_bundle_sha256"] or
@@ -160,7 +182,12 @@ class CandidateSilenceEvaluator(SilenceStreamEvaluator):
             raise ValueError("Candidate asset binding changed")
 
     def new_packed(self):
-        return PackedStream(self.image_bytes, self.manifest_bytes, self.schedule)
+        return PackedStream(self.image_bytes, self.manifest_bytes, self.schedule,
+                            allow_software_only=self.software_only)
+
+
+def open_deployed_quiet(output_dir):
+    return CandidateSilenceEvaluator(output_dir, expected_image_sha256=DEPLOYED_QUIET_SHA256)
 
 
 def check_finite_checkpoints(model, golden):
@@ -174,7 +201,7 @@ def check_finite_checkpoints(model, golden):
     for sample, frame in enumerate(inputs):
         result = program.run(frame[None], capture_tensors=True)
         if result.pre_lut_tensors or len(result.descriptor_outputs) != 69:
-            raise AssertionError("Unexpected operator captures for VQ01")
+            raise AssertionError("Unexpected operator captures for the causal quiet model")
         for actual, node in zip(result.descriptor_outputs, captures, strict=True):
             expected = arrays[node["tensor"]][sample:sample + 1]
             np.testing.assert_array_equal(actual, expected, err_msg=f"sample={sample} node={node['node']}")
@@ -183,7 +210,7 @@ def check_finite_checkpoints(model, golden):
                 comparisons=len(inputs)*len(captures), compared_values=values, differences=0)
 
 
-def evaluate_finite(candidate_dir, cache_path, index_path, output_dir, *, split="validation"):
+def evaluate_finite(candidate_dir, cache_path, index_path, output_dir, *, split="validation", baseline_dir=None):
     """Compare frozen and candidate ABI2 top-1 with the authenticated FE cache."""
     from tools.evaluate_kws_fixed_fe import metrics
     from tools.kws_v3_model import cache
@@ -196,7 +223,8 @@ def evaluate_finite(candidate_dir, cache_path, index_path, output_dir, *, split=
     for index, (frame, row) in enumerate(zip(inputs, metadata["samples"], strict=True)):
         if row["index"] != index or row["input_A8_sha256"] != hashlib.sha256(frame.tobytes()).hexdigest():
             raise ValueError(f"Fixed FE sample {index} differs from its receipt")
-    models = dict(baseline=SilenceStreamEvaluator(), candidate=CandidateSilenceEvaluator(candidate_dir))
+    baseline = open_deployed_quiet(baseline_dir) if baseline_dir is not None else SilenceStreamEvaluator()
+    models = dict(baseline=baseline, candidate=CandidateSilenceEvaluator(candidate_dir))
     output_dir.mkdir(parents=True, exist_ok=False)
     report = dict(status="STARTED", comparison="finite 101-frame classification",
                   split=split, samples=len(inputs), cache_sha256=sha(cache_path),
@@ -233,11 +261,12 @@ def rom_function(name, values, width):
     return "\n".join(lines)
 
 
-def write_template(out_dir, model, continuation):
+def write_template(out_dir, model, continuation, *, quiet_feature=None, rtl_rom=True):
     """Export state words in physical lane order and validate snapshot replay."""
     out_dir.mkdir(parents=True, exist_ok=False)
     original, loaded = model.new_packed(), model.new_packed()
-    quiet = extract(np.zeros(1600, np.int16))["features"][:, 0]
+    quiet = (extract(np.zeros(1600, np.int16))["features"][:, 0]
+             if quiet_feature is None else quiet_feature)
     original.start()
     for _ in range(model.context + 1):
         original.push(quiet)
@@ -267,8 +296,10 @@ def write_template(out_dir, model, continuation):
         path.write_bytes(content.encode("ascii"))
         parsed = np.asarray([int(s, 16) for s in path.read_text(encoding="ascii").splitlines()])
         np.testing.assert_array_equal(parsed, values)
-        svh.append(rom_function(name, values, width))
-    (out_dir / "kws_quiet_template.svh").write_bytes("\n".join(svh).encode("ascii"))
+        if rtl_rom:
+            svh.append(rom_function(name, values, width))
+    if rtl_rom:
+        (out_dir / "kws_quiet_template.svh").write_bytes("\n".join(svh).encode("ascii"))
     prefix = np.repeat(quiet[:, None], next_frame, axis=1)
     full = np.concatenate((prefix, continuation), axis=1)
     fast_logits, captures = model.sequence(full, capture=True)
@@ -301,6 +332,9 @@ def write_template(out_dir, model, continuation):
                   compared_descriptor_columns=column_count, runtime_prefill_frames=0,
                   checks=["packed snapshot continuation", "independent all-hop integer columns", "MEM round trip"],
                   files_sha256=files)
+    if not rtl_rom:
+        report.update(feature_origin="zero-pcm FE" if quiet_feature is None else "learned A8 prefix",
+                      feature_codes_sha256=hashlib.sha256(quiet.tobytes()).hexdigest())
     write_json(out_dir / "manifest.json", report)
     return report
 
@@ -317,14 +351,29 @@ def export_ungated_rtl_fixtures(output_dir, image, sidecar, canonical_dir):
     kws_stream_assets.export_columns(stream / "fixture")
 
 
-def export_candidate(overrides_path, output_dir, *, rtl_fixtures=False, provenance=None):
-    # The original constructor still enforces the immutable VB31 image SHA.
-    stock = SilenceStreamEvaluator()
+def export_candidate(overrides_path, output_dir, *, rtl_fixtures=False, provenance=None,
+                     baseline_dir=None, quiet_feature_path=None):
+    software_only = baseline_dir is not None
+    if (software_only and rtl_fixtures) or (quiet_feature_path is not None and not software_only):
+        raise ValueError("Learned quiet templates are supported only in a software-only export")
+    stock = open_deployed_quiet(baseline_dir) if software_only else SilenceStreamEvaluator()
+    base_bundle_dir = Path(baseline_dir) / "canonical" if software_only else BUNDLE
+    raw_feature = None
+    quiet_feature = None
+    if quiet_feature_path is not None:
+        raw_feature = quiet_feature_path.read_bytes()
+        quiet_feature = np.load(io.BytesIO(raw_feature), allow_pickle=False)
+        if (not isinstance(quiet_feature, np.ndarray) or quiet_feature.dtype != np.int8 or
+                quiet_feature.shape != (40,)):
+            raise ValueError("Expected a single NPY signed A8 vector of shape (40,)")
     raw_overrides = overrides_path.read_bytes()
     with np.load(io.BytesIO(raw_overrides), allow_pickle=False) as saved:
         if len(set(saved.files)) != len(saved.files):
             raise ValueError("Duplicate tensor override")
-        arrays, changed = apply_overrides(stock.bundle, {key: saved[key] for key in saved.files})
+        arrays, changed = apply_overrides(stock.bundle, {key: saved[key] for key in saved.files},
+                                          allow_unchanged=quiet_feature is not None)
+    if quiet_feature is not None and not changed and np.array_equal(quiet_feature, stock.template["fe_quiet_feature"]):
+        raise ValueError("Neither the integer weights nor the quiet feature vector changed")
     output_dir.mkdir(parents=True, exist_ok=False)
     (output_dir / "tensor_overrides.npz").write_bytes(raw_overrides)
     receipt = dict(status="STARTED", baseline=stock.binding,
@@ -334,6 +383,11 @@ def export_candidate(overrides_path, output_dir, *, rtl_fixtures=False, provenan
                        "tools/kws_quiet_candidate_export.py", "tools/kws_silence_stream.py",
                        "tools/compile_kws_stream_schedule.py", "tools/kws_stream_reference.py",
                        "tools/compile_kws_w8a8.py", "tools/lower_kws_w8a8.py")})
+    if software_only:
+        receipt["asset_scope"] = SOFTWARE_SCOPE
+        if raw_feature is not None:
+            (output_dir / "quiet_feature.npy").write_bytes(raw_feature)
+            receipt["quiet_feature_file_sha256"] = hashlib.sha256(raw_feature).hexdigest()
     path = output_dir / "candidate.json"
     write_json(path, receipt)
     try:
@@ -343,17 +397,22 @@ def export_candidate(overrides_path, output_dir, *, rtl_fixtures=False, provenan
                                           changed_elements=changed, fixed_quantization_scales=True,
                                           provenance=receipt["provenance"])
         canonical = write_bundle(canonical_dir, arrays, metadata, stock.bundle.manifest["graph"])
-        golden = write_calibration_golden(BUNDLE, canonical_dir, canonical)
-        image, sidecar, schedule = compile_candidate(canonical_dir, golden, output_dir)
+        golden = write_calibration_golden(base_bundle_dir, canonical_dir, canonical)
+        image_ids = QUIET_SOFTWARE_IMAGE_IDS if software_only else QUIET_RTL_IMAGE_IDS
+        image, sidecar, schedule = compile_candidate(canonical_dir, golden, output_dir, image_ids=image_ids)
         if (schedule["allocation"], schedule["tensors"], schedule["model"]) != (
                 stock.schedule["allocation"], stock.schedule["tensors"], stock.schedule["model"]):
             raise ValueError("Fixed-scale tuning must keep the baseline stream layout and timing")
-        export_schedule(schedule, output_dir / "stream")
+        if software_only:
+            write_json(output_dir / "stream/stream_schedule.json", schedule)
+        else:
+            export_schedule(schedule, output_dir / "stream")
         candidate = CandidateSilenceEvaluator.__new__(CandidateSilenceEvaluator)
-        candidate._open_candidate(output_dir, None)
+        candidate._open_candidate(output_dir, None, image_ids=image_ids)
         finite = check_finite_checkpoints(candidate, golden)
         continuation, source = kws_stream_fixture.golden_features(canonical_dir, 100)
-        template = write_template(output_dir / "stream/quiet_template", candidate, continuation)
+        template = write_template(output_dir / "stream/quiet_template", candidate, continuation,
+                                  quiet_feature=quiet_feature, rtl_rom=not software_only)
         if rtl_fixtures:
             export_ungated_rtl_fixtures(output_dir, image, sidecar, canonical_dir)
         receipt.update(status="PASS", binding=candidate.binding, template=template, finite=finite,
@@ -376,23 +435,37 @@ def main(argv=None):
     export.add_argument("--rtl-fixtures", action="store_true")
     export.add_argument("--provenance", type=Path)
     export.add_argument("--threads", type=int, default=2)
+    software = sub.add_parser("export-software")
+    software.add_argument("--baseline", type=Path, required=True)
+    software.add_argument("--overrides", type=Path, required=True)
+    software.add_argument("--quiet-feature", type=Path)
+    software.add_argument("--out-dir", type=Path, required=True)
+    software.add_argument("--provenance", type=Path)
+    software.add_argument("--threads", type=int, default=2)
     finite = sub.add_parser("evaluate-finite")
     finite.add_argument("--candidate", type=Path, required=True)
     finite.add_argument("--cache", type=Path, required=True)
     finite.add_argument("--index", type=Path, required=True)
     finite.add_argument("--out-dir", type=Path, required=True)
     finite.add_argument("--split", choices=("validation", "official_test"), default="validation")
+    finite.add_argument("--baseline", type=Path)
     finite.add_argument("--threads", type=int, default=2)
     args = parser.parse_args(argv)
     torch.set_num_threads(args.threads)
     if args.command == "evaluate-finite":
-        receipt = evaluate_finite(args.candidate, args.cache, args.index, args.out_dir, split=args.split)
+        receipt = evaluate_finite(args.candidate, args.cache, args.index, args.out_dir,
+                                  split=args.split, baseline_dir=args.baseline)
         print(f"PASS finite {args.split} out={args.out_dir}", flush=True)
         return 0
     provenance = read_json(args.provenance) if args.provenance else None
-    receipt = export_candidate(args.overrides, args.out_dir, rtl_fixtures=args.rtl_fixtures,
-                               provenance=provenance)
-    print(f"PASS VQ01/PQ01 image={receipt['binding']['image_sha256']} out={args.out_dir}", flush=True)
+    if args.command == "export-software":
+        receipt = export_candidate(args.overrides, args.out_dir, provenance=provenance,
+                                   baseline_dir=args.baseline, quiet_feature_path=args.quiet_feature)
+    else:
+        receipt = export_candidate(args.overrides, args.out_dir, rtl_fixtures=args.rtl_fixtures,
+                                   provenance=provenance)
+    identity = "VQ02/PQ02 software" if args.command == "export-software" else "VQ01/PQ01"
+    print(f"PASS {identity} image={receipt['binding']['image_sha256']} out={args.out_dir}", flush=True)
     return 0
 
 

@@ -1,0 +1,50 @@
+{
+  "0": {
+    "targets": 225,
+    "available": 212,
+    "frames": 2536,
+    "correct_frames": 60,
+    "any": 14,
+    "middle_correct": 1
+  },
+  "1": {
+    "targets": 225,
+    "available": 222,
+    "frames": 3183,
+    "correct_frames": 1184,
+    "any": 141,
+    "middle_correct": 80
+  },
+  "2": {
+    "targets": 225,
+    "available": 225,
+    "frames": 3331,
+    "correct_frames": 2485,
+    "any": 193,
+    "middle_correct": 174
+  },
+  "3": {
+    "targets": 225,
+    "available": 224,
+    "frames": 5590,
+    "correct_frames": 4999,
+    "any": 206,
+    "middle_correct": 201
+  },
+  "4": {
+    "targets": 225,
+    "available": 220,
+    "frames": 4469,
+    "correct_frames": 4015,
+    "any": 202,
+    "middle_correct": 199
+  },
+  "5": {
+    "targets": 225,
+    "available": 83,
+    "frames": 1856,
+    "correct_frames": 1343,
+    "any": 73,
+    "middle_correct": 71
+  }
+}

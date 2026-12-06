@@ -1,0 +1,13 @@
+{
+  "samples": 3081,
+  "correct": 2914,
+  "binding": {
+    "image_sha256": "9a326729b5b91357f2517c7d0580b1756dfa4879ccaff092bd358ebb7cb4892d",
+    "image_manifest_sha256": "b85f4e7be336e2891d6e8ea7138ade4d2fc2f67b1978d36044430aa481872ba1",
+    "canonical_bundle_sha256": "3a822181dc7b84ebf4a2aa44cdc0173e2b42d9687c86372f8c303ec9fdd8d179",
+    "canonical_manifest_sha256": "141d8afe908a0fb9f2a2c2ad58ec6535812077e965b035248360a14f272bf4ab",
+    "schedule_sha256": "7f28b3fd52a042fa2349af459c6c57a5ba4ebae491d29b409bba5fbc73c5f2a6",
+    "model_id": 1448161330,
+    "program_id": 1347498034
+  }
+}

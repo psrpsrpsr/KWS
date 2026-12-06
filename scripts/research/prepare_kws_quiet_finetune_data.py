@@ -194,13 +194,19 @@ def run(args):
     root = (args.data_root or Path(indexes['train']['data_root'])).resolve()
     selection = select(eligible, COUNTS, args.seed)
     plan = make_plan(selection)
+    write_dataset(args, root, inventory, blocked_pcm, blocked_noise, plan, COUNTS, NOISE, GAPS, SNRS)
+
+
+def write_dataset(args, root, inventory, blocked_pcm, blocked_noise, plan, counts, noise, gaps, snrs,
+                  *, protocol_updates=None, annotate_activity=False, label_frames=labels_for,
+                  post_clip_seconds=.75):
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     tool_paths = [Path(__file__), ROOT/'scripts/research/kws_silence_fair_data.py',
                   ROOT/'scripts/research/kws_silence_fe.py', ROOT/'tools/kws_silence_fair.py']
     protocol = dict(format='kws_quiet_finetune_data_v1', seed=args.seed, hold=HOLD, retained_low_frames=50,
-        data_root=str(root), planned_counts=COUNTS, gaps_seconds=GAPS, digital_active_snr_db=SNRS,
-        noise_sources=NOISE, source_tool_sha256={str(p.relative_to(ROOT)):file_sha(p) for p in tool_paths},
+        data_root=str(root), planned_counts=counts, gaps_seconds=gaps, digital_active_snr_db=snrs,
+        noise_sources=noise, source_tool_sha256={str(p.relative_to(ROOT)):file_sha(p) for p in tool_paths},
         source_index_sha256={name:file_sha(p) for name,p in [('fixed_fe_index',args.index/'manifest.json'),('clean',args.clean),('r1',args.r1),('r2',args.r2)]},
         supervision='-100 ignore; 0 silence/background; 1 unknown; 2..11 keywords. Target word band starts 450 ms after its source clip start and ends 180 ms after its clip end. Margin areas are ignored up to 600 ms after clip end.',
         timings='times are wall seconds at which PCM support makes an FE frame available. a/b clip timestamps are real PCM time, not frame-center time.',
@@ -210,16 +216,17 @@ def run(args):
                      'GSC background clips are reused within a split; each recording is exclusive to one pilot split. The holdout dish recording is the frozen background diagnostic test source and does not enter training/dev.',
                      'Source WAVs from original official test and R1/R2 are excluded by existing source/PCM/speaker metadata; the fine-tuning processes do not access old test PCM.',
                      'Activity RMS is in PCM counts, not SPL. Negatives are a small coverage check, not a FAR certification.'])
+    protocol.update(protocol_updates or {})
     dump(out/'protocol.json', protocol)
     split_cases = {}
     archives = {}
     noise_seen = set()
     pcm_seen = set()
     t0 = time.monotonic()
-    for split in COUNTS:
+    for split in counts:
         records, samples = [], []
         backgrounds = []
-        for filename in NOISE[split]:
+        for filename in noise[split]:
             relative = f'_background_noise_/{filename}'
             inv = inventory[relative]
             if inv['sha256'] in noise_seen or (split!='holdout' and inv['sha256'] in blocked_noise):
@@ -233,7 +240,7 @@ def run(args):
             noise_row, background = backgrounds[index%len(backgrounds)]
             crop_seed = int(hashed_order(args.seed, case_id)[:8], 16)
             if kind=='background_only':
-                length = int(5.2*RATE)+160*index+160*200*list(COUNTS).index(split)
+                length = int(5.2*RATE)+160*index+160*200*list(counts).index(split)
                 offset = crop_seed % (len(background)-length+1)
                 crop = background[offset:offset+length].astype(np.float64)
                 noise_rms = (0., 24., 48., 96.)[index%4]
@@ -259,7 +266,7 @@ def run(args):
                 wave, meta = make(pa, pb, aa, ab, background, crop_seed,
                                   ('zero' if snr is None else 'noisy', gap, snr), target)
                 # Retain 600 ms of post-B supervision and 150 ms extra for event evaluation.
-                wave = wave[:int(round((meta['b_end_seconds']+.75)*RATE))]
+                wave = wave[:int(round((meta['b_end_seconds']+post_clip_seconds)*RATE))]
                 actual_noise_row = noise_row if snr is not None else None
             case = dict(id=case_id, group_id=case_id, split=split, kind=kind,
                         a_label=a['label_index'] if a else 0, b_label=b['label_index'] if b else 0,
@@ -272,11 +279,16 @@ def run(args):
                     case.update({f'{side}_source': row['relative_path'], f'{side}_speaker': row['speaker_id'],
                                  f'{side}_source_sha256': row['sha256'],
                                  f'{side}_pcm_sha256': speech_cache[row['relative_path']][2]})
+                    if annotate_activity:
+                        support = np.flatnonzero(speech_cache[row['relative_path']][1]['support'])
+                        start = case[f'{side}_start_seconds']
+                        case[f'{side}_active_start_seconds'] = start + int(support[0]) / 100
+                        case[f'{side}_active_end_seconds'] = start + (int(support[-1]) + 1) / 100
             fe = extract(wave)
             times = fe['available_sample']/RATE
             scores = fe['scores']['a8_mean']
             masks = make_masks(case,times,scores,HOLD)
-            labels = labels_for(times,case)
+            labels = label_frames(times,case)
             case.update(frames=len(times), pcm_samples=len(wave), pcm_sha256=fe['input_pcm_sha256'],
                         fe_threshold_on=relative_threshold(scores), fe_manifest_sha256=fe['fe_manifest_sha256'],
                         oracle_sleep_frames=int((~masks['oracle_clip']).sum()), fe_sleep_frames=int((~masks['fe_relative']).sum()))

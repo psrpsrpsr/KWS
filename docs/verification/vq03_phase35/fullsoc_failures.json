@@ -1,0 +1,38 @@
+{
+  "wrong": {
+    "log_sha256": "59701816e0c244296c5b486592fba51aa8223eab2d182e0fe43a454e5dbf9178",
+    "firmware": "1f044a1882dcf2746b85e0b832a69aad7f68daa946af206237cf0058694bf624",
+    "pcm_mem_sha256": "90353673b926326bbbe54fc6b4d51e017d2dda675e606de4357b23e831900914",
+    "compile": "e8712e589b62ed5bd4d7be9ca10b74b887285e80cc581b587006520ec5ea2340",
+    "case": "expr5-0373",
+    "expected_frames": 340,
+    "frame_mismatch": 0,
+    "events": [
+      [
+        515,
+        7,
+        5295841423080
+      ]
+    ],
+    "target": "off/61abbf52_nohash_1.wav",
+    "end_sample": 85280,
+    "latency_ms": [
+      -74.49215956
+    ],
+    "pass_line": "# VQ03_LIVE_PASS records=340 slots=214400 acks=35 sleeping=81942512"
+  },
+  "missing": {
+    "log_sha256": "362f69141c45c5a180dd10bcdd0810b129f34f88d25c19293326034a4b77122a",
+    "firmware": "1f044a1882dcf2746b85e0b832a69aad7f68daa946af206237cf0058694bf624",
+    "pcm_mem_sha256": "c6a5ec3eda7b87708ef7e9d8de887d83d17cab22031241d46b91b88eae13a5d4",
+    "compile": "e8712e589b62ed5bd4d7be9ca10b74b887285e80cc581b587006520ec5ea2340",
+    "case": "expr5-0046",
+    "expected_frames": 385,
+    "frame_mismatch": 0,
+    "events": [],
+    "target": "down/5b32733e_nohash_0.wav",
+    "end_sample": 85120,
+    "latency_ms": [],
+    "pass_line": "# VQ03_LIVE_PASS records=385 slots=214400 acks=40 sleeping=81876413"
+  }
+}

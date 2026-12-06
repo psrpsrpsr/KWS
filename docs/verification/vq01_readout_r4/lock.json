@@ -1,0 +1,14 @@
+{
+  "tuned": "180",
+  "preferred": "parent",
+  "main": [
+    "delay",
+    6,
+    10
+  ],
+  "budget": [
+    "three",
+    27,
+    3
+  ]
+}

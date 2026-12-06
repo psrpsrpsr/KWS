@@ -1,0 +1,18 @@
+{
+  "original_acceptance": {
+    "byte_half_accesses": 6,
+    "memset_calls": 1
+  },
+  "original_live": {
+    "byte_half_accesses": 6,
+    "memset_calls": 1
+  },
+  "fixed_acceptance": {
+    "byte_half_accesses": 0,
+    "memset_calls": 0
+  },
+  "fixed_live": {
+    "byte_half_accesses": 0,
+    "memset_calls": 0
+  }
+}

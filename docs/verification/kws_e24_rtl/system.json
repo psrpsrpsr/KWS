@@ -1,0 +1,115 @@
+{
+  "hashes": {
+    "on": {
+      "log": "12a978cddcd42e55ace6d0aa0de745d0c679032698f45a7a7e75a4e233409848",
+      "compile": "3c42ab287311bf3f2428454e1023145dcefda59f8d6c245b181cf51ee63185a7"
+    },
+    "off": {
+      "log": "ca046c513882264a2c8e7ca6f643258604198cd813458d3a42ae364cff3e0af1",
+      "compile": "72f2f193becdba67438cbe2a5840550551c885042008b47b19e9aa1534282fcd"
+    },
+    "acceptance": {
+      "log": "b9545f935d49d271311bd59b6f29d143c50be6e3dbd4b6b7f9b04c5e997fb58b",
+      "compile": "3c42ab287311bf3f2428454e1023145dcefda59f8d6c245b181cf51ee63185a7"
+    },
+    "wrong": {
+      "log": "4c3a1896b01b1bde3eb561a0783dcc0596d0aa38fccbbc3f174b88ec9dee036e",
+      "compile": "521a12d20c7d1171261fd20d7c8297e174e298b0b674af0d121a3952285bdc9e"
+    },
+    "missing": {
+      "log": "d9e6de3196b3f6f7cd8d52e3bcba8a9219018d6478c1818245c634605cabd256",
+      "compile": "521a12d20c7d1171261fd20d7c8297e174e298b0b674af0d121a3952285bdc9e"
+    },
+    "gain": {
+      "log": "cdd992e4f62d7b1cc15f8e9accf163a4ff9beb55040c68128085e61c6ec3fa11",
+      "compile": "521a12d20c7d1171261fd20d7c8297e174e298b0b674af0d121a3952285bdc9e"
+    },
+    "loss": {
+      "log": "2cee5d58b2571635cbdb67ad119fc6e56500adcf93ebc09da44af24403e78b7a",
+      "compile": "5654234435533a98958859178234192701a1c28cec9b10ed5a44309d34c4bc27"
+    }
+  },
+  "cases": {
+    "wrong": {
+      "case": "expr5-0373",
+      "events": [
+        [
+          515,
+          7
+        ]
+      ],
+      "frames": 340
+    },
+    "missing": {
+      "case": "expr5-0046",
+      "events": [
+        [
+          494,
+          7
+        ]
+      ],
+      "frames": 385
+    },
+    "gain": {
+      "case": "s25-0000",
+      "events": [
+        [
+          328,
+          5
+        ],
+        [
+          511,
+          6
+        ]
+      ],
+      "frames": 299
+    },
+    "loss": {
+      "case": "s25-0013",
+      "events": [
+        [
+          269,
+          8
+        ],
+        [
+          614,
+          11
+        ]
+      ],
+      "frames": 366
+    }
+  },
+  "bank_ops": {
+    "on": {
+      "state_read8": 4071600,
+      "state_write8": 1226628,
+      "restore_write8": 9676,
+      "weight_read8": 1819792,
+      "parameter_read128": 856234,
+      "lut_read8": 0,
+      "load_weight8": 8192,
+      "load_parameter128": 880
+    },
+    "off": {
+      "state_read8": 4270640,
+      "state_write8": 1286340,
+      "restore_write8": 0,
+      "weight_read8": 1910160,
+      "parameter_read128": 897898,
+      "lut_read8": 0,
+      "load_weight8": 8192,
+      "load_parameter128": 880
+    }
+  },
+  "saved": {
+    "state_read8": 199040,
+    "state_write8": 59712,
+    "restore_write8": -9676,
+    "weight_read8": 90368,
+    "parameter_read128": 41664,
+    "lut_read8": 0,
+    "load_weight8": 0,
+    "load_parameter128": 0
+  },
+  "net_saved": 381108
+}

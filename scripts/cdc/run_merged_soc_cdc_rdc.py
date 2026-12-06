@@ -68,19 +68,19 @@ def run_fifo_scope(root, out_dir):
 
     sgdc = "\n".join(
         [
-            "current_design kws_i2s_async_fifo",
-            "clock -name src_clk_i -period 976.5625 -edge {0 488.28125} -domain AUDIO",
-            "clock -name dst_clk_i -period 81.380208 -edge {0 40.690104} -domain SYS",
-            "reset -name rst_ni -value 0 -async",
-            "input -name src_data_i -clock src_clk_i",
-            "input -name src_valid_i -clock src_clk_i",
-            "output -name src_ready_o -clock src_clk_i",
-            "output -name dst_data_o -clock dst_clk_i",
-            "output -name dst_valid_o -clock dst_clk_i",
-            "input -name dst_ready_i -clock dst_clk_i",
-            "output -name dst_empty_o -clock dst_clk_i",
-            "output -name attached_o -clock dst_clk_i",
-            "gray_signals -name kws_i2s_async_fifo.wgray kws_i2s_async_fifo.rgray",
+        "current_design kws_i2s_async_fifo",
+        "clock -name src_clk_i -period 976.5625 -edge {0 488.28125} -domain AUDIO",
+        "clock -name dst_clk_i -period 81.380208 -edge {0 40.690104} -domain SYS",
+        "reset -name rst_ni -value 0 -async",
+        "input -name src_data_i -clock src_clk_i",
+        "input -name src_valid_i -clock src_clk_i",
+        "output -name src_ready_o -clock src_clk_i",
+        "output -name dst_data_o -clock dst_clk_i",
+        "output -name dst_valid_o -clock dst_clk_i",
+        "input -name dst_ready_i -clock dst_clk_i",
+        "output -name dst_empty_o -clock dst_clk_i",
+        "output -name attached_o -clock dst_clk_i",
+        "gray_signals -name kws_i2s_async_fifo.wgray kws_i2s_async_fifo.rgray",
         ]
     )
     (out_dir / "constraints.sgdc").write_text(sgdc + "\n", encoding="utf-8")
@@ -93,6 +93,7 @@ def run_fifo_scope(root, out_dir):
             "set_option handlememory yes",
             "set_option mthresh 4096",
             f"read_file -type verilog {sdir / 'kws_i2s_async_fifo.sv'}",
+            f"read_file -type awl {root / 'scripts/cdc/fifo49_signoff_waivers.swl'}",
             f"read_file -type sgdc {out_dir / 'constraints.sgdc'}",
             "current_goal cdc/cdc_setup",
             "run_goal",

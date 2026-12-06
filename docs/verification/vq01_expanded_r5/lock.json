@@ -1,0 +1,10 @@
+{
+  "step": 220,
+  "dev_correct": 190,
+  "parent": "179f98fa0afaca2b480b3b8692ca6a38e3713dc54ad3cabd2b1a4b0a160ffa18",
+  "rule": [
+    "delay",
+    6,
+    10
+  ]
+}

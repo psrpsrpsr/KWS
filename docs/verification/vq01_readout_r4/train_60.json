@@ -1,0 +1,9 @@
+{
+  "step": 60,
+  "counts": {
+    "anchor": 956,
+    "negative": 323,
+    "miss": 146
+  },
+  "changed_template": 0
+}

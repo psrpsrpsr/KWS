@@ -1,0 +1,3246 @@
+
+  -----------------------------------------------------------------------------
+  Report Summary
+  -----------------------------------------------------------------------------
+  Product Info
+    Name    : VC Static Master Shell
+    Version : X-2025.06-SP2 -- Dec 03, 2025
+
+  Report Info
+    Created : Dec 05, 2026  01:50:44
+
+
+  -----------------------------------------------------------------------------
+  Management Summary
+  -----------------------------------------------------------------------------
+  Stage       Family            Fatals    Errors  Warnings     Infos  Compressed
+  -----       --------------  --------  --------  --------  --------  ----------
+  INTEGRITY   RESET                  0         0        18         0           0
+  CORRUPTION  RESET                  0        10         0         0       39025
+  SETUP       CLKPROP                0        11         1       794           0
+  SETUP       CONFIG_SETUP           0         1         0         0           0
+  SETUP       RESET                  0         2         3         4           0
+  -----       --------------  --------  --------  --------  --------  ----------
+  Total                              0        24        22       798       39025
+
+
+  -----------------------------------------------------------------------------
+  Tree Summary
+  -----------------------------------------------------------------------------
+  Severity  Stage       Tag                           Count  Compressed
+  --------  -----       ----------------------------  -----  ----------
+  error     CORRUPTION  RDC_CLOCK_CORRUPT_OBSERVED        1           5
+  error     CORRUPTION  RDC_CORRUPT_OBSERVED              9       39020
+  error     SETUP       RDC_ON_CDC_DISABLED               1           0
+  error     SETUP       SETUP_CLOCK_UNDECL               11           0
+  error     SETUP       SETUP_RESET_INFERRED_SOFT         2           0
+  warning   INTEGRITY   INTEGRITY_RESET_GLITCH           18           0
+  warning   SETUP       SETUP_ASYNCRESET_UNUSED           1           0
+  warning   SETUP       SETUP_CLOCK_UNUSED                1           0
+  warning   SETUP       SETUP_RESET_SOFT_NOASSERT         2           0
+  info      SETUP       SETUP_CLOCK_PROPAGATED            4           0
+  info      SETUP       SETUP_DATA_CONSTANT             790           0 *
+  info      SETUP       SETUP_RESET_PROPAGATED            4           0
+  --------  -----       ----------------------------  -----  ----------
+  Total                                                 844       39025
+
+  * The following detailed reports have been limited to 100 per tag.
+
+
+  -----------------------------------------------------------------------------
+  RDC_CLOCK_CORRUPT_OBSERVED  (1 error/0 waived/5 compressed)
+  -----------------------------------------------------------------------------
+  Tag                       : RDC_CLOCK_CORRUPT_OBSERVED
+  Description               : Asynchronous reset assertion at [SrcObject] due to reset [RdcSourceResets] happening in clock network is observed at [DestObject] (reset [RdcDestResets], clock [DestClockInfoList])
+  Violation                 : RDC:21652
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode            : NO_BLOCKING_METHOD
+      ReasonCodeMsg         : [ERROR] No valid blocking scheme found
+  SrcObject                 : soc_peripherals_i/i_pulp_io/i_udma_subsystem/qspi[0].i_udma_qspi_wrap/i_udma_spim_top/u_clockgen/r_clockout_mux/Q
+  RdcSourceResets
+    ResetName               : per_rstn_synced_i
+  DestObject                : soc_peripherals_i/i_pulp_io/i_udma_subsystem/qspi[0].i_udma_qspi_wrap/i_udma_spim_top/u_txrx/u_outclkgte_cpol/i_tc_clk_gating/clk_en/ENA
+  RdcDestResets
+    DestResetInfo
+      ResetName             : 'no-reset'
+  DestClockInfoList
+    DestClockInfo
+      ClockName             : per_clk_i
+      ClockObject           : per_clk_i
+      ClockDomainId         : 2
+  SrcObjectType             : flop
+  DestObjectType            : latch
+  AllSrcResets
+    SrcResetInfo
+      ResetName             : per_rstn_synced_i
+      ResetObject           : per_rstn_synced_i
+  DestSyncResetInfoList
+    DestResetInfo
+      ResetName             : 'no-reset'
+  SrcClockInfoList
+    SrcClockInfo
+      ClockName             : per_clk_i
+      ClockObject           : per_clk_i
+      ClockDomainId         : 2
+  ContainerInstance         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/qspi[0].i_udma_qspi_wrap/i_udma_spim_top
+  Module                    : udma_spim_top
+  Compression
+    Type                    : RDC_RST_DEST_RST_CLK
+    Count                   : 5
+
+
+  -----------------------------------------------------------------------------
+  RDC_CORRUPT_OBSERVED  (9 errors/0 waived/39020 compressed)
+  -----------------------------------------------------------------------------
+  Tag                       : RDC_CORRUPT_OBSERVED
+  Description               : Asynchronous reset assertion at [SrcObject] due to reset [RdcSourceResets] is observed at [DestObject] (reset [RdcDestResets], clock [DestClockInfoList])
+  Violation                 : RDC:11902
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode            : NO_BLOCKING_METHOD
+      ReasonCodeMsg         : [ERROR] No valid blocking scheme found
+  SrcObject                 : i_soc_interconnect_wrap/i_npu_ctrl_bridge/i_axi_to_axi_lite/i_axi_to_axi_lite_id_reflect/i_ar_id_fifo/mem_q/Q[0][4:0]
+  RdcSourceResets
+    ResetName               : soc_rstn_synced_i
+  DestObject                : axi_slave_cdc_i/i_cdc_fifo_gray_src_r/data_q[1].resp[1:0]
+  RdcDestResets
+    DestResetInfo
+      ResetName             : soc_cluster_cdc_rst_ni
+      ResetObject           : soc_cluster_cdc_rst_ni
+  DestClockInfoList
+    DestClockInfo
+      ClockName             : soc_clk_i
+      ClockObject           : soc_clk_i
+      ClockDomainId         : 4
+  SrcObjectType             : flop
+  DestObjectType            : flop
+  AllSrcResets
+    SrcResetInfo
+      ResetName             : soc_rstn_synced_i
+      ResetObject           : soc_rstn_synced_i
+  DestSyncResetInfoList
+    DestResetInfo
+      ResetName             : 'no-reset'
+  SrcClockInfoList
+    SrcClockInfo
+      ClockName             : soc_clk_i
+      ClockObject           : soc_clk_i
+      ClockDomainId         : 4
+  ContainerInstance         : pulp_soc
+  Module                    : pulp_soc
+  Compression
+    Type                    : RDC_RST_DEST_RST_CLK
+    Count                   : 20169
+
+  -----------------------------------------------------------------------------
+  Tag                       : RDC_CORRUPT_OBSERVED
+  Description               : Asynchronous reset assertion at [SrcObject] due to reset [RdcSourceResets] is observed at [DestObject] (reset [RdcDestResets], clock [DestClockInfoList])
+  Violation                 : RDC:21656
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode            : NO_BLOCKING_METHOD
+      ReasonCodeMsg         : [ERROR] No valid blocking scheme found
+  SrcObject                 : soc_peripherals_i/i_pulp_io/i_udma_subsystem/qspi[0].i_udma_qspi_wrap/i_udma_spim_top/u_dc_cmd/i_cdc_fifo/i_dst/i_spill_register/spill_register_flushable_i/gen_spill_reg.a_full_q/Q
+  RdcSourceResets
+    ResetName               : per_rstn_synced_i
+  DestObject                : soc_peripherals_i/i_pulp_io/i_udma_subsystem/qspi[0].i_udma_qspi_wrap/i_udma_spim_top/u_txrx/u_outclkgte_cpha/i_tc_clk_gating/clk_en/Q
+  RdcDestResets
+    DestResetInfo
+      ResetName             : 'no-reset'
+  DestClockInfoList
+    DestClockInfo
+      ClockName             : per_clk_i
+      ClockObject           : per_clk_i
+      ClockDomainId         : 2
+  SrcObjectType             : flop
+  DestObjectType            : latch
+  AllSrcResets
+    SrcResetInfo
+      ResetName             : per_rstn_synced_i
+      ResetObject           : per_rstn_synced_i
+  DestSyncResetInfoList
+    DestResetInfo
+      ResetName             : 'no-reset'
+  SrcClockInfoList
+    SrcClockInfo
+      ClockName             : per_clk_i
+      ClockObject           : per_clk_i
+      ClockDomainId         : 2
+  ContainerInstance         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/qspi[0].i_udma_qspi_wrap/i_udma_spim_top
+  Module                    : udma_spim_top
+  Compression
+    Type                    : RDC_RST_DEST_RST_CLK
+    Count                   : 26
+
+  -----------------------------------------------------------------------------
+  Tag                       : RDC_CORRUPT_OBSERVED
+  Description               : Asynchronous reset assertion at [SrcObject] due to reset [RdcSourceResets] is observed at [DestObject] (reset [RdcDestResets], clock [DestClockInfoList])
+  Violation                 : RDC:23139
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode            : NO_BLOCKING_METHOD
+      ReasonCodeMsg         : [ERROR] No valid blocking scheme found
+  SrcObject                 : jtag_tap_top_i/tap_top_i/latched_jtag_ir/Q[4:0]
+  RdcSourceResets
+    ResetName               : jtag_trst_ni
+  DestObject                : jtag_tap_top_i/tap_top_i/latched_jtag_ir_neg/Q[4:0]
+  RdcDestResets
+    DestResetInfo
+      ResetName             : 'no-reset'
+  DestClockInfoList
+    DestClockInfo
+      ClockName             : jtag_tck_i
+      ClockObject           : jtag_tck_i
+      ClockDomainId         : 1
+  SrcObjectType             : flop
+  DestObjectType            : flop
+  AllSrcResets
+    SrcResetInfo
+      ResetName             : jtag_trst_ni
+      ResetObject           : jtag_trst_ni
+  DestSyncResetInfoList
+    DestResetInfo
+      ResetName             : 'no-reset'
+  SrcClockInfoList
+    SrcClockInfo
+      ClockName             : jtag_tck_i
+      ClockObject           : jtag_tck_i
+      ClockDomainId         : 1
+  ContainerInstance         : jtag_tap_top_i/tap_top_i
+  Module                    : tap_top
+  Compression
+    Type                    : RDC_RST_DEST_RST_CLK
+    Count                   : 136
+
+  -----------------------------------------------------------------------------
+  Tag                       : RDC_CORRUPT_OBSERVED
+  Description               : Asynchronous reset assertion at [SrcObject] due to reset [RdcSourceResets] is observed at [DestObject] (reset [RdcDestResets], clock [DestClockInfoList])
+  Violation                 : RDC:23196
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode            : NO_BLOCKING_METHOD
+      ReasonCodeMsg         : [ERROR] No valid blocking scheme found
+  SrcObject                 : i_diag_transport/reg_reset_release/Q
+  RdcSourceResets
+    ResetName               : soc_rstn_synced_i
+  DestObject                : i_diag_transport/flag_snapshot_stale/Q
+  RdcDestResets
+    DestResetInfo
+      ResetName             : 'no-reset'
+  DestClockInfoList
+    DestClockInfo
+      ClockName             : jtag_tck_i
+      ClockObject           : jtag_tck_i
+      ClockDomainId         : 1
+  SrcObjectType             : flop
+  DestObjectType            : flop
+  AllSrcResets
+    SrcResetInfo
+      ResetName             : soc_rstn_synced_i
+      ResetObject           : soc_rstn_synced_i
+  DestSyncResetInfoList
+    DestResetInfo
+      ResetName             : 'no-reset'
+  SrcClockInfoList
+    SrcClockInfo
+      ClockName             : jtag_tck_i
+      ClockObject           : jtag_tck_i
+      ClockDomainId         : 1
+  ContainerInstance         : i_diag_transport
+  Module                    : jtag_diag_transport
+  Compression
+    Type                    : RDC_RST_DEST_RST_CLK
+    Count                   : 7
+
+  -----------------------------------------------------------------------------
+  Tag                       : RDC_CORRUPT_OBSERVED
+  Description               : Asynchronous reset assertion at [SrcObject] due to reset [RdcSourceResets] is observed at [DestObject] (reset [RdcDestResets], clock [DestClockInfoList])
+  Violation                 : RDC:23827
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode            : NO_BLOCKING_METHOD
+      ReasonCodeMsg         : [ERROR] No valid blocking scheme found
+  SrcObject                 : i_debug_controller/trst_sync_q/Q[1]
+  RdcSourceResets
+    ResetName               : jtag_trst_ni
+  DestObject                : i_debug_controller/reset_seen/Q
+  RdcDestResets
+    DestResetInfo
+      ResetName             : 'no-reset'
+  DestClockInfoList
+    DestClockInfo
+      ClockName             : soc_clk_i
+      ClockObject           : soc_clk_i
+      ClockDomainId         : 4
+  SrcObjectType             : flop
+  DestObjectType            : flop
+  AllSrcResets
+    SrcResetInfo
+      ResetName             : jtag_trst_ni
+      ResetObject           : jtag_trst_ni
+  DestSyncResetInfoList
+    DestResetInfo
+      ResetName             : 'no-reset'
+  SrcClockInfoList
+    SrcClockInfo
+      ClockName             : soc_clk_i
+      ClockObject           : soc_clk_i
+      ClockDomainId         : 4
+  ContainerInstance         : i_debug_controller
+  Module                    : soc_debug_controller
+  Compression
+    Type                    : RDC_RST_DEST_RST_CLK
+    Count                   : 67
+
+  -----------------------------------------------------------------------------
+  Tag                       : RDC_CORRUPT_OBSERVED
+  Description               : Asynchronous reset assertion at [SrcObject] due to reset [RdcSourceResets] is observed at [DestObject] (reset [RdcDestResets], clock [DestClockInfoList])
+  Violation                 : RDC:24516
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode            : NO_BLOCKING_METHOD
+      ReasonCodeMsg         : [ERROR] No valid blocking scheme found
+  SrcObject                 : soc_peripherals_i/i_pulp_io/i_udma_subsystem/uart[0].i_udma_uart_wrap/i_udma_uart_top/u_fifo/i_fifo/elements/Q[1:0]
+  RdcSourceResets
+    ResetName               : soc_rstn_synced_i
+  DestObject                : i_debug_controller/trace_armed/Q
+  RdcDestResets
+    DestResetInfo
+      ResetName             : 'no-reset'
+  DestClockInfoList
+    DestClockInfo
+      ClockName             : soc_clk_i
+      ClockObject           : soc_clk_i
+      ClockDomainId         : 4
+  SrcObjectType             : flop
+  DestObjectType            : flop
+  AllSrcResets
+    SrcResetInfo
+      ResetName             : soc_rstn_synced_i
+      ResetObject           : soc_rstn_synced_i
+  DestSyncResetInfoList
+    DestResetInfo
+      ResetName             : 'no-reset'
+  SrcClockInfoList
+    SrcClockInfo
+      ClockName             : soc_clk_i
+      ClockObject           : soc_clk_i
+      ClockDomainId         : 4
+  ContainerInstance         : pulp_soc
+  Module                    : pulp_soc
+  Compression
+    Type                    : RDC_RST_DEST_RST_CLK
+    Count                   : 3951
+
+  -----------------------------------------------------------------------------
+  Tag                       : RDC_CORRUPT_OBSERVED
+  Description               : Asynchronous reset assertion at [SrcObject] due to reset [RdcSourceResets] is observed at [DestObject] (reset [RdcDestResets], clock [DestClockInfoList])
+  Violation                 : RDC:24784
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode            : NO_BLOCKING_METHOD
+      ReasonCodeMsg         : [ERROR] No valid blocking scheme found
+  SrcObject                 : axi_slave_cdc_i/i_cdc_fifo_gray_dst_aw/i_spill_register/spill_register_flushable_i/gen_spill_reg.a_data_q.len[7:0]
+  RdcSourceResets
+    ResetName               : soc_cluster_cdc_rst_ni
+  DestObject                : i_debug_controller/trace_trigger_valid/Q
+  RdcDestResets
+    DestResetInfo
+      ResetName             : 'no-reset'
+  DestClockInfoList
+    DestClockInfo
+      ClockName             : soc_clk_i
+      ClockObject           : soc_clk_i
+      ClockDomainId         : 4
+  SrcObjectType             : flop
+  DestObjectType            : flop
+  AllSrcResets
+    SrcResetInfo
+      ResetName             : soc_cluster_cdc_rst_ni
+      ResetObject           : soc_cluster_cdc_rst_ni
+  DestSyncResetInfoList
+    DestResetInfo
+      ResetName             : 'no-reset'
+  SrcClockInfoList
+    SrcClockInfo
+      ClockName             : soc_clk_i
+      ClockObject           : soc_clk_i
+      ClockDomainId         : 4
+  ContainerInstance         : pulp_soc
+  Module                    : pulp_soc
+  Compression
+    Type                    : RDC_RST_DEST_RST_CLK
+    Count                   : 229
+
+  -----------------------------------------------------------------------------
+  Tag                       : RDC_CORRUPT_OBSERVED
+  Description               : Asynchronous reset assertion at [SrcObject] due to reset [RdcSourceResets] is observed at [DestObject] (reset [RdcDestResets], clock [DestClockInfoList])
+  Violation                 : RDC:39864
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode            : NO_BLOCKING_METHOD
+      ReasonCodeMsg         : [ERROR] No valid blocking scheme found
+  SrcObject                 : axi_master_cdc_i/i_cdc_fifo_gray_dst_r/i_spill_register/spill_register_flushable_i/gen_spill_reg.b_data_q.id[4:1]
+  RdcSourceResets
+    ResetName               : soc_cluster_cdc_rst_ni
+  DestObject                : i_soc_interconnect_wrap/i_original_axi_guard/fault_addr_q/Q[31:0]
+  RdcDestResets
+    DestResetInfo
+      ResetName             : soc_rstn_synced_i
+      ResetObject           : soc_rstn_synced_i
+  DestClockInfoList
+    DestClockInfo
+      ClockName             : soc_clk_i
+      ClockObject           : soc_clk_i
+      ClockDomainId         : 4
+  SrcObjectType             : flop
+  DestObjectType            : flop
+  AllSrcResets
+    SrcResetInfo
+      ResetName             : soc_cluster_cdc_rst_ni
+      ResetObject           : soc_cluster_cdc_rst_ni
+  DestSyncResetInfoList
+    DestResetInfo
+      ResetName             : 'no-reset'
+  SrcClockInfoList
+    SrcClockInfo
+      ClockName             : soc_clk_i
+      ClockObject           : soc_clk_i
+      ClockDomainId         : 4
+  ContainerInstance         : pulp_soc
+  Module                    : pulp_soc
+  Compression
+    Type                    : RDC_RST_DEST_RST_CLK
+    Count                   : 14434
+
+  -----------------------------------------------------------------------------
+  Tag                       : RDC_CORRUPT_OBSERVED
+  Description               : Asynchronous reset assertion at [SrcObject] due to reset [RdcSourceResets] is observed at [DestObject] (reset [RdcDestResets], clock [DestClockInfoList])
+  Violation                 : RDC:39868
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode            : NO_BLOCKING_METHOD
+      ReasonCodeMsg         : [ERROR] No valid blocking scheme found
+  SrcObject                 : i_debug_controller/trst_sync_q/Q[1]
+  RdcSourceResets
+    ResetName               : jtag_trst_ni
+  DestObject                : i_debug_controller/init_ack/Q
+  RdcDestResets
+    DestResetInfo
+      ResetName             : soc_rstn_synced_i
+      ResetObject           : soc_rstn_synced_i
+  DestClockInfoList
+    DestClockInfo
+      ClockName             : soc_clk_i
+      ClockObject           : soc_clk_i
+      ClockDomainId         : 4
+  SrcObjectType             : flop
+  DestObjectType            : flop
+  AllSrcResets
+    SrcResetInfo
+      ResetName             : jtag_trst_ni
+      ResetObject           : jtag_trst_ni
+  DestSyncResetInfoList
+    DestResetInfo
+      ResetName             : 'no-reset'
+  SrcClockInfoList
+    SrcClockInfo
+      ClockName             : soc_clk_i
+      ClockObject           : soc_clk_i
+      ClockDomainId         : 4
+  ContainerInstance         : i_debug_controller
+  Module                    : soc_debug_controller
+  Compression
+    Type                    : RDC_RST_DEST_RST_CLK
+    Count                   : 1
+
+
+  -----------------------------------------------------------------------------
+  RDC_ON_CDC_DISABLED  (1 error/0 waived)
+  -----------------------------------------------------------------------------
+  Tag         : RDC_ON_CDC_DISABLED
+  Description : RDC checks on asynchronous paths are disabled by default. It can be enabled by using the configuration "configure_rdc_corrupt -report_rdc_on_cdc true".
+  Violation   : RDC:834
+
+
+  -----------------------------------------------------------------------------
+  SETUP_CLOCK_UNDECL  (11 errors/0 waived)
+  -----------------------------------------------------------------------------
+  Tag                       : SETUP_CLOCK_UNDECL
+  Description               : Clock net [ClockNet] does not receive any user-defined clock
+  Violation                 : RDC:11
+  ClockNet                  : i2s_stream_clk
+  PotentialRootList
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen1/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_slave_sel_num/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_slave_cg/i_tc_clk_gating/clk_en/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen0/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_slave_sel_ext/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].slave_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].master_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+  SeqPinNotReachable        : 7
+  ContainerInstance         : pulp_soc
+  Module                    : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                       : SETUP_CLOCK_UNDECL
+  Description               : Clock net [ClockNet] does not receive any user-defined clock
+  Violation                 : RDC:12
+  ClockNet                  : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/s_i2s_slave_clk
+  PotentialRootList
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen1/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_slave_sel_num/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_slave_cg/i_tc_clk_gating/clk_en/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen0/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_slave_sel_ext/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].slave_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].master_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+  SeqPinNotReachable        : 36
+  ContainerInstance         : pulp_soc
+  Module                    : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                       : SETUP_CLOCK_UNDECL
+  Description               : Clock net [ClockNet] does not receive any user-defined clock
+  Violation                 : RDC:13
+  ClockNet                  : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/s_i2s_master_clk
+  PotentialRootList
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_master_cg/i_tc_clk_gating/clk_en/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen1/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_master_sel_ext/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen0/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_master_sel_num/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].slave_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].master_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+  SeqPinNotReachable        : 18
+  ContainerInstance         : pulp_soc
+  Module                    : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                       : SETUP_CLOCK_UNDECL
+  Description               : Clock net [ClockNet] does not receive any user-defined clock
+  Violation                 : RDC:14
+  ClockNet                  : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/s_i2s_pdm_clk
+  PotentialRootList
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_pdm_cg/i_tc_clk_gating/clk_en/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen0/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+  SeqPinNotReachable        : 31
+  ContainerInstance         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top
+  Module                    : udma_i2s_top
+
+  -----------------------------------------------------------------------------
+  Tag                       : SETUP_CLOCK_UNDECL
+  Description               : Clock net [ClockNet] does not receive any user-defined clock
+  Violation                 : RDC:15
+  ClockNet                  : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/s_clk_master
+  PotentialRootList
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen1/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_master_sel_ext/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen0/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_master_sel_num/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].master_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].slave_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+  SeqPinNotReachable        : 7
+  ContainerInstance         : pulp_soc
+  Module                    : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                       : SETUP_CLOCK_UNDECL
+  Description               : Clock net [ClockNet] does not receive any user-defined clock
+  Violation                 : RDC:16
+  ClockNet                  : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/s_clk_slave
+  PotentialRootList
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen1/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_slave_sel_num/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen0/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_slave_sel_ext/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].master_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].slave_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+  SeqPinNotReachable        : 7
+  ContainerInstance         : pulp_soc
+  Module                    : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                       : SETUP_CLOCK_UNDECL
+  Description               : Clock net [ClockNet] does not receive any user-defined clock
+  Violation                 : RDC:17
+  ClockNet                  : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_slave_gen/sck_inverter
+  PotentialRootList
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen1/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_slave_sel_num/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen0/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_slave_sel_ext/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].master_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].slave_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+  SeqPinNotReachable        : 1
+  ContainerInstance         : pulp_soc
+  Module                    : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                       : SETUP_CLOCK_UNDECL
+  Description               : Clock net [ClockNet] does not receive any user-defined clock
+  Violation                 : RDC:18
+  ClockNet                  : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_master_gen/sck_inverter
+  PotentialRootList
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen1/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_master_sel_ext/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen0/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_master_sel_num/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].master_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].slave_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+  SeqPinNotReachable        : 1
+  ContainerInstance         : pulp_soc
+  Module                    : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                       : SETUP_CLOCK_UNDECL
+  Description               : Clock net [ClockNet] does not receive any user-defined clock
+  Violation                 : RDC:19
+  ClockNet                  : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_i2s_dsp_slave/sck_off
+  PotentialRootList
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen1/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_slave_dsp_mode/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_slave_sel_num/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen0/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_slave_cg/i_tc_clk_gating/clk_en/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_slave_sel_ext/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].master_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].slave_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+  SeqPinNotReachable        : 2
+  ContainerInstance         : pulp_soc
+  Module                    : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                       : SETUP_CLOCK_UNDECL
+  Description               : Clock net [ClockNet] does not receive any user-defined clock
+  Violation                 : RDC:20
+  ClockNet                  : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_i2s_dsp_slave/sck_r
+  PotentialRootList
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen1/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_slave_dsp_mode/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_slave_sel_num/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen0/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_slave_cg/i_tc_clk_gating/clk_en/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_slave_sel_ext/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].master_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].slave_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+  SeqPinNotReachable        : 9
+  ContainerInstance         : pulp_soc
+  Module                    : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                       : SETUP_CLOCK_UNDECL
+  Description               : Clock net [ClockNet] does not receive any user-defined clock
+  Violation                 : RDC:21
+  ClockNet                  : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_i2s_dsp_master/sck_r
+  PotentialRootList
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen1/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_master_cg/i_tc_clk_gating/clk_en/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_master_dsp_mode/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_master_sel_ext/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_clkgen0/r_clk/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_per_master_sel_num/Q
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].master_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+    PotentialRootInfo
+      PotentialRoot         : pad_to_i2s_i[0].slave_sck_in
+      ReasonInfo
+        ReasonCode          : CLOCK_UNDEFINED
+        ReasonCodeMsg       : Clock is undefined.
+  SeqPinNotReachable        : 10
+  ContainerInstance         : pulp_soc
+  Module                    : pulp_soc
+
+
+  -----------------------------------------------------------------------------
+  SETUP_RESET_INFERRED_SOFT  (2 errors/0 waived)
+  -----------------------------------------------------------------------------
+  Tag               : SETUP_RESET_INFERRED_SOFT
+  Description       : [PotentialRoot] may be a missing soft reset
+  Violation         : RDC:812
+  PotentialRoot     : soc_peripherals_i/i_pulp_io/i_udma_subsystem/uart[0].i_udma_uart_wrap/i_udma_uart_top/r_rx_clean_per_sync/Q[1]
+  ContainerInstance : soc_peripherals_i/i_pulp_io/i_udma_subsystem/uart[0].i_udma_uart_wrap/i_udma_uart_top
+  Module            : udma_uart_top
+  ActiveValue       : 1
+
+  -----------------------------------------------------------------------------
+  Tag               : SETUP_RESET_INFERRED_SOFT
+  Description       : [PotentialRoot] may be a missing soft reset
+  Violation         : RDC:813
+  PotentialRoot     : soc_peripherals_i/i_pulp_io/i_udma_subsystem/uart[0].i_udma_uart_wrap/i_udma_uart_top/u_reg_if/r_uart_rx_clean_fifo/Q
+  ContainerInstance : soc_peripherals_i/i_pulp_io/i_udma_subsystem/uart[0].i_udma_uart_wrap/i_udma_uart_top/u_reg_if
+  Module            : udma_uart_reg_if
+  ActiveValue       : 1
+
+
+  -----------------------------------------------------------------------------
+  INTEGRITY_RESET_GLITCH  (18 warnings/0 waived)
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:816
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_fifo/r_inflight/Q[1:0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_tx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_tx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:817
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_fifo/i_fifo/elements/Q[1:0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_tx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_tx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:818
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_fifo/i_fifo/buffer/Q[1:0][31:0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_tx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_tx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:819
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_fifo/i_fifo/pointer_in/Q[0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_tx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_tx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:820
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_fifo/i_fifo/pointer_out/Q[0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_tx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_tx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:821
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_dc_fifo_tx/i_cdc_fifo/i_src/wptr_q/Q[2:0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_tx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_tx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:822
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_dc_fifo_tx/i_cdc_fifo/i_src/data_q/Q[3:0][31:0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_tx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_tx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:823
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_dc_fifo_tx/i_cdc_fifo/i_src/gen_sync[0].i_sync/reg_q/Q[1:0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_tx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_tx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:824
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_dc_fifo_tx/i_cdc_fifo/i_src/gen_sync[1].i_sync/reg_q/Q[1:0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_tx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_tx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:825
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_dc_fifo_tx/i_cdc_fifo/i_src/gen_sync[2].i_sync/reg_q/Q[1:0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_tx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_tx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:826
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_dc_fifo_rx/i_cdc_fifo/i_dst/rptr_q/Q[2:0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_rx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_rx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:827
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_dc_fifo_rx/i_cdc_fifo/i_dst/i_spill_register/spill_register_flushable_i/gen_spill_reg.a_full_q/Q
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_rx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_rx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:828
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_dc_fifo_rx/i_cdc_fifo/i_dst/i_spill_register/spill_register_flushable_i/gen_spill_reg.b_full_q/Q
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_rx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_rx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:829
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_dc_fifo_rx/i_cdc_fifo/i_dst/i_spill_register/spill_register_flushable_i/gen_spill_reg.b_data_q/Q[31:0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_rx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_rx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:830
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_dc_fifo_rx/i_cdc_fifo/i_dst/i_spill_register/spill_register_flushable_i/gen_spill_reg.a_data_q/Q[31:0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_rx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_rx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:831
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_dc_fifo_rx/i_cdc_fifo/i_dst/gen_sync[0].i_sync/reg_q/Q[1:0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_rx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_rx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:832
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_dc_fifo_rx/i_cdc_fifo/i_dst/gen_sync[1].i_sync/reg_q/Q[1:0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_rx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_rx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                                         : INTEGRITY_RESET_GLITCH
+  Description                                 : [PinType] pin of sequential element [GlitchyDestObjectList] is driven by combinational logic
+  Violation                                   : RDC:833
+  PinType                                     : Clear
+  GlitchyDestObjectList
+    GlitchyDestObject                         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_dc_fifo_rx/i_cdc_fifo/i_dst/gen_sync[2].i_sync/reg_q/Q[1:0]
+  GlitchSourceList
+    GlitchSource
+      SrcObject                               : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_rx_clr/Q
+      SeqType                                 : Flop
+      Reconvergence                           : no
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+    GlitchSource
+      SrcObject                               : soc_rstn_synced_i
+      SeqType                                 : Primary-Input
+      Reconvergence                           : yes
+      GlitchyReconvergence                    : no
+      CriticalGlitchySource                   : yes
+  GlitchInstanceList
+    GlitchInstance
+      ObjectName                              : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/reset_rx
+      GlitchType                              : 010
+      ReconvergingGate                        : no
+  ContainerInstance                           : pulp_soc
+  Module                                      : pulp_soc
+
+
+  -----------------------------------------------------------------------------
+  SETUP_ASYNCRESET_UNUSED  (1 warning/0 waived)
+  -----------------------------------------------------------------------------
+  Tag                         : SETUP_ASYNCRESET_UNUSED
+  Description                 : Reset object [Reset] in SDC reset command is not driving any sequential element
+  Violation                   : RDC:3
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode              : HANGING_FANOUT
+      ReasonCodeMsg           : Reset propagation is blocked by Hanging fanout
+  Reset
+    ResetName                 : slow_clk_rstn_synced_i
+    RstType                   : SDC_RESET
+    RstRootList
+      RstRoot                 : slow_clk_rstn_synced_i
+  ContainerInstance           : pulp_soc
+  Module                      : pulp_soc
+  DestObjRecordList
+    DestinationObject
+      DestObjectName          : soc_peripherals_i/slow_rstn_i
+      DestinationObjectType   : MDM_PORTBIT
+
+
+  -----------------------------------------------------------------------------
+  SETUP_CLOCK_UNUSED  (1 warning/0 waived)
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_CLOCK_UNUSED
+  Description         : Clock object [Clock] in SDC clock command is not driving any sequential element/ black-box or delay constraints
+  Violation           : RDC:8
+  Clock
+    ClkName           : slow_clk_i
+    ClkType           : SDC_CLOCK
+    ClkRootList
+      ClkRoot         : slow_clk_i
+  SrcFileInfo
+    FileName          : /share/home/xxypro/xyxue/Members/srpeng/kws_cdc_ma2_20261204/out_vcst_rdc_fast/pulp_soc_rdc.tcl
+    LineNumber        : 3
+  ContainerInstance   : pulp_soc
+  Module              : pulp_soc
+
+
+  -----------------------------------------------------------------------------
+  SETUP_RESET_SOFT_NOASSERT  (2 warnings/0 waived)
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_RESET_SOFT_NOASSERT
+  Description         : [PotentialRoot] may be a missing soft reset
+  Violation           : RDC:814
+  PotentialRoot       : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_rx_clr/Q
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if
+  Module              : udma_i2s_reg_if
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_RESET_SOFT_NOASSERT
+  Description         : [PotentialRoot] may be a missing soft reset
+  Violation           : RDC:815
+  PotentialRoot       : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if/r_tx_clr/Q
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/u_reg_if
+  Module              : udma_i2s_reg_if
+
+
+  -----------------------------------------------------------------------------
+  SETUP_CLOCK_PROPAGATED  (4 infos/0 waived)
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_CLOCK_PROPAGATED
+  Description         : Clock domain [ClkDomainId], consisting of the clock(s) [ClksPropagated], has been inferred by the tool. It reaches to [SeqPinReachable] sequential pin(s)
+  Violation           : RDC:6
+  ClkDomainId         : 4
+  ClksPropagated
+    Clock
+      ClkName         : soc_clk_i
+      ClkType         : SDC_CLOCK
+      ClkRootList
+        ClkRoot       : soc_clk_i
+  SeqPinReachable     : 1131846
+  BBoxPinReachable    : 0
+  ContainerInstance   : pulp_soc
+  Module              : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_CLOCK_PROPAGATED
+  Description         : Clock domain [ClkDomainId], consisting of the clock(s) [ClksPropagated], has been inferred by the tool. It reaches to [SeqPinReachable] sequential pin(s)
+  Violation           : RDC:7
+  ClkDomainId         : 3
+  SeqPinReachable     : 0
+  ClksNotPropagated
+    Clock
+      ClkName         : slow_clk_i
+      ClkType         : SDC_CLOCK
+      ClkRootList
+        ClkRoot       : slow_clk_i
+  BBoxPinReachable    : 0
+  ContainerInstance   : pulp_soc
+  Module              : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_CLOCK_PROPAGATED
+  Description         : Clock domain [ClkDomainId], consisting of the clock(s) [ClksPropagated], has been inferred by the tool. It reaches to [SeqPinReachable] sequential pin(s)
+  Violation           : RDC:9
+  ClkDomainId         : 2
+  ClksPropagated
+    Clock
+      ClkName         : per_clk_i
+      ClkType         : SDC_CLOCK
+      ClkRootList
+        ClkRoot       : per_clk_i
+  SeqPinReachable     : 2156
+  BBoxPinReachable    : 0
+  ContainerInstance   : pulp_soc
+  Module              : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_CLOCK_PROPAGATED
+  Description         : Clock domain [ClkDomainId], consisting of the clock(s) [ClksPropagated], has been inferred by the tool. It reaches to [SeqPinReachable] sequential pin(s)
+  Violation           : RDC:10
+  ClkDomainId         : 1
+  ClksPropagated
+    Clock
+      ClkName         : jtag_tck_i
+      ClkType         : SDC_CLOCK
+      ClkRootList
+        ClkRoot       : jtag_tck_i
+  SeqPinReachable     : 9422
+  BBoxPinReachable    : 0
+  ContainerInstance   : pulp_soc
+  Module              : pulp_soc
+
+
+  -----------------------------------------------------------------------------
+  SETUP_DATA_CONSTANT  (790 infos/0 waived, only 100 shown due to -limit)
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:22
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_udma_per_apb_gate/setup_sent/Q
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_udma_per_apb_gate
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_udma_per_apb_gate
+  Module              : soc_per_apb_gate
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:23
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/cg_ack_o/Q[2]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore
+  Module              : udma_core
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:24
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/r_cg_ack_sync/Q[2]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore
+  Module              : udma_core
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:25
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/u_tx_channels/r_in_dest/Q[1:0]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/u_tx_channels
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/u_tx_channels
+  Module              : udma_tx_channels
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:26
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/u_tx_channels/u_fifo/buffer/Q[3:0][26:25]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/u_tx_channels/u_fifo
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/u_tx_channels/u_fifo
+  Module              : io_generic_fifo
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:27
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/u_rx_channels/u_commit/done_o/Q[1:0]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/u_rx_channels/u_commit
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/u_rx_channels/u_commit
+  Module              : udma_rx_commit_tracker
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:28
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/u_rx_channels/u_fifo/buffer/Q[3:0][61:57]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/u_rx_channels/u_fifo
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/u_rx_channels/u_fifo
+  Module              : io_generic_fifo
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:29
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/u_udma_ctrl/r_cg/Q[2]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/u_udma_ctrl
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/i_udmacore/u_udma_ctrl
+  Module              : udma_ctrl
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:30
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/rx_budget/Q[31:18]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top
+  Module              : udma_i2s_top
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:31
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_slave_gen/state_p/Q[31:2]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_slave_gen
+  DriverClock         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_slave_gen/sck_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_slave_gen
+  Module              : i2s_dsp_ws_gen
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:32
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_slave_gen/state_n/Q[31:2]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_slave_gen
+  DriverClock         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_slave_gen/sck_inverter
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_slave_gen
+  Module              : i2s_dsp_ws_gen
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:33
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_master_gen/state_p/Q[31:2]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_master_gen
+  DriverClock         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_master_gen/sck_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_master_gen
+  Module              : i2s_dsp_ws_gen
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:34
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_master_gen/state_n/Q[31:2]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_master_gen
+  DriverClock         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_master_gen/sck_inverter
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_clkws_gen/i_ws_dsp_master_gen
+  Module              : i2s_dsp_ws_gen
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:35
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_i2s_dsp_slave/state_off/Q[31:1]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_i2s_dsp_slave
+  DriverClock         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_i2s_dsp_slave/sck_off
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_i2s_dsp_slave
+  Module              : i2s_rx_dsp_channel
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:36
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_i2s_dsp_slave/state_r/Q[31:2]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_i2s_dsp_slave
+  DriverClock         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_i2s_dsp_slave/sck_r
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_i2s_dsp_slave
+  Module              : i2s_rx_dsp_channel
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:37
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_i2s_dsp_master/state/Q[31:2]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_i2s_dsp_master
+  DriverClock         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_i2s_dsp_master/sck_r
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_i2s_dsp_master
+  Module              : i2s_tx_dsp_channel
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:38
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_pdm/r_store_ch3/Q
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_pdm
+  DriverClock         : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_pdm/clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_pulp_io/i_udma_subsystem/gen_i2s[0].i_udma_i2s_wrap/i_udma_i2s_top/i_i2s_txrx/i_pdm
+  Module              : pdm_top
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:39
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/i_soc_ctrl/i_regs/u_jtagreg_confreg_in/qe/Q
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/i_soc_ctrl/i_regs/u_jtagreg_confreg_in
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/i_soc_ctrl/i_regs/u_jtagreg_confreg_in
+  Module              : prim_subreg
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:40
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : soc_peripherals_i/u_evnt_gen/r_err/Q[255:169]
+  PinValue            : 0
+  InstanceName        : soc_peripherals_i/u_evnt_gen
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : soc_peripherals_i/u_evnt_gen
+  Module              : soc_event_generator
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:41
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/sleep_unit_i/p_elw_busy_q/Q
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/sleep_unit_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/sleep_unit_i
+  Module              : cv32e40p_sleep_unit
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:42
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/if_stage_i/is_fetch_failed_o/Q
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/if_stage_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/if_stage_i
+  Module              : cv32e40p_if_stage
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:43
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/regfile_waddr_ex_o/Q[5]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  Module              : cv32e40p_id_stage
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:44
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/regfile_alu_waddr_ex_o/Q[5]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  Module              : cv32e40p_id_stage
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:45
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/apu_op_ex_o/Q[4]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  Module              : cv32e40p_id_stage
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:46
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/apu_flags_ex_o/Q[9]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  Module              : cv32e40p_id_stage
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:47
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/apu_flags_ex_o/Q[14:11]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  Module              : cv32e40p_id_stage
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:48
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/apu_waddr_ex_o/Q[5]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  Module              : cv32e40p_id_stage
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:49
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/data_reg_offset_ex_o/Q[1:0]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  Module              : cv32e40p_id_stage
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:50
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/data_load_event_ex_o/Q
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  Module              : cv32e40p_id_stage
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:51
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/atop_ex_o/Q[5:0]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  Module              : cv32e40p_id_stage
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:52
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/mhpmevent_pipe_stall_o/Q
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i
+  Module              : cv32e40p_id_stage
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:53
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/controller_i/data_err_q/Q
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/controller_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/controller_i
+  Module              : cv32e40p_controller
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:54
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/int_controller_i/irq_sec_q/Q
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/int_controller_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/id_stage_i/int_controller_i
+  Module              : cv32e40p_int_controller
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:55
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/ex_stage_i/regfile_waddr_lsu/Q[5]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/ex_stage_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/ex_stage_i
+  Module              : cv32e40p_ex_stage
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:56
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/load_store_unit_i/data_load_event_q/Q
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/load_store_unit_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/load_store_unit_i
+  Module              : cv32e40p_load_store_unit
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:57
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_SET
+      ReasonCodeMsg   : Reports sequential element with set pin that has data pin tied to high.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/cs_registers_i/mstatus_q.mpp[1:0]
+  PinValue            : 1
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/cs_registers_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/cs_registers_i
+  Module              : cv32e40p_cs_registers
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:58
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/cs_registers_i/mstatus_q.mprv/Q
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/cs_registers_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/cs_registers_i
+  Module              : cv32e40p_cs_registers
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:59
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/cs_registers_i/mstatus_q.upie/Q
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/cs_registers_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/cs_registers_i
+  Module              : cv32e40p_cs_registers
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:60
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/FC_CORE.FC_CORE_i/cs_registers_i/mstatus_q.uie/Q
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/FC_CORE.FC_CORE_i/cs_registers_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/FC_CORE.FC_CORE_i/cs_registers_i
+  Module              : cv32e40p_cs_registers
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:61
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[0].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.i_fpnew_fma_multi/out_pipe_status_q[1].DZ/Q
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[0].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.i_fpnew_fma_multi
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[0].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.i_fpnew_fma_multi
+  Module              : fpnew_fma_multi
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:62
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[0].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.i_fpnew_fma_multi/out_pipe_tag_q[1]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[0].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.i_fpnew_fma_multi
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[0].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.i_fpnew_fma_multi
+  Module              : fpnew_fma_multi
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:63
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[0].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.i_fpnew_fma_multi/out_pipe_aux_q[1][6:4]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[0].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.i_fpnew_fma_multi
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[0].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.i_fpnew_fma_multi
+  Module              : fpnew_fma_multi
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:64
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[0].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.i_fpnew_fma_multi/out_pipe_aux_q[1][0]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[0].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.i_fpnew_fma_multi
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[0].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.i_fpnew_fma_multi
+  Module              : fpnew_fma_multi
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:65
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/out_pipe_tag_q[1:2]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th
+  Module              : fpnew_divsqrt_th_32
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:66
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/result_tag_q/Q
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th
+  Module              : fpnew_divsqrt_th_32
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:67
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/out_pipe_aux_q[1:2][6:4]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th
+  Module              : fpnew_divsqrt_th_32
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:68
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/out_pipe_aux_q[1:2][0]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th
+  Module              : fpnew_divsqrt_th_32
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:69
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/result_aux_q/Q[0]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th
+  Module              : fpnew_divsqrt_th_32
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:70
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/result_aux_q/Q[6:4]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th
+  Module              : fpnew_divsqrt_th_32
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:71
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt/qt_rt_const_shift_std/Q[1]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  Module              : pa_fdsu_srt_single
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:72
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt/qt_rt_const_shift_std/Q[3]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  Module              : pa_fdsu_srt_single
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:73
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt/qt_rt_const_shift_std/Q[5]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  Module              : pa_fdsu_srt_single
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:74
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt/qt_rt_const_shift_std/Q[7]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  Module              : pa_fdsu_srt_single
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:75
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt/qt_rt_const_shift_std/Q[9]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  Module              : pa_fdsu_srt_single
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:76
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt/qt_rt_const_shift_std/Q[11]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  Module              : pa_fdsu_srt_single
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:77
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt/qt_rt_const_shift_std/Q[13]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  Module              : pa_fdsu_srt_single
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:78
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt/qt_rt_const_shift_std/Q[15]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  Module              : pa_fdsu_srt_single
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:79
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt/qt_rt_const_shift_std/Q[17]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  Module              : pa_fdsu_srt_single
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:80
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt/qt_rt_const_shift_std/Q[19]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  Module              : pa_fdsu_srt_single
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:81
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt/qt_rt_const_shift_std/Q[21]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  Module              : pa_fdsu_srt_single
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:82
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt/qt_rt_const_shift_std/Q[23]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  Module              : pa_fdsu_srt_single
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:83
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt/qt_rt_const_shift_std/Q[25]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  Module              : pa_fdsu_srt_single
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:84
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt/qt_rt_const_shift_std/Q[27]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  Module              : pa_fdsu_srt_single
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:85
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt/qt_rt_const_shift_std/Q[29]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_srt
+  Module              : pa_fdsu_srt_single
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:86
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_ctrl/fdsu_wb_freg/Q[3:0]
+  PinValue            : 1
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_ctrl
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_ctrl
+  Module              : pa_fdsu_ctrl
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:87
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_ctrl/fdsu_wb_freg/Q[4]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_ctrl
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/i_divsqrt_thead/x_pa_fdsu_ctrl
+  Module              : pa_fdsu_ctrl
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:88
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp/ex2_special_sel/Q[0]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp
+  Module              : pa_fpu_dp
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:89
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp/ex2_special_sel/Q[3]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp
+  Module              : pa_fpu_dp
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:90
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp/ex2_special_sel/Q[6:5]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp
+  Module              : pa_fpu_dp
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:91
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp/ex2_special_sign/Q[0]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp
+  Module              : pa_fpu_dp
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:92
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp/ex2_special_data/Q[31:0]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp
+  Module              : pa_fpu_dp
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:93
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA
+      ReasonCodeMsg   : Reports sequential element with no set/reset pin that has data pin tied to a constant.
+  InstPinName         : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp/ex2_fflags/Q[2:0]
+  PinValue            : 0
+  InstanceName        : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : fc_subsystem_i/genblk3.fp_wrapper_i/i_fpnew_bulk/gen_operation_groups[1].i_opgroup_block/gen_merged_slice.i_multifmt_slice/gen_num_lanes[0].active_lane.lane_instance.gen_th_32_divsqrt.i_fpnew_divsqrt_multi_th/x_pa_fpu_dp
+  Module              : pa_fpu_dp
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:94
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_npu_dma_mux/i_axi_mux/gen_mux.i_aw_spill_reg/spill_register_flushable_i/gen_spill_reg.b_data_q.atop[5:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_npu_dma_mux/i_axi_mux/gen_mux.i_aw_spill_reg/spill_register_flushable_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_npu_dma_mux/i_axi_mux/gen_mux.i_aw_spill_reg/spill_register_flushable_i
+  Module              : spill_register_flushable
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:95
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_npu_dma_mux/i_axi_mux/gen_mux.i_aw_spill_reg/spill_register_flushable_i/gen_spill_reg.a_data_q.atop[5:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_npu_dma_mux/i_axi_mux/gen_mux.i_aw_spill_reg/spill_register_flushable_i
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_npu_dma_mux/i_axi_mux/gen_mux.i_aw_spill_reg/spill_register_flushable_i
+  Module              : spill_register_flushable
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:96
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_interleaved_xbar/i_xbar/gen_inputs[10].i_addr_dec_resp_mux/gen_several_outputs.gen_no_broadcast.bank_sel_q/Q[0][1:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_interleaved_xbar/i_xbar/gen_inputs[10].i_addr_dec_resp_mux
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_interleaved_xbar/i_xbar/gen_inputs[10].i_addr_dec_resp_mux
+  Module              : addr_dec_resp_mux
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:97
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_interleaved_xbar/i_xbar/gen_inputs[11].i_addr_dec_resp_mux/gen_several_outputs.gen_no_broadcast.bank_sel_q/Q[0][1:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_interleaved_xbar/i_xbar/gen_inputs[11].i_addr_dec_resp_mux
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_interleaved_xbar/i_xbar/gen_inputs[11].i_addr_dec_resp_mux
+  Module              : addr_dec_resp_mux
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:98
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_interleaved_xbar/i_xbar/gen_inputs[12].i_addr_dec_resp_mux/gen_several_outputs.gen_no_broadcast.bank_sel_q/Q[0][1:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_interleaved_xbar/i_xbar/gen_inputs[12].i_addr_dec_resp_mux
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_interleaved_xbar/i_xbar/gen_inputs[12].i_addr_dec_resp_mux
+  Module              : addr_dec_resp_mux
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:99
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_interleaved_xbar/i_xbar/gen_inputs[13].i_addr_dec_resp_mux/gen_several_outputs.gen_no_broadcast.bank_sel_q/Q[0][1:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_interleaved_xbar/i_xbar/gen_inputs[13].i_addr_dec_resp_mux
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_interleaved_xbar/i_xbar/gen_inputs[13].i_addr_dec_resp_mux
+  Module              : addr_dec_resp_mux
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:100
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[0].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/valid_o/Q
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[0].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[0].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:101
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[0].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/data_o.len[7:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[0].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[0].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:102
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[1].i_axi_err_slv/i_b_fifo/mem_q/Q[1:0][0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[1].i_axi_err_slv/i_b_fifo
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[1].i_axi_err_slv/i_b_fifo
+  Module              : fifo_v3
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:103
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[1].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/valid_o/Q
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[1].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[1].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:104
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[1].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/data_o.len[7:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[1].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[1].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:105
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[2].i_axi_err_slv/i_b_fifo/mem_q/Q[1:0][0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[2].i_axi_err_slv/i_b_fifo
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[2].i_axi_err_slv/i_b_fifo
+  Module              : fifo_v3
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:106
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[2].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/valid_o/Q
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[2].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[2].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:107
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[2].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/data_o.len[7:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[2].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[2].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:108
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[3].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/valid_o/Q
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[3].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[3].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:109
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[3].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/data_o.len[7:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[3].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[3].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:110
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[4].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/valid_o/Q
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[4].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[4].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:111
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[4].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/data_o.len[7:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[4].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[4].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:112
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[5].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/valid_o/Q
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[5].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[5].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:113
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[5].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/data_o.len[7:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[5].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[5].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:114
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[6].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/valid_o/Q
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[6].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[6].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:115
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[6].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/data_o.len[7:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[6].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[6].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:116
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[7].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/valid_o/Q
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[7].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[7].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:117
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[7].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/data_o.len[7:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[7].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[7].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:118
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[8].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/valid_o/Q
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[8].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[8].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:119
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[8].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/data_o.len[7:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[8].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[8].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:120
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[9].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/valid_o/Q
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[9].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[9].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+  -----------------------------------------------------------------------------
+  Tag                 : SETUP_DATA_CONSTANT
+  Description         : Data [InstPinName] set to a constant
+  Violation           : RDC:121
+  ReasonInfoList
+    ReasonInfo
+      ReasonCode      : CONST_DATA_RESET
+      ReasonCodeMsg   : Reports sequential element with reset pin that has data pin tied to low.
+  InstPinName         : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[9].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd/data_o.len[7:0]
+  PinValue            : 0
+  InstanceName        : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[9].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  DriverClock         : soc_clk_i
+  DestObjectType      : flip-flop
+  ContainerInstance   : i_soc_interconnect_wrap/i_soc_interconnect/i_axi_xbar/i_xbar/i_xbar_unmuxed/gen_slv_port_demux[9].i_axi_err_slv/genblk1.i_atop_filter/r_resp_cmd
+  Module              : stream_register
+
+
+  -----------------------------------------------------------------------------
+  SETUP_RESET_PROPAGATED  (4 infos/0 waived)
+  -----------------------------------------------------------------------------
+  Tag               : SETUP_RESET_PROPAGATED
+  Description       : Reset [Reset] reaches to set/reset pin of [SeqPinReachable] sequential(s)
+  Violation         : RDC:1
+  Reset
+    ResetName       : soc_rstn_synced_i
+    RstType         : Async
+    RstRootList
+      RstRoot       : soc_rstn_synced_i
+  SeqPinReachable   : 59644
+  ContainerInstance : pulp_soc
+  Module            : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag               : SETUP_RESET_PROPAGATED
+  Description       : Reset [Reset] reaches to set/reset pin of [SeqPinReachable] sequential(s)
+  Violation         : RDC:2
+  Reset
+    ResetName       : per_rstn_synced_i
+    RstType         : Async
+    RstRootList
+      RstRoot       : per_rstn_synced_i
+  SeqPinReachable   : 1068
+  ContainerInstance : pulp_soc
+  Module            : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag               : SETUP_RESET_PROPAGATED
+  Description       : Reset [Reset] reaches to set/reset pin of [SeqPinReachable] sequential(s)
+  Violation         : RDC:4
+  Reset
+    ResetName       : soc_cluster_cdc_rst_ni
+    RstType         : Async
+    RstRootList
+      RstRoot       : soc_cluster_cdc_rst_ni
+  SeqPinReachable   : 3074
+  ContainerInstance : pulp_soc
+  Module            : pulp_soc
+
+  -----------------------------------------------------------------------------
+  Tag               : SETUP_RESET_PROPAGATED
+  Description       : Reset [Reset] reaches to set/reset pin of [SeqPinReachable] sequential(s)
+  Violation         : RDC:5
+  Reset
+    ResetName       : jtag_trst_ni
+    RstType         : Async
+    RstRootList
+      RstRoot       : jtag_trst_ni
+  SeqPinReachable   : 984
+  ContainerInstance : pulp_soc
+  Module            : pulp_soc
+

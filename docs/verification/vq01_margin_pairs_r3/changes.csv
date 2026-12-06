@@ -1,0 +1,17 @@
+﻿id,side,source,parent_status,candidate_status,parent_events,candidate_events,parent_peak
+pairr3-0014,a,wow/6124b431_nohash_0.wav,oov,oov,0,1,-5
+pairr3-0018,b,right/616420be_nohash_4.wav,no_event,first_correct_ontime,0,1,26
+pairr3-0068,b,off/d3831f6a_nohash_2.wav,no_event,first_correct_late,0,1,23
+pairr3-0127,a,one/067f61e2_nohash_1.wav,oov,oov,1,0,-8
+pairr3-0157,a,three/86b1500e_nohash_0.wav,oov,oov,1,0,-10
+pairr3-0163,b,down/3102f006_nohash_3.wav,first_correct_ontime,no_event,1,0,27
+pairr3-0176,b,up/52162b51_nohash_2.wav,first_correct_ontime,no_event,1,0,27
+pairr3-0234,b,no/3b3d2f59_nohash_0.wav,no_event,first_wrong,0,1,-20
+pairr3-0288,b,stop/890cc926_nohash_4.wav,no_event,first_correct_ontime,0,1,24
+pairr3-0297,b,up/bbf38549_nohash_3.wav,first_correct_ontime,no_event,1,0,27
+pairr3-0304,b,down/144d27ff_nohash_1.wav,no_event,first_correct_ontime,0,2,26
+pairr3-0336,b,off/0c540988_nohash_1.wav,first_wrong,no_event,1,0,-8
+pairr3-0346,b,stop/365908bd_nohash_3.wav,first_correct_ontime,no_event,1,0,27
+pairr3-0362,a,marvin/ff2b842e_nohash_0.wav,oov,oov,1,0,-18
+pairr3-0379,b,up/779de043_nohash_3.wav,first_correct_ontime,no_event,1,0,31
+pairr3-0535,b,four/e4be0cf6_nohash_3.wav,oov,oov,1,0,-21

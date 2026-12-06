@@ -55,7 +55,7 @@ class PackedStream:
     intentionally survives start, while validity metadata and GAP sums reset.
     """
 
-    def __init__(self, image: bytes, manifest: bytes, schedule: dict):
+    def __init__(self, image: bytes, manifest: bytes, schedule: dict, *, allow_software_only: bool = False):
         authenticate_schedule(schedule, image, manifest)
         self.program = packed_ref.PackedProgram.from_bytes(image, manifest)
         self.numeric = packed_ref.PackedReference(self.program)
@@ -65,7 +65,7 @@ class PackedStream:
         self.model = self.schedule["model"]
         self.tensors = self.schedule["tensors"]
         self.steps = self.schedule["steps"]
-        self._validate()
+        self._validate(allow_software_only=allow_software_only)
         self.storage = np.zeros((4, self.schedule["allocation"]["entries_per_bank"]), np.int8)
         self.tags = [np.full(t["depth"], -1, np.int64) for t in self.tensors]
         self.latest = [-1] * len(self.tensors)
@@ -82,7 +82,7 @@ class PackedStream:
                    schedule_path=DEFAULT_OUT / "stream_schedule.json"):
         return cls(Path(image_path).read_bytes(), Path(manifest_path).read_bytes(), read_json(schedule_path))
 
-    def _validate(self):
+    def _validate(self, *, allow_software_only):
         require(len(self.steps) == len(self.program.descriptors) == 69, "invalid step count")
         require(len(self.tensors) == 70, "invalid tensor count")
         require(self.model["input_tensor_id"] == 0 and self.model["pool_descriptor_id"] == 67
@@ -142,7 +142,7 @@ class PackedStream:
         import copy
         checked = copy.deepcopy(self.schedule)
         checked["model"].update(decision_period=1, decision_phase=0)
-        _validate_rtl_schedule(seal_schedule(checked))
+        _validate_rtl_schedule(seal_schedule(checked), allow_software_only=allow_software_only)
 
     def start(self, epoch: int | None = None):
         require(not self.active, "cannot START an active session")

@@ -257,7 +257,7 @@ module udma_spim_top
     udma_clkgen u_clockgen
     (
         .clk_i           ( periph_clk_i    ),
-        .rstn_i          ( rstn_i          ),
+        .rstn_i          ( periph_rstn_i   ),
 
         .dft_test_mode_i ( dft_test_mode_i ),
         .dft_cg_enable_i ( dft_cg_enable_i ),
@@ -275,7 +275,7 @@ module udma_spim_top
     udma_dc_fifo #(32,BUFFER_WIDTH) u_dc_cmd
     (
         .dst_clk_i          ( s_clk_spi         ),   
-        .dst_rstn_i         ( rstn_i            ),  
+        .dst_rstn_i         ( periph_rstn_i     ),  
         .dst_data_o         ( s_udma_cmd        ),
         .dst_valid_o        ( s_udma_cmd_valid  ),
         .dst_ready_i        ( s_udma_cmd_ready  ),
@@ -307,7 +307,7 @@ module udma_spim_top
     udma_dc_fifo #(32,BUFFER_WIDTH) u_dc_tx
     (
         .dst_clk_i          ( s_clk_spi            ),   
-        .dst_rstn_i         ( rstn_i               ),  
+        .dst_rstn_i         ( periph_rstn_i        ),  
         .dst_data_o         ( s_udma_tx_data       ),
         .dst_valid_o        ( s_udma_tx_data_valid ),
         .dst_ready_i        ( s_udma_tx_data_ready ),
@@ -345,7 +345,7 @@ module udma_spim_top
         .dst_valid_o        ( data_rx_valid_o      ),
         .dst_ready_i        ( data_rx_ready_i      ),
         .src_clk_i          ( s_clk_spi            ),  
-        .src_rstn_i         ( rstn_i               ),  
+        .src_rstn_i         ( periph_rstn_i        ),  
         .src_data_i         ( s_udma_rx_data       ),
         .src_valid_i        ( s_udma_rx_data_valid ),
         .src_ready_o        ( s_udma_rx_data_ready )
@@ -355,7 +355,7 @@ module udma_spim_top
         .REPLAY_BUFFER_DEPTH(REPLAY_BUFFER_DEPTH)
     ) u_spictrl (
         .clk_i(s_clk_spi),
-        .rstn_i(rstn_i),
+        .rstn_i(periph_rstn_i),
 
         .eot_o(s_spi_eot),
 
@@ -412,7 +412,7 @@ module udma_spim_top
     udma_spim_txrx u_txrx
     (
         .clk_i(s_clk_spi),
-        .rstn_i(rstn_i),
+        .rstn_i(periph_rstn_i),
 
         .cfg_cpol_i(s_cfg_cpol),
         .cfg_cpha_i(s_cfg_cpha),

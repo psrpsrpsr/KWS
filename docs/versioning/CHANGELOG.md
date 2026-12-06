@@ -1,6 +1,19 @@
 # KWS 版本变更总账
 
 总账说明每次改动的目的与范围；Git commit/tag提供实际代码差异和恢复锚点。
+<<<<<<< HEAD
+最后更新：2026-12-04。当前数字实现为产品 V3，默认 VB31/N32M4/STR1-only，使用 STR1 会话 ABI 1.2，并支持 VQ01/VQ03/VQ04 静音模板部署配置。
+2026-11-17 的 SoC 合并版本通过 Linux Questa 六组真实 CPU 回归和 48k 门控开关对照，保持批量十条等契约。该证据对应当时的构建。物理 CDC、STA 和功耗仍待验收。
+
+## 2026-12-04 — CDC 0-Error 核签、VC SpyGlass RDC 首通与 M-A2 三大前仿盲区闭环 R1
+
+- 在分支 `codex/kws-cdc-ma2-vq04-r1` 合流 VQ04 第 24 轮部署（`a7a9a61`）与 `B-01`～`B-05` / `Flash-P2` 基线（`409770c`），彻底修复 `udma_spim_top` / `udma_core` 复位域与 `udma_uart_top` 6 处源域寄存毛刺并修正 `W-CDC-04`/`W-FIFO-01..02`，SpyGlass `pulp_soc`（625 文件）与 `kws_i2s_async_fifo` 均达成 **`cdc_verify_struct` = 0 Errors**（`193 -> 12 -> 0`）；首次跑通 VC SpyGlass RDC（`rtl/kws/` 0 条 RDC 错误），并在洁净快照上复验整机 `Flash-P2`（455 B UART0）与 FIFO12+JTAG 全通过。
+- 补齐 `M-A2` 三大前仿盲区：① `str1_crv_cross_tb` 为 `u_top` 补挂跨 `n=100` 逐帧 A8 Logits/`window_end`/`startup` 比对器并通过 `+SB_NEG_TEST=1` 1-bit 注错自检；② 新增 `kws_resctrl_race_tb`（46/46 Cross 100%，FSM 状态 33.33%→100%、语句 100%、条件 19.04%→70.23%）与 VQ04 `kws_quiet_restore_exc_tb`（4,839 拍恢复在途 6 类异常 + 免重装续跑 229/229 黄金全过）；③ Questa 升级 `+cover=sbceft`（纳入 Toggle）、全回归 100% 挂载 SVA 并完成 **30 种子 CRV** 扩跑（168/168 Covergroup Bins 100%，0 新 Bug，0 SVA 违例）。见[实测报告](../verification/kws_cdc_ma2_closure_20261204/README.md)与[版本记录](versions/kws-cdc-ma2-vq04-r1-20261204.md)。
+
+## 2026-12-04 — VQ04 连续会话模型部署（合入 `a7a9a61`）
+
+- 连续会话 full/e24 权重与学习模板成套发布为 VQ04/PQ04。CPU 使用 R2 固件的十帧累计确认，STR1 按十条通知。模型选择、恢复表、真实整机事件和 SRAM 计数见[部署验收](../verification/kws_e24_rtl/README.md)。
+=======
 最后更新：2026-12-05。当前数字实现为产品 V3，默认 VB31/N32M4/STR1-only，支持 VQ04/PQ04 静音模板部署与 STR1 会话 ABI 1.2。
 2026-11-17 的 SoC 合并版本通过 Linux Questa 六组真实 CPU 回归和 48k 门控开关对照，保持批量十条等契约。该证据对应当时的构建。物理 CDC、STA 和功耗仍待验收。
 
@@ -10,6 +23,7 @@
 - 将 `kws_str1_sva_binds.sv` 扩充至 8 大核心模块，为 `str1_crv_cross_tb` 补挂 Gen1/Gen2 逐字节 A8 Logits Golden 比对与 `cg_wrapper_multicross`，新增 `kws_v3_corner_closure_tb`（205 checks）与 `kws_v3_cim_fabric_closure_tb`（15 checks）。
 - 在 Linux LSF Questa 2021.4_2 计算节点全量跑通：UVM Tier-1（含 Scoreboard 负向自检捕获 `SB_REC_LOGIT`）+ **32/32 随机种子 CRV**（192 个并发会话，`pending=0 uvm_errors=0`，0 新 RTL Bug）+ **4/4 `VQ04` `QUIET_ENABLE=1`**（55,360 样本 **229/229** 稀疏记录逐字节核对 + 第 283 帧 4,839 拍恢复中途 `abort/flush_i/i2s_fault` 免重装恢复）+ 25/26 既有单元/流式/SoC TB + `SOC_AUX`（12 组 FIFO + JTAG + Subword Guard）+ **3/3 干净 Full-SoC 整机**（`Flash-P2`、`Timeout-Tail`、`Recovery+BusWait`，均 `passed=True` 且 `production_source_unchanged=True`）。
 - 71 个同源 `+cover=sbceft` UCDB 合并并应用 `W-COV-01/02` 后：全部 8 组功能覆盖与多维 Cross 达 **100.00%**；45 个活跃生产 DU 视图总覆盖升至 **80.07% (`sbcef`) / 77.69% (`sbceft`)**，**可达 FSM States 265/265 = 100.00%（23/23 FSM 模块全满贯，含 `W-COV-04`）**，Statements **92.50%**，Branches **87.81%**，实测 Toggles **63.43%**（算术核心 90%–99.86%）；10 大需求簇 VPlan 与 12 错码 100% 绑定最新 SHA。见[验证报告](../verification/kws_v3_uvm_signoff_20261204/README.md)与[版本记录](versions/kws-v3-uvm-signoff-r1-20261205.md)。
+>>>>>>> fc5fdb8
 
 ## 2026-12-03 — 统一合流与 Sign-off 收口 R1（B-05 覆盖率去污染、次级 CDC 清零、单一快照整机 Flash-P2 复验）
 
@@ -29,6 +43,42 @@
 - 对齐 D08 契约修改 `abi2_kws_axi_top` 与 `kws_soc_identity_csr`，使运行期协作 `flush_i` 保留已发布模型与 `generation`（仅清在途响应与未完成 `loading_q`，`B-02`）。
 - Questa 2021.4_2 完成旧源死锁复现及新源 11 项回归全通过（23,324 项检查，90/90 多维交叉 bin 100%，总覆盖升至 61.13%）。见[版本记录](versions/kws-b01-b02-fix-r1-20261203.md)。
 
+## VQ03 固定模型的首次响应与 SRAM 访问验证
+
+沿用 220 步模型、配套模板、R2 固件和十条通知。两组留出录音在词尾后一秒内首次认对 338/400 和 828/1,000，均低于 85% 目标。分母、逐词统计、整机失败复验与同音频门控访问计数见 `docs/verification/vq03_phase35/`，版本记录见 `docs/versioning/versions/kws-vq03-phase35-r1.md`。
+
+## VQ03 整机 CPU 与关键词上报
+
+2026-12-03，修订对齐的 32 位固件访问后，持续监听与有限验收固件均通过真实 CV32E40P 整机仿真。相同 PCM 得到 go/178 与 stop/321；完整计时与构建记录见[整机验证](../verification/vq03_fullsoc_cpu_r2/README.md)。
+
+## 220 步模型与 CPU 确认固件
+
+2026-12-03 将扩充录音训练的 220 步模型和学习静音模板成套部署为 VQ03/PQ03。NPU 按源帧输出 12 个整数分数，每十条通知 CPU，固件跨批次完成关键词确认。构建产物、PCM 唤醒比对以及按真实帧间隔驱动的 IRQ 测量见[第一阶段验收](../verification/kws_220_cpu_r1/README.md)。
+
+## 二十五轮连续会话训练
+
+以 220 步模型为起点，比较完整单词会话与裁剪片段，冻结十帧确认规则。在新录音和前轮回归集上验证开发集锁定的候选，见[二十五轮实验](../verification/firstword_session25/README.md)。
+
+## 二十轮首次确认训练
+
+从 220 步模型及静音模板出发，在固定十帧 CPU 确认规则下逐轮验证序列级首次提交损失。训练曲线、开发集选点和同录音对照见[二十轮实验报告](../verification/firstword_epoch20/README.md)。
+
+## 分原因首报续训
+
+在 220 步模型上使用不同源录音、固定确认器和等预算 A/B 训练。[对照与独立录音](../verification/firstword_r6/README.md)。
+
+## 扩充录音的首次确认
+
+从配对 +60 步整数模型继续全网训练，保持 R4 延迟确认规则并在新录音上验证 85% 首次正确目标。[实测及公开基准](../verification/vq01_expanded_r5/README.md)。
+
+## 一秒首次确认
+
+在最新 +60 步模型固定后评估分时段输出、累计与延迟读出，从开发集选定规则再继续训练。[独立验收结果](../verification/vq01_readout_r4/README.md)。
+
+## 低分差漏报配对续训
+
+以 R2 偏召回 360 步为父模型，固定三帧/27 和同词冷却期，验证低分差漏报与同关键词词表外样本的配对监督。[独立录音的逐条比较](../verification/vq01_margin_pairs_r3/README.md)。
+
 ## 2026-11-29 — 并行验证推进 R1：代码与交叉覆盖、合并态 CDC、活跃期变频及零延时门级后仿
 
 - 在独立分支 `codex/kws-parallel-verif-r1` 零修改生产 RTL，完成 Questa 44 模块原生代码覆盖率（`-cover sbcef`）、非侵入式 `bind` SVA（含负向变异自检）及 `str1_crv_cross_tb`（90/90 多维交叉 bin 100% 命中，34,758 项检查）。
@@ -39,11 +89,48 @@
 
 - F1–F3、P1–P4 及 Flash-P2 全部通过。修复 RUN 期间重复写 UART TX pad mux 引发的访问保护故障。见[逐项结果与修复记录](versions/kws-flash-uart-wake-r1-20261129.md)。
 
+## 2026-11-29 — 逐词覆盖续训
+
+- 从上一轮 120 步模型与静音模板继续全网微调，三帧/27 和原始 VQ01 对照固定，追加 120/300/600 步。新验证十词等量，按录音核对首次正确、词表外误报、重复和延迟。见[结果](../verification/vq01_three27_tune_r2/README.md)与[版本](versions/vq01-three27-tune-r2.md)。
+
+## 2026-11-29 — 三帧/27 微调
+
+- 后续软件微调统一从 VQ01 三帧/27 衡量首个动作，训练全网和静音恢复模板，按同门限复核新录音及词表外误报。见[结果](../verification/vq01_three27_tune_r1/README.md)及[复现记录](versions/vq01-three27-tune-r1.md)。
+
+## 2026-11-29 — VQ01 三帧门限细扫
+
+- 4 至 32 的 29 个整数门限使用相同的 500 ms 时限和开发选点口径，再用新源录音验证。见[逐档结果与代价](../verification/kws_vq01_three_sweep/README.md)及[复现说明](versions/kws-vq01-three-sweep.md)。
+
+## 2026-11-29 — 冻结模型的命令上报对照 R1
+
+- VQ01 与 R5 配对、打散共比较 108 个开发配置。新留出 116 名说话人、163 个目标、297 个词表外片段。严格预算预选中 R5 配对单帧/48 按时正确 18/163，全负零误报。R5 打散五帧/32 正确 38/163，全负误报一次。两套留出 30 条 on/off 反向录音均有逐例复核。见[软件结果](../verification/kws_quiet_events_r1_20261129/README.md)及[复验与归档](versions/kws-quiet-events-r1-20261129.md)。
+
 ## 2026-11-24 — STR1 紧凑记录、UART 与整机功能覆盖 R1
 
 - 结果记录由 32 B 改为 16 B，默认 32 槽 L2 环为 512 B。保留全部 12 个原始分数、startup、真实 31 位帧号和 control 中的会话身份。每 10 条发布结果通知 CPU，超时、尾批和压力通知沿用原契约。
 - 新增 UART0 uDMA 逐帧 CSV，标称 115200 baud、8N1，最长数据行 74 B。补齐 CPU L2 字节车道和自然对齐半字支持。按裁剪版能力和 I2S 资源就绪顺序启动。
 - LabServer Questa 整机 12/12 通过，功能 bin 23/23，CPU 核对 1,386 条记录。真实 TX 引脚逐帧核对 940 条，共 44,935 B，最长数据行 49 B。同录音的 batch1/batch10 串口捕获逐字节一致。见 [验收报告](versions/kws-str1-compact-uart-cov-r1-20261124.md)。
+
+## 2026-11-24 — 全网与学习模板的 on/off 配对实验 R5
+
+- 两种子、两组同预算训练、八个整数检查点。最终训练覆盖 1,035 条不同目标录音，独立盲测覆盖 705 次真实 B 唤醒。
+- 同预算打散组首词正确 522/705，配对组 501/705。配对比打散少漏 5/1,000 个目标，OOV 误词帧率从 5.70% 升到 7.34%。当前硬件继续采用 VQ01。见[逐帧结果](../verification/kws_quiet_r5_20261124/README.md)与[版本记录](versions/kws-quiet-pairs-r5-20261124.md)。
+
+## 2026-11-24 — 全网与学习模板的首词顺序及训练时长实验 R4
+
+- 逐例复盘 R3 首词回退的十次实际唤醒，用新说话人录音比较两种训练目标、两个种子及 240/480/720 步，共 12 个整数检查点。
+- 锁定专项候选相对 R3 首词正确 71→72/94，漏检 9→7/174，OOV 误词 6.45%→5.80%，首次正确中位数 200→220 ms。官方单段 94.26%→92.89%。保留原联调基线。见 [R4 实验报告](../verification/kws_quiet_r4_20261124/README.md)及[恢复记录](versions/kws-quiet-onset-r4-20261124.md)。
+
+## 2026-11-24 — 静音恢复逐帧评分与全网微调 R3
+
+- 以 STR1 对应的 12 类 A8 分数评估唤醒后的首词、词表外误识和漏检，完成 7 次阶段训练及 9 个整数检查点。
+- 锁定全网学习模板在 268 段盲测上达到 84/113 次唤醒首词正确、23/266 次目标漏检、7.00% 词表外主体误词帧；VQ01 分别为 91/113、26/266、9.07%。保留原部署与 RTL。见[逐帧报告](../verification/kws_quiet_r3_20261124/README.md)及[复验版本](versions/kws-quiet-frames-r3-20261124.md)。
+
+## 2026-11-23 — VQ02 静音唤醒联合微调 R2
+
+- 在 VQ01 基础上完成后段三层、全网 44 个带参数层的固定模板与学习模板对照。共 12 次训练。学习起点是 40 维 A8 静音向量，整数导出重建与候选网络相符的模板。
+- 预锁定候选在 106 组实际唤醒上复验。后段固定模板首报从 92 增至 94，负例触发从 8 增至 15。后段学习模板为 87，全网候选为 79 至 87。保留 VQ01 RTL 联调基线。
+- 12 个整数导出通过逐节点与恢复后续流比对，46 项软件回归通过。见 [实验报告](../verification/kws_quiet_joint_r2_20261123/README.md) 和 [复现版本](versions/kws-quiet-joint-r2-20261123.md)。
 
 ## 2026-11-23 — VQ01 静音模板加 50 帧收尾实验版 R1
 

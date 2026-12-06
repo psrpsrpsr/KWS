@@ -1,0 +1,157 @@
+{
+  "additional": 120,
+  "parent": "8949e2019d1639caf8aaedba0e8032be83372fee02b0d8324880b01d6716c3f4",
+  "learned_layers": 44,
+  "seed": 2722,
+  "changed_template": 0,
+  "exposures": {
+    "(2, 'no_event')": {
+      "draws": 8,
+      "unique": 8
+    },
+    "(7, 'first_correct_ontime')": {
+      "draws": 12,
+      "unique": 12
+    },
+    "(1, 'hard')": {
+      "draws": 80,
+      "unique": 19
+    },
+    "(1, 'ordinary')": {
+      "draws": 136,
+      "unique": 136
+    },
+    "(3, 'no_event')": {
+      "draws": 8,
+      "unique": 8
+    },
+    "(8, 'first_correct_ontime')": {
+      "draws": 12,
+      "unique": 12
+    },
+    "(4, 'no_event')": {
+      "draws": 8,
+      "unique": 8
+    },
+    "(9, 'first_correct_ontime')": {
+      "draws": 12,
+      "unique": 12
+    },
+    "(5, 'no_event')": {
+      "draws": 8,
+      "unique": 8
+    },
+    "(10, 'first_correct_ontime')": {
+      "draws": 12,
+      "unique": 12
+    },
+    "(6, 'no_event')": {
+      "draws": 8,
+      "unique": 8
+    },
+    "(11, 'first_correct_ontime')": {
+      "draws": 12,
+      "unique": 12
+    },
+    "(0, 'ordinary')": {
+      "draws": 24,
+      "unique": 24
+    },
+    "(7, 'no_event')": {
+      "draws": 8,
+      "unique": 8
+    },
+    "(2, 'first_correct_ontime')": {
+      "draws": 12,
+      "unique": 12
+    },
+    "(8, 'no_event')": {
+      "draws": 8,
+      "unique": 8
+    },
+    "(3, 'first_correct_ontime')": {
+      "draws": 12,
+      "unique": 12
+    },
+    "(9, 'no_event')": {
+      "draws": 8,
+      "unique": 8
+    },
+    "(4, 'first_correct_ontime')": {
+      "draws": 12,
+      "unique": 12
+    },
+    "(10, 'no_event')": {
+      "draws": 8,
+      "unique": 8
+    },
+    "(5, 'first_correct_ontime')": {
+      "draws": 12,
+      "unique": 12
+    },
+    "(11, 'no_event')": {
+      "draws": 8,
+      "unique": 8
+    },
+    "(6, 'first_correct_ontime')": {
+      "draws": 12,
+      "unique": 12
+    },
+    "(2, 'first_wrong')": {
+      "draws": 2,
+      "unique": 2
+    },
+    "(3, 'stress_wrong')": {
+      "draws": 4,
+      "unique": 4
+    },
+    "(4, 'stress_wrong')": {
+      "draws": 4,
+      "unique": 4
+    },
+    "(5, 'stress_wrong')": {
+      "draws": 4,
+      "unique": 4
+    },
+    "(6, 'first_wrong')": {
+      "draws": 2,
+      "unique": 1
+    },
+    "(7, 'first_wrong')": {
+      "draws": 2,
+      "unique": 2
+    },
+    "(8, 'first_wrong')": {
+      "draws": 2,
+      "unique": 1
+    },
+    "(9, 'stress_wrong')": {
+      "draws": 4,
+      "unique": 4
+    },
+    "(10, 'stress_wrong')": {
+      "draws": 4,
+      "unique": 4
+    },
+    "(11, 'stress_wrong')": {
+      "draws": 4,
+      "unique": 4
+    },
+    "(2, 'stress_wrong')": {
+      "draws": 2,
+      "unique": 2
+    },
+    "(6, 'stress_wrong')": {
+      "draws": 2,
+      "unique": 2
+    },
+    "(7, 'stress_wrong')": {
+      "draws": 2,
+      "unique": 2
+    },
+    "(8, 'stress_wrong')": {
+      "draws": 2,
+      "unique": 2
+    }
+  }
+}

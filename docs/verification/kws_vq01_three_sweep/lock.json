@@ -1,0 +1,18 @@
+{
+  "points": {
+    "0": null,
+    "1": 30,
+    "2": 27,
+    "4": 26
+  },
+  "primary_cap": 2,
+  "identity": {
+    "score": "8eccef6f6b74eab003b3325dba6c5fd1747e19948575d39f8d0c9a6984d78f3b",
+    "manifest": "8026160ce1c838db2ad78118c7864ece7cd5055d05b6ce622d59064649383a6a",
+    "image": "c81c8decb9983364ef1d70c817dc068f4fe4d989061c252073ec94c8e5407cb7",
+    "fold": "58dee0cb5dc88357f3d5a70b04c51cab0d3907f7b6184adf47018559210d6260",
+    "coordinates": "1a0c891af0f21484c1875aac78b5133dd2fbd666d7062c42483fdbb4ae421b04"
+  },
+  "script": "b78e61f2be0a3dd0538aadc50698a69eef7a02c58264daeb2a4baf70f15da713",
+  "grid": "3f9808bd44a69fd844d3aab1bb94268d1155d9a478a339960c120db2440b3773"
+}

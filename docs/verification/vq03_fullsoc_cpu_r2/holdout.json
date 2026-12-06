@@ -1,0 +1,9 @@
+{
+  "holdout": {
+    "sessions": 620,
+    "records": 221354,
+    "events": 549,
+    "cross_batch_events": 488,
+    "mismatches": 0
+  }
+}

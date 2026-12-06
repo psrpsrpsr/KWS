@@ -1,0 +1,101 @@
+{
+  "score_sha256": "411073d81445300a942e7dcb6f33f3f908e3a90e2654e7b503f2e04e79e91a63",
+  "sessions": 620,
+  "targets": 400,
+  "distinct_targets": 400,
+  "speakers": 168,
+  "counts": {
+    "correct": 338,
+    "wrong": 22,
+    "late": 0,
+    "absent": 40
+  },
+  "by_word": {
+    "down": {
+      "correct": 34,
+      "absent": 4,
+      "wrong": 2
+    },
+    "go": {
+      "correct": 29,
+      "absent": 8,
+      "wrong": 3
+    },
+    "left": {
+      "absent": 5,
+      "correct": 34,
+      "wrong": 1
+    },
+    "no": {
+      "correct": 23,
+      "wrong": 6,
+      "absent": 11
+    },
+    "off": {
+      "correct": 32,
+      "wrong": 6,
+      "absent": 2
+    },
+    "on": {
+      "correct": 39,
+      "absent": 1
+    },
+    "right": {
+      "correct": 35,
+      "wrong": 1,
+      "absent": 4
+    },
+    "stop": {
+      "correct": 37,
+      "wrong": 2,
+      "absent": 1
+    },
+    "up": {
+      "correct": 37,
+      "absent": 2,
+      "wrong": 1
+    },
+    "yes": {
+      "correct": 38,
+      "absent": 2
+    }
+  },
+  "observed_pct": 84.5,
+  "speaker_bootstrap95": [
+    80.56248223927253,
+    88.13569176192354
+  ],
+  "latency_ms": [
+    35.66681894000068,
+    236.0120341250011,
+    495.75426433999945
+  ],
+  "target_multiple": 0,
+  "oov_segments": 800,
+  "oov_with_keyword": 187,
+  "C": {
+    "sessions": 620,
+    "records": 221354,
+    "events": 549,
+    "cross_batch_events": 484,
+    "mismatches": 0
+  },
+  "calibration": {
+    "sample_period_s": 6.249984e-05,
+    "score_after_frame_s": 0.011185599619999875,
+    "first_after_sleep_s": 0.011579478819999878,
+    "cpu_drain_s": [
+      0.00011295518000054017,
+      0.00020157818000043903,
+      0.0002902011800003379,
+      0.00037882418000023677,
+      0.00046744718000013563,
+      0.0005560691800003958,
+      0.0006446921800002947,
+      0.0007333151800001936,
+      0.0008224265800003128,
+      0.0009112120800003343
+    ],
+    "event_commit_correction_s": 0.00036832557999988413
+  }
+}

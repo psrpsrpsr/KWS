@@ -1,7 +1,22 @@
 # KWS V3：STR1 持续监听架构与集成契约
 
-2026-11-29，固件在提交 KWS 会话前配置 UART TX pad mux，RUN 中发送时才申请 UART 叶时钟。在已关闭的 PER 上执行 CPU 读、连续两次发送、CLOSING 期间发起读和从 Flash 启动后打印均已通过整机验证。见[验收报告](../versioning/versions/kws-flash-uart-wake-r1-20261129.md)。
+## VQ04 连续会话模型
 
+2026-12-04，连续会话 full/e24 权重与学习模板成套发布为 VQ04/PQ04。CPU 使用 R2 固件的十帧累计确认，STR1 按十条通知。模型选择、恢复表、真实整机事件和 SRAM 计数见[部署验收](../verification/kws_e24_rtl/README.md)。
+
+## VQ03 固定模型的首次响应与 SRAM 访问验证
+
+沿用 220 步模型、配套模板、R2 固件和十条通知。两组留出录音在词尾后一秒内首次认对 338/400 和 828/1,000，均低于 85% 目标。分母、逐词统计、整机失败复验与同音频门控访问计数见 `docs/verification/vq03_phase35/`，版本记录见 `docs/versioning/versions/kws-vq03-phase35-r1.md`。
+
+## VQ03 整机 CPU 与关键词上报
+
+2026-12-03，修订对齐的 32 位固件访问后，持续监听与有限验收固件均通过真实 CV32E40P 整机仿真。相同 PCM 得到 go/178 与 stop/321；完整计时与构建记录见[整机验证](../verification/vq03_fullsoc_cpu_r2/README.md)。
+
+## 220 步模型与 CPU 确认固件
+
+2026-12-03 将扩充录音训练的 220 步模型和学习静音模板成套部署为 VQ03/PQ03。NPU 按源帧输出 12 个整数分数，每十条通知 CPU，固件跨批次完成关键词确认。构建产物、PCM 唤醒比对以及按真实帧间隔驱动的 IRQ 测量见[第一阶段验收](../verification/kws_220_cpu_r1/README.md)。
+
+2026-11-29，固件在提交 KWS 会话前配置 UART TX pad mux，RUN 中发送时才申请 UART 叶时钟。在已关闭的 PER 上执行 CPU 读、连续两次发送、CLOSING 期间发起读和从 Flash 启动后打印均已通过整机验证。见[验收报告](../versioning/versions/kws-flash-uart-wake-r1-20261129.md)。
 
 2026-11-23：当前工作版本采用 STR1 会话 ABI 1.2（`0x00010002`）。每条 L2 记录缩为
 16 B：12 个原始 signed INT8 logits，加独立 startup 位和 31 位源窗口末帧号。
@@ -9,6 +24,8 @@
 ticket 核验。新增可选 UART0 逐帧 CSV 传输。模型数值 ABI2、默认 VB31/VP31 和批量通知
 语义保持；旧 STR1 1.1/32 B 固件与描述符明确拒绝。以下带日期的历史验收只证明其各自冻结源，
 不证明本轮紧凑记录、UART 或新测试台已经通过整机验收。
+
+2026-11-23：VQ02/PQ02 软件实验支持联合微调卷积参数和 40 维量化静音向量。导出器以该向量重建相同布局的 SRAM、环指针和 GAP 快照，供整数连续流回放。见 [联合微调与留出评估](../verification/kws_quiet_joint_r2_20261123/README.md)。
 
 2026-11-22：加入 VQ01/PQ01 静音模板实验构建。音频采集及 FE 持续运行，后端在 50 个低活动帧收尾后可暂停 NN 更新，检测到活动帧后从绑定模型的只读模板恢复状态 SRAM、环指针和 GAP。真实源帧号随输出发布，休眠会形成窗口编号间隔。仅显式构建可开启该路径，生产默认仍为 VB31/VP31 连续运行。见 [实现、准确率和验收边界](../verification/kws_quiet_h51_vq01_r1_20261122/README.md)。
 

@@ -136,8 +136,9 @@ class QuietFineTuneModel(nn.Module):
 
     ``codes`` is a signed INT8 tensor shaped ``[batch, 40, time]``. Output
     ``[batch, 12, time-100]`` is in A8 logit units, beginning at input n=100.
-    Call the graph on every active segment, prepending 217 silence features on
-    a template wake. Slice away outputs belonging to the synthetic prefix.
+    Pass ``restore=True`` to prepend 217 copies of the configured quiet feature
+    on a template wake and return one output per real input frame. The same
+    quantized feature initializes the exported integer state snapshot.
 
     Batch padding is harmless *after* the actual segment because the graph is
     causal. Exclude all padding outputs and synthetic prefixes from the loss.
@@ -146,7 +147,8 @@ class QuietFineTuneModel(nn.Module):
     window = 101
     prefill_frames = 217
 
-    def __init__(self, bundle=DEFAULT_BUNDLE, train_nodes=DEFAULT_TRAIN_NODES):
+    def __init__(self, bundle=DEFAULT_BUNDLE, train_nodes=DEFAULT_TRAIN_NODES, *,
+                 quiet_feature=None, learn_quiet=False, quiet_max_delta=32):
         super().__init__()
         ref = CausalGraphReference(bundle)
         metadata = ref.bundle.manifest['metadata']
@@ -175,6 +177,35 @@ class QuietFineTuneModel(nn.Module):
         if [name for name, _ in self.nodes[-2:]] != ['classifier_pool', 'logits']:
             raise ValueError('Expected classifier pool followed by the VB31 logits convolution')
         self.classifier_channels = int(self.layers[-1].weight_master.shape[1])
+        if not isinstance(quiet_max_delta, int) or not 0 <= quiet_max_delta <= 255:
+            raise ValueError('Expected an integer quiet feature displacement between 0 and 255')
+        if learn_quiet and (quiet_feature is None or quiet_max_delta == 0):
+            raise ValueError('Learning quiet state requires an initial feature and a positive displacement')
+        quiet = None
+        if quiet_feature is not None:
+            quiet = torch.as_tensor(quiet_feature)
+            if quiet.shape != (40,) or quiet.dtype != torch.int8:
+                raise ValueError('Expected signed INT8 quiet feature [40]')
+            quiet = quiet.to(dtype=torch.float64).clone()
+        self.register_buffer('quiet_base', quiet, persistent=False)
+        self.quiet_delta = nn.Parameter(torch.zeros_like(quiet)) if learn_quiet else None
+        self.quiet_max_delta = quiet_max_delta
+
+    def quiet_codes(self) -> torch.Tensor:
+        """Get the bounded quiet vector with integer forward and STE backward."""
+        if self.quiet_base is None:
+            raise ValueError('Template restore requires a configured quiet feature')
+        if self.quiet_delta is None:
+            return self.quiet_base
+        master = self.quiet_base + self.quiet_delta
+        lower = (self.quiet_base - self.quiet_max_delta).clamp_min(-128)
+        upper = (self.quiet_base + self.quiet_max_delta).clamp_max(127)
+        quantized = master.detach().clamp(lower, upper).round()
+        return quantized + (master - master.detach())
+
+    @torch.no_grad()
+    def quiet_template_codes(self) -> np.ndarray:
+        return self.quiet_codes().to(device='cpu', dtype=torch.int8).numpy()
 
     @staticmethod
     def _validate_features(codes):
@@ -187,13 +218,18 @@ class QuietFineTuneModel(nn.Module):
             values[name] = layer(*(values[key] for key in inputs))
         return values
 
-    def forward(self, codes: torch.Tensor, *, capture=False):
+    def forward(self, codes: torch.Tensor, *, capture=False, restore=False):
         self._validate_features(codes)
+        if restore:
+            prefix = self.quiet_codes()[None, :, None].expand(len(codes), -1, self.prefill_frames)
+            codes = torch.cat((prefix, codes.to(dtype=prefix.dtype)), dim=-1)
         if codes.shape[-1] < self.window:
             logits = codes.new_empty((len(codes), 12, 0), dtype=torch.float64)
             return (logits, {}) if capture else logits
         values = self._evaluate_graph(codes, len(self.nodes))
         logits = values['logits'][:, :, 0, :]
+        if restore:
+            logits = logits[:, :, self.prefill_frames - (self.window - 1):]
         if capture:
             return logits, {name: values[name] for name, _ in self.nodes}
         return logits

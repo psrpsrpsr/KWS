@@ -6,6 +6,7 @@ p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument
 p.add_argument('--uart-csv',action='store_true');p.add_argument('--coverage',action='store_true');p.add_argument('--boots',type=int,default=1)
 p.add_argument('--flash-bytes',type=int,default=0);p.add_argument('--flash-payload',type=int,default=0)
 p.add_argument('--wake-pattern',type=int,default=0)
+p.add_argument('--vq03', choices=('live','acceptance'))
 a=p.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
 if a.boots not in (1,2) or (a.boots>1 and a.dynamic_clock):
  raise ValueError('Use one or two boots, with a fixed clock for reboot tests')
@@ -88,6 +89,29 @@ if a.dynamic_clock:
 # Explicit queue bound avoids a simulator-dependent out-of-range read.
 tb=tb.replace('stimuli_start_offset > $size(stimuli) || stimuli[stimuli_start_offset] === 96\'bx','stimuli_start_offset >= stimuli.size()')
 extra=(R/'tb/v1/soc/fullsoc/stream_monitors.svh').read_text(encoding='utf-8')
+if a.vq03:
+ if a.samples!=55360:raise ValueError('VQ03 trace requires the frozen PCM sample count')
+ extra=replace_once(extra,'pcm[0:47999]','pcm[0:55359]')
+ extra=replace_once(extra,'microphone_index>=48000','microphone_index>=55360')
+ extra=replace_once(extra,'      serial_slots++;',"""      if(!serial_slots[0] && ((serial_slots/2+1)%160)==0)
+        $display("SEG SAMPLE %0d %0d",serial_slots/2+1,longint'($realtime*1000.0));
+      serial_slots++;""")
+ extra=replace_once(extra,'  `undef SOC',(R/'tb/v1/soc/fullsoc/vq03_cpu_trace.svh').read_text()+'\n  `undef SOC')
+ extra=replace_once(extra,'if(microphone_index>=55360)$fatal(1,"microphone exhausted");','')
+ extra=replace_once(extra,"{16'd0,pcm[microphone_index]}","{16'd0,(microphone_index<55360?pcm[microphone_index]:16'd0)}")
+ extra=replace_once(extra,"{16'd0,pcm[serial_slots/2]}","{16'd0,(serial_slots/2<55360?pcm[serial_slots/2]:16'd0)}")
+ extra=replace_once(extra,'cpu_error=`SOC.s_lint_fc_data_bus.wdata;', 'cpu_error=`SOC.s_lint_fc_data_bus.wdata;if(cpu_error!=0)$fatal(1,"VQ03 firmware error %0d",cpu_error);')
+ if a.vq03=='live':
+  extra=replace_once(extra,'  `undef SOC',"""  always @(negedge npu_soc_clk_o) begin
+    if(serial_slots>=110720 && cpu_records>=229) begin
+      if(cpu_error!=0 || cpu_stage!=3 || irq_ack_count==0 || sleep_cycles==0 || result_irq_count==0)
+        $fatal(1,"live IRQ/CPU failed");
+      check_per_gate();
+      $display("VQ03_LIVE_PASS records=%0d slots=%0d acks=%0d sleeping=%0d",cpu_records,serial_slots,irq_ack_count,sleep_cycles);
+      $finish;
+    end
+  end
+  `undef SOC""")
 per_mon=(R/'tb/v1/soc/fullsoc/per_gate_monitors.svh').read_text(encoding='utf-8')
 per_mon=per_mon.replace('EXPECT_GATE=1', 'EXPECT_GATE=%d'%gate_enabled).replace('EXPECT_IRQ=1', 'EXPECT_IRQ=%d'%a.require_irq)
 uart_mon=(R/'tb/v1/soc/fullsoc/uart_csv_monitor.svh').read_text(encoding='utf-8') if a.uart_csv else '  wire uart_receiving=0;\n  wire [31:0] uart_bytes=0;\n'

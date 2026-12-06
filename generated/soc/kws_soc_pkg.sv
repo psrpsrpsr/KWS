@@ -2,7 +2,7 @@
 // ABI2 NPU integration; STR1_SESSION_ABI_VERSION is the session wire version.
 // ABI_VERSION is a retained compatibility name, not the model ABI.
 package kws_soc_pkg;
-  localparam logic [255:0] SCHEMA_SHA256 = 256'hae97496f61b419606b8c73d4f12c7105e0c72da5188bca4baa6f8a1814d1d1a8;
+  localparam logic [255:0] SCHEMA_SHA256 = 256'hff36faa3892ed750fd365d728af0400e4c4c9238e547a32a5edc913276de74c2;
   localparam logic [31:0] ABI_VERSION = 32'h00010002;
   localparam logic [31:0] TASK_FLAG_STREAM = 32'h00000001;
   localparam logic [31:0] AUDIO_CAP_STREAM = 32'h00000002;

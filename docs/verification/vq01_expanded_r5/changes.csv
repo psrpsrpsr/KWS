@@ -1,0 +1,16 @@
+﻿source,parent,candidate
+left/29dce108_nohash_0.wav,no_event,first_correct_ontime
+down/244cc3a5_nohash_0.wav,first_wrong,first_correct_ontime
+off/3b3d2f59_nohash_3.wav,first_correct_ontime,first_wrong
+right/1c84a139_nohash_1.wav,first_correct_ontime,no_event
+left/c9b5ff26_nohash_3.wav,no_event,first_correct_ontime
+no/8a90cf67_nohash_2.wav,first_correct_ontime,no_event
+off/244cc3a5_nohash_0.wav,first_wrong,first_correct_ontime
+left/bb6d4301_nohash_1.wav,first_correct_ontime,no_event
+left/5d4e3bb8_nohash_1.wav,first_wrong,first_correct_ontime
+yes/ca4d5368_nohash_0.wav,first_wrong,first_correct_ontime
+go/a9ca1818_nohash_2.wav,first_wrong,first_correct_ontime
+right/87070229_nohash_2.wav,first_wrong,first_correct_ontime
+down/fa52ddf6_nohash_1.wav,no_event,first_correct_ontime
+off/a4383927_nohash_0.wav,first_wrong,first_correct_ontime
+right/de3fe344_nohash_0.wav,first_wrong,first_correct_ontime

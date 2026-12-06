@@ -1,0 +1,10 @@
+{
+  "parent": "179f98fa0afaca2b480b3b8692ca6a38e3713dc54ad3cabd2b1a4b0a160ffa18",
+  "step": 220,
+  "nodes": 44,
+  "unique": 2200,
+  "targets": 2200,
+  "training_first_wrong": 87,
+  "training_correct_anchors": 220,
+  "template_changed": 17
+}

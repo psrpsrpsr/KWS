@@ -1,0 +1,82 @@
+{
+  "holdout": {
+    "sessions": 620,
+    "records": 221354,
+    "events": 549,
+    "cross_batch_events": 488,
+    "mismatches": 0
+  },
+  "rtl": {
+    "sessions": 1,
+    "records": 229,
+    "events": 2,
+    "cross_batch_events": 2,
+    "mismatches": 0,
+    "notifications": 24,
+    "batch_sizes": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      7,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      2
+    ],
+    "wait_cycles": {
+      "min": 0,
+      "median": 404540.0,
+      "p95": 728184.0,
+      "max": 1228800
+    },
+    "events_with_wait_cycles": [
+      [
+        178,
+        3,
+        80914
+      ],
+      [
+        321,
+        9,
+        80907
+      ]
+    ]
+  },
+  "score_comparison": {
+    "records": 229,
+    "scores": 2748,
+    "wake_frame": 283,
+    "wake_to_end_scores": 744,
+    "wake_logits": [
+      61,
+      -3,
+      -6,
+      -4,
+      -6,
+      -7,
+      -9,
+      -7,
+      -6,
+      -4,
+      -5,
+      -5
+    ],
+    "mismatches": 0
+  }
+}

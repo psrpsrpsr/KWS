@@ -1,0 +1,17 @@
+{
+  "candidate": 502,
+  "fixture": 20,
+  "rejected_vq03_template": "quiet template differs from the fixture image or schedule",
+  "binding": {
+    "canonical_bundle_sha256": "94ca5fd0c3cae0a54d40f29818291f065c9f4fb59dcc6397a0b58705bc0df336",
+    "canonical_manifest_sha256": "5de537ef55a232e3cf952ce5b11f48154f508e09b293db257fae6e3b55f10834",
+    "image_manifest_sha256": "a095ac97e79e41114718cca8e2b4639a9141c5190a9aa386639bb2e946176ef9",
+    "image_sha256": "b707e22a3e2ca481409931d20f48f3e251a4ab7b6fd30d01ca6645939ea4e9ee",
+    "model_id": 1448161332,
+    "program_id": 1347498036,
+    "schedule_sha256": "c453b103b66fcc1098d0480777ddcb39927100f71aeb9211f0828a3ec5e76fb7"
+  },
+  "strict_source_receipt_verified": true,
+  "system_archive_sha256": "30efe589a540ccda711d0247d5139c8c6e15db4fbc762a67ff62d2e3398dcd15",
+  "initial_system_archive_sha256": "9981dea79d7e8df1e01516bc00cd622e13d8edf4060cd29a6b89919ab261ad2d"
+}

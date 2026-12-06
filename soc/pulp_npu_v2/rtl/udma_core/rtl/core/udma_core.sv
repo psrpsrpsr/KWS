@@ -65,6 +65,7 @@ module udma_core
     output logic [N_PERIPHS-1:0]       cg_ack_o,
 // SOC_CHANGE END F039_B001 | annotated lines 53-59
     input  logic                        HRESETn,
+    input  logic                        per_rstn_i,
     input  logic   [APB_ADDR_WIDTH-1:0] PADDR,
     input  logic                 [31:0] PWDATA,
     input  logic                        PWRITE,
@@ -323,7 +324,7 @@ module udma_core
           pulp_clock_gating_async i_clk_gate_per
           (
               .clk_i(PERIPH_USE_SYS_CLK[i] ? sys_clk_i : per_clk_i),
-              .rstn_i(HRESETn),
+              .rstn_i(PERIPH_USE_SYS_CLK[i] ? HRESETn : per_rstn_i),
               .en_async_i(s_cg_value[i]),
 // SOC_CHANGE BEGIN F039_B007 | source lines 316-316 | annotated lines 336-336 | base lines 271-271
 // SOC_CHANGE NOTE F039_B007 | Connect managed RX cancellation/commit feedback and synchronized clock acknowledgements.

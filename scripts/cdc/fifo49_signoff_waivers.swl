@@ -1,0 +1,5 @@
+# Formal CDC Waivers for standalone kws_i2s_async_fifo (49-bit sync-read BRAM + FWFT)
+# Strictly scoped to the intentional async-assert / sync-deassert 2-FF reset synchronizer
+# first-stage flops (src_reset_q[0] and dst_reset_q[0]); covered by 12-case FIFO CDC stress matrix.
+waive -rule Reset_sync02 -msg "*src_reset_q[0]*" -comment "W-FIFO-01: Intentional 2-FF async-assert/sync-deassert rst_ni synchronizer in src_clk_i domain"
+waive -rule Reset_sync02 -msg "*dst_reset_q[0]*" -comment "W-FIFO-02: Intentional 2-FF async-assert/sync-deassert rst_ni synchronizer in dst_clk_i domain"

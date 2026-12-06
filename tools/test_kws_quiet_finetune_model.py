@@ -58,6 +58,27 @@ class QuietFineTuneModelTest(unittest.TestCase):
         self.assertLess(int(overrides[key][cls]), int(baseline[key][cls]))
         self.assertLess(model(features)[0, cls, -1].item(), target.item())
 
+    def test_learned_quiet_prefix_is_bounded_exact_and_differentiable(self):
+        model = QuietFineTuneModel(quiet_feature=self.quiet, learn_quiet=True)
+        rng = np.random.default_rng(217)
+        live = rng.integers(-128, 128, size=(1, 40, 27), dtype=np.int8)
+        with torch.no_grad():
+            model.quiet_delta[:3] = torch.tensor([32.5, -9.0, 1.5], dtype=torch.float64)
+        quiet = model.quiet_template_codes()
+        self.assertEqual(quiet.dtype, np.dtype(np.int8))
+        np.testing.assert_array_equal(quiet[:3], [-95, -128, -126])
+        prefix = np.broadcast_to(quiet[:, None], (40, model.prefill_frames))
+        expected, _ = self.oracle.sequence(np.concatenate((prefix, live[0]), axis=1))
+        logits = model(torch.from_numpy(live), restore=True)
+        self.assertEqual(logits.shape, (1, 12, live.shape[-1]))
+        np.testing.assert_array_equal(logits[0].detach().numpy(), expected[:, -live.shape[-1]:])
+        logits.square().mean().backward()
+        self.assertTrue(torch.isfinite(model.quiet_delta.grad).all())
+        self.assertGreater(torch.count_nonzero(model.quiet_delta.grad).item(), 0)
+        for param in model.layers[-3].parameters():
+            self.assertTrue(torch.isfinite(param.grad).all())
+            self.assertGreater(torch.count_nonzero(param.grad).item(), 0)
+
 
 if __name__ == '__main__':
     unittest.main()

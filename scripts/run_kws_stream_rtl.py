@@ -146,7 +146,7 @@ def main():
     quiet_manifest=quiet_rom.with_name('manifest.json') if quiet_rom is not None else None
     if any(flag.split('=', 1)[0] == 'KWS_QUIET_TEMPLATE_SELECTED' for flag in args.define):
         p.error('use --quiet-template-include to select and authenticate a quiet template')
-    if any(flag.split('=', 1)[0] == 'KWS_STREAM_PROFILE_VQ01' for flag in args.define):
+    if any(flag.split('=', 1)[0] in ('KWS_STREAM_PROFILE_VQ01','KWS_STREAM_PROFILE_VQ03','KWS_STREAM_PROFILE_VQ04') for flag in args.define):
         p.error('use --schedule-include to select and authenticate the VQ01 schedule')
     quiet_selection=None
     if quiet_rom is not None:
@@ -158,7 +158,9 @@ def main():
     candidate_profile=None
     if selected is not None and soc_schema.is_file():
         soc_schema_bytes=soc_schema.read_bytes()
-        candidate_profile=json.loads(soc_schema_bytes).get('model_profiles',{}).get('vq01')
+        profiles=json.loads(soc_schema_bytes).get('model_profiles',{})
+        profile_key=next((k for k in ('vq01','vq03','vq04') if profiles.get(k,{}).get('MODEL_IMAGE_SHA256')==selection['image_sha256']),None)
+        candidate_profile=profiles.get(profile_key)
     select_candidate=(candidate_profile is not None and
                       selection['image_sha256']==candidate_profile['MODEL_IMAGE_SHA256'] and
                       selection['schedule_sha256']==candidate_profile['MODEL_SCHEDULE_SHA256'])
@@ -262,7 +264,7 @@ def main():
         if selection and selection['image_sha256']=='471da8c85136cfe378605ca193ec355638417b87976414cd76b085f0c76af41f':
             defines+=['-d','KWS_STREAM_PROFILE_CAF1']
         if select_candidate:
-            defines+=['-d','KWS_STREAM_PROFILE_VQ01']
+            defines+=['-d','KWS_STREAM_PROFILE_'+profile_key.upper()]
         defines += ['-d','KWS_MACRO_PROFILE_'+args.macro_profile.upper()]
         if quiet_selection is not None:
             defines+=['-d','KWS_QUIET_TEMPLATE_SELECTED']

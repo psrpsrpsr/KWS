@@ -1,0 +1,5 @@
+{
+  "training": 3300,
+  "distinct_pcm": 3300,
+  "speaker_and_pcm_check": true
+}

@@ -1,0 +1,103 @@
+{
+  "score_sha256": "e3ead9475895cde5882171e9b7d991cdeab82d498e34e1859a4ac9bf9262cdd1",
+  "sessions": 1100,
+  "targets": 1000,
+  "distinct_targets": 1000,
+  "speakers": 162,
+  "counts": {
+    "correct": 828,
+    "wrong": 83,
+    "late": 0,
+    "absent": 89
+  },
+  "by_word": {
+    "down": {
+      "correct": 92,
+      "absent": 2,
+      "wrong": 6
+    },
+    "go": {
+      "absent": 17,
+      "correct": 80,
+      "wrong": 3
+    },
+    "left": {
+      "correct": 81,
+      "wrong": 12,
+      "absent": 7
+    },
+    "no": {
+      "correct": 59,
+      "absent": 19,
+      "wrong": 22
+    },
+    "off": {
+      "correct": 69,
+      "absent": 12,
+      "wrong": 19
+    },
+    "on": {
+      "correct": 90,
+      "wrong": 3,
+      "absent": 7
+    },
+    "right": {
+      "correct": 92,
+      "wrong": 2,
+      "absent": 6
+    },
+    "stop": {
+      "correct": 82,
+      "absent": 9,
+      "wrong": 9
+    },
+    "up": {
+      "absent": 8,
+      "wrong": 3,
+      "correct": 89
+    },
+    "yes": {
+      "correct": 94,
+      "absent": 2,
+      "wrong": 4
+    }
+  },
+  "observed_pct": 82.8,
+  "speaker_bootstrap95": [
+    80.06260634200662,
+    85.36360809783736
+  ],
+  "latency_ms": [
+    25.932713540000485,
+    245.72388629000093,
+    615.7539571399999
+  ],
+  "target_multiple": 1,
+  "oov_segments": 1160,
+  "oov_with_keyword": 249,
+  "C": {
+    "sessions": 1100,
+    "records": 387424,
+    "events": 1163,
+    "cross_batch_events": 1034,
+    "mismatches": 0
+  },
+  "calibration": {
+    "sample_period_s": 6.249984e-05,
+    "score_after_frame_s": 0.011185599619999875,
+    "first_after_sleep_s": 0.011579478819999878,
+    "cpu_drain_s": [
+      0.00011295518000054017,
+      0.00020157818000043903,
+      0.0002902011800003379,
+      0.00037882418000023677,
+      0.00046744718000013563,
+      0.0005560691800003958,
+      0.0006446921800002947,
+      0.0007333151800001936,
+      0.0008224265800003128,
+      0.0009112120800003343
+    ],
+    "event_commit_correction_s": 0.00036832557999988413
+  }
+}

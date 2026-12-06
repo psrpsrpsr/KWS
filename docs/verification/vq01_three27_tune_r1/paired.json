@@ -1,0 +1,53 @@
+{
+  "new_recordings": 750,
+  "speakers": 200,
+  "target_speakers": 137,
+  "gained": 14,
+  "lost": 4,
+  "paired_pp95": [
+    1.214574898785425,
+    7.079646017699115
+  ],
+  "by_word": {
+    "down": {
+      "gain": 4,
+      "loss": 0
+    },
+    "go": {
+      "gain": 2,
+      "loss": 2
+    },
+    "off": {
+      "gain": 5,
+      "loss": 0
+    },
+    "up": {
+      "gain": 0,
+      "loss": 2
+    },
+    "right": {
+      "gain": 1,
+      "loss": 0
+    },
+    "no": {
+      "gain": 0,
+      "loss": 0
+    },
+    "on": {
+      "gain": 1,
+      "loss": 0
+    },
+    "stop": {
+      "gain": 0,
+      "loss": 0
+    },
+    "yes": {
+      "gain": 0,
+      "loss": 0
+    },
+    "left": {
+      "gain": 1,
+      "loss": 0
+    }
+  }
+}

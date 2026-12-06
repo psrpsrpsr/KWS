@@ -327,6 +327,14 @@ module kws_soc_top_tb;
   always #5 clk_i=~clk_i;
   always #7 i2s_clk_i=~i2s_clk_i;
   integer cycles=0,checks=0,sample_count=1200,pcm_index=0,feature_bytes=0,decision_count=0,mixed=0,cancel_mode=0;
+`ifdef KWS_220_BATCH_TRACE
+  always @(posedge clk_i) if(rst_ni) begin
+    if(u_dut.stream_result_published)
+      $display("BATCH_PUB %0d %0d",cycles,u_dut.stream_producer);
+    if(u_dut.u_csr.stream_notify)
+      $display("BATCH_NOTIFY %0d",cycles);
+  end
+`endif
   logic [127:0] finite_descriptors[69];
   logic [7:0] finite_input[4040],finite_logits[12];
   logic [63:0] memory[0:8191];
@@ -567,6 +575,11 @@ module kws_soc_top_tb;
     repeat(5)@(negedge clk_i);rst_ni=1;
     read32(CSR_VERSION,rd32);check(rd32==ABI_VERSION,"STR1 ABI");
     load_model();
+`ifdef KWS_220_BATCH_TRACE
+    write32(CSR_IRQ_BATCH,10);
+    write32(CSR_IRQ_TIMEOUT,1228800);
+    write32(CSR_IRQ_ENABLE,2);
+`endif
     // An invalid generation is rejected before DMA or resource claim.
     cu_task_seq_i=11;cu_task_id_i=31;cu_task_generation_i=0;
     submit();consume(ERR_IDENTITY);check(claim_count==0,"reject before claim");
@@ -622,6 +635,9 @@ module kws_soc_top_tb;
     if(sample_count>=16416)check(decision_count>0,"real PCM produced logits");
     for(integer n=0;n<decision_count;n++)begin
       check(memory[16]=={32'd12,32'd1},"control generation/sequence");
+`ifdef KWS_220_BATCH_TRACE
+      $display("BATCH_ROW %0d %0d %016h %08h",n,memory[513+2*n][62:32],memory[512+2*n],memory[513+2*n][31:0]);
+`endif
       if(QUIET_TEST)begin
         check(!quiet_windows[n][31]&&quiet_startup[n]<=1,"quiet fixture fits compact metadata");
         check(memory[513+2*n][63:32]=={quiet_startup[n][0],quiet_windows[n][30:0]},"quiet record window/startup");

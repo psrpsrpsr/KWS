@@ -1,0 +1,126 @@
+{
+  "parent": {
+    "groups": {
+      "single": {
+        "total": 300,
+        "clean_windows": 188
+      },
+      "different": {
+        "total": 30,
+        "clean_windows": 22
+      },
+      "same": {
+        "total": 20,
+        "clean_windows": 14
+      }
+    },
+    "ci": [
+      78.0,
+      86.11
+    ],
+    "words": {
+      "up": {
+        "n": 40,
+        "correct": 35
+      },
+      "go": {
+        "n": 40,
+        "correct": 27
+      },
+      "left": {
+        "n": 40,
+        "correct": 31
+      },
+      "off": {
+        "n": 40,
+        "correct": 31
+      },
+      "stop": {
+        "n": 40,
+        "correct": 35
+      },
+      "yes": {
+        "n": 40,
+        "correct": 38
+      },
+      "right": {
+        "n": 40,
+        "correct": 38
+      },
+      "on": {
+        "n": 40,
+        "correct": 35
+      },
+      "down": {
+        "n": 40,
+        "correct": 34
+      },
+      "no": {
+        "n": 40,
+        "correct": 25
+      }
+    }
+  },
+  "180": {
+    "groups": {
+      "single": {
+        "total": 300,
+        "clean_windows": 193
+      },
+      "different": {
+        "total": 30,
+        "clean_windows": 22
+      },
+      "same": {
+        "total": 20,
+        "clean_windows": 14
+      }
+    },
+    "ci": [
+      79.29,
+      86.98
+    ],
+    "words": {
+      "up": {
+        "n": 40,
+        "correct": 36
+      },
+      "go": {
+        "n": 40,
+        "correct": 28
+      },
+      "left": {
+        "n": 40,
+        "correct": 31
+      },
+      "off": {
+        "n": 40,
+        "correct": 33
+      },
+      "stop": {
+        "n": 40,
+        "correct": 35
+      },
+      "yes": {
+        "n": 40,
+        "correct": 38
+      },
+      "right": {
+        "n": 40,
+        "correct": 38
+      },
+      "on": {
+        "n": 40,
+        "correct": 35
+      },
+      "down": {
+        "n": 40,
+        "correct": 34
+      },
+      "no": {
+        "n": 40,
+        "correct": 25
+      }
+    }
+  }
+}

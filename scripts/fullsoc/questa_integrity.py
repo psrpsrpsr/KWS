@@ -203,10 +203,12 @@ def _allowlisted_unused_dpi_warnings(text):
     return "\n".join(line for index, line in enumerate(lines) if index not in excluded), allowed
 
 
-def evaluate_run_log(text, require_irq=True, require_bus_waits=False, flash_boot=False):
+def evaluate_run_log(text, require_irq=True, require_bus_waits=False, flash_boot=False, live=False):
     failure_text, allowed_warnings = _allowlisted_unused_dpi_warnings(text)
     required = ["FULLSOC_STREAM_CPU_PASS", "FULLSOC_PER_GATE_PASS"]
-    if require_irq:
+    if live:
+        required = ["VQ03_LIVE_PASS", "FULLSOC_PER_GATE_PASS"]
+    elif require_irq:
         required.append("FULLSOC_IRQ_PASS")
     markers = {name: bool(re.search(r"\b" + name + r"\b", text)) for name in required}
     jtag = {"bypass_passed": bool(re.search(r"\bBypass Test Passed\b", text)),

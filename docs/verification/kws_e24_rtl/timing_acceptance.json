@@ -1,0 +1,88 @@
+{
+  "events": [
+    {
+      "word": "go",
+      "frame": 166,
+      "timestamps_ps": {
+        "energy_end": 1860720008680,
+        "excerpt_end": 1990719675880,
+        "published": 1725905819300,
+        "notify": 1755905742500,
+        "irq": 1755905742500,
+        "awake": 1755905823880,
+        "ack": 1755906393540,
+        "reported": 1756959694880
+      },
+      "components_ms": {
+        "word_end_to_confirming_score": -134.81418938,
+        "batch": 29.9999232,
+        "cpu_wake": 8.138e-05,
+        "firmware": 1.053871
+      },
+      "word_end_to_cpu_ms": -103.7603138,
+      "excerpt_end_to_cpu_ms": -233.759981,
+      "awake_to_irq_ack_us": 0.56966
+    },
+    {
+      "word": "stop",
+      "frame": 311,
+      "timestamps_ps": {
+        "energy_end": 3330716245480,
+        "excerpt_end": 3400716066280,
+        "published": 3175902107300,
+        "notify": 3185902081700,
+        "irq": 3185902081700,
+        "awake": 3185902163080,
+        "ack": 3185902732740,
+        "reported": 3187243793760
+      },
+      "components_ms": {
+        "word_end_to_confirming_score": -154.81413818,
+        "batch": 9.9999744,
+        "cpu_wake": 8.138e-05,
+        "firmware": 1.34163068
+      },
+      "word_end_to_cpu_ms": -143.47245172,
+      "excerpt_end_to_cpu_ms": -213.47227252,
+      "awake_to_irq_ack_us": 0.56966
+    }
+  ],
+  "log_sha256": "b9545f935d49d271311bd59b6f29d143c50be6e3dbd4b6b7f9b04c5e997fb58b",
+  "firmware_srec_sha256": "e03c288354c0496518b40991fdfc2aa82ae3ebfc6d617c4f7418a7f65426a85c",
+  "compile_identity": "3c42ab287311bf3f2428454e1023145dcefda59f8d6c245b181cf51ee63185a7",
+  "acceptance": {
+    "passed": true,
+    "errors": [],
+    "markers": {
+      "FULLSOC_STREAM_CPU_PASS": true,
+      "FULLSOC_PER_GATE_PASS": true,
+      "FULLSOC_IRQ_PASS": true
+    },
+    "jtag": {
+      "bypass_passed": true,
+      "dtm_id_passed": true
+    },
+    "axi_wait_cycles": [],
+    "allowlisted_warnings": [
+      {
+        "policy": "unused_tb_compilation_unit_dpi_binding",
+        "diagnostic": "vsim-3770",
+        "function": "debug_tick",
+        "line": 356,
+        "warning": "# ** Warning: (vsim-3770) Failed to find user specified function 'debug_tick' in DPI C/C++ source files.",
+        "context": "#    Time: 0 ps  Iteration: 0  Region: /riscv_pkg_sv_unit File: /share/home/xxypro/xyxue/vq04_e24_r2_20261204/acceptance/sim/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/SimDTM.sv",
+        "source_file": "/share/home/xxypro/xyxue/vq04_e24_r2_20261204/acceptance/sim/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/SimDTM.sv"
+      },
+      {
+        "policy": "unused_tb_compilation_unit_dpi_binding",
+        "diagnostic": "vsim-3770",
+        "function": "jtag_tick",
+        "line": 358,
+        "warning": "# ** Warning: (vsim-3770) Failed to find user specified function 'jtag_tick' in DPI C/C++ source files.",
+        "context": "#    Time: 0 ps  Iteration: 0  Region: /riscv_pkg_sv_unit File: /share/home/xxypro/xyxue/vq04_e24_r2_20261204/acceptance/sim/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/SimDTM.sv",
+        "source_file": "/share/home/xxypro/xyxue/vq04_e24_r2_20261204/acceptance/sim/source/soc/pulp_npu_v2/rtl/pulpissimo/target/sim/tb/tb_lib/SimDTM.sv"
+      }
+    ],
+    "jtag_scope": "Legacy BYPASS and RISC-V DTM ID (0x50001db3) only; PULP TAP ID (0x5fffedb3) requires its independent directed test"
+  }
+}

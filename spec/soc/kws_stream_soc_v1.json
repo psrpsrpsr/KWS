@@ -179,7 +179,7 @@
     "Final mailbox result_bytes for STREAM is 0; detailed counters reside in control/status, ordinary task success remains 16.",
     "CAF1 publication: legacy MODEL_CLEAR, extended MODEL_BEGIN, all 8192 weight bytes / first 1700 parameter records / 3072 LUT bytes via existing portals, legacy MODEL_PUBLISH, eight declared SHA words (least-significant word first), extended MODEL_PUBLISH. Generation increments on successful extended publish. No SRAM digest computation is claimed.",
     "V3 supports only STR1. Model loader covers 8192 weight bytes, MODEL_PARAMETER_RECORDS, and MODEL_LUT_BYTES; zero LUT requires no writes. Finite tasks and descriptor CSR accesses are rejected.",
-    "VQ01/PQ01, VQ03/PQ03, and VQ04/PQ04 select frozen quiet-gating candidate identities at build time. They use the same STR1 1.2 descriptor and result publication rules as VB31/VP31.",
+    "VQ01/PQ01 selects the frozen quiet-gating candidate identity at build time. It uses the same STR1 1.2 descriptor and result publication rules as VB31/VP31.",
     "ABI1.2 compact records preserve source-frame identity and startup independently, including sparse quiet streams. A host must not infer startup from window_end or reconstruct source frame from the record ordinal. Counter/ring arithmetic remains uint32; only the wire window_end is bounded to 31 bits."
   ],
   "hashes": {
@@ -194,14 +194,6 @@
       "MODEL_LUT_BYTES": 3072,
       "MODEL_IMAGE_SHA256": "471da8c85136cfe378605ca193ec355638417b87976414cd76b085f0c76af41f",
       "MODEL_SCHEDULE_SHA256": "500423b0d59b9b02c6f51ecd397f355fbf75f3b6149d0c26a22d2eb67a612be0"
-    },
-    "vq04": {
-      "MODEL_ID": 1448161332,
-      "PROGRAM_ID": 1347498036,
-      "MODEL_PARAMETER_RECORDS": 880,
-      "MODEL_LUT_BYTES": 0,
-      "MODEL_IMAGE_SHA256": "b707e22a3e2ca481409931d20f48f3e251a4ab7b6fd30d01ca6645939ea4e9ee",
-      "MODEL_SCHEDULE_SHA256": "c453b103b66fcc1098d0480777ddcb39927100f71aeb9211f0828a3ec5e76fb7"
     },
     "vq03": {
       "MODEL_ID": 1448161331,
@@ -226,6 +218,14 @@
       "MODEL_LUT_BYTES": 0,
       "MODEL_IMAGE_SHA256": "855328fb6ecd5e43c7ed2d75d1f4e83b9f477aa84a031dbe6796af72f3b08f22",
       "MODEL_SCHEDULE_SHA256": "f19e76d99006fb55c6ea7f820137c20303fd01d2df047d7362b5567b679a3689"
+    },
+    "vq04": {
+      "MODEL_ID": 1448161332,
+      "PROGRAM_ID": 1347498036,
+      "MODEL_PARAMETER_RECORDS": 880,
+      "MODEL_LUT_BYTES": 0,
+      "MODEL_IMAGE_SHA256": "b707e22a3e2ca481409931d20f48f3e251a4ab7b6fd30d01ca6645939ea4e9ee",
+      "MODEL_SCHEDULE_SHA256": "c453b103b66fcc1098d0480777ddcb39927100f71aeb9211f0828a3ec5e76fb7"
     }
   }
 }
