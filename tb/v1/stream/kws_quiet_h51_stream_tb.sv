@@ -1,5 +1,7 @@
 `timescale 1ns/1ps
+`ifndef USE_SDCIM_CORE
 `include "tb/v1/models/abi2_cim_macro_model.sv"
+`endif
 module kws_quiet_h51_stream_tb;
   import kws_npu_abi2_pkg::*;
   import abi2_runtime_pkg::*;
@@ -90,8 +92,17 @@ module kws_quiet_h51_stream_tb;
       $fclose(fd);
     end
   endtask
+`ifdef USE_SDCIM_CORE
+  kws_npu_stream_top #(.QUIET_ENABLE(1'b1), .K_PRUNE_PROG(1'b1)) u_dut(.*);
+  abi2_sdcim_core #(
+    .ARCH_BASELINE_PAR(1'b0),
+    .SPARSE_OPT_EN(1'b1),
+    .USE_LATCH_SCM(1'b0)
+  ) u_macro_model (
+`else
   kws_npu_stream_top #(.QUIET_ENABLE(1'b1)) u_dut(.*);
   abi2_cim_macro_model u_macro_model (
+`endif
     .clk_i(clk_i),.rst_ni(rst_ni),.cim_en_i(macro_cim_en_o),
     .cim_row_addr_i(macro_cim_row_addr_o),.xin_i(macro_xin_o),
     .wsignd_cfg_i(macro_wsignd_cfg_o),.reuse_count_cfg_i(macro_reuse_count_cfg_o),

@@ -16,9 +16,12 @@
 
 ## 后续工程实现队列（论文收口）
 
-1. **已完成**：全可综合 `abi2_sdcim_core.sv`（R2）与活跃 K 写剪枝实现、41,016 组单元验证（N32/M4 + N64/M8）、`abi2_cim_dense_engine_tb` 联调、5 档 × 541 帧全 69 算子 KWS 流式逐位回归（9,974,380 字节 0 误差）与 Vivado 2021.1 零黑盒 OOC 综合消融。
-2. **待推进**：
-   - 将 `abi2_sdcim_core` 接入 `abi2_kws_axi_top` / PULPissimo 整机与 UVM 1.2 复验，并导出门级网表 SAIF 功耗分析脚本（FPGA + ASIC 标准单元库）；
-   - 补齐同平台 CV32E40P 纯软件 W8A8 推理周期基线（测算 NPU 硬件加速比）；
-   - 补齐多 SNR 噪声鲁棒性（MUSAN/DEMAND）、连续流 FRR–FA/h 曲线与 W8/W6/W4 位宽精度消融；
-   - 基于零黑盒全数字 NPU/SoC 推进 FPGA 原型板级验证。
+1. **已完成**：
+   - 全可综合 `abi2_sdcim_core.sv`（R2）与活跃 K 写剪枝实现、41,016 组单元验证（N32/M4 + N64/M8）、`abi2_cim_dense_engine_tb` 联调、5 档 × 541 帧全 69 算子 KWS 流式逐位回归（9,974,380 字节 0 误差）与 Vivado 2021.1 零黑盒 OOC 综合消融（`docs/verification/sdcim_r2/`）；
+   - `abi2_kws_axi_top` 内部集成 `abi2_sdcim_core` 并通过 VQ04 55,360 样本静音模板 AXI SoC 集成测试（`docs/verification/sdcim_vq04_soc/`）；
+   - Vivado 2021.1 + XSim 2019.2 100% 标注门级 SAIF 翻转率与 FPGA 功耗消融（`docs/verification/sdcim_saif_power/`）及服务器 ASIC DC + PrimePower 脚本交付（`scripts/asic/`）；
+   - 真实 CV32E40P RTL 纯软件 W8A8 69 算子基线实测（`568,736` mcycle，10.54× 同算法硬件加速比 / 1,064.8× 流式+硬件联合加速比，`docs/verification/cv32e40p_sw_baseline/`）；
+   - 官方 GSC v0.02 4,890 测试集多 SNR 鲁棒性、W8..W2 权重位宽帕累托与 30 分钟连续流 DET 曲线及 3 张 300-DPI 论文插图（`docs/verification/paper_algo_closure/`）。
+2. **待推进（依赖外部服务器工艺库或实体板卡）**：
+   - 在课题组 Linux ASIC 服务器导入目标标准单元库运行 `scripts/asic/dc_sdcim_ablation.tcl` 与 `ptpx_sdcim_power.tcl`，补齐 DFF-SCM vs Latch-SCM 工艺面积（µm²）与三工况物理功耗（µW/mW）；
+   - 在目标 FPGA 开发板上电验证零黑盒全数字 NPU/SoC 实时音频演示。

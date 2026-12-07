@@ -1,0 +1,283 @@
+{
+  "timestamp_utc": "2026-12-07T18:44:47.158083+00:00",
+  "elapsed_s": 1047.39,
+  "methodology_boundary": "FPGA (xc7a100tcsg324-1) post-synthesis power via Vivado 2021.1. Standalone core tiers use REAL gate-level Verilog functional simulation SAIF switching activity from XSim 2019.2 (glbl + unisims_ver). Not ASIC standard-cell physical signoff power (see scripts/asic/ for DC+PTPX flow).",
+  "core_gls_saif_power": [
+    {
+      "tier": "CORE_T0_BASELINE_PAR",
+      "generics": {
+        "ARCH_BASELINE_PAR": 1,
+        "SPARSE_OPT_EN": 0,
+        "USE_LATCH_SCM": 0,
+        "PERF_COUNTERS_EN": 0
+      },
+      "k_prune": 0,
+      "part": "xc7a100tcsg324-1",
+      "clock_mhz": 25.0,
+      "workloads": {
+        "active_kws": {
+          "total_onchip_w": 0.085,
+          "total_onchip_mw": 85.0,
+          "dynamic_w": 0.002,
+          "dynamic_mw": 2.0,
+          "static_w": 0.084,
+          "static_mw": 84.0,
+          "clocks_w": 0.001,
+          "clocks_mw": 1.0
+        },
+        "quiet_sparse": {
+          "total_onchip_w": 0.085,
+          "total_onchip_mw": 85.0,
+          "dynamic_w": 0.001,
+          "dynamic_mw": 1.0,
+          "static_w": 0.084,
+          "static_mw": 84.0,
+          "clocks_w": 0.001,
+          "clocks_mw": 1.0
+        }
+      }
+    },
+    {
+      "tier": "CORE_T1_SDCIM_FOLD",
+      "generics": {
+        "ARCH_BASELINE_PAR": 0,
+        "SPARSE_OPT_EN": 0,
+        "USE_LATCH_SCM": 0,
+        "PERF_COUNTERS_EN": 0
+      },
+      "k_prune": 0,
+      "part": "xc7a100tcsg324-1",
+      "clock_mhz": 25.0,
+      "workloads": {
+        "active_kws": {
+          "total_onchip_w": 0.086,
+          "total_onchip_mw": 86.0,
+          "dynamic_w": 0.002,
+          "dynamic_mw": 2.0,
+          "static_w": 0.084,
+          "static_mw": 84.0
+        },
+        "quiet_sparse": {
+          "total_onchip_w": 0.086,
+          "total_onchip_mw": 86.0,
+          "dynamic_w": 0.002,
+          "dynamic_mw": 2.0,
+          "static_w": 0.084,
+          "static_mw": 84.0
+        }
+      }
+    },
+    {
+      "tier": "CORE_T2_SA_SDCIM",
+      "generics": {
+        "ARCH_BASELINE_PAR": 0,
+        "SPARSE_OPT_EN": 1,
+        "USE_LATCH_SCM": 0,
+        "PERF_COUNTERS_EN": 0
+      },
+      "k_prune": 0,
+      "part": "xc7a100tcsg324-1",
+      "clock_mhz": 25.0,
+      "workloads": {
+        "active_kws": {
+          "total_onchip_w": 0.086,
+          "total_onchip_mw": 86.0,
+          "dynamic_w": 0.002,
+          "dynamic_mw": 2.0,
+          "static_w": 0.084,
+          "static_mw": 84.0,
+          "clocks_w": 0.001,
+          "clocks_mw": 1.0
+        },
+        "quiet_sparse": {
+          "total_onchip_w": 0.086,
+          "total_onchip_mw": 86.0,
+          "dynamic_w": 0.002,
+          "dynamic_mw": 2.0,
+          "static_w": 0.084,
+          "static_mw": 84.0,
+          "clocks_w": 0.001,
+          "clocks_mw": 1.0
+        }
+      }
+    },
+    {
+      "tier": "CORE_T3_SA_SDCIM_KPRN",
+      "generics": {
+        "ARCH_BASELINE_PAR": 0,
+        "SPARSE_OPT_EN": 1,
+        "USE_LATCH_SCM": 0,
+        "PERF_COUNTERS_EN": 0
+      },
+      "k_prune": 1,
+      "part": "xc7a100tcsg324-1",
+      "clock_mhz": 25.0,
+      "workloads": {
+        "active_kws": {
+          "total_onchip_w": 0.086,
+          "total_onchip_mw": 86.0,
+          "dynamic_w": 0.002,
+          "dynamic_mw": 2.0,
+          "static_w": 0.084,
+          "static_mw": 84.0,
+          "clocks_w": 0.001,
+          "clocks_mw": 1.0
+        },
+        "quiet_sparse": {
+          "total_onchip_w": 0.086,
+          "total_onchip_mw": 86.0,
+          "dynamic_w": 0.002,
+          "dynamic_mw": 2.0,
+          "static_w": 0.084,
+          "static_mw": 84.0,
+          "clocks_w": 0.001,
+          "clocks_mw": 1.0
+        }
+      }
+    }
+  ],
+  "npu_top_25mhz_power": [
+    {
+      "name": "NPU_T0_BASELINE_PAR_25MHz",
+      "generics": {
+        "ARCH_BASELINE_PAR": 1,
+        "SPARSE_OPT_EN": 0,
+        "USE_LATCH_SCM": 0,
+        "K_PRUNE_PROG": 0,
+        "PERF_COUNTERS_EN": 0
+      },
+      "part": "xc7a100tcsg324-1",
+      "clock_mhz": 25.0,
+      "power": {
+        "total_onchip_w": 0.097,
+        "total_onchip_mw": 97.0,
+        "dynamic_w": 0.012,
+        "dynamic_mw": 12.0,
+        "static_w": 0.085,
+        "static_mw": 85.0,
+        "clocks_w": 0.005,
+        "clocks_mw": 5.0,
+        "slice_logic_w": 0.003,
+        "slice_logic_mw": 3.0,
+        "signals_w": 0.002,
+        "signals_mw": 2.0
+      }
+    },
+    {
+      "name": "NPU_T3_SA_SDCIM_KPRN_25MHz",
+      "generics": {
+        "ARCH_BASELINE_PAR": 0,
+        "SPARSE_OPT_EN": 1,
+        "USE_LATCH_SCM": 0,
+        "K_PRUNE_PROG": 1,
+        "PERF_COUNTERS_EN": 0
+      },
+      "part": "xc7a100tcsg324-1",
+      "clock_mhz": 25.0,
+      "power": {
+        "total_onchip_w": 0.097,
+        "total_onchip_mw": 97.0,
+        "dynamic_w": 0.012,
+        "dynamic_mw": 12.0,
+        "static_w": 0.085,
+        "static_mw": 85.0,
+        "clocks_w": 0.005,
+        "clocks_mw": 5.0,
+        "slice_logic_w": 0.003,
+        "slice_logic_mw": 3.0,
+        "signals_w": 0.003,
+        "signals_mw": 3.0
+      }
+    }
+  ],
+  "saif_gate_toggle_details": {
+    "CORE_T0_BASELINE_PAR": {
+      "active_kws": {
+        "nets_logged": 30327,
+        "saif_match_pct": 100.0,
+        "saif_matched_nets": 27954,
+        "saif_total_nets": 27954,
+        "total_gate_toggles": 1674089,
+        "logic_data_toggles": 1635526,
+        "clock_like_toggles": 38563,
+        "vivado_dynamic_w_hier": "0.002"
+      },
+      "quiet_sparse": {
+        "nets_logged": 30327,
+        "saif_match_pct": 100.0,
+        "saif_matched_nets": 27954,
+        "saif_total_nets": 27954,
+        "total_gate_toggles": 483246,
+        "logic_data_toggles": 444683,
+        "clock_like_toggles": 38563,
+        "vivado_dynamic_w_hier": "0.001"
+      }
+    },
+    "CORE_T1_SDCIM_FOLD": {
+      "active_kws": {
+        "nets_logged": 8448,
+        "saif_match_pct": 100.0,
+        "saif_matched_nets": 7502,
+        "saif_total_nets": 7502,
+        "total_gate_toggles": 2773530,
+        "logic_data_toggles": 2733883,
+        "clock_like_toggles": 39647,
+        "vivado_dynamic_w_hier": "0.002"
+      },
+      "quiet_sparse": {
+        "nets_logged": 8448,
+        "saif_match_pct": 100.0,
+        "saif_matched_nets": 7502,
+        "saif_total_nets": 7502,
+        "total_gate_toggles": 2509147,
+        "logic_data_toggles": 2469500,
+        "clock_like_toggles": 39647,
+        "vivado_dynamic_w_hier": "0.002"
+      }
+    },
+    "CORE_T2_SA_SDCIM": {
+      "active_kws": {
+        "nets_logged": 9906,
+        "saif_match_pct": 100.0,
+        "saif_matched_nets": 8649,
+        "saif_total_nets": 8649,
+        "total_gate_toggles": 2334835,
+        "logic_data_toggles": 2295256,
+        "clock_like_toggles": 39579,
+        "vivado_dynamic_w_hier": "0.002"
+      },
+      "quiet_sparse": {
+        "nets_logged": 9906,
+        "saif_match_pct": 100.0,
+        "saif_matched_nets": 8649,
+        "saif_total_nets": 8649,
+        "total_gate_toggles": 1188108,
+        "logic_data_toggles": 1149701,
+        "clock_like_toggles": 38407,
+        "vivado_dynamic_w_hier": "0.002"
+      }
+    },
+    "CORE_T3_SA_SDCIM_KPRN": {
+      "active_kws": {
+        "nets_logged": 9906,
+        "saif_match_pct": 100.0,
+        "saif_matched_nets": 8649,
+        "saif_total_nets": 8649,
+        "total_gate_toggles": 2397228,
+        "logic_data_toggles": 2359855,
+        "clock_like_toggles": 37373,
+        "vivado_dynamic_w_hier": "0.002"
+      },
+      "quiet_sparse": {
+        "nets_logged": 9906,
+        "saif_match_pct": 100.0,
+        "saif_matched_nets": 8649,
+        "saif_total_nets": 8649,
+        "total_gate_toggles": 1226284,
+        "logic_data_toggles": 1189985,
+        "clock_like_toggles": 36299,
+        "vivado_dynamic_w_hier": "0.002"
+      }
+    }
+  }
+}

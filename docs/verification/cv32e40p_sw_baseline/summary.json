@@ -1,0 +1,33 @@
+{
+  "timestamp_utc": "2026-12-07T18:14:45.326676+00:00",
+  "elapsed_s": 62.13,
+  "cpu_core": "CV32E40P (RTL, RV32IMC, FPU=0, single-cycle ideal 512 KB TCDM SRAM)",
+  "compiler": "0.13.0",
+  "compiler_flags": "-target riscv32-freestanding-none -mcpu=generic_rv32+m+c -O3",
+  "model": "VB31/VP31 (69-op Causal BC-ResNet-1 8/8/16/16, W8A8 bit-exact)",
+  "frame_tested": 216,
+  "elf_loaded_bytes": 27574,
+  "bit_exact_mismatches": 0,
+  "cv32e40p_1frame_metrics": {
+    "total_mcycle": 568736,
+    "total_minstret": 433160,
+    "cpi": 1.313,
+    "breakdown_mcycle": {
+      "dense_conv_pw_fc_19ops": 267120,
+      "dwconv_25ops": 174926,
+      "freq_avgpool_12ops": 17608,
+      "broadcast_resadd_12ops": 104644,
+      "sliding_gap_1op": 1779
+    },
+    "min_clock_mhz_for_10ms_realtime": 56.87,
+    "latency_ms_at_25mhz": 22.749
+  },
+  "npu_t3_comparison": {
+    "npu_t3_avg_frame_cycles": 53945.3,
+    "npu_t3_max_frame_cycles": 54636,
+    "npu_t3_min_clock_mhz_for_10ms_realtime": 5.46,
+    "npu_t3_latency_ms_at_25mhz": 2.185,
+    "same_algo_1frame_speedup_vs_cv32e40p": 10.54,
+    "combined_streaming_npu_vs_101frame_window_sw_speedup": 1064.8
+  }
+}

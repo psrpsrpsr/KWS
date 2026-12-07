@@ -1,0 +1,29 @@
+{
+  "timestamp_utc": "2026-12-07T18:38:33.575673+00:00",
+  "elapsed_s": 1327.63,
+  "testbench": "kws_soc_top_tb (abi2_kws_axi_top INTERNAL_SDCIM_EN=1, K_PRUNE_PROG=1, QUIET_ENABLE=1)",
+  "model": "VQ04/PQ04 (55,360 PCM samples, 345 FE frames, 16 quiet-skipped frames, 4,839-cycle restore, 229 sparse records)",
+  "passed": true,
+  "key_lines": [
+    "BATCH_PUB 26690743 211",
+    "BATCH_PUB 26771638 212",
+    "BATCH_PUB 26852555 213",
+    "BATCH_PUB 26933458 214",
+    "BATCH_PUB 27014377 215",
+    "BATCH_PUB 27095285 216",
+    "BATCH_PUB 27176185 217",
+    "BATCH_PUB 27257098 218",
+    "BATCH_PUB 27338002 219",
+    "BATCH_PUB 27418912 220",
+    "BATCH_PUB 27499820 221",
+    "BATCH_PUB 27580730 222",
+    "BATCH_PUB 27661640 223",
+    "BATCH_PUB 27742546 224",
+    "BATCH_PUB 27823456 225",
+    "BATCH_PUB 27904366 226",
+    "BATCH_PUB 27985280 227",
+    "BATCH_PUB 28066183 228",
+    "SOC_QUIET skips=16 restores=1 thresholds=-2200/-2240",
+    "kws_soc_top_tb PASS samples=55360 cancel=0 feature_bytes=13800 decisions=229 checks=3459 cycles=28066335"
+  ]
+}

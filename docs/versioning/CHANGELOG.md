@@ -4,6 +4,12 @@
 最后更新：2026-12-08。论文分支 `paper/kws-thesis-sdcim-r1` 基于 `RTL-Freeze-VQ04-20261206`（`62a45c2`），新增引脚兼容全可综合稀疏感知数字存内计算核（SA-SDCIM R2）与零黑盒全数字流式 NPU 顶层。
 ASIC 标准单元库综合、门级 SAIF 功耗与 FPGA 板级实测仍待后续阶段闭环。
 
+## 2026-12-08 — 论文三大工程收口任务完成（SoC/VQ04 集成与 SAIF 功耗、CV32E40P 真实 RTL 软件基线、多 SNR/位宽/DET 算法补齐）
+
+- **任务一（SoC 集成与门级 SAIF 功耗）**：在 `abi2_kws_axi_top.sv` 中新增 `INTERNAL_SDCIM_EN` 内部直连 `abi2_sdcim_core`，`kws_soc_top_tb` 跑通 VQ04 55,360 样本静音模板 PCM 全流（13,800 FE 字节、16 帧休眠、4,839 拍恢复、229 记录、3,459 项检查 0 误差，0 行为宏）；完成 Vivado 2021.1 + XSim 2019.2 100.0% 标注门级 SAIF 翻转率消融（网表数 27,954→7,502/8,649，T2 相对 T1 活跃/静音翻转分降 16.04%/53.44%，25 MHz 全数字 NPU FPGA 动态功耗 12.0 mW）并交付服务器 ASIC DC + PrimePower 全自动脚本（`scripts/asic/`）。见[SAIF 报告](../verification/sdcim_saif_power/README.md)与[VQ04 SoC 报告](../verification/sdcim_vq04_soc/README.md)。
+- **任务二（真实 CV32E40P RTL 软件基线）**：编译冻结 VB31 69 算子精确 W8A8 RV32IMC `-O3` 内核（27,574 B）并在真实 `cv32e40p_core` RTL 上实测帧 `n=216`：12/12 logits 逐位一致，实测 **`568,736` mcycle**（`CPI=1.313`，25 MHz 需 22.749 ms/帧、实时门槛 56.87 MHz），相对本文 T3 NPU（均 53,945.3 拍、2.185 ms）给出 **10.54× 同算法硬件加速比** 与 **1,064.8× 流式+硬件联合加速比**。见[基线报告](../verification/cv32e40p_sw_baseline/README.md)。
+- **任务三（算法侧多 SNR / 位宽 / 连续流 DET）**：完成官方 GSC v0.02 4,890 测试集 6 档 SNR（VB31 Clean 94.27% → 10 dB 88.42% → 0 dB 72.66%）、W8..W2 权重位宽帕累托（W6A8 94.21%/−25% 权重/−24.1% Booth 拍、W4A8 92.31%/−50% 权重/−48.6% 拍）与 30 分钟连续流 DET 曲线，输出 3 张 300-DPI 论文插图。见[算法报告](../verification/paper_algo_closure/README.md)与[版本记录](versions/kws-paper-closure-r3-20261208.md)。
+
 ## 2026-12-08 — 毕业论文工程主线分支建立与全可综合 SA-SDCIM 核心 R2 实现及消融验收
 
 - 基于 `62a45c2` 建立论文专用工程分支 `paper/kws-thesis-sdcim-r1`，配置专用远端 `paper-kws`（`https://github.com/psrpsrpsr/KWS.git`，保留 `origin` 指向 NebulaCore），建立论文章节—源码—证据追溯索引 `docs/paper/README.md`。

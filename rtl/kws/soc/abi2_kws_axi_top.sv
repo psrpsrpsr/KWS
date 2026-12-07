@@ -17,7 +17,12 @@ module abi2_kws_axi_top #(
   parameter bit QUIET_ENABLE = 1'b0,
   parameter logic signed [13:0] QUIET_ON_SUM = -14'sd4776,
   parameter logic signed [13:0] QUIET_OFF_SUM = -14'sd4816,
-  parameter integer QUIET_FIFO_DEPTH = 4
+  parameter integer QUIET_FIFO_DEPTH = 4,
+  parameter bit INTERNAL_SDCIM_EN = 1'b0,
+  parameter bit SDCIM_ARCH_BASELINE_PAR = 1'b0,
+  parameter bit SDCIM_SPARSE_OPT_EN = 1'b1,
+  parameter bit SDCIM_USE_LATCH_SCM = 1'b0,
+  parameter bit SDCIM_K_PRUNE_PROG = 1'b1
 ) (
   input  logic                                      clk_i,
   input  logic                                      rst_ni,
@@ -548,9 +553,89 @@ module abi2_kws_axi_top #(
     .debug_trace_enable_o(debug_trace_enable)
   );
 
+  // Internal macro bus: connects either to internal SA-SDCIM (zero-blackbox
+  // full-digital build) or directly to external macro pins (default).
+  logic                                           core_macro_cim_en;
+  logic [kws_macro_profile_pkg::COMPUTE_ROW_W-1:0] core_macro_cim_row_addr;
+  logic [kws_macro_profile_pkg::XIN_WIDTH-1:0]    core_macro_xin;
+  logic                                           core_macro_wsignd_cfg;
+  logic [7:0]                                     core_macro_reuse_count_cfg;
+  logic                                           core_macro_compute_ready;
+  logic [kws_macro_profile_pkg::ACC_OUT_WIDTH-1:0] core_macro_acc_out;
+  logic                                           core_macro_acc_valid;
+  logic                                           core_macro_global_rw_en;
+  logic                                           core_macro_global_rw_mode;
+  logic [kws_macro_profile_pkg::GLOBAL_ADDR_W-1:0] core_macro_global_row_addr;
+  logic [kws_macro_profile_pkg::GLOBAL_DATA_W-1:0] core_macro_global_wdata;
+  logic [kws_macro_profile_pkg::GLOBAL_BWEN_W-1:0] core_macro_global_bwen;
+  logic                                           core_macro_global_ready;
+  logic                                           core_macro_global_done;
+  logic                                           core_macro_err_valid;
+  logic [3:0]                                     core_macro_err_code;
+
+  generate
+    if (INTERNAL_SDCIM_EN) begin : gen_internal_sdcim
+      abi2_sdcim_core #(
+        .ARCH_BASELINE_PAR (SDCIM_ARCH_BASELINE_PAR),
+        .SPARSE_OPT_EN     (SDCIM_SPARSE_OPT_EN),
+        .USE_LATCH_SCM     (SDCIM_USE_LATCH_SCM),
+        .PERF_COUNTERS_EN  (1'b0)
+      ) u_sdcim_core (
+        .clk_i             (clk_i),
+        .rst_ni            (rst_ni),
+        .cim_en_i          (core_macro_cim_en),
+        .cim_row_addr_i    (core_macro_cim_row_addr),
+        .xin_i             (core_macro_xin),
+        .wsignd_cfg_i      (core_macro_wsignd_cfg),
+        .reuse_count_cfg_i (core_macro_reuse_count_cfg),
+        .compute_ready_o   (core_macro_compute_ready),
+        .acc_out_o         (core_macro_acc_out),
+        .acc_valid_o       (core_macro_acc_valid),
+        .global_rw_en_i    (core_macro_global_rw_en),
+        .global_rw_mode_i  (core_macro_global_rw_mode),
+        .global_row_addr_i (core_macro_global_row_addr),
+        .global_wdata_i    (core_macro_global_wdata),
+        .global_bwen_i     (core_macro_global_bwen),
+        .global_ready_o    (core_macro_global_ready),
+        .global_done_o     (core_macro_global_done),
+        .err_valid_o       (core_macro_err_valid),
+        .err_code_o        (core_macro_err_code)
+      );
+      assign macro_cim_en_o          = 1'b0;
+      assign macro_cim_row_addr_o    = '0;
+      assign macro_xin_o             = '0;
+      assign macro_wsignd_cfg_o      = 1'b0;
+      assign macro_reuse_count_cfg_o = 8'd0;
+      assign macro_global_rw_en_o    = 1'b0;
+      assign macro_global_rw_mode_o  = 1'b0;
+      assign macro_global_row_addr_o = '0;
+      assign macro_global_wdata_o    = '0;
+      assign macro_global_bwen_o     = '0;
+    end else begin : gen_external_macro
+      assign macro_cim_en_o             = core_macro_cim_en;
+      assign macro_cim_row_addr_o       = core_macro_cim_row_addr;
+      assign macro_xin_o                = core_macro_xin;
+      assign macro_wsignd_cfg_o         = core_macro_wsignd_cfg;
+      assign macro_reuse_count_cfg_o    = core_macro_reuse_count_cfg;
+      assign core_macro_compute_ready   = macro_compute_ready_i;
+      assign core_macro_acc_out         = macro_acc_out_i;
+      assign core_macro_acc_valid       = macro_acc_valid_i;
+      assign macro_global_rw_en_o       = core_macro_global_rw_en;
+      assign macro_global_rw_mode_o     = core_macro_global_rw_mode;
+      assign macro_global_row_addr_o    = core_macro_global_row_addr;
+      assign macro_global_wdata_o       = core_macro_global_wdata;
+      assign macro_global_bwen_o        = core_macro_global_bwen;
+      assign core_macro_global_ready    = macro_global_ready_i;
+      assign core_macro_global_done     = macro_global_done_i;
+      assign core_macro_err_valid       = macro_err_valid_i;
+      assign core_macro_err_code        = macro_err_code_i;
+    end
+  endgenerate
+
   // V3 has one streaming core: no finite activation SPAD, descriptor RAM or finite DMA.
   kws_npu_stream_top #(.QUIET_ENABLE(QUIET_ENABLE),.QUIET_ON_SUM(QUIET_ON_SUM),
-    .QUIET_OFF_SUM(QUIET_OFF_SUM),.QUIET_FIFO_DEPTH(QUIET_FIFO_DEPTH)) u_core (
+    .QUIET_OFF_SUM(QUIET_OFF_SUM),.QUIET_FIFO_DEPTH(QUIET_FIFO_DEPTH),
+    .K_PRUNE_PROG(INTERNAL_SDCIM_EN ? SDCIM_K_PRUNE_PROG : 1'b0)) u_core (
     .clk_i(clk_i),
     .rst_ni(rst_ni),
     .flush_i(safe_flush),
@@ -573,23 +658,23 @@ module abi2_kws_axi_top #(
     .lut_load_data_i(lut_load_data),
     .lut_load_commit_o(lut_load_commit),
     .lut_load_bounds_error_o(lut_load_bounds_error),
-    .macro_cim_en_o(macro_cim_en_o),
-    .macro_cim_row_addr_o(macro_cim_row_addr_o),
-    .macro_xin_o(macro_xin_o),
-    .macro_wsignd_cfg_o(macro_wsignd_cfg_o),
-    .macro_reuse_count_cfg_o(macro_reuse_count_cfg_o),
-    .macro_compute_ready_i(macro_compute_ready_i),
-    .macro_acc_out_i(macro_acc_out_i),
-    .macro_acc_valid_i(macro_acc_valid_i),
-    .macro_global_rw_en_o(macro_global_rw_en_o),
-    .macro_global_rw_mode_o(macro_global_rw_mode_o),
-    .macro_global_row_addr_o(macro_global_row_addr_o),
-    .macro_global_wdata_o(macro_global_wdata_o),
-    .macro_global_bwen_o(macro_global_bwen_o),
-    .macro_global_ready_i(macro_global_ready_i),
-    .macro_global_done_i(macro_global_done_i),
-    .macro_err_valid_i(macro_err_valid_i),
-    .macro_err_code_i(macro_err_code_i),
+    .macro_cim_en_o(core_macro_cim_en),
+    .macro_cim_row_addr_o(core_macro_cim_row_addr),
+    .macro_xin_o(core_macro_xin),
+    .macro_wsignd_cfg_o(core_macro_wsignd_cfg),
+    .macro_reuse_count_cfg_o(core_macro_reuse_count_cfg),
+    .macro_compute_ready_i(core_macro_compute_ready),
+    .macro_acc_out_i(core_macro_acc_out),
+    .macro_acc_valid_i(core_macro_acc_valid),
+    .macro_global_rw_en_o(core_macro_global_rw_en),
+    .macro_global_rw_mode_o(core_macro_global_rw_mode),
+    .macro_global_row_addr_o(core_macro_global_row_addr),
+    .macro_global_wdata_o(core_macro_global_wdata),
+    .macro_global_bwen_o(core_macro_global_bwen),
+    .macro_global_ready_i(core_macro_global_ready),
+    .macro_global_done_i(core_macro_global_done),
+    .macro_err_valid_i(core_macro_err_valid),
+    .macro_err_code_i(core_macro_err_code),
     .start_valid_i(backend_start_valid_o),
     .start_ready_o(backend_start_ready_i),
     .session_id_i(backend_session_id_o),

@@ -1,5 +1,7 @@
 `timescale 1ns/1ps
+`ifndef USE_SDCIM_CORE
 `include "tb/v1/models/abi2_cim_macro_model.sv"
+`endif
 module kws_soc_top_tb;
   import kws_soc_pkg::*;
 `ifdef KWS_SOC_TOP_QUIET_TEST
@@ -154,8 +156,15 @@ module kws_soc_top_tb;
   logic i2s_active_i;
   logic i2s_fault_i;
   logic i2s_attached_o;
+`ifdef USE_SDCIM_CORE
+  abi2_kws_axi_top #(.QUIET_ENABLE(QUIET_TEST), .QUIET_ON_SUM(-14'sd2200),
+                    .QUIET_OFF_SUM(-14'sd2240), .INTERNAL_SDCIM_EN(1'b1),
+                    .SDCIM_ARCH_BASELINE_PAR(1'b0), .SDCIM_SPARSE_OPT_EN(1'b1),
+                    .SDCIM_USE_LATCH_SCM(1'b0), .SDCIM_K_PRUNE_PROG(1'b1)) u_dut(
+`else
   abi2_kws_axi_top #(.QUIET_ENABLE(QUIET_TEST), .QUIET_ON_SUM(-14'sd2200),
                     .QUIET_OFF_SUM(-14'sd2240)) u_dut(
+`endif
     .clk_i(clk_i),
     .rst_ni(rst_ni),
     .flush_i(flush_i),
@@ -305,6 +314,16 @@ module kws_soc_top_tb;
     .i2s_fault_i(i2s_fault_i),
     .i2s_attached_o(i2s_attached_o)
   );
+`ifdef USE_SDCIM_CORE
+  // Internal SA-SDCIM instantiated inside abi2_kws_axi_top; tie off unused external inputs.
+  assign macro_compute_ready_i = 1'b1;
+  assign macro_acc_out_i       = '0;
+  assign macro_acc_valid_i     = 1'b0;
+  assign macro_global_ready_i  = 1'b1;
+  assign macro_global_done_i   = 1'b0;
+  assign macro_err_valid_i     = 1'b0;
+  assign macro_err_code_i      = 4'd0;
+`else
   abi2_cim_macro_model u_macro_model (
     .clk_i(clk_i), .rst_ni(rst_ni),
     .cim_en_i(macro_cim_en_o),
@@ -322,6 +341,7 @@ module kws_soc_top_tb;
     .global_done_o(macro_global_done_i),
     .err_valid_o(macro_err_valid_i), .err_code_o(macro_err_code_i)
   );
+`endif
 
 
   always #5 clk_i=~clk_i;
