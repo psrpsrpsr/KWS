@@ -5,7 +5,8 @@ module kws_npu_stream_top #(
   parameter bit QUIET_ENABLE=1'b0,
   parameter logic signed [13:0] QUIET_ON_SUM=-14'sd4776,
   parameter logic signed [13:0] QUIET_OFF_SUM=-14'sd4816,
-  parameter integer QUIET_FIFO_DEPTH=4
+  parameter integer QUIET_FIFO_DEPTH=4,
+  parameter bit K_PRUNE_PROG=1'b0
 ) (
   input logic clk_i,rst_ni,flush_i,
   input logic start_valid_i,output logic start_ready_o,input logic [31:0] session_id_i,
@@ -284,7 +285,11 @@ module kws_npu_stream_top #(
       if(pf_dreq&&pf_drdy) begin pf_drsp<=1;pf_draw<=stream_descriptor(int'(pf_dindex));end
     end
   end
-  abi2_execute_fabric #(.STREAM_SUPPORT(1'b1),.QUIET_RESTORE_SUPPORT(QUIET_ENABLE)) u_execute (
+  abi2_execute_fabric #(
+    .STREAM_SUPPORT(1'b1),
+    .QUIET_RESTORE_SUPPORT(QUIET_ENABLE),
+    .K_PRUNE_PROG(K_PRUNE_PROG)
+  ) u_execute (
     .clk_i(clk_i),.rst_ni(rst_ni),.flush_i(flush_i),.abort_i(cancel),
     .cmd_valid_i(cmd_valid),.cmd_ready_o(cmd_ready),.cmd_i(cmd),.stream_context_i(stream_context),
     .retire_valid_o(retire_valid),.retire_ready_i(retire_ready),.retire_o(retire),

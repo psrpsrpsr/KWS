@@ -8,7 +8,8 @@
 // present.  A later throughput revision may use more Macro rows and position
 // reuse without changing this command/result contract.
 module abi2_cim_dense_engine #(
-  parameter bit STREAM_SUPPORT = 1'b0
+  parameter bit STREAM_SUPPORT = 1'b0,
+  parameter bit K_PRUNE_PROG   = 1'b0
 ) (
   input  logic                                      clk_i,
   input  logic                                      rst_ni,
@@ -151,6 +152,7 @@ module abi2_cim_dense_engine #(
   logic [OC_INDEX_W-1:0]  weight_oc_q;
   logic [K_INDEX_W-1:0]  weight_k_q;
   logic [ICP_INDEX_W:0]  program_icp_q;
+  logic [ICP_INDEX_W:0]  prog_icp_limit_c;
   logic [GLOBAL_ADDR_W-1:0]  program_row_q;
   logic [GLOBAL_DATA_W-1:0] program_data_q;
 
@@ -270,6 +272,9 @@ module abi2_cim_dense_engine #(
   end
 
   assign macro_global_wdata_o = program_data_q;
+  assign prog_icp_limit_c     = K_PRUNE_PROG ?
+                                (ICP_INDEX_W+1)'((k_total_q + K_COUNT_W'(1)) >> 1) :
+                                (ICP_INDEX_W+1)'(CIM_ICP);
 
   assign cmd_ready_o = rst_ni && !cancel_c && (state_q == ST_IDLE);
   assign packet_valid_o = !cancel_c &&
@@ -561,7 +566,7 @@ module abi2_cim_dense_engine #(
 
           ST_PROG_DONE: begin
             if (macro_global_done_i) begin
-              if (program_icp_q + 1'b1 == CIM_ICP) begin
+              if (program_icp_q + 1'b1 == prog_icp_limit_c) begin
                 position_index_q <= '0;
                 position_w_q     <= '0;
                 position_h_q     <= '0;

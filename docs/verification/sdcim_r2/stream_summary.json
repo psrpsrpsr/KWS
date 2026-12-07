@@ -1,0 +1,178 @@
+{
+  "root": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\paper-kws-thesis-sdcim-r1",
+  "source_sha256": {
+    "rtl/kws/compute/abi2_cim_dense_engine.sv": "9d00de4835596aae155369331e319b99f390a25c4e658785deb6a6334b6068ac",
+    "rtl/kws/compute/abi2_sdcim_core.sv": "5112ffa4972f0bbaa51e7d8377db2a2415a948544352e1d2080fdb221c061440",
+    "rtl/kws/compute/abi2_sdcim_csa42_tree.sv": "2425053ab06630dfa0ae0c3c5a2d6720175fca240e97ec9590b6837ba08eca1f",
+    "rtl/kws/compute/abi2_sdcim_icg.sv": "2f58282f82270c7b00f6dcf6b45eca0b3c0108fec6a01871ea69fe1da24a2cc7",
+    "rtl/kws/stream/kws_npu_stream_sdcim_top.sv": "0dbd726925ffc6d1987d8c15e13fbacfa65bf9ab765f82c4edc3b8752c75bc4e"
+  },
+  "stream_ablation": [
+    {
+      "avg_booth_cycles_per_compute": 3.0,
+      "booth_group_skip_pct": 0.0,
+      "checked_bytes_total": 1994876,
+      "config": {
+        "kpr": 0,
+        "ltc": 0,
+        "name": "T0_BASELINE_PAR",
+        "par": 1,
+        "spr": 0
+      },
+      "decisions_total": 333,
+      "elapsed_s": 1074.88,
+      "gap_int32_total": 17312,
+      "session0_execute_cycles": 20061000,
+      "session0_frames": 360,
+      "session0_macro_compute": 97260,
+      "session0_macro_program": 381120,
+      "session0_max_frame_cycles": 56402,
+      "status": "PASS",
+      "telemetry": {
+        "arch_par": 1,
+        "booth_cycles": 437961,
+        "compute_calls": 145987,
+        "k_prune": 0,
+        "latch_scm": 0,
+        "program_writes": 569968,
+        "skipped_groups": 0,
+        "sparse_opt": 0,
+        "zero_fastpaths": 0
+      },
+      "tier": "T0_BASELINE_PAR"
+    },
+    {
+      "avg_booth_cycles_per_compute": 4.0,
+      "booth_group_skip_pct": 0.0,
+      "checked_bytes_total": 1994876,
+      "config": {
+        "kpr": 0,
+        "ltc": 0,
+        "name": "T1_SDCIM_FOLD",
+        "par": 0,
+        "spr": 0
+      },
+      "decisions_total": 333,
+      "elapsed_s": 1108.33,
+      "gap_int32_total": 17312,
+      "session0_execute_cycles": 20255520,
+      "session0_frames": 360,
+      "session0_macro_compute": 97260,
+      "session0_macro_program": 381120,
+      "session0_max_frame_cycles": 56943,
+      "status": "PASS",
+      "telemetry": {
+        "arch_par": 0,
+        "booth_cycles": 583948,
+        "compute_calls": 145987,
+        "k_prune": 0,
+        "latch_scm": 0,
+        "program_writes": 569968,
+        "skipped_groups": 0,
+        "sparse_opt": 0,
+        "zero_fastpaths": 0
+      },
+      "tier": "T1_SDCIM_FOLD"
+    },
+    {
+      "avg_booth_cycles_per_compute": 3.6203,
+      "booth_group_skip_pct": 9.49,
+      "checked_bytes_total": 1994876,
+      "config": {
+        "kpr": 0,
+        "ltc": 0,
+        "name": "T2_SA_SDCIM_DFF",
+        "par": 0,
+        "spr": 1
+      },
+      "decisions_total": 333,
+      "elapsed_s": 1101.83,
+      "gap_int32_total": 17312,
+      "session0_execute_cycles": 20209424,
+      "session0_frames": 360,
+      "session0_macro_compute": 97260,
+      "session0_macro_program": 381120,
+      "session0_max_frame_cycles": 56828,
+      "status": "PASS",
+      "telemetry": {
+        "arch_par": 0,
+        "booth_cycles": 528516,
+        "compute_calls": 145987,
+        "k_prune": 0,
+        "latch_scm": 0,
+        "program_writes": 569968,
+        "skipped_groups": 55432,
+        "sparse_opt": 1,
+        "zero_fastpaths": 13804
+      },
+      "tier": "T2_SA_SDCIM_DFF"
+    },
+    {
+      "avg_booth_cycles_per_compute": 3.6203,
+      "booth_group_skip_pct": 9.49,
+      "checked_bytes_total": 1994876,
+      "config": {
+        "kpr": 1,
+        "ltc": 0,
+        "name": "T3_SA_SDCIM_KPRN",
+        "par": 0,
+        "spr": 1
+      },
+      "decisions_total": 333,
+      "elapsed_s": 1091.67,
+      "gap_int32_total": 17312,
+      "session0_execute_cycles": 19420304,
+      "session0_frames": 360,
+      "session0_macro_compute": 97260,
+      "session0_macro_program": 183840,
+      "session0_max_frame_cycles": 54636,
+      "status": "PASS",
+      "telemetry": {
+        "arch_par": 0,
+        "booth_cycles": 528516,
+        "compute_calls": 145987,
+        "k_prune": 1,
+        "latch_scm": 0,
+        "program_writes": 273500,
+        "skipped_groups": 55432,
+        "sparse_opt": 1,
+        "zero_fastpaths": 13804
+      },
+      "tier": "T3_SA_SDCIM_KPRN"
+    },
+    {
+      "avg_booth_cycles_per_compute": 3.6203,
+      "booth_group_skip_pct": 9.49,
+      "checked_bytes_total": 1994876,
+      "config": {
+        "kpr": 1,
+        "ltc": 1,
+        "name": "T4_SA_LATCH_KPRN",
+        "par": 0,
+        "spr": 1
+      },
+      "decisions_total": 333,
+      "elapsed_s": 1029.53,
+      "gap_int32_total": 17312,
+      "session0_execute_cycles": 19604144,
+      "session0_frames": 360,
+      "session0_macro_compute": 97260,
+      "session0_macro_program": 183840,
+      "session0_max_frame_cycles": 55157,
+      "status": "PASS",
+      "telemetry": {
+        "arch_par": 0,
+        "booth_cycles": 528516,
+        "compute_calls": 145987,
+        "k_prune": 1,
+        "latch_scm": 1,
+        "program_writes": 273500,
+        "skipped_groups": 55432,
+        "sparse_opt": 1,
+        "zero_fastpaths": 13804
+      },
+      "tier": "T4_SA_LATCH_KPRN"
+    }
+  ],
+  "timestamp_utc": "2026-12-07T17:14:24.072478+00:00"
+}

@@ -1,5 +1,7 @@
 `timescale 1ns/1ps
+`ifndef USE_SDCIM_CORE
 `include "tb/v1/models/abi2_cim_macro_model.sv"
+`endif
 module kws_npu_stream_tb;
   import kws_npu_abi2_pkg::*;
   import abi2_runtime_pkg::*;
@@ -94,6 +96,36 @@ module kws_npu_stream_tb;
     integer fd;
     begin fd=$fopen(path,"r");if(fd==0)$fatal(1,"missing fixture %s",path);$fclose(fd);end
   endtask
+`ifdef USE_SDCIM_CORE
+  `ifndef SDCIM_ARCH_BASELINE_PAR
+    `define SDCIM_ARCH_BASELINE_PAR 1'b0
+  `endif
+  `ifndef SDCIM_SPARSE_OPT_EN
+    `define SDCIM_SPARSE_OPT_EN 1'b1
+  `endif
+  `ifndef SDCIM_USE_LATCH_SCM
+    `define SDCIM_USE_LATCH_SCM 1'b0
+  `endif
+  `ifndef SDCIM_K_PRUNE_PROG
+    `define SDCIM_K_PRUNE_PROG 1'b0
+  `endif
+  kws_npu_stream_top #(.K_PRUNE_PROG(`SDCIM_K_PRUNE_PROG)) u_dut(.quiet_override_i(1'b0),.quiet_activity_i(2'd0),
+    .quiet_sleeping_o(),.quiet_skipped_frames_o(),.quiet_restores_o(),.quiet_restore_max_cycles_o(),.*);
+  abi2_sdcim_core #(
+    .ARCH_BASELINE_PAR(`SDCIM_ARCH_BASELINE_PAR),
+    .SPARSE_OPT_EN(`SDCIM_SPARSE_OPT_EN),
+    .USE_LATCH_SCM(`SDCIM_USE_LATCH_SCM),
+    .PERF_COUNTERS_EN(1'b1)
+  ) u_macro_model (
+    .clk_i(clk_i),.rst_ni(rst_ni),.cim_en_i(macro_cim_en_o),
+    .cim_row_addr_i(macro_cim_row_addr_o),.xin_i(macro_xin_o),
+    .wsignd_cfg_i(macro_wsignd_cfg_o),.reuse_count_cfg_i(macro_reuse_count_cfg_o),
+    .compute_ready_o(macro_compute_ready_i),.acc_out_o(macro_acc_out_i),.acc_valid_o(macro_acc_valid_i),
+    .global_rw_en_i(macro_global_rw_en_o),.global_rw_mode_i(macro_global_rw_mode_o),
+    .global_row_addr_i(macro_global_row_addr_o),.global_wdata_i(macro_global_wdata_o),
+    .global_bwen_i(macro_global_bwen_o),.global_ready_o(macro_global_ready_i),
+    .global_done_o(macro_global_done_i),.err_valid_o(macro_err_valid_i),.err_code_o(macro_err_code_i));
+`else
   kws_npu_stream_top u_dut(.quiet_override_i(1'b0),.quiet_activity_i(2'd0),
     .quiet_sleeping_o(),.quiet_skipped_frames_o(),.quiet_restores_o(),.quiet_restore_max_cycles_o(),.*);
   abi2_cim_macro_model u_macro_model (
@@ -105,6 +137,7 @@ module kws_npu_stream_tb;
     .global_row_addr_i(macro_global_row_addr_o),.global_wdata_i(macro_global_wdata_o),
     .global_bwen_i(macro_global_bwen_o),.global_ready_o(macro_global_ready_i),
     .global_done_o(macro_global_done_i),.err_valid_o(macro_err_valid_i),.err_code_o(macro_err_code_i));
+`endif
   always #5 clk_i=~clk_i;
   always @(negedge clk_i) if(rst_ni) output_ready_i=(cycles%7<4);
   always @(posedge clk_i) begin : monitor
@@ -452,6 +485,13 @@ module kws_npu_stream_tb;
     if(total_checked==0||total_decisions!=total_expected_decisions||
        (mode==0&&(total_decisions==0||output_stalls==0))||(STREAM_LUT_BYTES!=0&&STREAM_LAG==0&&total_pre_lut==0)||
        (STREAM_LUT_BYTES==0&&total_pre_lut!=0))$fatal(1,"coverage gate");
+`ifdef USE_SDCIM_CORE
+    $display("SDCIM_TELEMETRY arch_par=%0d sparse_opt=%0d latch_scm=%0d k_prune=%0d compute_calls=%0d booth_cycles=%0d skipped_groups=%0d zero_fastpaths=%0d program_writes=%0d",
+      `SDCIM_ARCH_BASELINE_PAR, `SDCIM_SPARSE_OPT_EN, `SDCIM_USE_LATCH_SCM, `SDCIM_K_PRUNE_PROG,
+      u_macro_model.stat_compute_calls_q, u_macro_model.stat_booth_cycles_q,
+      u_macro_model.stat_skipped_groups_q, u_macro_model.stat_zero_fastpaths_q,
+      u_macro_model.stat_program_writes_q);
+`endif
     $display("kws_npu_stream_tb PASS mode=%0d checked=%0d pre_lut_values=%0d gap_int32=%0d decisions=%0d output_stalls=%0d cycles=%0d",mode,total_checked,total_pre_lut,total_gap,total_decisions,output_stalls,cycles);$finish;
   end
   initial begin #2000000000;$fatal(1,"watchdog phase=%0d frame=%0d node=%0d",phase_o,trace_frame_o,trace_node_o);end

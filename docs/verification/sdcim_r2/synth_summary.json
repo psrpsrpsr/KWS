@@ -1,0 +1,180 @@
+{
+  "root": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\paper-kws-thesis-sdcim-r1",
+  "source_sha256": {
+    "rtl/kws/compute/abi2_cim_dense_engine.sv": "9d00de4835596aae155369331e319b99f390a25c4e658785deb6a6334b6068ac",
+    "rtl/kws/compute/abi2_sdcim_core.sv": "5112ffa4972f0bbaa51e7d8377db2a2415a948544352e1d2080fdb221c061440",
+    "rtl/kws/compute/abi2_sdcim_csa42_tree.sv": "2425053ab06630dfa0ae0c3c5a2d6720175fca240e97ec9590b6837ba08eca1f",
+    "rtl/kws/compute/abi2_sdcim_icg.sv": "2f58282f82270c7b00f6dcf6b45eca0b3c0108fec6a01871ea69fe1da24a2cc7",
+    "rtl/kws/stream/kws_npu_stream_sdcim_top.sv": "0dbd726925ffc6d1987d8c15e13fbacfa65bf9ab765f82c4edc3b8752c75bc4e"
+  },
+  "synth_ablation": [
+    {
+      "blackbox_count": 0,
+      "elapsed_s": 84.43,
+      "generics": {
+        "ARCH_BASELINE_PAR": 1,
+        "PERF_COUNTERS_EN": 0,
+        "SPARSE_OPT_EN": 0,
+        "USE_LATCH_SCM": 0
+      },
+      "name": "CORE_T0_BASELINE_PAR_100MHz",
+      "part": "xc7a100tcsg324-1",
+      "period_ns": 10.0,
+      "timing": {
+        "ths_ns": 0.0,
+        "tns_ns": -122.965,
+        "whs_ns": 0.275,
+        "wns_ns": -2.522
+      },
+      "top": "abi2_sdcim_core",
+      "utilization": {
+        "bram_tile": 0,
+        "carry4": 1852,
+        "dsps": 0,
+        "f7_muxes": 0,
+        "f8_muxes": 0,
+        "lut_logic": 10051,
+        "lut_mem": 0,
+        "reg_as_ff": 1416,
+        "reg_as_latch": 0,
+        "slice_luts": 10051,
+        "slice_regs": 1416
+      }
+    },
+    {
+      "blackbox_count": 0,
+      "elapsed_s": 123.71,
+      "generics": {
+        "ARCH_BASELINE_PAR": 0,
+        "PERF_COUNTERS_EN": 0,
+        "SPARSE_OPT_EN": 0,
+        "USE_LATCH_SCM": 0
+      },
+      "name": "CORE_T1_SDCIM_FOLD_100MHz",
+      "part": "xc7a100tcsg324-1",
+      "period_ns": 10.0,
+      "timing": {
+        "ths_ns": 0.0,
+        "tns_ns": 0.0,
+        "whs_ns": 0.267,
+        "wns_ns": 0.521
+      },
+      "top": "abi2_sdcim_core",
+      "utilization": {
+        "bram_tile": 0,
+        "carry4": 64,
+        "dsps": 0,
+        "f7_muxes": 0,
+        "f8_muxes": 0,
+        "lut_logic": 4082,
+        "lut_mem": 0,
+        "reg_as_ff": 1626,
+        "reg_as_latch": 0,
+        "slice_luts": 4082,
+        "slice_regs": 1626
+      }
+    },
+    {
+      "blackbox_count": 0,
+      "elapsed_s": 127.84,
+      "generics": {
+        "ARCH_BASELINE_PAR": 0,
+        "PERF_COUNTERS_EN": 0,
+        "SPARSE_OPT_EN": 1,
+        "USE_LATCH_SCM": 0
+      },
+      "name": "CORE_T2_SA_SDCIM_100MHz",
+      "part": "xc7a100tcsg324-1",
+      "period_ns": 10.0,
+      "timing": {
+        "ths_ns": 0.0,
+        "tns_ns": 0.0,
+        "whs_ns": 0.266,
+        "wns_ns": 0.318
+      },
+      "top": "abi2_sdcim_core",
+      "utilization": {
+        "bram_tile": 0,
+        "carry4": 64,
+        "dsps": 0,
+        "f7_muxes": 57,
+        "f8_muxes": 11,
+        "lut_logic": 4892,
+        "lut_mem": 0,
+        "reg_as_ff": 1786,
+        "reg_as_latch": 0,
+        "slice_luts": 4892,
+        "slice_regs": 1786
+      }
+    },
+    {
+      "blackbox_count": 0,
+      "elapsed_s": 286.83,
+      "generics": {
+        "ARCH_BASELINE_PAR": 1,
+        "K_PRUNE_PROG": 0,
+        "PERF_COUNTERS_EN": 0,
+        "SPARSE_OPT_EN": 0,
+        "USE_LATCH_SCM": 0
+      },
+      "name": "NPU_T0_BASELINE_PAR_25MHz",
+      "part": "xc7a100tcsg324-1",
+      "period_ns": 40.0,
+      "timing": {
+        "ths_ns": 0.0,
+        "tns_ns": 0.0,
+        "whs_ns": 0.188,
+        "wns_ns": 20.116
+      },
+      "top": "kws_npu_stream_sdcim_top",
+      "utilization": {
+        "bram_tile": 23,
+        "carry4": 3811,
+        "dsps": 91,
+        "f7_muxes": 327,
+        "f8_muxes": 136,
+        "lut_logic": 28944,
+        "lut_mem": 64,
+        "reg_as_ff": 12863,
+        "reg_as_latch": 0,
+        "slice_luts": 29008,
+        "slice_regs": 12863
+      }
+    },
+    {
+      "blackbox_count": 0,
+      "elapsed_s": 274.87,
+      "generics": {
+        "ARCH_BASELINE_PAR": 0,
+        "K_PRUNE_PROG": 1,
+        "PERF_COUNTERS_EN": 0,
+        "SPARSE_OPT_EN": 1,
+        "USE_LATCH_SCM": 0
+      },
+      "name": "NPU_T3_SA_SDCIM_KPRN_25MHz",
+      "part": "xc7a100tcsg324-1",
+      "period_ns": 40.0,
+      "timing": {
+        "ths_ns": 0.0,
+        "tns_ns": 0.0,
+        "whs_ns": 0.188,
+        "wns_ns": 20.116
+      },
+      "top": "kws_npu_stream_sdcim_top",
+      "utilization": {
+        "bram_tile": 23,
+        "carry4": 2023,
+        "dsps": 91,
+        "f7_muxes": 327,
+        "f8_muxes": 136,
+        "lut_logic": 24202,
+        "lut_mem": 64,
+        "reg_as_ff": 13230,
+        "reg_as_latch": 0,
+        "slice_luts": 24266,
+        "slice_regs": 13230
+      }
+    }
+  ],
+  "timestamp_utc": "2026-12-07T17:14:24.407688+00:00"
+}

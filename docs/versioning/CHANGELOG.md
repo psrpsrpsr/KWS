@@ -1,8 +1,16 @@
 # KWS 版本变更总账
 
 总账说明每次改动的目的与范围；Git commit/tag提供实际代码差异和恢复锚点。
-最后更新：2026-12-06。当前数字实现为产品 V3（`RTL-Freeze-VQ04-20261206`），锁定生产模型 **VQ04/PQ04**（N32/M4、STR1 ABI 1.2 16B 紧凑记录、4,839 拍学习静音模板）。
-物理 STA、门级 SAIF 功耗、实体硬核视图替换与板级实测仍待后续阶段签核。
+最后更新：2026-12-08。论文分支 `paper/kws-thesis-sdcim-r1` 基于 `RTL-Freeze-VQ04-20261206`（`62a45c2`），新增引脚兼容全可综合稀疏感知数字存内计算核（SA-SDCIM R2）与零黑盒全数字流式 NPU 顶层。
+ASIC 标准单元库综合、门级 SAIF 功耗与 FPGA 板级实测仍待后续阶段闭环。
+
+## 2026-12-08 — 毕业论文工程主线分支建立与全可综合 SA-SDCIM 核心 R2 实现及消融验收
+
+- 基于 `62a45c2` 建立论文专用工程分支 `paper/kws-thesis-sdcim-r1`，配置专用远端 `paper-kws`（`https://github.com/psrpsrpsr/KWS.git`，保留 `origin` 指向 NebulaCore），建立论文章节—源码—证据追溯索引 `docs/paper/README.md`。
+- 设计并实现引脚兼容的全可综合稀疏感知数字存内计算核 `abi2_sdcim_core.sv`（R2）及其结构化 4:2 Compressor CSA 树 `abi2_sdcim_csa42_tree.sv`、标准单元 ICG 封装 `abi2_sdcim_icg.sv`、活跃 K 写剪枝参数 `K_PRUNE_PROG` 及零黑盒全数字顶层 `kws_npu_stream_sdcim_top.sv`。
+- XSim 2019.2 独立单元 `abi2_sdcim_core_tb` 通过 `N32/M4` 与 `N64/M8` 各 **20,508** 组有符号 W8×A8→ACC24 点积与 **13** 项错码检查（4 档并发：PAR / FOLD / SA-DFF / SA-LATCH，验证 INT4/INT6/Ternary 早退）；`abi2_cim_dense_engine_tb` 替换接入全部通过。
+- XSim 2019.2 全 69 算子 KWS V3 541 帧 5 档流式回归（`kws_npu_stream_tb MODE=0`）全绿：每档逐位核对 **1,994,876** 中间字节、**17,312** GAP 和与 **333** 组 logits（0 误差）；T3（`SA_SDCIM_KPRN`）权重编程次数降 **52.01%**（569,968→273,500）、**9.46%** 计算走 1 拍零快路径、Booth 组跳过率 **9.49%**，Session 0 执行周期较 128 乘法器并行基线反降 **3.19%**（单帧峰值 56,402→54,636 拍）。
+- Vivado 2021.1 OOC 综合（`xc7a100tcsg324-1`，0 Blackbox）：100 MHz 独立核 `BASELINE_PAR`（10,051 LUT / WNS −2.522 ns）优化至 `SDCIM_FOLD`（**4,082 LUT −59.39% / WNS +0.521 ns**）与 `SA_SDCIM`（**4,892 LUT −51.33% / WNS +0.318 ns**，CARRY4 1,852→64，0 DSP）；25 MHz 全数字零黑盒 NPU 顶层 LUT 由 29,008 降至 **24,266（−16.35%）**、WNS **+20.116 ns**。见[消融报告](../verification/sdcim_r2/README.md)与[版本记录](versions/kws-paper-sdcim-r2-20261208.md)。
 
 ## 2026-12-06 — 前仿真正式冻结（`RTL-Freeze-VQ04-20261206`）：双轨唯一 SHA 复跑、VQ04 终极一体化整机、Flash 异常边界与 73-UCDB 精细 Exclusion 闭环
 

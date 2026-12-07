@@ -12,7 +12,8 @@
 // completion to the sequencer.
 module abi2_execute_fabric #(
   parameter bit STREAM_SUPPORT = 1'b0,
-  parameter bit QUIET_RESTORE_SUPPORT = 1'b0
+  parameter bit QUIET_RESTORE_SUPPORT = 1'b0,
+  parameter bit K_PRUNE_PROG = 1'b0
 ) (
   input  logic                                      clk_i,
   input  logic                                      rst_ni,
@@ -637,7 +638,10 @@ module abi2_execute_fabric #(
     .spad_rd_rsp_bounds_error_i(spad_rd_rsp_bounds_error_i)
   );
 
-  abi2_cim_dense_engine #(.STREAM_SUPPORT(STREAM_SUPPORT)) u_cim (
+  abi2_cim_dense_engine #(
+    .STREAM_SUPPORT(STREAM_SUPPORT),
+    .K_PRUNE_PROG(K_PRUNE_PROG)
+  ) u_cim (
     .clk_i(clk_i), .rst_ni(rst_ni), .flush_i(child_flush_c),
     .hard_flush_i(flush_i),
     .cmd_valid_i(cim_cmd_valid), .cmd_ready_o(cim_cmd_ready), .cmd_i(cmd_i),

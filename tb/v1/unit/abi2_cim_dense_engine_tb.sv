@@ -1,5 +1,7 @@
 `timescale 1ns/1ps
+`ifndef USE_SDCIM_CORE
 `include "tb/v1/models/abi2_cim_macro_model.sv"
+`endif
 
 module abi2_cim_dense_engine_tb;
   import kws_npu_abi2_pkg::*;
@@ -127,7 +129,15 @@ module abi2_cim_dense_engine_tb;
     .macro_err_code_i(macro_err_code)
   );
 
+`ifdef USE_SDCIM_CORE
+  abi2_sdcim_core #(
+    .ARCH_BASELINE_PAR(1'b0),
+    .SPARSE_OPT_EN(1'b1),
+    .USE_LATCH_SCM(1'b0)
+  ) macro_model (
+`else
   abi2_cim_macro_model macro_model (
+`endif
     .clk_i(clk_i), .rst_ni(rst_ni && !hard_flush_i),
     .cim_en_i(macro_cim_en), .cim_row_addr_i(macro_row),
     .xin_i(macro_xin), .wsignd_cfg_i(macro_signed),

@@ -1,0 +1,27 @@
+{
+  "root": "E:\\24212020150\\intern\\achieve_memory\\build\\worktrees\\paper-kws-thesis-sdcim-r1",
+  "source_sha256": {
+    "rtl/kws/compute/abi2_cim_dense_engine.sv": "9d00de4835596aae155369331e319b99f390a25c4e658785deb6a6334b6068ac",
+    "rtl/kws/compute/abi2_sdcim_core.sv": "5112ffa4972f0bbaa51e7d8377db2a2415a948544352e1d2080fdb221c061440",
+    "rtl/kws/compute/abi2_sdcim_csa42_tree.sv": "2425053ab06630dfa0ae0c3c5a2d6720175fca240e97ec9590b6837ba08eca1f",
+    "rtl/kws/compute/abi2_sdcim_icg.sv": "2f58282f82270c7b00f6dcf6b45eca0b3c0108fec6a01871ea69fe1da24a2cc7",
+    "rtl/kws/stream/kws_npu_stream_sdcim_top.sv": "0dbd726925ffc6d1987d8c15e13fbacfa65bf9ab765f82c4edc3b8752c75bc4e"
+  },
+  "timestamp_utc": "2026-12-07T17:12:57.793320+00:00",
+  "unit_verification": [
+    {
+      "dot_checks": 20508,
+      "elapsed_s": 22.86,
+      "err_checks": 13,
+      "profile": "N32_M4",
+      "status": "PASS"
+    },
+    {
+      "dot_checks": 20508,
+      "elapsed_s": 42.26,
+      "err_checks": 13,
+      "profile": "N64_M8",
+      "status": "PASS"
+    }
+  ]
+}
